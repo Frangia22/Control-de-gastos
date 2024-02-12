@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config()
 
 const config = {
   development: {
@@ -25,6 +25,6 @@ const config = {
     host: process.env.DB_HOST,
     dialect: 'mysql'
   }
-};
+}
 
-module.exports = config;
+module.exports = config
