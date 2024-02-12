@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "prod": "node ./bin/www",
-    "start": "nodemon ./bin/www"
+    "start": "nodemon ./bin/www",
+    "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0 --fix"
   },
   "dependencies": {
     "cors": "^2.8.5",
@@ -25,6 +26,10 @@
   "devDependencies": {
     "eslint": "^8.56.0",
     "nodemon": "^3.0.3",
-    "sequelize-cli": "^6.6.2"
+    "sequelize-cli": "^6.6.2",
+    "standard": "^17.1.0"
+  },
+  "eslintConfig": {
+    "extends": "./node_modules/standard/eslintrc.json"
   }
 }
