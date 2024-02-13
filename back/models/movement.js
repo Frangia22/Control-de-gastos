@@ -1,13 +1,18 @@
 'use strict'
-const { Model } = require('sequelize')
+const {
+  Model
+} = require('sequelize')
 module.exports = (sequelize, DataTypes) => {
   class Movement extends Model {
+    /**
+     * Helper method for defining associations.
+     * This method is not a part of Sequelize lifecycle.
+     * The `models/index` file will call this method automatically.
+     */
     static associate (models) {
+      // define association here
       this.belongsTo(models.User, {
         foreignKey: 'idUser'
-      })
-      this.belongsTo(models.TypeMovement, {
-        foreignKey: 'idTypeMovement'
       })
       this.belongsTo(models.WayToPay, {
         foreignKey: 'idWayToPay'
@@ -19,11 +24,10 @@ module.exports = (sequelize, DataTypes) => {
     idUser: DataTypes.INTEGER,
     detail: DataTypes.STRING,
     amount: DataTypes.FLOAT,
-    idTypeMovement: DataTypes.INTEGER,
     idWayToPay: DataTypes.INTEGER,
+    status: DataTypes.BOOLEAN,
     reference: DataTypes.STRING,
-    notes: DataTypes.STRING,
-    status: DataTypes.BOOLEAN
+    notes: DataTypes.STRING
   }, {
     sequelize,
     modelName: 'Movement'

@@ -7,7 +7,7 @@ const process = require('process')
 const basename = path.basename(__filename)
 const env = process.env.NODE_ENV || 'development'
 // eslint-disable-next-line n/no-path-concat
-const config = require(`${__dirname}/../config/config.js`)[env]
+const config = require(__dirname + '/../config/config.js')[env]
 const db = {}
 
 let sequelize
@@ -29,7 +29,7 @@ fs
   })
   .forEach(file => {
     const model = require(path.join(__dirname, file))(sequelize, Sequelize.DataTypes)
-    db[model] = model
+    db[model.name] = model
   })
 
 Object.keys(db).forEach(modelName => {
