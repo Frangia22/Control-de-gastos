@@ -1,10 +1,8 @@
-var express = require('express');
-var router = express.Router();
+const Express = require('express')
+const app = Express()
 
-/* GET home page. */
-router.get('/', (req, res, next) => {
-  const saludo = 'Hello World!!'
-  res.status(200).json(saludo);
-});
+const userRoutes = require('./users')
 
-module.exports = router;
+app.use('/users', userRoutes)
+
+module.exports = app
