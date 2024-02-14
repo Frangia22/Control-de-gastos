@@ -1,3 +1,4 @@
+const { hashPassword, comparePassword } = require('../helpers/hash')
 const { User, Rol } = require('../models')
 const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Op } = require('sequelize')
@@ -39,6 +40,30 @@ const getUsers = async (req, res) => {
     throw new Error(err)
   }
 }
+const createUser = async (userData) => {
+  try {
+    const findEmailExists = await User.findAll({
+      where: {
+        email: userData.email
+      }
+    })
+    if (findEmailExists.lenght > 0) return false
+    const hashedPassword = await hashPassword(userData.password)
+    const user = await User.create({
+      firstname: userData.firstname,
+      lastname: userData.lastname,
+      username: userData.username,
+      email: userData.email,
+      password: hashedPassword,
+      status: userData.status,
+      idRol: userData.idRol
+    })
+    return user
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 module.exports = {
-  getUsers
+  getUsers,
+  createUser
 }
