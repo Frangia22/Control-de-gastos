@@ -1,4 +1,5 @@
-const userService = require('../services')
+const { userService } = require('../services')
+
 const getUsers = async (req, res) => {
   try {
     const users = await userService.getUsers(req, res)

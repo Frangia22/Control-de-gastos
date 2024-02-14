@@ -1,6 +1,6 @@
 const { User, Rol } = require('../models')
-const { Op } = require('sequelize')
 const { getPagination, PaginateData } = require('../helpers/pagination')
+const { Op } = require('sequelize')
 const getUsers = async (req, res) => {
   try {
     const { page, size, search } = req.query
@@ -8,11 +8,11 @@ const getUsers = async (req, res) => {
     const condition = search ? { [Op.or]: [{ nombre: { [Op.substring]: `${search}` } }, { email: { [Op.like]: `%${search}%` } }] } : null
     const users = await User.findAndCountAll(
       {
-        attributes: ['id', 'nombre', 'apellido', 'email', 'activo'],
+        attributes: ['id', 'firstname', 'lastname', 'email', 'status'],
         include: [
           {
             model: Rol,
-            attributes: ['nombreRol']
+            attributes: ['rolName']
           }
         ],
         where: condition,
@@ -21,22 +21,24 @@ const getUsers = async (req, res) => {
         raw: true
       })
     return PaginateData(users, page, limit)
+    /* const users = await User.findAll(
+      {
+        attributes: ['id', 'firstname', 'lastname'],
+        include: [
+          {
+            model: Rol,
+            attributes: ['rolName']
+          }
+        ],
+        raw: true
+      })
+    console.log(users)
+    return users */
   } catch (err) {
+    console.error(err)
     throw new Error(err)
   }
 }
-const createUser = () => {
-
-}
-const updateUser = () => {
-
-}
-const deleteUser = () => {
-
-}
 module.exports = {
-  getUsers,
-  createUser,
-  updateUser,
-  deleteUser
+  getUsers
 }
