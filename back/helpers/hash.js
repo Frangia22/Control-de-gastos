@@ -1,4 +1,4 @@
-const bcrypt = require('bcrypt')
+const bcrypt = require('bcryptjs')
 
 const hashPassword = async (plainPassword) => {
   const hash = await bcrypt.hash(plainPassword, 10)
