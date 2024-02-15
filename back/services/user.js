@@ -63,7 +63,37 @@ const createUser = async (userData) => {
     throw new Error(error)
   }
 }
+const updateUser = async (id, bodyData) => {
+  let { firstname, lastname, username, email, password = null, newPassword = null, status, idRol } = bodyData
+  let userData = {}
+  try {
+    const findUserExist = await User.findByPk(id)
+    if (findUserExist != null) {
+      if (password != null && newPassword != null) {
+        const matchPass = await comparePassword(password, findUserExist.password)
+        if (matchPass) {
+          password = await hashPassword(newPassword)
+          userData = { firstname, lastname, username, email, password, status, idRol }
+        } else {
+          throw new Error('Password incorrect value')
+        }
+      } else {
+        userData = { firstname, lastname, username, email, status, idRol }
+      }
+      const userUpdated = await User.update(userData, {
+        where: {
+          id
+        }
+      })
+      return userUpdated
+    }
+    return false
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 module.exports = {
   getUsers,
-  createUser
+  createUser,
+  updateUser
 }
