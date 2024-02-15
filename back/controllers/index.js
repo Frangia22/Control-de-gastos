@@ -1,4 +1,4 @@
-const userController = require('./user')
+const userController = require('./users')
 module.exports = {
   userController
 }
