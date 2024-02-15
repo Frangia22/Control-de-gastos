@@ -40,6 +40,22 @@ const getUsers = async (req, res) => {
     throw new Error(err)
   }
 }
+const getOneUser = async (id) => {
+  try {
+    const user = await User.findByPk(id, {
+      attributes: ['id', 'firstname', 'lastname', 'email', 'status'],
+      include: [
+        {
+          model: Rol,
+          attributes: ['rolName']
+        }
+      ]
+    })
+    return user
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 const getRols = async (req, res) => {
   try {
     const rols = await Rol.findAll({
@@ -117,6 +133,7 @@ const deleteUser = async (req, res) => {
 }
 module.exports = {
   getUsers,
+  getOneUser,
   getRols,
   createUser,
   updateUser,
