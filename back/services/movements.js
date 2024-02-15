@@ -50,7 +50,25 @@ const getOneMovement = async (id) => {
     throw new Error(error)
   }
 }
+const createMovement = async (movementData) => {
+  try {
+    const movement = await Movement.create({
+      date: movementData.date,
+      detail: movementData.detail,
+      amount: movementData.amount,
+      idUser: movementData.idUser,
+      idWayToPay: movementData.idWayToPay,
+      reference: movementData.reference,
+      notes: movementData.notes,
+      status: movementData.status
+    })
+    return movement
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 module.exports = {
   getAllMovements,
-  getOneMovement
+  getOneMovement,
+  createMovement
 }

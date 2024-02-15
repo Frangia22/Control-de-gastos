@@ -18,7 +18,18 @@ const getOneMovement = async (req, res) => {
     throw new Error(error)
   }
 }
+const createMovement = async (req, res) => {
+  try {
+    const movement = await movementsService.createMovement(req.body)
+    if (movement) {
+      res.status(200).json({ message: 'Movement created' })
+    }
+  } catch (error) {
+    res.status(500).json({ error: 'Movement creation error' })
+  }
+}
 module.exports = {
   getAllMovements,
-  getOneMovement
+  getOneMovement,
+  createMovement
 }
