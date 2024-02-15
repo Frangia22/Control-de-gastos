@@ -1,0 +1,14 @@
+const { movementsService } = require('../services')
+const getAllMovements = async (req, res) => {
+  try {
+    const movements = await movementsService.getAllMovements(req, res)
+    movements.dataRow.length > 0
+      ? res.status(201).json(movements)
+      : res.status(200).json({ message: 'there are no movements' })
+  } catch (error) {
+    res.status(404).json({ error: 'Movements not found' })
+  }
+}
+module.exports = {
+  getAllMovements
+}
