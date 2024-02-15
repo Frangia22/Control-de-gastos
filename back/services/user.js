@@ -92,8 +92,22 @@ const updateUser = async (id, bodyData) => {
     throw new Error(error)
   }
 }
+const deleteUser = async (req, res) => {
+  try {
+    const ids = req.split(',')
+    const deleteCount = await User.destroy({
+      where: {
+        id: ids
+      }
+    })
+    return deleteCount
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 module.exports = {
   getUsers,
   createUser,
-  updateUser
+  updateUser,
+  deleteUser
 }

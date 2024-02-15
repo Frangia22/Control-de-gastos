@@ -28,8 +28,19 @@ const updateUser = async (req, res) => {
     res.status(500).json({ error: 'User not updated' })
   }
 }
+const deleteUser = async (req, res) => {
+  try {
+    const deleteCount = await userService.deleteUser(req.params.id)
+    deleteCount > 0
+      ? res.status(200).json({ message: 'User/s deleted', count: deleteCount })
+      : res.status(404).json({ error: 'User/s not found' })
+  } catch (error) {
+    res.status(500).json({ error: 'User/s not deleted' })
+  }
+}
 module.exports = {
   getUsers,
   createUser,
-  updateUser
+  updateUser,
+  deleteUser
 }
