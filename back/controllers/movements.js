@@ -9,6 +9,16 @@ const getAllMovements = async (req, res) => {
     res.status(404).json({ error: 'Movements not found' })
   }
 }
+const getOneMovement = async (req, res) => {
+  try {
+    const movement = await movementsService.getOneMovement(req.params.id)
+    res.status(200).json(movement)
+    return movement
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 module.exports = {
-  getAllMovements
+  getAllMovements,
+  getOneMovement
 }

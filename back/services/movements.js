@@ -1,6 +1,6 @@
 const { Op } = require('sequelize')
 const { getPagination, PaginateData } = require('../helpers/pagination')
-const { Movement, User } = require('../models')
+const { Movement, User, WayToPay } = require('../models')
 const getAllMovements = async (req, res) => {
   try {
     const { page, size, search } = req.query
@@ -13,6 +13,10 @@ const getAllMovements = async (req, res) => {
           {
             model: User,
             attributes: ['id', 'username']
+          },
+          {
+            model: WayToPay,
+            attributes: ['id', 'name']
           }
         ],
         where: condition,
@@ -26,6 +30,27 @@ const getAllMovements = async (req, res) => {
     throw new Error(error)
   }
 }
+const getOneMovement = async (id) => {
+  try {
+    const movement = await Movement.findByPk(id, {
+      attributes: ['id', 'date', 'detail', 'amount', 'status'],
+      include: [
+        {
+          model: User,
+          attributes: ['id', 'username']
+        },
+        {
+          model: WayToPay,
+          attributes: ['id', 'name']
+        }
+      ]
+    })
+    return movement
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 module.exports = {
-  getAllMovements
+  getAllMovements,
+  getOneMovement
 }
