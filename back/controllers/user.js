@@ -8,6 +8,14 @@ const getUsers = async (req, res) => {
     res.status(404).json({ error: 'Users not found' })
   }
 }
+const getRols = async (req, res) => {
+  try {
+    const rols = await userService.getRols(req, res)
+    res.json(rols)
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 const createUser = async (req, res) => {
   try {
     const user = await userService.createUser(req.body)
@@ -40,6 +48,7 @@ const deleteUser = async (req, res) => {
 }
 module.exports = {
   getUsers,
+  getRols,
   createUser,
   updateUser,
   deleteUser

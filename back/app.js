@@ -9,7 +9,7 @@ const cors = require('cors')
 const models = require('./models')
 
 // Rutes:
-const routes = require('./routes')
+const v1Router = require('./v1/routes')
 
 // const config = require('./config/config')
 const validateEnv = require('./utils/validateEnv')
@@ -56,5 +56,5 @@ models.sequelize.authenticate()
     logger.api.error(err)
   })
 
-app.use('/', routes)
+app.use('/v1', v1Router)
 module.exports = app

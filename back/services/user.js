@@ -40,6 +40,16 @@ const getUsers = async (req, res) => {
     throw new Error(err)
   }
 }
+const getRols = async (req, res) => {
+  try {
+    const rols = await Rol.findAll({
+      attributes: ['id', 'rolName']
+    })
+    return rols
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 const createUser = async (userData) => {
   try {
     const findEmailExists = await User.findAll({
@@ -107,6 +117,7 @@ const deleteUser = async (req, res) => {
 }
 module.exports = {
   getUsers,
+  getRols,
   createUser,
   updateUser,
   deleteUser
