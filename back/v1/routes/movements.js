@@ -5,4 +5,6 @@ const router = express.Router()
 router.get('/', movementsController.getAllMovements)
 router.get('/:id', movementsController.getOneMovement)
 router.post('/', movementsController.createMovement)
+router.put('/:id', movementsController.updateMovement)
+router.delete('/:id', movementsController.deleteMovement)
 module.exports = router

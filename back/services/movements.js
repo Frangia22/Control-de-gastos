@@ -67,8 +67,39 @@ const createMovement = async (movementData) => {
     throw new Error(error)
   }
 }
+const updatedMovement = async (id, bodyData) => {
+  try {
+    const findMovementExist = await Movement.findByPk(id)
+    if (findMovementExist != null) {
+      const movementUpdated = await Movement.update(bodyData, {
+        where: {
+          id
+        }
+      })
+      return movementUpdated
+    }
+    return false
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+const deleteMovement = async (req, res) => {
+  try {
+    const ids = req.split(',')
+    const deleteCount = await Movement.destroy({
+      where: {
+        id: ids
+      }
+    })
+    return deleteCount
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 module.exports = {
   getAllMovements,
   getOneMovement,
-  createMovement
+  createMovement,
+  updatedMovement,
+  deleteMovement
 }

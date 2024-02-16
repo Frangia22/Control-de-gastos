@@ -28,8 +28,30 @@ const createMovement = async (req, res) => {
     res.status(500).json({ error: 'Movement creation error' })
   }
 }
+const updateMovement = async (req, res) => {
+  try {
+    const movementUpdated = await movementsService.updatedMovement(req.params.id, req.body)
+    movementUpdated
+      ? res.status(200).json({ message: 'Movement updated' })
+      : res.status(404).json({ error: 'Movement not found' })
+  } catch (error) {
+    res.status(500).json({ error: 'Movement update error' })
+  }
+}
+const deleteMovement = async (req, res) => {
+  try {
+    const deleteCount = await movementsService.deleteMovement(req.params.id)
+    deleteCount > 0
+      ? res.status(200).json({ message: 'Movement/s deleted', count: deleteCount })
+      : res.status(404).json({ error: 'Movement/s not found' })
+  } catch (error) {
+    res.status(500).json({ error: 'Movement delete error' })
+  }
+}
 module.exports = {
   getAllMovements,
   getOneMovement,
-  createMovement
+  createMovement,
+  updateMovement,
+  deleteMovement
 }
