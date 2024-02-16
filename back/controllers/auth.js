@@ -1,0 +1,22 @@
+const { authService } = require('../services')
+
+const signIn = async (req, res) => {
+  try {
+    const { email, password } = req.body
+    const token = await authService.singIn(email, password)
+    res.status(200).json(token)
+  } catch (error) {
+    if (error.message === 'User or password incorrect') {
+      res.status(404).json({ error: 'Usuario no encontrado' })
+    } else if (error.message === 'User disabled') {
+      res.status(403).json({ error: 'Usuario deshabilitado' })
+    } else if (error.message === 'Password incorrect') {
+      res.status(401).json({ error: 'Usuario o contraseña incorrectos' })
+    } else {
+      res.status(500).json({ error: 'Error interno del servidor' })
+    }
+  }
+}
+module.exports = {
+  signIn
+}
