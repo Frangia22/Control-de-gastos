@@ -25,6 +25,13 @@ module.exports = {
       amount: {
         type: Sequelize.FLOAT
       },
+      idMovementType: {
+        type: Sequelize.INTEGER,
+        references: {
+          model: 'movementtypes',
+          key: 'id'
+        }
+      },
       idWayToPay: {
         type: Sequelize.INTEGER,
         references: {
