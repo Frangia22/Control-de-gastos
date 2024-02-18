@@ -1,6 +1,6 @@
 const { Op } = require('sequelize')
 const { getPagination, PaginateData } = require('../helpers/pagination')
-const { Movement, User, WayToPay } = require('../models')
+const { Movement, User, WayToPay, MovementType } = require('../models')
 const getAllMovements = async (req, res) => {
   try {
     const { page, size, search } = req.query
@@ -13,6 +13,10 @@ const getAllMovements = async (req, res) => {
           {
             model: User,
             attributes: ['id', 'username']
+          },
+          {
+            model: MovementType,
+            attributes: ['id', 'name']
           },
           {
             model: WayToPay,
@@ -57,6 +61,7 @@ const createMovement = async (movementData) => {
       detail: movementData.detail,
       amount: movementData.amount,
       idUser: movementData.idUser,
+      idMovementType: movementData.idMovementType,
       idWayToPay: movementData.idWayToPay,
       reference: movementData.reference,
       notes: movementData.notes,

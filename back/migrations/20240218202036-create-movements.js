@@ -40,7 +40,7 @@ module.exports = {
         }
       },
       status: {
-        type: Sequelize.BOOLEAN
+        type: Sequelize.STRING
       },
       reference: {
         type: Sequelize.STRING
