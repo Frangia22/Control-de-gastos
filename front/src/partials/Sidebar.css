@@ -1,0 +1,6 @@
+:root {
+    --bluegray-ligth: #2C3F50;
+}
+.text-bluegray {
+    color: var(--bluegray-ligth);
+}
