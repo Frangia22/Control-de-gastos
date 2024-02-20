@@ -1,6 +1,25 @@
 :root {
     --bluegray-ligth: #2C3F50;
+    --green-600-ligth: #27903C;
+    --green-apple-ligth: #A4C013;
 }
 .text-bluegray {
     color: var(--bluegray-ligth);
+}
+.bg-green-600-ligth {
+    background-color: var(--green-600-ligth);
+}
+.bg-green-apple-ligth{
+    background-color: var(--green-apple-ligth);
+}
+@media (max-width:  400px) {
+    
+    .footer {
+        position: fixed;
+        left: 0px;
+        bottom: 0px;
+        padding: 8px 24px;
+        border-radius: 24px 24px  0 0;
+        backdrop-filter: blur(8px);
+    }
 }

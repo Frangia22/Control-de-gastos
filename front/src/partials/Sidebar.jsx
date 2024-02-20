@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { BurgerIcon, HomeIcon, IncomesIcon, ExpensesIcon, ConfigAccountIcon, LogoutIcon } from './Icons'
 import { ItemLink, ItemUser } from './ItemLink'
+import './Sidebar.css'
 
 export function Sidebar () {
   const [sidebar, setSidebar] = useState(false)
   return (
     <>
-      <nav className={`hidden lg:block bg-gradient-to-l from-slate-50 h-screen ${sidebar ? 'w-40' : 'w-12'}`}>
-        <ul className={`flex flex-col list-none ${sidebar ? 'items-start' : ''}`}>
-          <li className={sidebar ? 'self-end mx-4' : ''}>
+      <nav className={`footer opacity-95 shadow-inner w-screen lg:static lg:block bg-green-apple-ligth lg:bg-transparent lg:bg-gradient-to-l lg:from-slate-50 lg:h-screen ${sidebar ? 'lg:w-40' : 'lg:w-12'}`}>
+        <ul className={`flex w-screen justify-evenly lg:flex-col lg:w-auto list-none ${sidebar ? 'items-start' : ''}`}>
+          <li className={`hidden lg:block ${sidebar ? 'self-end mx-4' : 'lg:block'}`}>
             <a onClick={() => setSidebar(!sidebar)}>
               <BurgerIcon />
             </a>
