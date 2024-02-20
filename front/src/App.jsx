@@ -1,7 +1,7 @@
-import { Sidebar } from './partials/Sidebar'
+import { Dashboard } from './pages/Dashboard'
 
 export function App () {
   return (
-    <Sidebar />
+    <Dashboard />
   )
 }
