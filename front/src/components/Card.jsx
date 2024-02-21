@@ -1,17 +1,17 @@
 export function Card ({ title, icon, amount }) {
   return (
     <article
-      className='w-full lg:w-48 hover:animate-background rounded-xl bg-gradient-to-r from-green-300 w-48 via-blue-500 to-purple-600 p-0.5 shadow-xl transition hover:bg-[length:400%_400%] hover:shadow-sm hover:[animation-duration:_4s]'
+      className='w-full lg:w-48 my-2 hover:animate-background rounded-xl bg-gradient-to-r from-green-300 via-blue-500 to-purple-600 p-0.5 shadow-xl transition hover:bg-[length:400%_400%] hover:shadow-sm hover:[animation-duration:_4s]'
     >
-      <div className='relative rounded-[10px] bg-white p-12 lg:p-10'>
+      <div className='relative rounded-[10px] bg-white dark:bg-slate-800 p-12 lg:p-10'>
         <div>
-          <span className='text-md lg:text-sm text-gray-900 font-medium'>{title}</span>
+          <span className='text-md lg:text-sm text-gray-900 dark:text-slate-100 font-medium'>{title}</span>
           <span className='absolute left-2/3 lg:left-2/3 lg:top-5'>
             {/* <IncomesIcon classIcon='bg-blue-100 rounded-xl lg:rounded-md p-1 w-16 h-16 lg:w-8 lg:h-8' /> */}
             {icon}
           </span>
         </div>
-        <h3 className='pt-2 mb-0 text-2xl lg:text-xl font-bold text-gray-900'>
+        <h3 className='pt-2 mb-0 text-2xl lg:text-xl font-bold dark:text-slate-100 text-gray-900'>
           ${amount}
         </h3>
         {/* <div className='mt-2 flex flex-wrap gap-1'>

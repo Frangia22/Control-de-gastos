@@ -3,7 +3,7 @@ export function ButtonsTable ({ value }) {
     case 'Pagado':
       return (
         <div className='w-max'>
-          <div className='relative grid items-center font-bold uppercase whitespace-nowrap select-none bg-green-300/50 text-green-600 py-0.5 px-2 text-xs rounded-md'>
+          <div className='relative grid items-center font-bold uppercase whitespace-nowrap select-none bg-green-300/50 text-green-600 dark:bg-green-300/80 dark:text-green-600 py-0.5 px-2 text-xs rounded-md'>
             <span className=''>{value}</span>
           </div>
         </div>
@@ -11,7 +11,7 @@ export function ButtonsTable ({ value }) {
     case 'Pendiente':
       return (
         <div className='w-max'>
-          <div className='relative grid items-center font-bold uppercase whitespace-nowrap select-none bg-yellow-300/50 text-yellow-600 py-0.5 px-2 text-xs rounded-md'>
+          <div className='relative grid items-center font-bold uppercase whitespace-nowrap select-none bg-yellow-300/50 text-yellow-600 dark:bg-yellow-300/80 dark:text-yellow-600 py-0.5 px-2 text-xs rounded-md'>
             <span className=''>{value}</span>
           </div>
         </div>
@@ -19,7 +19,7 @@ export function ButtonsTable ({ value }) {
     case 'No pagado':
       return (
         <div className='w-max'>
-          <div className='relative grid items-center font-bold uppercase whitespace-nowrap select-none bg-red-300/50 text-red-600 py-0.5 px-2 text-xs rounded-md'>
+          <div className='relative grid items-center font-bold uppercase whitespace-nowrap select-none bg-red-300/50 text-red-600 dark:bg-red-300/80 dark:text-red-600 py-0.5 px-2 text-xs rounded-md'>
             <span className=''>{value}</span>
           </div>
         </div>

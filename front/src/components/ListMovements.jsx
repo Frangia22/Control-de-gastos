@@ -1,6 +1,6 @@
 export function ListMovements ({ title, dataRow, icon, bgIcon }) {
   return (
-    <div className='mx-4 bg-slate-50 rounded-xl'>
+    <div className='mx-4 bg-slate-50 dark:bg-slate-800 rounded-xl'>
       <h1 className='text-lg m-0 p-1 text-center'>{title}</h1>
       <ul className='flex flex-col mx-2'>
         {dataRow.map(item =>
@@ -10,10 +10,10 @@ export function ListMovements ({ title, dataRow, icon, bgIcon }) {
                 {icon}
               </div>
               <div className='flex-1 pl-1 mr-16'>
-                <div className='font-medium text-slate-950'>{item.details}</div>
-                <div className='text-gray-600 text-sm'>{item.date}</div>
+                <div className='font-medium text-slate-950 dark:text-slate-50'>{item.details}</div>
+                <div className='text-gray-600 dark:text-slate-300 text-sm'>{item.date}</div>
               </div>
-              <div className='text-base font-bold text-slate-950'>$ {item.amount}</div>
+              <div className='text-base font-bold text-slate-950 dark:text-slate-50'>$ {item.amount}</div>
             </div>
           </li>
         )}

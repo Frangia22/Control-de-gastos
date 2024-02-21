@@ -37,17 +37,17 @@ export function Dashboard () {
       <Sidebar />
       <main className='flex flex-col w-full'>
         <section className='flex flex-col lg:flex-row items-center justify-around lg:h-full lg:w-auto mx-4 lg:my-2'>
-          <Card title='Ingresos' icon={<IncomesIcon classIcon='bg-blue-100 rounded-xl lg:rounded-md p-1 w-16 h-16 lg:w-8 lg:h-8' />} amount='10000' />
-          <Card title='Egresos' icon={<ExpensesIcon classIcon='bg-blue-100 rounded-xl lg:rounded-md p-1 w-16 h-16 lg:w-8 lg:h-8' />} amount='2500' />
-          <Card title='Balance' icon={<BalanceIcon classIcon='bg-blue-100 rounded-xl lg:rounded-md p-1 w-16 h-16 lg:w-8 lg:h-8' />} amount='7500' />
+          <Card title='Ingresos' icon={<IncomesIcon classIcon='bg-blue-100 dark:bg-green-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14 lg:w-8 lg:h-8' />} amount='10000' />
+          <Card title='Egresos' icon={<ExpensesIcon classIcon='bg-blue-100 dark:bg-red-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14 lg:w-8 lg:h-8' />} amount='2500' />
+          <Card title='Balance' icon={<BalanceIcon classIcon='bg-blue-100 dark:bg-blue-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14 lg:w-8 lg:h-8' />} amount='7500' />
         </section>
         <section className='hidden lg:flex lg:flex-row'>
           <Table title='Ultimos ingresos' headers={headersIncome} dataRow={incomes} />
           <Table title='Ultimos egresos' headers={headersExpense} dataRow={expenses} />
         </section>
         <section className='flex flex-col gap-4 lg:hidden'>
-          <ListMovements title='Ultimos ingresos' dataRow={incomes} icon={<IncomesIcon />} bgIcon='bg-green-500/70' />
-          <ListMovements title='Ultimos egresos' dataRow={expenses} icon={<ExpensesIcon />} bgIcon='bg-red-500/70' />
+          <ListMovements title='Ultimos ingresos' dataRow={incomes} icon={<IncomesIcon />} bgIcon='bg-green-500/70 dark:bg-green-700/90' />
+          <ListMovements title='Ultimos egresos' dataRow={expenses} icon={<ExpensesIcon />} bgIcon='bg-red-500/70 dark:bg-red-700/90' />
         </section>
         <div className='h-20 lg:hidden' />
       </main>

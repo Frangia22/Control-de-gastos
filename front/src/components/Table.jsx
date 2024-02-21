@@ -3,13 +3,13 @@ import { ButtonsTable } from './ButtonsTable'
 export function Table ({ title, headers, dataRow }) {
   return (
     <>
-      <div className='w-full lg:w-1/2 lg:mx-4 bg-slate-50 p-2 rounded-xl'>
+      <div className='w-full lg:w-1/2 lg:mx-4 bg-slate-50 dark:bg-slate-800 p-2 rounded-xl'>
         <h1 className='m-0 p-1 text-xl text-center'>{title}</h1>
-        <table className='w-full min-w-max table-auto bg-white rounded'>
-          <thead className='bg-slate-200 rounded'>
+        <table className='w-full min-w-max table-auto bg-slate-50 dark:bg-slate-900/70 rounded'>
+          <thead className='bg-slate-200 dark:bg-slate-900 rounded'>
             <tr>
               {headers.map(item =>
-                <th key={item.key} className='text-slate-950 font-medium text-sm'>{item.name}</th>
+                <th key={item.key} className='text-slate-950 dark:text-slate-100 font-medium text-sm'>{item.name}</th>
               )}
             </tr>
           </thead>
@@ -17,7 +17,7 @@ export function Table ({ title, headers, dataRow }) {
             {dataRow.map((row) =>
               <tr key={row.id}>
                 {headers.map(header =>
-                  <th className='text-xs text-slate-950' key={header.key}>{header.key === 'amount'
+                  <th className='text-xs text-slate-950 dark:text-slate-100' key={header.key}>{header.key === 'amount'
                     ? `$ ${row[header.key]}`
                     : header.key === 'status'
                       ? (
