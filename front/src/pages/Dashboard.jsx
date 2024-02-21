@@ -36,7 +36,7 @@ export function Dashboard () {
     <div className='flex'>
       <Sidebar />
       <main className='flex flex-col w-full'>
-        <section className='flex flex-col lg:flex-row items-center justify-around lg:h-full lg:w-auto mx-4'>
+        <section className='flex flex-col lg:flex-row items-center justify-around lg:h-full lg:w-auto mx-4 lg:my-2'>
           <Card title='Ingresos' icon={<IncomesIcon classIcon='bg-blue-100 rounded-xl lg:rounded-md p-1 w-16 h-16 lg:w-8 lg:h-8' />} amount='10000' />
           <Card title='Egresos' icon={<ExpensesIcon classIcon='bg-blue-100 rounded-xl lg:rounded-md p-1 w-16 h-16 lg:w-8 lg:h-8' />} amount='2500' />
           <Card title='Balance' icon={<BalanceIcon classIcon='bg-blue-100 rounded-xl lg:rounded-md p-1 w-16 h-16 lg:w-8 lg:h-8' />} amount='7500' />
@@ -49,6 +49,7 @@ export function Dashboard () {
           <ListMovements title='Ultimos ingresos' dataRow={incomes} icon={<IncomesIcon />} bgIcon='bg-green-500/70' />
           <ListMovements title='Ultimos egresos' dataRow={expenses} icon={<ExpensesIcon />} bgIcon='bg-red-500/70' />
         </section>
+        <div className='h-20 lg:hidden' />
       </main>
     </div>
   )

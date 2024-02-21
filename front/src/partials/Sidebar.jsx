@@ -7,7 +7,7 @@ export function Sidebar () {
   const [sidebar, setSidebar] = useState(false)
   return (
     <>
-      <nav className={`footer opacity-95 shadow-inner w-screen lg:static lg:block bg-green-apple-ligth lg:bg-transparent lg:bg-gradient-to-l lg:from-slate-50 lg:h-screen ${sidebar ? 'lg:w-40' : 'lg:w-12'}`}>
+      <nav className={`footer opacity-95 shadow-inner h-20 w-screen lg:static lg:block bg-green-apple-ligth lg:bg-transparent lg:bg-gradient-to-l lg:from-slate-50 dark:from-slate-800 lg:h-screen ${sidebar ? 'lg:w-40' : 'lg:w-12'}`}>
         <ul className={`flex w-screen justify-evenly lg:flex-col lg:w-auto list-none ${sidebar ? 'items-start' : ''}`}>
           <li className={`hidden lg:block ${sidebar ? 'self-end mx-4' : 'lg:block'}`}>
             <a onClick={() => setSidebar(!sidebar)}>
