@@ -33,7 +33,7 @@ export function ItemLink ({ sidebar, title, icon }) {
         {icon}
         {sidebar ? <span className='text-gray-900 dark:text-slate-50 hover:font-bold'>{title}</span> : ''}
         <span className='lg:hidden text-slate-950 dark:text-slate-50'>{title}</span>
-        <span className='invisible absolute start-full top-1/2 ms-4 -translate-y-1/2 rounded bg-gray-900 px-2 py-1.5 text-xs font-medium text-white group-hover:visible'>
+        <span className='invisible absolute start-full top-1/2 ms-4 -translate-y-1/2 rounded bg-gray-900 dark:bg-slate-800 px-2 py-1.5 text-xs font-medium text-white group-hover:visible'>
           {title}
         </span>
       </a>
