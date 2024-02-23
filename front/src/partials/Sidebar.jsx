@@ -14,12 +14,12 @@ export function Sidebar () {
               <BurgerIcon />
             </a>
           </li>
-          <ItemLink sidebar={sidebar} title='Home' icon={<HomeIcon />} />
-          <ItemLink sidebar={sidebar} title='Ingresos' icon={<IncomesIcon />} />
-          <ItemLink sidebar={sidebar} title='Egresos' icon={<ExpensesIcon />} />
-          <ItemLink sidebar={sidebar} title='Cuenta' icon={<ConfigAccountIcon />} />
+          <ItemLink sidebar={sidebar} title='Home' icon={<HomeIcon classIcon='hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
+          <ItemLink sidebar={sidebar} title='Ingresos' icon={<IncomesIcon classIcon='hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
+          <ItemLink sidebar={sidebar} title='Egresos' icon={<ExpensesIcon classIcon='hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
+          <ItemLink sidebar={sidebar} title='Cuenta' icon={<ConfigAccountIcon classIcon='hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
           <ItemUser sidebar={sidebar} username='User' />
-          <ItemLink sidebar={sidebar} title='Logout' icon={<LogoutIcon />} />
+          <ItemLink sidebar={sidebar} title='Logout' icon={<LogoutIcon classIcon='hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
         </ul>
       </nav>
     </>

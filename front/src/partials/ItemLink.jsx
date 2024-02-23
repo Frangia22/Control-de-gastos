@@ -29,11 +29,11 @@ export function ItemLink ({ sidebar, title, icon }) {
       </> */
   return (
     <li className='lg:mx-8'>
-      <a className={`flex flex-col items-center lg:flex-row lg:gap-2 dark:text-slate-50 text-gray-900 ${sidebar ? 'w-28 hover:bg-blue-200 hover:dark:bg-blue-500' : 't group relative rounded px-2 py-1.5'}`}>
+      <a className={`flex flex-col items-center lg:flex-row lg:gap-2 hover:bg-slate-50 hover:rounded-full lg:hover:bg-transparent dark:lg:hover:bg-transparent dark:text-slate-50 hover:scale-105 text-gray-900 ${sidebar ? 'w-28 lg:hover:bg-blue-400 lg:dark:hover:bg-blue-500' : 't group relative rounded  px-2 py-1.5'}`}>
         {icon}
         {sidebar ? <span className='text-gray-900 dark:text-slate-50 hover:font-bold'>{title}</span> : ''}
-        <span className='lg:hidden text-slate-950 dark:text-slate-50'>{title}</span>
-        <span className='invisible absolute start-full top-1/2 ms-4 -translate-y-1/2 rounded bg-gray-900 dark:bg-slate-800 px-2 py-1.5 text-xs font-medium text-white group-hover:visible'>
+        <span className='hidden text-slate-950 dark:text-slate-50'>{title}</span>
+        <span className='invisible absolute start-full -top-2/4 -left-6 lg:left-3/4 lg:top-1/2 ms-4 -translate-y-1/2 rounded bg-gray-900 dark:bg-slate-800 px-2 py-1.5 text-xs font-medium text-white group-hover:visible'>
           {title}
         </span>
       </a>
