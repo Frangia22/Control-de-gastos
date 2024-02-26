@@ -1,41 +1,48 @@
-import { ButtonsTable } from './ButtonsTable'
+import { DeleteIcon, EditIcon } from '../partials/Icons'
+import { Pagination } from './Pagination'
+import { Button, ButtonsTable } from './ButtonsTable'
+import { Filters } from './Filters'
 
-export function Table ({ title, headers, dataRow }) {
+export function Table ({ title, headers, dataRow, width, actions = false }) {
   return (
     <>
-      <div className='w-full lg:w-1/2 lg:mx-4 bg-slate-50 dark:bg-slate-800 p-2 rounded-xl'>
+      <div className={`${width} lg:mx-4 bg-slate-50 dark:bg-slate-800 p-2 rounded-xl`}>
         <h1 className='m-0 p-1 text-xl text-center'>{title}</h1>
+        {/* <Filters /> */}
         <table className='w-full min-w-max table-auto bg-slate-50 dark:bg-slate-900/70 rounded'>
           <thead className='bg-slate-200 dark:bg-slate-900 rounded'>
             <tr>
               {headers.map(item =>
                 <th key={item.key} className='text-slate-950 dark:text-slate-100 font-medium text-sm'>{item.name}</th>
               )}
+              {actions && <th className='text-slate-950 dark:text-slate-100 font-medium text-sm'>Acciones</th>}
             </tr>
           </thead>
           <tbody>
             {dataRow.map((row) =>
               <tr key={row.id}>
                 {headers.map(header =>
-                  <th className='text-xs text-slate-950 dark:text-slate-100' key={header.key}>{header.key === 'amount'
-                    ? `$ ${row[header.key]}`
-                    : header.key === 'status'
-                      ? (
-                        <ButtonsTable value={row[header.key]} />
-                        )
-                      : (row[header.key])}
-                  </th>
+                  <td className='text-xs text-slate-950 dark:text-slate-100' key={header.key}>
+                    {header.key === 'amount'
+                      ? `$ ${row[header.key]}`
+                      : header.key === 'status'
+                        ? (
+                          <ButtonsTable value={row[header.key]} />
+                          )
+                        : (row[header.key])}
+                  </td>
+                )}
+                {actions && (
+                  <td className='flex gap-4 text-xs text-slate-950 dark:text-slate-100'>
+                    <Button buttonStyle='bg-transparent border-transparent w-auto my-0' iconButton={<EditIcon classIcon='hover:stroke-green-500/90 hover:scale-125 w-4 h-4' />} />
+                    <Button buttonStyle='bg-transparent border-transparent w-auto my-0' iconButton={<DeleteIcon classIcon='hover:stroke-red-500/90 hover:scale-125 w-4 h-4' />} />
+                  </td>
                 )}
               </tr>
             )}
-            {/* <tr>
-              <td className='text-xs'>Compras</td>
-              <th className='text-xs'>10-02-2024</th>
-              <th className='text-xs'>$10000</th>
-              <th className='text-xs'>Transferencia</th>
-            </tr> */}
           </tbody>
         </table>
+        <Pagination />
       </div>
     </>
   )
