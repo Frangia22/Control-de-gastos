@@ -884,7 +884,7 @@ textarea{
     border-width:0
 }
 input:not([type=checkbox],[type=radio],[type=range]){
-    height:calc(1rem * var(--line-height) + var(--form-element-spacing-vertical) * 2 + var(--border-width) * 2)
+    /* height:calc(1rem * var(--line-height) + var(--form-element-spacing-vertical) * 2 + var(--border-width) * 2) */
 }
 fieldset{
     margin:0;
@@ -904,7 +904,7 @@ input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea
     -webkit-appearance:none;
     -moz-appearance:none;
     appearance:none;
-    padding:var(--form-element-spacing-vertical) var(--form-element-spacing-horizontal)
+    /* padding:var(--form-element-spacing-vertical) var(--form-element-spacing-horizontal) */
 }
 input,select,textarea{
     --background-color:var(--form-element-background-color);
@@ -972,7 +972,7 @@ input::-webkit-input-placeholder,input::placeholder,select:invalid,textarea::-we
     opacity:1
 }
 input:not([type=checkbox],[type=radio]),select,textarea{
-    margin-bottom:var(--spacing)
+    /* margin-bottom:var(--spacing) */
 }
 select::-ms-expand{
     border:0;
@@ -994,8 +994,8 @@ select:not([multiple],[size]){
 :where(input,select,textarea,.grid)+small{
     display:block;
     width:100%;
-    margin-top:calc(var(--spacing) * -.75);
-    margin-bottom:var(--spacing);
+    /* //margin-top:calc(var(--spacing) * -.75); */
+    /* margin-bottom:var(--spacing); */
     color:var(--muted-color)
 }
 label>:where(input,select,textarea){
