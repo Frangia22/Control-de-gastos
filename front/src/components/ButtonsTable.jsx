@@ -28,3 +28,11 @@ export function ButtonsTable ({ value }) {
       return ''
   }
 }
+export function Button ({ title, buttonStyle, iconButton }) {
+  return (
+    <button className={`text-center text-base ${buttonStyle}`}>
+      {iconButton}
+      {title}
+    </button>
+  )
+}
