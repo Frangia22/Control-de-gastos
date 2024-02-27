@@ -25,11 +25,13 @@ export function Table ({ title, headers, dataRow, width, actions = false }) {
                   <td className='text-xs text-slate-950 dark:text-slate-100' key={header.key}>
                     {header.key === 'amount'
                       ? `$ ${row[header.key]}`
-                      : header.key === 'status'
-                        ? (
-                          <ButtonsTable value={row[header.key]} />
-                          )
-                        : (row[header.key])}
+                      : header.key === 'date'
+                        ? `${row[header.key].slice(0, 10)}`
+                        : header.key === 'status'
+                          ? (
+                            <ButtonsTable value={row[header.key]} />
+                            )
+                          : (row[header.key])}
                   </td>
                 )}
                 {actions && (
