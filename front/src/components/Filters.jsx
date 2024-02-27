@@ -1,23 +1,17 @@
 import { SearchIcon } from '../partials/Icons'
-import { InputText } from './Input'
+import { Dropdown, InputText } from './Input'
+
+const filas = [
+  { name: 5, id: 1 },
+  { name: 15, id: 2 },
+  { name: 25, id: 3 }
+]
 
 export function Filters () {
   return (
     <div className='flex justify-between mb-2'>
-      <InputText label='Search' inputId='search' placeholder='21-02-2024' icon={<SearchIcon />} />
-      <div>
-        <label htmlFor='HeadlineAct' className='block text-sm font-medium text-slate-950 dark:text-slate-50'> Filas </label>
-        <select
-          name='HeadlineAct'
-          id='HeadlineAct'
-          className='w-full rounded-lg border-gray-300 text-slate-950 dark:text-slate-50 px-2 py-1 sm:text-sm'
-        >
-          <option value={5}>5</option>
-          <option value={15}>15</option>
-          <option value={20}>20</option>
-        </select>
-      </div>
-
+      <InputText label='Search' inputId='search' className='relative mb-2' placeholder='21-02-2024' icon={<SearchIcon />} />
+      <Dropdown optionLabel='Filas' options={filas} className='mb-2' name='rows' />
     </div>
   )
 }
