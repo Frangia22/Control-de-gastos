@@ -33,7 +33,7 @@ export function DashIncomes () {
       <section className='lg:flex w-3/4 mx-auto my-2'>
         <Button onClick={() => setVisible(true)} title='Agregar ingreso' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold w-44 py-1 px-6 my-2' />
         <Modal header='Agregar ingreso' onClick={() => setVisible(false)} className={visible ? 'fixed z-40 inset-0 overflow-y-auto bg-slate-950/50' : 'hidden'}>
-          <div className='w-1/2 mx-auto'>
+          <div className='w-1/2 mx-auto mt-4'>
             <form action=''>
               <InputText label='Monto' inputId='amount' />
               <InputText label='Detalles' inputId='details' />
