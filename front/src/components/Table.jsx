@@ -8,7 +8,7 @@ export function Table ({ title, headers, dataRow, width, actions = false }) {
     <>
       <div className={`${width} lg:mx-4 bg-slate-50 dark:bg-slate-800 p-2 rounded-xl`}>
         <h1 className='m-0 p-1 text-xl text-center'>{title}</h1>
-        {/* <Filters /> */}
+        <Filters />
         <table className='w-full min-w-max table-auto bg-slate-50 dark:bg-slate-900/70 rounded'>
           <thead className='bg-slate-200 dark:bg-slate-900 rounded'>
             <tr>
