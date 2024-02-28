@@ -23,6 +23,7 @@ export function DashIncomes () {
   const [waytopay, setWaytopay] = useState('')
   const [reference, setReference] = useState('')
   const [notes, setNotes] = useState('')
+  const [errors, setErrors] = useState({ amount: '', date: '', detail: '', waytopay: '', reference: '', notes: '' })
   const [visible, setVisible] = useState(false)
   const [dataRow, setData] = useState([])
   useEffect(() => {
@@ -34,21 +35,31 @@ export function DashIncomes () {
       })
   }
   , [])
+  const validateRequired = (value, fieldName) => {
+    return value.trim() ? '' : `${fieldName} es requerido`
+  }
+  const validateIsNumber = (value, fieldName) => {
+    return !isNaN(value) && value > 0 ? '' : `${fieldName} debe ser un numero`
+  }
   const handleAmountChange = (event) => {
     const newAmount = event.target.value
     setAmount(newAmount)
+    setErrors({ ...errors, amount: (validateRequired(newAmount, 'Monto'), validateIsNumber(newAmount, 'Monto')) })
   }
   const handleDetailChange = (event) => {
     const newDetail = event.target.value
     setDetail(newDetail)
+    setErrors({ ...errors, detail: validateRequired(newDetail, 'Detalle') })
   }
   const handleDateChange = (event) => {
     const newDate = event.target.value
     setDate(newDate)
+    setErrors({ ...errors, date: validateRequired(newDate, 'Fecha') })
   }
   const handleWayToPayChange = (event) => {
     const newWayToPay = event.target.value
     setWaytopay(newWayToPay)
+    setErrors({ ...errors, waytopay: validateRequired(newWayToPay, 'Forma de pago') })
   }
   const handleReferenceChange = (event) => {
     const newReference = event.target.value
@@ -58,9 +69,24 @@ export function DashIncomes () {
     const newNotes = event.target.value
     setNotes(newNotes)
   }
+  const isFormValid = () => {
+    return validateRequired(amount) && validateRequired(detail) && validateRequired(date)
+  }
   const handleSubmit = (event) => {
     event.preventDefault()
-    console.log(amount, detail, date, waytopay, reference, notes)
+    // Realizar validación final antes de enviar los datos
+    if (isFormValid() === '') {
+      console.log(amount, detail, date, waytopay, reference, notes)
+    } else {
+      const newErrors = {
+        amount: validateRequired(amount, 'Monto'),
+        detail: validateRequired(detail, 'Detalle'),
+        date: validateRequired(date, 'Fecha'),
+        waytopay: validateRequired(waytopay, 'Forma de pago')
+      }
+      setErrors(newErrors)
+    }
+    // console.log(amount, detail, date, waytopay, reference, notes)
   }
   return (
     <main className='flex flex-col w-full'>
@@ -73,10 +99,10 @@ export function DashIncomes () {
         <Modal header='Agregar ingreso' onClick={() => setVisible(false)} className={visible ? 'fixed z-40 inset-0 overflow-y-auto bg-slate-950/50' : 'hidden'}>
           <div className='w-1/2 mx-auto mt-4'>
             <form onSubmit={handleSubmit}>
-              <InputText label='Monto' onChange={handleAmountChange} value={amount} inputId='amount' />
-              <InputText label='Detalles' inputId='detail' value={detail} onChange={handleDetailChange} />
-              <Calendar label='Fecha' value={date} onChange={handleDateChange} name='date' placeholder='21-02-2024' />
-              <Dropdown options={wayToPay} value={waytopay} onChange={handleWayToPayChange} name='wayToPay' optionLabel='Forma de pago' />
+              <InputText label='Monto' error={errors.amount} onChange={handleAmountChange} value={amount} inputId='amount' />
+              <InputText label='Detalles' error={errors.detail} inputId='detail' value={detail} onChange={handleDetailChange} />
+              <Calendar label='Fecha' value={date} error={errors.date} onChange={handleDateChange} name='date' placeholder='21-02-2024' />
+              <Dropdown options={wayToPay} error={errors.waytopay} value={waytopay} onChange={handleWayToPayChange} name='wayToPay' optionLabel='Forma de pago' />
               <InputText label='Referencia' inputId='reference' value={reference} onChange={handleReferenceChange} />
               <InputText label='Notas' inputId='note' value={notes} onChange={handleNotesChange} />
               <Button type='submit' title='Agregar ingreso' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold my-2 py-1.5 px-3' />
