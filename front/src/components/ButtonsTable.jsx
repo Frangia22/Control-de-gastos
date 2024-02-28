@@ -28,9 +28,9 @@ export function ButtonsTable ({ value }) {
       return ''
   }
 }
-export function Button ({ title, buttonStyle, iconButton, onClick, type }) {
+export function Button ({ title, buttonStyle, iconButton, onClick, type, disabled }) {
   return (
-    <button type={type} onClick={onClick} className={`text-center text-base ${buttonStyle}`}>
+    <button type={type} disabled={disabled} onClick={onClick} className={`text-center text-base ${buttonStyle}`}>
       {iconButton}
       {title}
     </button>

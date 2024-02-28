@@ -70,12 +70,12 @@ export function DashIncomes () {
     setNotes(newNotes)
   }
   const isFormValid = () => {
-    return validateRequired(amount) && validateRequired(detail) && validateRequired(date)
+    return !validateRequired(amount) && !validateRequired(detail) && !validateRequired(date) && !validateRequired(waytopay) && Object.values(errors).every(error => error === '')
   }
   const handleSubmit = (event) => {
     event.preventDefault()
     // Realizar validación final antes de enviar los datos
-    if (isFormValid() === '') {
+    if (isFormValid()) {
       const data = {
         amount,
         detail,
@@ -102,7 +102,6 @@ export function DashIncomes () {
         .catch((error) => {
           console.error(error)
         })
-      // console.log(amount, detail, date, waytopay, reference, notes)
     } else {
       const newErrors = {
         amount: validateRequired(amount, 'Monto'),
@@ -112,7 +111,6 @@ export function DashIncomes () {
       }
       setErrors(newErrors)
     }
-    // console.log(amount, detail, date, waytopay, reference, notes)
   }
   return (
     <main className='flex flex-col w-full'>
@@ -131,7 +129,7 @@ export function DashIncomes () {
               <Dropdown options={wayToPay} error={errors.waytopay} value={waytopay} onChange={handleWayToPayChange} name='wayToPay' optionLabel='Forma de pago' />
               <InputText label='Referencia' inputId='reference' value={reference} onChange={handleReferenceChange} />
               <InputText label='Notas' inputId='note' value={notes} onChange={handleNotesChange} />
-              <Button type='submit' title='Agregar ingreso' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold my-2 py-1.5 px-3' />
+              <Button disabled={!isFormValid()} type='submit' title='Agregar ingreso' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold my-2 py-1.5 px-3' />
             </form>
           </div>
         </Modal>
