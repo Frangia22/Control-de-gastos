@@ -76,7 +76,33 @@ export function DashIncomes () {
     event.preventDefault()
     // Realizar validación final antes de enviar los datos
     if (isFormValid() === '') {
-      console.log(amount, detail, date, waytopay, reference, notes)
+      const data = {
+        amount,
+        detail,
+        date,
+        idWayToPay: waytopay,
+        reference,
+        notes,
+        idUser: 1,
+        idMovementType: 1,
+        status: null
+      }
+      fetch(`${API_URL}/movements`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      })
+        .then((response) => response.json())
+        .then((responseData) => {
+          setVisible(false)
+          console.log(responseData)
+        })
+        .catch((error) => {
+          console.error(error)
+        })
+      // console.log(amount, detail, date, waytopay, reference, notes)
     } else {
       const newErrors = {
         amount: validateRequired(amount, 'Monto'),
