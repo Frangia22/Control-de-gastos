@@ -17,6 +17,12 @@ const wayToPay = [
 ]
 const API_URL = 'http://localhost:4001/v1/'
 export function DashIncomes () {
+  const [amount, setAmount] = useState('')
+  const [detail, setDetail] = useState('')
+  const [date, setDate] = useState('')
+  const [waytopay, setWaytopay] = useState('')
+  const [reference, setReference] = useState('')
+  const [notes, setNotes] = useState('')
   const [visible, setVisible] = useState(false)
   const [dataRow, setData] = useState([])
   useEffect(() => {
@@ -28,6 +34,34 @@ export function DashIncomes () {
       })
   }
   , [])
+  const handleAmountChange = (event) => {
+    const newAmount = event.target.value
+    setAmount(newAmount)
+  }
+  const handleDetailChange = (event) => {
+    const newDetail = event.target.value
+    setDetail(newDetail)
+  }
+  const handleDateChange = (event) => {
+    const newDate = event.target.value
+    setDate(newDate)
+  }
+  const handleWayToPayChange = (event) => {
+    const newWayToPay = event.target.value
+    setWaytopay(newWayToPay)
+  }
+  const handleReferenceChange = (event) => {
+    const newReference = event.target.value
+    setReference(newReference)
+  }
+  const handleNotesChange = (event) => {
+    const newNotes = event.target.value
+    setNotes(newNotes)
+  }
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    console.log(amount, detail, date, waytopay, reference, notes)
+  }
   return (
     <main className='flex flex-col w-full'>
       <section className='flex flex-col lg:flex-row items-center justify-around lg:h-full lg:w-auto mx-4 lg:my-2'>
@@ -38,13 +72,13 @@ export function DashIncomes () {
         <Button onClick={() => setVisible(true)} title='Agregar ingreso' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold w-44 py-1 px-6 my-2' />
         <Modal header='Agregar ingreso' onClick={() => setVisible(false)} className={visible ? 'fixed z-40 inset-0 overflow-y-auto bg-slate-950/50' : 'hidden'}>
           <div className='w-1/2 mx-auto mt-4'>
-            <form action=''>
-              <InputText label='Monto' inputId='amount' />
-              <InputText label='Detalles' inputId='details' />
-              <Calendar label='Fecha' name='date' placeholder='21-02-2024' />
-              <Dropdown options={wayToPay} name='wayToPay' optionLabel='Forma de pago' />
-              <InputText label='Referencia' inputId='reference' />
-              <InputText label='Notas' inputId='note' />
+            <form onSubmit={handleSubmit}>
+              <InputText label='Monto' onChange={handleAmountChange} value={amount} inputId='amount' />
+              <InputText label='Detalles' inputId='detail' value={detail} onChange={handleDetailChange} />
+              <Calendar label='Fecha' value={date} onChange={handleDateChange} name='date' placeholder='21-02-2024' />
+              <Dropdown options={wayToPay} value={waytopay} onChange={handleWayToPayChange} name='wayToPay' optionLabel='Forma de pago' />
+              <InputText label='Referencia' inputId='reference' value={reference} onChange={handleReferenceChange} />
+              <InputText label='Notas' inputId='note' value={notes} onChange={handleNotesChange} />
               <Button type='submit' title='Agregar ingreso' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold my-2 py-1.5 px-3' />
             </form>
           </div>

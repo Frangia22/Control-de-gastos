@@ -1,10 +1,12 @@
-export function InputText ({ label, inputId, placeholder, icon, className }) {
+export function InputText ({ label, inputId, placeholder, icon, className, value, onChange }) {
   return (
     <div className={className || 'relative mb-10'}>
       <label htmlFor={label} className='block text-sm font-medium text-slate-950 dark:text-slate-50'>{label}</label>
       <input
         type='text'
         id={inputId}
+        value={value}
+        onChange={onChange}
         placeholder={placeholder}
         className='w-full rounded-md border-gray-200 px-2 py-1 text-slate-950 dark:text-slate-50 placeholder:text-slate-950 dark:placeholder:text-slate-50 mb-0 shadow-sm sm:text-sm'
       />
@@ -14,11 +16,14 @@ export function InputText ({ label, inputId, placeholder, icon, className }) {
     </div>
   )
 }
-export function Dropdown ({ options, value, optionLabel, name, className }) {
+export function Dropdown ({ options, value, optionLabel, name, className, onChange }) {
   return (
     <div className={className || 'mb-10'}>
       <label htmlFor={optionLabel} className='block text-sm font-medium text-slate-950 dark:text-slate-50'>{optionLabel}</label>
-      <select name={name} id={optionLabel} className='w-full rounded-md border-gray-200 px-2 py-1 text-slate-950 dark:text-slate-50 placeholder:text-slate-950 dark:placeholder:text-slate-50 mb-0 shadow-sm sm:text-sm'>
+      <select name={name} value={value} onChange={onChange} id={optionLabel} className='w-full rounded-md border-gray-200 px-2 py-1 text-slate-950 dark:text-slate-50 placeholder:text-slate-950 dark:placeholder:text-slate-50 mb-0 shadow-sm sm:text-sm'>
+        {
+          optionLabel === 'Forma de pago' && <option>Seleccione</option>
+        }
         {
         options.map(item =>
           <option key={item.id} value={item.id}>{item.name}</option>
@@ -28,11 +33,11 @@ export function Dropdown ({ options, value, optionLabel, name, className }) {
     </div>
   )
 }
-export function Calendar ({ name, placeholder, label }) {
+export function Calendar ({ name, placeholder, label, value, onChange }) {
   return (
     <div className='mb-10'>
       <label htmlFor={label} className='block text-sm font-medium text-slate-950 dark:text-slate-50'>{label}</label>
-      <input type='date' name={name} placeholder={placeholder} id={name} className='w-full rounded-md border-gray-200 px-2 py-1 text-slate-950 dark:text-slate-50 placeholder:text-slate-950 dark:placeholder:text-slate-50 mb-0 shadow-sm sm:text-sm' />
+      <input type='date' name={name} value={value} onChange={onChange} placeholder={placeholder} id={name} className='w-full rounded-md border-gray-200 px-2 py-1 text-slate-950 dark:text-slate-50 placeholder:text-slate-950 dark:placeholder:text-slate-50 mb-0 shadow-sm sm:text-sm' />
     </div>
   )
 }
