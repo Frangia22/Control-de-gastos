@@ -19,29 +19,31 @@ export function Table ({ title, headers, dataRow, width, actions = false }) {
             </tr>
           </thead>
           <tbody>
-            {dataRow.map((row) =>
-              <tr key={row.id}>
-                {headers.map(header =>
-                  <td className='text-xs text-slate-950 dark:text-slate-100' key={header.key}>
-                    {header.key === 'amount'
-                      ? `$ ${row[header.key]}`
-                      : header.key === 'date'
-                        ? `${row[header.key].slice(0, 10)}`
-                        : header.key === 'status'
-                          ? (
-                            <ButtonsTable value={row[header.key]} />
-                            )
-                          : (row[header.key])}
-                  </td>
-                )}
-                {actions && (
-                  <td className='flex gap-4 text-xs text-slate-950 dark:text-slate-100'>
-                    <Button buttonStyle='bg-transparent border-transparent w-auto my-0' iconButton={<EditIcon classIcon='hover:stroke-green-500/90 hover:scale-125 w-4 h-4' />} />
-                    <Button buttonStyle='bg-transparent border-transparent w-auto my-0' iconButton={<DeleteIcon classIcon='hover:stroke-red-500/90 hover:scale-125 w-4 h-4' />} />
-                  </td>
-                )}
-              </tr>
-            )}
+            {dataRow
+              ? dataRow.map((row) =>
+                <tr key={row.id}>
+                  {headers.map(header =>
+                    <td className='text-xs text-slate-950 dark:text-slate-100' key={header.key}>
+                      {header.key === 'amount'
+                        ? `$ ${row[header.key]}`
+                        : header.key === 'date'
+                          ? `${row[header.key].slice(0, 10)}`
+                          : header.key === 'status'
+                            ? (
+                              <ButtonsTable value={row[header.key]} />
+                              )
+                            : (row[header.key])}
+                    </td>
+                  )}
+                  {actions && (
+                    <td className='flex gap-4 text-xs text-slate-950 dark:text-slate-100'>
+                      <Button buttonStyle='bg-transparent border-transparent w-auto my-0' iconButton={<EditIcon classIcon='hover:stroke-green-500/90 hover:scale-125 w-4 h-4' />} />
+                      <Button buttonStyle='bg-transparent border-transparent w-auto my-0' iconButton={<DeleteIcon classIcon='hover:stroke-red-500/90 hover:scale-125 w-4 h-4' />} />
+                    </td>
+                  )}
+                </tr>
+              )
+              : <tr><td className='text-center mx-auto' colSpan={5}>No hay registros</td></tr>}
           </tbody>
         </table>
         <Pagination />
