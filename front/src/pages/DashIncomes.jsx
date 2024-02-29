@@ -25,11 +25,12 @@ export function DashIncomes () {
   const [waytopay, setWaytopay] = useState('')
   const [reference, setReference] = useState('')
   const [notes, setNotes] = useState('')
+  const [rows, setRows] = useState(5)
   const [errors, setErrors] = useState({ amount: '', date: '', detail: '', waytopay: '', reference: '', notes: '' })
   const [visible, setVisible] = useState(false)
   const [show, setShow] = useState({ error: false, success: false })
   const [message, setMessage] = useState('')
-  const { dataRow, loading, refreshData } = useIncome()
+  const { dataRow, loading, refreshData } = useIncome({ rows })
   const { createData } = useCreatedIncome()
   const validateRequired = (value, fieldName) => {
     return value.trim() ? '' : `${fieldName} es requerido`
@@ -65,6 +66,11 @@ export function DashIncomes () {
     const newNotes = event.target.value
     setNotes(newNotes)
   }
+  const handleRowsChange = (event) => {
+    const newRows = event.target.value
+    setRows(newRows)
+    refreshData(newRows)
+  }
   const isFormValid = () => {
     return !validateRequired(amount) && !validateIsNumber(amount) && !validateRequired(detail) && !validateRequired(date) && !validateRequired(waytopay) && Object.values(errors).every(error => error === '')
   }
@@ -94,7 +100,7 @@ export function DashIncomes () {
       createData(data)
         .then((res) => {
           if (res) {
-            refreshData()
+            refreshData(rows)
             clickCloseModal()
             setShow({ ...show, success: true })
             setMessage('Movimiento creado!!')
@@ -140,7 +146,7 @@ export function DashIncomes () {
 
       </section>
       <section className='hidden lg:flex lg:flex-row justify-around w-full'>
-        <Table title='Ingresos' width='w-3/4' actions headers={headersIncome} dataRow={dataRow} loading={loading} />
+        <Table title='Ingresos' width='w-3/4' actions onChange={handleRowsChange} value={rows} headers={headersIncome} dataRow={dataRow} loading={loading} />
       </section>
       {show && <Popups showMessage={show.success || show.error} message={message} className={show.error ? 'bg-red-500/70 text-slate-950 dark:text-slate-50' : 'bg-green-500/70 text-slate-950 dark:text-slate-50'} onClick={() => setShow(false)} />}
     </main>

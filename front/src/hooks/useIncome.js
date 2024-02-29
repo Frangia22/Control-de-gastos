@@ -4,9 +4,9 @@ const API_URL = 'http://localhost:4001/v1/'
 export function useIncome () {
   const [loading, setLoading] = useState(false)
   const [dataRow, setDataRow] = useState([])
-  const getIncomes = () => {
+  const getIncomes = (rows) => {
     setLoading(true)
-    fetch(`${API_URL}/movements`)
+    fetch(`${API_URL}/movements/?size=${rows || 5}`)
       .then((response) => response.json())
       .then((data) => {
         const { dataRow } = data
