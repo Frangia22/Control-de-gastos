@@ -44,7 +44,7 @@ export function DashIncomes () {
   const handleAmountChange = (event) => {
     const newAmount = event.target.value
     setAmount(newAmount)
-    setErrors({ ...errors, amount: (validateRequired(newAmount, 'Monto'), validateIsNumber(newAmount, 'Monto')) })
+    setErrors({ ...errors, amount: (validateRequired(newAmount, 'Monto') || validateIsNumber(newAmount, 'Monto')) })
   }
   const handleDetailChange = (event) => {
     const newDetail = event.target.value
@@ -70,7 +70,15 @@ export function DashIncomes () {
     setNotes(newNotes)
   }
   const isFormValid = () => {
-    return !validateRequired(amount) && !validateRequired(detail) && !validateRequired(date) && !validateRequired(waytopay) && Object.values(errors).every(error => error === '')
+    return !validateRequired(amount) && !validateIsNumber(amount) && !validateRequired(detail) && !validateRequired(date) && !validateRequired(waytopay) && Object.values(errors).every(error => error === '')
+  }
+  const clickCloseModal = () => {
+    setVisible(false)
+    setAmount('')
+    setDate('')
+    setDetail('')
+    setWaytopay('')
+    setErrors({ amount: '', date: '', detail: '', waytopay: '', reference: '', notes: '' })
   }
   const handleSubmit = (event) => {
     event.preventDefault()
@@ -82,7 +90,7 @@ export function DashIncomes () {
         date,
         idWayToPay: waytopay,
         reference,
-        notes,
+        note: notes,
         idUser: 1,
         idMovementType: 1,
         status: null
@@ -95,16 +103,20 @@ export function DashIncomes () {
         body: JSON.stringify(data)
       })
         .then((response) => response.json())
-        .then((responseData) => {
-          setVisible(false)
-          console.log(responseData)
+        .then((res) => {
+          if (res.ok) {
+            clickCloseModal()
+            console.log(res)
+          } else {
+            console.error(res)
+          }
         })
         .catch((error) => {
           console.error(error)
         })
     } else {
       const newErrors = {
-        amount: validateRequired(amount, 'Monto'),
+        amount: (validateRequired(amount, 'Monto'), validateIsNumber(amount, 'Monto')),
         detail: validateRequired(detail, 'Detalle'),
         date: validateRequired(date, 'Fecha'),
         waytopay: validateRequired(waytopay, 'Forma de pago')
@@ -120,7 +132,7 @@ export function DashIncomes () {
       </section>
       <section className='lg:flex w-3/4 mx-auto my-2'>
         <Button onClick={() => setVisible(true)} title='Agregar ingreso' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold w-44 py-1 px-6 my-2' />
-        <Modal header='Agregar ingreso' onClick={() => setVisible(false)} className={visible ? 'fixed z-40 inset-0 overflow-y-auto bg-slate-950/50' : 'hidden'}>
+        <Modal header='Agregar ingreso' onClick={clickCloseModal} className={visible ? 'fixed z-40 inset-0 overflow-y-auto bg-slate-950/50' : 'hidden'}>
           <div className='w-1/2 mx-auto mt-4'>
             <form onSubmit={handleSubmit}>
               <InputText label='Monto' error={errors.amount} onChange={handleAmountChange} value={amount} inputId='amount' />
