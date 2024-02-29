@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Button } from '../components/ButtonsTable'
 import { Card } from '../components/Card'
 import { Table } from '../components/Table'
@@ -26,16 +26,7 @@ export function DashIncomes () {
   const [notes, setNotes] = useState('')
   const [errors, setErrors] = useState({ amount: '', date: '', detail: '', waytopay: '', reference: '', notes: '' })
   const [visible, setVisible] = useState(false)
-  const { dataRow, loading } = useIncome()
-  /* useEffect(() => {
-    fetch(`${API_URL}/movements`)
-      .then((response) => response.json())
-      .then((data) => {
-        const { dataRow } = data
-        setData(dataRow)
-      })
-  }
-  , []) */
+  const { dataRow, loading, refreshData } = useIncome()
   const validateRequired = (value, fieldName) => {
     return value.trim() ? '' : `${fieldName} es requerido`
   }
@@ -105,11 +96,10 @@ export function DashIncomes () {
       })
         .then((response) => response.json())
         .then((res) => {
-          if (res.ok) {
+          if (res) {
+            refreshData()
             clickCloseModal()
-            console.log(res)
-          } else {
-            console.error(res)
+            console.log('Movimiento creado con exito')
           }
         })
         .catch((error) => {
