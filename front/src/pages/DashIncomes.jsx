@@ -4,7 +4,8 @@ import { Card } from '../components/Card'
 import { Table } from '../components/Table'
 import { Calendar, Dropdown, InputText } from '../components/Input'
 import { Modal } from '../components/Modal'
-import { useIncome } from '../hooks/useIncome'
+import { useCreatedIncome, useIncome } from '../hooks/useIncome'
+import { Popups } from '../components/Popups'
 const headersIncome = [
   { key: 'detail', name: 'Detalles' },
   { key: 'date', name: 'Fecha' },
@@ -16,7 +17,7 @@ const wayToPay = [
   { name: 'Debito', id: 2 },
   { name: 'Efectivo', id: 3 }
 ]
-const API_URL = 'http://localhost:4001/v1/'
+// const API_URL = 'http://localhost:4001/v1/'
 export function DashIncomes () {
   const [amount, setAmount] = useState('')
   const [detail, setDetail] = useState('')
@@ -26,7 +27,10 @@ export function DashIncomes () {
   const [notes, setNotes] = useState('')
   const [errors, setErrors] = useState({ amount: '', date: '', detail: '', waytopay: '', reference: '', notes: '' })
   const [visible, setVisible] = useState(false)
+  const [show, setShow] = useState({ error: false, success: false })
+  const [message, setMessage] = useState('')
   const { dataRow, loading, refreshData } = useIncome()
+  const { createData } = useCreatedIncome()
   const validateRequired = (value, fieldName) => {
     return value.trim() ? '' : `${fieldName} es requerido`
   }
@@ -87,23 +91,20 @@ export function DashIncomes () {
         idMovementType: 1,
         status: null
       }
-      fetch(`${API_URL}/movements`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      })
-        .then((response) => response.json())
+      createData(data)
         .then((res) => {
           if (res) {
             refreshData()
             clickCloseModal()
+            setShow({ ...show, success: true })
+            setMessage('Movimiento creado!!')
             console.log('Movimiento creado con exito')
           }
         })
         .catch((error) => {
           console.error(error)
+          setShow({ ...show, error: true })
+          setMessage(`Error al crear el movimiento ${error.message}`)
         })
     } else {
       const newErrors = {
@@ -141,6 +142,7 @@ export function DashIncomes () {
       <section className='hidden lg:flex lg:flex-row justify-around w-full'>
         <Table title='Ingresos' width='w-3/4' actions headers={headersIncome} dataRow={dataRow} loading={loading} />
       </section>
+      {show && <Popups showMessage={show.success || show.error} message={message} className={show.error ? 'bg-red-500/70 text-slate-950 dark:text-slate-50' : 'bg-green-500/70 text-slate-950 dark:text-slate-50'} onClick={() => setShow(false)} />}
     </main>
   )
 }

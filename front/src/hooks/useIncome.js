@@ -19,23 +19,27 @@ export function useIncome () {
   }, [])
   return { dataRow, loading, refreshData: getIncomes }
 }
-/*
-fetch(`${API_URL}/movements`, {
+export function useCreatedIncome () {
+  const [error, setError] = useState(null)
+  const createData = async (data) => {
+    setError(null)
+    try {
+      const res = await fetch(`${API_URL}/movements`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(data)
       })
-        .then((response) => response.json())
-        .then((res) => {
-          if (res) {
-            refreshData()
-            clickCloseModal()
-            console.log('Movimiento creado con exito')
-          }
-        })
-        .catch((error) => {
-          console.error(error)
-        })
-*/
+      if (res.ok) {
+        return res.json()
+      } else {
+        const errorData = await res.json()
+        setError(errorData)
+      }
+    } catch (error) {
+      setError(error.message)
+    }
+  }
+  return { createData, error }
+}
