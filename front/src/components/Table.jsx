@@ -3,7 +3,7 @@ import { Pagination } from './Pagination'
 import { Button, ButtonsTable } from './ButtonsTable'
 import { Filters } from './Filters'
 
-export function Table ({ title, headers, dataRow, width, actions = false }) {
+export function Table ({ title, headers, dataRow, width, actions = false, loading }) {
   return (
     <>
       <div className={`${width} lg:mx-4 bg-slate-50 dark:bg-slate-800 p-2 rounded-xl`}>
@@ -19,31 +19,33 @@ export function Table ({ title, headers, dataRow, width, actions = false }) {
             </tr>
           </thead>
           <tbody>
-            {dataRow
-              ? dataRow.map((row) =>
-                <tr key={row.id}>
-                  {headers.map(header =>
-                    <td className='text-xs text-slate-950 dark:text-slate-100' key={header.key}>
-                      {header.key === 'amount'
-                        ? `$ ${row[header.key]}`
-                        : header.key === 'date'
-                          ? `${row[header.key].slice(0, 10)}`
-                          : header.key === 'status'
-                            ? (
-                              <ButtonsTable value={row[header.key]} />
-                              )
-                            : (row[header.key])}
-                    </td>
-                  )}
-                  {actions && (
-                    <td className='flex gap-4 text-xs text-slate-950 dark:text-slate-100'>
-                      <Button buttonStyle='bg-transparent border-transparent w-auto my-0' iconButton={<EditIcon classIcon='hover:stroke-green-500/90 hover:scale-125 w-4 h-4' />} />
-                      <Button buttonStyle='bg-transparent border-transparent w-auto my-0' iconButton={<DeleteIcon classIcon='hover:stroke-red-500/90 hover:scale-125 w-4 h-4' />} />
-                    </td>
-                  )}
-                </tr>
-              )
-              : <tr><td className='text-center mx-auto' colSpan={5}>No hay registros</td></tr>}
+            {loading
+              ? <tr><th className='text-center' colSpan={5} rowSpan={5}><span className='loader' /><p>...Cargando listado</p></th></tr>
+              : dataRow
+                ? dataRow.map((row) =>
+                  <tr key={row.id}>
+                    {headers.map(header =>
+                      <td className='text-xs text-slate-950 dark:text-slate-100' key={header.key}>
+                        {header.key === 'amount'
+                          ? `$ ${row[header.key]}`
+                          : header.key === 'date'
+                            ? `${row[header.key].slice(0, 10)}`
+                            : header.key === 'status'
+                              ? (
+                                <ButtonsTable value={row[header.key]} />
+                                )
+                              : (row[header.key])}
+                      </td>
+                    )}
+                    {actions && (
+                      <td className='flex gap-4 text-xs text-slate-950 dark:text-slate-100'>
+                        <Button buttonStyle='bg-transparent border-transparent w-auto my-0' iconButton={<EditIcon classIcon='hover:stroke-green-500/90 hover:scale-125 w-4 h-4' />} />
+                        <Button buttonStyle='bg-transparent border-transparent w-auto my-0' iconButton={<DeleteIcon classIcon='hover:stroke-red-500/90 hover:scale-125 w-4 h-4' />} />
+                      </td>
+                    )}
+                  </tr>
+                )
+                : <tr><td className='text-center mx-auto' colSpan={5}>No hay registros</td></tr>}
           </tbody>
         </table>
         <Pagination />
