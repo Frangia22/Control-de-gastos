@@ -4,6 +4,7 @@ import { Card } from '../components/Card'
 import { Table } from '../components/Table'
 import { Calendar, Dropdown, InputText } from '../components/Input'
 import { Modal } from '../components/Modal'
+import { useIncome } from '../hooks/useIncome'
 const headersIncome = [
   { key: 'detail', name: 'Detalles' },
   { key: 'date', name: 'Fecha' },
@@ -25,8 +26,8 @@ export function DashIncomes () {
   const [notes, setNotes] = useState('')
   const [errors, setErrors] = useState({ amount: '', date: '', detail: '', waytopay: '', reference: '', notes: '' })
   const [visible, setVisible] = useState(false)
-  const [dataRow, setData] = useState([])
-  useEffect(() => {
+  const { dataRow, loading } = useIncome()
+  /* useEffect(() => {
     fetch(`${API_URL}/movements`)
       .then((response) => response.json())
       .then((data) => {
@@ -34,7 +35,7 @@ export function DashIncomes () {
         setData(dataRow)
       })
   }
-  , [])
+  , []) */
   const validateRequired = (value, fieldName) => {
     return value.trim() ? '' : `${fieldName} es requerido`
   }
@@ -147,9 +148,8 @@ export function DashIncomes () {
         </Modal>
 
       </section>
-      {/* <p>{dataRow}</p> */}
       <section className='hidden lg:flex lg:flex-row justify-around w-full'>
-        <Table title='Ingresos' width='w-3/4' actions headers={headersIncome} dataRow={dataRow} />
+        <Table title='Ingresos' width='w-3/4' actions headers={headersIncome} dataRow={dataRow} loading={loading} />
       </section>
     </main>
   )
