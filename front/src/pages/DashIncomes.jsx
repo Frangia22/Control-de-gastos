@@ -4,9 +4,10 @@ import { Card } from '../components/Card'
 import { Table } from '../components/Table'
 import { Calendar, Dropdown, InputText } from '../components/Input'
 import { Modal } from '../components/Modal'
-import { useCreatedIncome, useDataById, useDeleteIncome, useIncome } from '../hooks/useIncome'
+import { useIncome } from '../hooks/useIncome'
 import { Popups } from '../components/Popups'
 import { validateIsNumber, validateRequired } from '../helpers/validations'
+import { useApi } from '../hooks/useApi'
 const headersIncome = [
   { key: 'detail', name: 'Detalles' },
   { key: 'date', name: 'Fecha' },
@@ -30,10 +31,9 @@ export function DashIncomes () {
   const [visible, setVisible] = useState(false)
   const [show, setShow] = useState({ error: false, success: false })
   const [message, setMessage] = useState('')
+  const [typeForm, setTypeForm] = useState({ edit: false, id: '' })
   const { dataRow, loading, refreshData } = useIncome({ rows })
-  const { createData } = useCreatedIncome()
-  const { deleteData } = useDeleteIncome()
-  const { getDataById } = useDataById()
+  const { getDataById, createData, updateData, deleteData } = useApi()
   const handleAmountChange = (event) => {
     const newAmount = event.target.value
     setAmount(newAmount)
@@ -68,17 +68,20 @@ export function DashIncomes () {
     refreshData(newRows)
   }
   const handleEdit = (id) => {
-    setVisible(true)
     // Buscar el registro a editar por su ID
-    const selectedRow = dataRow.find((row) => row.id === id)
-    // Precargar los valores del registro en los campos del modal
-    setAmount(selectedRow.amount)
-    setDetail(selectedRow.detail)
-    // setDate(selectedRow.date)
-    // setWaytopay(selectedRow.WayToPay)
-    setReference(selectedRow.reference)
-    setNotes(selectedRow.notes)
-    // console.log('Editar registro', id)
+    getDataById(id)
+      .then((res) => {
+        const { amount, WayToPay, date, detail, reference, notes } = res
+        // Precargar los valores del registro en los campos del modal
+        setAmount(amount)
+        setDetail(detail)
+        setDate(date.slice(0, 10))
+        setWaytopay(WayToPay.id)
+        setReference(reference)
+        setNotes(notes)
+      })
+    setTypeForm({ edit: true, id })
+    setVisible(true)
   }
   const handleDelete = (id) => {
     deleteData(id)
@@ -87,7 +90,6 @@ export function DashIncomes () {
           refreshData(rows)
           setShow({ ...show, success: true })
           setMessage('Movimiento eliminado!!')
-          console.log('Eliminar registro', id)
         }
       })
       .catch((error) => {
@@ -100,6 +102,7 @@ export function DashIncomes () {
   }
   const clickCloseModal = () => {
     setVisible(false)
+    setTypeForm({ edit: false, id: null })
     setAmount('')
     setDate('')
     setDetail('')
@@ -123,19 +126,36 @@ export function DashIncomes () {
         idMovementType: 1,
         status: null
       }
-      createData(data)
-        .then((res) => {
-          if (res) {
-            refreshData(rows)
-            clickCloseModal()
-            setShow({ ...show, success: true })
-            setMessage('Movimiento creado!!')
-          }
-        })
-        .catch((error) => {
-          setShow({ ...show, error: true })
-          setMessage(`Error al crear el movimiento ${error.message}`)
-        })
+      console.log(typeForm.edit)
+      if (typeForm.edit === false) {
+        createData(data)
+          .then((res) => {
+            if (res) {
+              refreshData(rows)
+              clickCloseModal()
+              setShow({ ...show, success: true })
+              setMessage('Movimiento creado!!')
+            }
+          })
+          .catch((error) => {
+            setShow({ ...show, error: true })
+            setMessage(`Error al crear el movimiento ${error.message}`)
+          })
+      } else {
+        updateData(typeForm.id, data)
+          .then((res) => {
+            if (res) {
+              refreshData(rows)
+              clickCloseModal()
+              setShow({ ...show, success: true })
+              setMessage('Movimiento actualizado!!')
+            }
+          })
+          .catch((error) => {
+            setShow({ ...show, error: true })
+            setMessage(`Error al actualizar el movimiento ${error.message}`)
+          })
+      }
     } else {
       const newErrors = {
         amount: (validateRequired(amount, 'Monto'), validateIsNumber(amount, 'Monto')),
@@ -154,7 +174,7 @@ export function DashIncomes () {
       </section>
       <section className='lg:flex w-3/4 mx-auto my-2'>
         <Button onClick={() => setVisible(true)} title='Agregar ingreso' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold w-44 py-1 px-6 my-2' />
-        <Modal header='Agregar ingreso' onClick={clickCloseModal} className={visible ? 'fixed z-40 inset-0 overflow-y-auto bg-slate-950/50' : 'hidden'}>
+        <Modal header={typeForm.edit ? 'Editar ingreso' : 'Agregar ingreso'} onClick={clickCloseModal} className={visible ? 'fixed z-40 inset-0 overflow-y-auto bg-slate-950/50' : 'hidden'}>
           <div className='w-1/2 mx-auto mt-4'>
             <form onSubmit={handleSubmit}>
               <InputText label='Monto' error={errors.amount} onChange={handleAmountChange} value={amount} inputId='amount' />
@@ -163,7 +183,7 @@ export function DashIncomes () {
               <Dropdown options={wayToPay} error={errors.waytopay} value={waytopay} onChange={handleWayToPayChange} name='wayToPay' optionLabel='Forma de pago' />
               <InputText label='Referencia' inputId='reference' value={reference} onChange={handleReferenceChange} />
               <InputText label='Notas' inputId='note' value={notes} onChange={handleNotesChange} />
-              <Button disabled={!isFormValid()} type='submit' title='Agregar ingreso' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold my-2 py-1.5 px-3' />
+              <Button disabled={!isFormValid()} type='submit' title={typeForm.edit ? 'Editar ingreso' : 'Agregar ingreso'} buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold my-2 py-1.5 px-3' />
             </form>
           </div>
         </Modal>
