@@ -66,3 +66,20 @@ export function useDeleteIncome () {
   }
   return { deleteData, error }
 }
+export function useDataById () {
+  const [error, setError] = useState(null)
+  const getDataById = async (id) => {
+    try {
+      const res = await fetch(`${API_URL}/movements/${id}`)
+      if (res.ok) {
+        return res.json()
+      } else {
+        const errorData = await res.json()
+        setError(errorData)
+      }
+    } catch (error) {
+      setError(error.message)
+    }
+  }
+  return { getDataById, error }
+}
