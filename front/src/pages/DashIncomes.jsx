@@ -4,8 +4,9 @@ import { Card } from '../components/Card'
 import { Table } from '../components/Table'
 import { Calendar, Dropdown, InputText } from '../components/Input'
 import { Modal } from '../components/Modal'
-import { useCreatedIncome, useIncome } from '../hooks/useIncome'
+import { useCreatedIncome, useDeleteIncome, useIncome } from '../hooks/useIncome'
 import { Popups } from '../components/Popups'
+import { validateIsNumber, validateRequired } from '../helpers/validations'
 const headersIncome = [
   { key: 'detail', name: 'Detalles' },
   { key: 'date', name: 'Fecha' },
@@ -17,7 +18,6 @@ const wayToPay = [
   { name: 'Debito', id: 2 },
   { name: 'Efectivo', id: 3 }
 ]
-// const API_URL = 'http://localhost:4001/v1/'
 export function DashIncomes () {
   const [amount, setAmount] = useState('')
   const [detail, setDetail] = useState('')
@@ -32,12 +32,7 @@ export function DashIncomes () {
   const [message, setMessage] = useState('')
   const { dataRow, loading, refreshData } = useIncome({ rows })
   const { createData } = useCreatedIncome()
-  const validateRequired = (value, fieldName) => {
-    return value.trim() ? '' : `${fieldName} es requerido`
-  }
-  const validateIsNumber = (value, fieldName) => {
-    return !isNaN(value) && value > 0 ? '' : `${fieldName} debe ser un numero`
-  }
+  const { deleteData } = useDeleteIncome()
   const handleAmountChange = (event) => {
     const newAmount = event.target.value
     setAmount(newAmount)
@@ -71,6 +66,21 @@ export function DashIncomes () {
     setRows(newRows)
     refreshData(newRows)
   }
+  const handleDelete = (id) => {
+    deleteData(id)
+      .then((res) => {
+        if (res) {
+          refreshData(rows)
+          setShow({ ...show, success: true })
+          setMessage('Movimiento eliminado!!')
+          console.log('Eliminar registro', id)
+        }
+      })
+      .catch((error) => {
+        setShow({ ...show, error: true })
+        setMessage(`Error al eliminar el movimiento ${error.message}`)
+      })
+  }
   const isFormValid = () => {
     return !validateRequired(amount) && !validateIsNumber(amount) && !validateRequired(detail) && !validateRequired(date) && !validateRequired(waytopay) && Object.values(errors).every(error => error === '')
   }
@@ -80,6 +90,8 @@ export function DashIncomes () {
     setDate('')
     setDetail('')
     setWaytopay('')
+    setReference('')
+    setNotes('')
     setErrors({ amount: '', date: '', detail: '', waytopay: '', reference: '', notes: '' })
   }
   const handleSubmit = (event) => {
@@ -104,11 +116,9 @@ export function DashIncomes () {
             clickCloseModal()
             setShow({ ...show, success: true })
             setMessage('Movimiento creado!!')
-            console.log('Movimiento creado con exito')
           }
         })
         .catch((error) => {
-          console.error(error)
           setShow({ ...show, error: true })
           setMessage(`Error al crear el movimiento ${error.message}`)
         })
@@ -143,10 +153,9 @@ export function DashIncomes () {
             </form>
           </div>
         </Modal>
-
       </section>
       <section className='hidden lg:flex lg:flex-row justify-around w-full'>
-        <Table title='Ingresos' width='w-3/4' actions onChange={handleRowsChange} value={rows} headers={headersIncome} dataRow={dataRow} loading={loading} />
+        <Table title='Ingresos' width='w-3/4' actions onChange={handleRowsChange} onDelete={handleDelete} value={rows} headers={headersIncome} dataRow={dataRow} loading={loading} />
       </section>
       {show && <Popups showMessage={show.success || show.error} message={message} className={show.error ? 'bg-red-500/70 text-slate-950 dark:text-slate-50' : 'bg-green-500/70 text-slate-950 dark:text-slate-50'} onClick={() => setShow(false)} />}
     </main>
