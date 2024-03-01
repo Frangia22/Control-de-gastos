@@ -43,3 +43,26 @@ export function useCreatedIncome () {
   }
   return { createData, error }
 }
+export function useDeleteIncome () {
+  const [error, setError] = useState(null)
+  const deleteData = async (id) => {
+    setError(null)
+    try {
+      const res = await fetch(`${API_URL}movements/${id}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      })
+      if (res.ok) {
+        return res.json()
+      } else {
+        const errorData = await res.json()
+        setError(errorData)
+      }
+    } catch (error) {
+      setError(error.message)
+    }
+  }
+  return { deleteData, error }
+}
