@@ -2,9 +2,12 @@ import { DeleteIcon, EditIcon } from '../partials/Icons'
 import { Pagination } from './Pagination'
 import { Button, ButtonsTable } from './ButtonsTable'
 import { Filters } from './Filters'
-export function Table ({ title, headers, dataRow, width, actions = false, loading, onChange, value, onDelete }) {
+export function Table ({ title, headers, dataRow, width, actions = false, loading, onChange, value, onDelete, onEdit }) {
   const handleDeleteClick = (id) => {
     onDelete(id) // Call the prop function to handle the delete logic
+  }
+  const handleEdit = (id) => {
+    onEdit(id) // Call the prop function to handle the delete logic
   }
   return (
     <>
@@ -41,7 +44,7 @@ export function Table ({ title, headers, dataRow, width, actions = false, loadin
                     )}
                     {actions && (
                       <td className='flex gap-4 text-xs text-slate-950 dark:text-slate-100'>
-                        <Button buttonStyle='bg-transparent border-transparent w-auto my-0' iconButton={<EditIcon classIcon='hover:stroke-green-500/90 hover:scale-125 w-4 h-4' />} />
+                        <Button buttonStyle='bg-transparent border-transparent w-auto my-0' onClick={() => handleEdit(row.id)} iconButton={<EditIcon classIcon='hover:stroke-green-500/90 hover:scale-125 w-4 h-4' />} />
                         <Button buttonStyle='bg-transparent border-transparent w-auto my-0' onClick={() => handleDeleteClick(row.id)} iconButton={<DeleteIcon classIcon='hover:stroke-red-500/90 hover:scale-125 w-4 h-4' />} />
                       </td>
                     )}

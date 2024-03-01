@@ -4,7 +4,7 @@ import { Card } from '../components/Card'
 import { Table } from '../components/Table'
 import { Calendar, Dropdown, InputText } from '../components/Input'
 import { Modal } from '../components/Modal'
-import { useCreatedIncome, useDeleteIncome, useIncome } from '../hooks/useIncome'
+import { useCreatedIncome, useDataById, useDeleteIncome, useIncome } from '../hooks/useIncome'
 import { Popups } from '../components/Popups'
 import { validateIsNumber, validateRequired } from '../helpers/validations'
 const headersIncome = [
@@ -33,6 +33,7 @@ export function DashIncomes () {
   const { dataRow, loading, refreshData } = useIncome({ rows })
   const { createData } = useCreatedIncome()
   const { deleteData } = useDeleteIncome()
+  const { getDataById } = useDataById()
   const handleAmountChange = (event) => {
     const newAmount = event.target.value
     setAmount(newAmount)
@@ -65,6 +66,19 @@ export function DashIncomes () {
     const newRows = event.target.value
     setRows(newRows)
     refreshData(newRows)
+  }
+  const handleEdit = (id) => {
+    setVisible(true)
+    // Buscar el registro a editar por su ID
+    const selectedRow = dataRow.find((row) => row.id === id)
+    // Precargar los valores del registro en los campos del modal
+    setAmount(selectedRow.amount)
+    setDetail(selectedRow.detail)
+    // setDate(selectedRow.date)
+    // setWaytopay(selectedRow.WayToPay)
+    setReference(selectedRow.reference)
+    setNotes(selectedRow.notes)
+    // console.log('Editar registro', id)
   }
   const handleDelete = (id) => {
     deleteData(id)
@@ -155,7 +169,7 @@ export function DashIncomes () {
         </Modal>
       </section>
       <section className='hidden lg:flex lg:flex-row justify-around w-full'>
-        <Table title='Ingresos' width='w-3/4' actions onChange={handleRowsChange} onDelete={handleDelete} value={rows} headers={headersIncome} dataRow={dataRow} loading={loading} />
+        <Table title='Ingresos' width='w-3/4' actions onChange={handleRowsChange} onDelete={handleDelete} onEdit={handleEdit} value={rows} headers={headersIncome} dataRow={dataRow} loading={loading} />
       </section>
       {show && <Popups showMessage={show.success || show.error} message={message} className={show.error ? 'bg-red-500/70 text-slate-950 dark:text-slate-50' : 'bg-green-500/70 text-slate-950 dark:text-slate-50'} onClick={() => setShow(false)} />}
     </main>
