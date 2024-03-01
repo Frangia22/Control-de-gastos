@@ -5,6 +5,12 @@ export function useApi () {
   const [error, setError] = useState(null)
   const createData = async (data) => {
     setError(null)
+    /* Llamo al service directamente --> try {
+      const response = await createIncome(data)
+      return response
+    } catch (error) {
+      setError(error)
+    } */
     try {
       const res = await fetch(`${API_URL}/movements`, {
         method: 'POST',

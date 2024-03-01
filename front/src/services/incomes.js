@@ -7,3 +7,52 @@ export const getIncomes = (rows) => {
       return dataRow
     })
 }
+export const createIncome = async (data) => {
+  try {
+    const res = await fetch(`${API_URL}/movements`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    })
+    return res.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+export const deleteIncome = async (id) => {
+  try {
+    const res = await fetch(`${API_URL}movements/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+    return res.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+export const getIncomeById = async (id) => {
+  try {
+    const res = await fetch(`${API_URL}/movements/${id}`)
+    return res.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+export const updateIncome = async (id, data) => {
+  try {
+    const res = await fetch(`${API_URL}movements/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    })
+    return res.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
