@@ -2,7 +2,7 @@ import { DeleteIcon, EditIcon } from '../partials/Icons'
 import { Pagination } from './Pagination'
 import { Button, ButtonsTable } from './ButtonsTable'
 import { Filters } from './Filters'
-export function Table ({ title, headers, dataRow, width, actions = false, loading, onChange, value, onDelete, onEdit }) {
+export function Table ({ title, headers, dataRow, width, actions = false, loading, onChange, value, onDelete, onEdit, onSearchChange, searchValue }) {
   const handleDeleteClick = (id) => {
     onDelete(id) // Call the prop function to handle the delete logic
   }
@@ -13,7 +13,7 @@ export function Table ({ title, headers, dataRow, width, actions = false, loadin
     <>
       <div className={`${width} lg:mx-4 bg-slate-50 dark:bg-slate-800 p-2 rounded-xl`}>
         <h1 className='m-0 p-1 text-xl text-center'>{title}</h1>
-        <Filters onChange={onChange} value={value} />
+        <Filters onChange={onChange} value={value} onSearchChange={onSearchChange} searchValue={searchValue} />
         <table className='w-full min-w-max table-auto bg-slate-50 dark:bg-slate-900/70 rounded'>
           <thead className='bg-slate-200 dark:bg-slate-900 rounded'>
             <tr>
