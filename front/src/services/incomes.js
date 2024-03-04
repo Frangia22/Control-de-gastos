@@ -1,6 +1,6 @@
 const API_URL = 'http://localhost:4001/v1/'
-export const getIncomes = (rows) => {
-  return fetch(`${API_URL}/movements/?size=${rows || 5}`)
+export const getIncomes = (rows, search) => {
+  return fetch(`${API_URL}movements/?size=${rows || 5}&search=${search || ''}`)
     .then((response) => response.json())
     .then((data) => {
       const { dataRow } = data
@@ -9,7 +9,7 @@ export const getIncomes = (rows) => {
 }
 export const createIncome = async (data) => {
   try {
-    const res = await fetch(`${API_URL}/movements`, {
+    const res = await fetch(`${API_URL}movements`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -36,7 +36,7 @@ export const deleteIncome = async (id) => {
 }
 export const getIncomeById = async (id) => {
   try {
-    const res = await fetch(`${API_URL}/movements/${id}`)
+    const res = await fetch(`${API_URL}movements/${id}`)
     return res.json()
   } catch (error) {
     throw new Error(error)
