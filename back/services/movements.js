@@ -5,7 +5,7 @@ const getAllMovements = async (req, res) => {
   try {
     const { page, size, search } = req.query
     const { limit, offset } = await getPagination(page, size)
-    const condition = search ? { [Op.or]: [{ nombre: { [Op.substring]: `${search}` } }, { email: { [Op.like]: `%${search}%` } }] } : null
+    const condition = search ? { [Op.or]: [{ date: { [Op.substring]: `${search}` } }, { detail: { [Op.like]: `%${search}%` } }] } : null
     const movements = await Movement.findAndCountAll(
       {
         attributes: ['id', 'date', 'detail', 'amount', 'status', 'reference'],
