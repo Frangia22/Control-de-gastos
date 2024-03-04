@@ -5,9 +5,9 @@ import { getIncomes } from '../services/incomes'
 export function useIncome () {
   const [loading, setLoading] = useState(false)
   const [dataRow, setDataRow] = useState([])
-  const refreshData = (rows) => {
+  const refreshData = (rows, search) => {
     setLoading(true)
-    getIncomes(rows).then((newDataRow) => {
+    getIncomes(rows, search).then((newDataRow) => {
       setDataRow(newDataRow)
       setLoading(false)
     })
