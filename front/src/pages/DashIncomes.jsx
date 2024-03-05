@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Button } from '../components/ButtonsTable'
 import { Card } from '../components/Card'
 import { Table } from '../components/Table'
@@ -8,6 +8,8 @@ import { useIncome } from '../hooks/useIncome'
 import { Popups } from '../components/Popups'
 import { validateIsNumber, validateRequired } from '../helpers/validations'
 import { useApi } from '../hooks/useApi'
+import debounce from 'just-debounce-it'
+import { useSearch } from '../hooks/useFIlters'
 const headersIncome = [
   { key: 'detail', name: 'Detalles' },
   { key: 'date', name: 'Fecha' },
@@ -19,26 +21,6 @@ const wayToPay = [
   { name: 'Debito', id: 2 },
   { name: 'Efectivo', id: 3 }
 ]
-export function useSearch () {
-  const [search, setSearch] = useState('')
-  const [error, setError] = useState(null)
-  const firstSearch = useRef(true)
-  useEffect(() => {
-    if (firstSearch.current) {
-      firstSearch.current = search === ''
-    }
-    if (search === '') {
-      setError('No se puede buscar una pelicula vacia')
-      return
-    }
-    if (search.length < 3) {
-      setError('No se puede buscar una pelicula vacia')
-      return
-    }
-    setError(null)
-  }, [search])
-  return { search, error, setSearch }
-}
 export function DashIncomes () {
   const [amount, setAmount] = useState('')
   const [detail, setDetail] = useState('')
@@ -48,16 +30,23 @@ export function DashIncomes () {
   const [notes, setNotes] = useState('')
   const [rows, setRows] = useState(5)
   const { search, setSearch } = useSearch()
-  const [errors, setErrors] = useState({ amount: '', date: '', detail: '', waytopay: '', reference: '', notes: '' })
+  const [errors, setErrors] = useState({ amount: '', date: '', detail: '', waytopay: '', reference: '', notes: '', search: '' })
   const [visible, setVisible] = useState(false)
   const [show, setShow] = useState({ error: false, success: false })
   const [message, setMessage] = useState('')
   const [typeForm, setTypeForm] = useState({ edit: false, id: '' })
   const { dataRow, loading, refreshData } = useIncome({ rows, search })
   const { getDataById, createData, updateData, deleteData } = useApi()
+  // Debounce lo aplico antes, ya que si que si lo hago directamente en el handleSearch no podria ver lo que escribo en el input
+  const debounceSearchData = useCallback(
+    debounce((rows, search) => {
+      refreshData(rows, search)
+    }, 500), []
+  )
   const handleSearch = (event) => {
     const newSearch = event.target.value
-    refreshData(rows, newSearch)
+    // refreshData(rows, newSearch)
+    debounceSearchData(rows, newSearch)
     setSearch(newSearch)
   }
   const handleAmountChange = (event) => {
