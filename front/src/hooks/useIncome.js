@@ -5,10 +5,17 @@ import { getIncomes } from '../services/incomes'
 export function useIncome () {
   const [loading, setLoading] = useState(false)
   const [dataRow, setDataRow] = useState([])
-  const refreshData = (rows, search) => {
+  const [totalItems, setTotalItems] = useState()
+  const [totalPages, setTotalPages] = useState()
+  const [currentPage, setCurrentPage] = useState()
+  const refreshData = (rows, search, page) => {
     setLoading(true)
-    getIncomes(rows, search).then((newDataRow) => {
-      setDataRow(newDataRow)
+    getIncomes(rows, search, page).then((newDataRow) => {
+      const { dataRow, totalItems, totalPages, currentPage } = newDataRow
+      setDataRow(dataRow)
+      setTotalItems(totalItems)
+      setTotalPages(totalPages)
+      setCurrentPage(currentPage)
       setLoading(false)
     })
     // fetch(`${API_URL}/movements/?size=${rows || 5}`)
@@ -22,5 +29,5 @@ export function useIncome () {
   useEffect(() => {
     refreshData()
   }, [])
-  return { dataRow, loading, refreshData }
+  return { dataRow, totalItems, totalPages, currentPage, loading, refreshData }
 }

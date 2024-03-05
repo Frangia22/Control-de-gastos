@@ -1,9 +1,48 @@
-export function Pagination () {
+export function Pagination ({ totalItems, totalPages, currentPage, onPageChange }) {
+  // const handlePageChange = (newPage) => {
+  //   if (newPage > 0 && newPage <= totalPages) { // Ensure valid page range
+  //     onPageChange(newPage)
+  //   }
+  // }
+  const handlePrevPage = () => {
+    if (currentPage > 1) {
+      const prevPage = currentPage - 1
+      onPageChange(prevPage) // Call parent's onPageChange with adjusted page
+    }
+  }
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) {
+      const nextPage = currentPage + 1
+      console.log(nextPage)
+      onPageChange(nextPage) // Call parent's onPageChange with adjusted page
+    }
+  }
+  const renderPageNumbers = () => {
+    const pages = []
+    for (let i = 1; i <= totalPages; i++) {
+      pages.push(
+        <li className='mb-0' key={i}>
+          <a
+            href='#'
+            className={`block size-8 rounded border border-gray-100 bg-white text-center leading-8 ${
+              currentPage === i ? 'text-blue-600' : 'text-gray-900'
+            }`}
+            // onClick={() => handlePageChange(i)}
+          >
+            {i}
+          </a>
+        </li>
+      )
+    }
+    return pages
+  }
   return (
     <ol className='flex justify-center gap-1 my-1 text-xs font-medium'>
       <li className='mb-0'>
         <a
-          href='#'
+          onClick={handlePrevPage}
+          disabled={currentPage === 0}
           className='inline-flex size-8 items-center justify-center rounded border border-gray-100 bg-white text-gray-900 rtl:rotate-180'
         >
           <span className='sr-only'>Prev Page</span>
@@ -21,41 +60,11 @@ export function Pagination () {
           </svg>
         </a>
       </li>
-
+      {renderPageNumbers()}
       <li className='mb-0'>
         <a
-          href='#'
-          className='block size-8 rounded border border-gray-100 bg-white text-center leading-8 text-gray-900'
-        >
-          1
-        </a>
-      </li>
-
-      <li className='mb-0 block size-8 rounded border-blue-600 bg-blue-600 text-center leading-8 text-white'>
-        2
-      </li>
-
-      <li className='mb-0'>
-        <a
-          href='#'
-          className='block size-8 rounded border border-gray-100 bg-white text-center leading-8 text-gray-900'
-        >
-          3
-        </a>
-      </li>
-
-      <li className='mb-0'>
-        <a
-          href='#'
-          className='block size-8 rounded border border-gray-100 bg-white text-center leading-8 text-gray-900'
-        >
-          4
-        </a>
-      </li>
-
-      <li className='mb-0'>
-        <a
-          href='#'
+          onClick={handleNextPage}
+          disabled={currentPage === totalPages}
           className='inline-flex size-8 items-center justify-center rounded border border-gray-100 bg-white text-gray-900 rtl:rotate-180'
         >
           <span className='sr-only'>Next Page</span>

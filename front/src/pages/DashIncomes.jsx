@@ -29,13 +29,14 @@ export function DashIncomes () {
   const [reference, setReference] = useState('')
   const [notes, setNotes] = useState('')
   const [rows, setRows] = useState(5)
+  const [page, setPage] = useState(0)
   const { search, setSearch } = useSearch()
   const [errors, setErrors] = useState({ amount: '', date: '', detail: '', waytopay: '', reference: '', notes: '', search: '' })
   const [visible, setVisible] = useState(false)
   const [show, setShow] = useState({ error: false, success: false })
   const [message, setMessage] = useState('')
   const [typeForm, setTypeForm] = useState({ edit: false, id: '' })
-  const { dataRow, loading, refreshData } = useIncome({ rows, search })
+  const { dataRow, totalPages, currentPage, loading, refreshData } = useIncome({ rows, search, page })
   const { getDataById, createData, updateData, deleteData } = useApi()
   // Debounce lo aplico antes, ya que si que si lo hago directamente en el handleSearch no podria ver lo que escribo en el input
   const debounceSearchData = useCallback(
@@ -48,6 +49,10 @@ export function DashIncomes () {
     // refreshData(rows, newSearch)
     debounceSearchData(rows, newSearch)
     setSearch(newSearch)
+  }
+  const handlePageChange = (newPage) => {
+    setPage(newPage)
+    refreshData(rows, search, page) // Pass page to refreshData
   }
   const handleAmountChange = (event) => {
     const newAmount = event.target.value
@@ -204,7 +209,7 @@ export function DashIncomes () {
         </Modal>
       </section>
       <section className='hidden lg:flex lg:flex-row justify-around w-full'>
-        <Table title='Ingresos' width='w-3/4' actions onChange={handleRowsChange} onSearchChange={handleSearch} searchValue={search} onDelete={handleDelete} onEdit={handleEdit} value={rows} headers={headersIncome} dataRow={dataRow} loading={loading} />
+        <Table title='Ingresos' width='w-3/4' actions onChange={handleRowsChange} onSearchChange={handleSearch} searchValue={search} onDelete={handleDelete} onEdit={handleEdit} value={rows} headers={headersIncome} dataRow={dataRow} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} loading={loading} />
       </section>
       {show && <Popups showMessage={show.success || show.error} message={message} className={show.error ? 'bg-red-500/70 text-slate-950 dark:text-slate-50' : 'bg-green-500/70 text-slate-950 dark:text-slate-50'} onClick={() => setShow(false)} />}
     </main>
