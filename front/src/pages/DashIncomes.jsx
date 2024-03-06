@@ -4,7 +4,7 @@ import { Card } from '../components/Card'
 import { Table } from '../components/Table'
 import { Calendar, Dropdown, InputText } from '../components/Input'
 import { Modal } from '../components/Modal'
-import { useIncome } from '../hooks/useIncome'
+import { useIncome, useMovementsTotalAndQuantity } from '../hooks/useIncome'
 import { Popups } from '../components/Popups'
 import { validateIsNumber, validateRequired } from '../helpers/validations'
 import { useApi } from '../hooks/useApi'
@@ -35,6 +35,7 @@ export function DashIncomes () {
   const [show, setShow] = useState({ error: false, success: false })
   const [message, setMessage] = useState('')
   const [typeForm, setTypeForm] = useState({ edit: false, id: '' })
+  const { refreshQuantityAndAmountTotal, quantityTotal, amountTotal } = useMovementsTotalAndQuantity(1)
   const { dataRow, totalPages, currentPage, loading, refreshData } = useIncome({ rows, search })
   const { getDataById, createData, updateData, deleteData } = useApi()
   // Debounce lo aplico antes, ya que si que si lo hago directamente en el handleSearch no podria ver lo que escribo en el input
@@ -106,6 +107,7 @@ export function DashIncomes () {
       .then((res) => {
         if (res) {
           refreshData(rows)
+          refreshQuantityAndAmountTotal(1)
           setShow({ ...show, success: true })
           setMessage('Movimiento eliminado!!')
         }
@@ -150,6 +152,7 @@ export function DashIncomes () {
           .then((res) => {
             if (res) {
               refreshData(rows)
+              refreshQuantityAndAmountTotal(1)
               clickCloseModal()
               setShow({ ...show, success: true })
               setMessage('Movimiento creado!!')
@@ -164,6 +167,7 @@ export function DashIncomes () {
           .then((res) => {
             if (res) {
               refreshData(rows)
+              refreshQuantityAndAmountTotal(1)
               clickCloseModal()
               setShow({ ...show, success: true })
               setMessage('Movimiento actualizado!!')
@@ -187,8 +191,8 @@ export function DashIncomes () {
   return (
     <main className='flex flex-col w-full'>
       <section className='flex flex-col lg:flex-row items-center justify-around lg:h-full lg:w-auto mx-4 lg:my-2'>
-        <Card title='Total en pesos' amount='10000' />
-        <Card title='Total ingresos' quanty='2' />
+        <Card title='Total en pesos' amount={amountTotal} />
+        <Card title='Total ingresos' quanty={quantityTotal} />
       </section>
       <section className='lg:flex w-3/4 mx-auto my-2'>
         <Button onClick={() => setVisible(true)} title='Agregar ingreso' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold w-44 py-1 px-6 my-2' />
