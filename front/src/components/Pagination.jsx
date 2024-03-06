@@ -1,21 +1,24 @@
+import { useState } from 'react'
+
 export function Pagination ({ totalItems, totalPages, currentPage, onPageChange }) {
-  // const handlePageChange = (newPage) => {
-  //   if (newPage > 0 && newPage <= totalPages) { // Ensure valid page range
-  //     onPageChange(newPage)
-  //   }
-  // }
+  const [page, setPage] = useState(currentPage)
+  const handlePageChange = (newPage) => {
+    if (newPage > 0 && newPage <= totalPages) {
+      setPage(newPage)
+      onPageChange(page)
+    }
+  }
   const handlePrevPage = () => {
-    if (currentPage > 1) {
-      const prevPage = currentPage - 1
-      onPageChange(prevPage) // Call parent's onPageChange with adjusted page
+    if (currentPage >= 1) {
+      setPage(currentPage)
+      onPageChange(currentPage - 1)
     }
   }
 
   const handleNextPage = () => {
-    if (currentPage < totalPages) {
-      const nextPage = currentPage + 1
-      console.log(nextPage)
-      onPageChange(nextPage) // Call parent's onPageChange with adjusted page
+    if (currentPage < totalPages - 1) {
+      setPage(currentPage)
+      onPageChange(currentPage + 1)
     }
   }
   const renderPageNumbers = () => {
@@ -26,9 +29,9 @@ export function Pagination ({ totalItems, totalPages, currentPage, onPageChange 
           <a
             href='#'
             className={`block size-8 rounded border border-gray-100 bg-white text-center leading-8 ${
-              currentPage === i ? 'text-blue-600' : 'text-gray-900'
+              currentPage + 1 === i ? 'text-blue-600' : 'text-gray-900'
             }`}
-            // onClick={() => handlePageChange(i)}
+            onClick={() => handlePageChange(i)}
           >
             {i}
           </a>
@@ -39,10 +42,11 @@ export function Pagination ({ totalItems, totalPages, currentPage, onPageChange 
   }
   return (
     <ol className='flex justify-center gap-1 my-1 text-xs font-medium'>
-      <li className='mb-0'>
+      <li
+        className='mb-0' onClick={handlePrevPage}
+        disabled={currentPage === 0}
+      >
         <a
-          onClick={handlePrevPage}
-          disabled={currentPage === 0}
           className='inline-flex size-8 items-center justify-center rounded border border-gray-100 bg-white text-gray-900 rtl:rotate-180'
         >
           <span className='sr-only'>Prev Page</span>
@@ -61,10 +65,11 @@ export function Pagination ({ totalItems, totalPages, currentPage, onPageChange 
         </a>
       </li>
       {renderPageNumbers()}
-      <li className='mb-0'>
+      <li
+        className='mb-0' onClick={handleNextPage}
+        disabled={currentPage === totalPages - 1}
+      >
         <a
-          onClick={handleNextPage}
-          disabled={currentPage === totalPages}
           className='inline-flex size-8 items-center justify-center rounded border border-gray-100 bg-white text-gray-900 rtl:rotate-180'
         >
           <span className='sr-only'>Next Page</span>
