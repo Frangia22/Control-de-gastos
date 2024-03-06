@@ -7,6 +7,14 @@ export const getIncomes = (rows, search, page) => {
       return { dataRow, totalItems, totalPages, currentPage }
     })
 }
+export const getMovementsTotalAndQuantity = (type) => {
+  return fetch(`${API_URL}movements/movements-total-and-quantity?type=${type || 1}`)
+    .then((response) => response.json())
+    .then((data) => {
+      const { quantityTotal, amountTotal } = data
+      return { quantityTotal, amountTotal }
+    })
+}
 export const createIncome = async (data) => {
   try {
     const res = await fetch(`${API_URL}movements`, {

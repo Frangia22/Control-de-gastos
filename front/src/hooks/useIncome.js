@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getIncomes } from '../services/incomes'
+import { getIncomes, getMovementsTotalAndQuantity } from '../services/incomes'
 // const API_URL = 'http://localhost:4001/v1/'
 
 export function useIncome () {
@@ -30,4 +30,20 @@ export function useIncome () {
     refreshData()
   }, [])
   return { dataRow, totalItems, totalPages, currentPage, loading, refreshData }
+}
+export function useMovementsTotalAndQuantity (type) {
+  const [quantityTotal, setQuantityTotal] = useState(0)
+  const [amountTotal, setAmountTotal] = useState(0)
+  const refreshQuantityAndAmountTotal = (newType = type) => {
+    getMovementsTotalAndQuantity(newType)
+      .then((newQuantityAndAmountTotal) => {
+        const { quantityTotal, amountTotal } = newQuantityAndAmountTotal
+        setQuantityTotal(quantityTotal)
+        setAmountTotal(amountTotal)
+      })
+  }
+  useEffect(() => {
+    refreshQuantityAndAmountTotal()
+  }, [])
+  return { quantityTotal, amountTotal, refreshQuantityAndAmountTotal }
 }
