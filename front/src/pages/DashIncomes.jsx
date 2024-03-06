@@ -50,7 +50,7 @@ export function DashIncomes () {
     setSearch(newSearch)
   }
   const handlePageChange = (newPage) => {
-    refreshData(rows, search, newPage) // Pass page to refreshData
+    refreshData(rows, search, newPage)
   }
   const handleAmountChange = (event) => {
     const newAmount = event.target.value

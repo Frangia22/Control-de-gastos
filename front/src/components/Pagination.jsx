@@ -1,11 +1,12 @@
 import { useState } from 'react'
 
 export function Pagination ({ totalItems, totalPages, currentPage, onPageChange }) {
-  const [page, setPage] = useState(currentPage)
+  const [, setPage] = useState(currentPage)
   const handlePageChange = (newPage) => {
     if (newPage > 0 && newPage <= totalPages) {
+      const adjustedPage = newPage - 1
       setPage(newPage)
-      onPageChange(page)
+      onPageChange(adjustedPage)
     }
   }
   const handlePrevPage = () => {
