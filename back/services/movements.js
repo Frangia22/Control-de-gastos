@@ -1,4 +1,4 @@
-const { Op } = require('sequelize')
+const { Op, Sequelize } = require('sequelize')
 const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Movement, User, WayToPay, MovementType } = require('../models')
 const getAllMovements = async (req, res) => {
@@ -54,6 +54,23 @@ const getOneMovement = async (id) => {
     throw new Error(error)
   }
 }
+const getMovementTotalAndQuantity = async (req, res) => {
+  try {
+    const { type } = req.query
+    const condition = type ? { idMovementType: { [Op.eq]: `${type}` } } : { idMovementType: { [Op.eq]: 1 } }
+    const result = await Movement.findAll({
+      attributes: [
+        [Sequelize.fn('COUNT', '*'), 'quantityTotal'],
+        [Sequelize.fn('SUM', Sequelize.col('amount')), 'amountTotal']
+      ],
+      where: condition
+    })
+    const { quantityTotal, amountTotal } = result[0].dataValues
+    return { quantityTotal, amountTotal }
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 const createMovement = async (movementData) => {
   try {
     const movement = await Movement.create({
@@ -104,6 +121,7 @@ const deleteMovement = async (req, res) => {
 module.exports = {
   getAllMovements,
   getOneMovement,
+  getMovementTotalAndQuantity,
   createMovement,
   updatedMovement,
   deleteMovement
