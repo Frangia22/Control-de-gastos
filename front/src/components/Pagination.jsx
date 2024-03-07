@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export function Pagination ({ totalItems, totalPages, currentPage, onPageChange }) {
+export default function Pagination ({ totalItems, totalPages, currentPage, onPageChange }) {
   const [, setPage] = useState(currentPage)
   const handlePageChange = (newPage) => {
     if (newPage > 0 && newPage <= totalPages) {

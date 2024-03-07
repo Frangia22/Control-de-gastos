@@ -1,7 +1,10 @@
 import { DeleteIcon, EditIcon } from '../partials/Icons'
-import { Pagination } from './Pagination'
+// import { Pagination } from './Pagination'
 import { Button, ButtonsTable } from './ButtonsTable'
-import { Filters } from './Filters'
+// import { Filters } from './Filters'
+import { Suspense, lazy } from 'react'
+const Pagination = lazy(() => import('./Pagination'))
+const Filters = lazy(() => import('./Filters'))
 export function Table ({ title, headers, dataRow, width, actions = false, loading, onChange, value, onDelete, onEdit, onSearchChange, searchValue, totalPages, currentPage, onPageChange }) {
   const handleDeleteClick = (id) => {
     onDelete(id) // Call the prop function to handle the delete logic
@@ -10,7 +13,7 @@ export function Table ({ title, headers, dataRow, width, actions = false, loadin
     onEdit(id) // Call the prop function to handle the delete logic
   }
   return (
-    <>
+    <Suspense fallback={<><span className='loader' /><p>Cargando ...</p></>}>
       <div className={`${width} lg:mx-4 bg-slate-50 dark:bg-slate-800 p-2 rounded-xl`}>
         <h1 className='m-0 p-1 text-xl text-center'>{title}</h1>
         {actions && <Filters onChange={onChange} value={value} onSearchChange={onSearchChange} searchValue={searchValue} />}
@@ -55,6 +58,6 @@ export function Table ({ title, headers, dataRow, width, actions = false, loadin
         </table>
         {actions && <Pagination totalPages={totalPages} currentPage={currentPage} onPageChange={onPageChange} />}
       </div>
-    </>
+    </Suspense>
   )
 }

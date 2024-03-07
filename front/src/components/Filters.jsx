@@ -7,7 +7,7 @@ const filas = [
   { name: 25, id: 25 }
 ]
 
-export function Filters ({ onChange, value, onSearchChange, searchValue }) {
+export default function Filters ({ onChange, value, onSearchChange, searchValue }) {
   return (
     <div className='flex justify-between mb-2'>
       <InputText onChange={onSearchChange} value={searchValue} label='Search' inputId='search' className='relative mb-2' placeholder='21-02-2024' icon={<SearchIcon />} />
