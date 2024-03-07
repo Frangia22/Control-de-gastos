@@ -26,6 +26,14 @@ const getMovementTotalAndQuantity = async (req, res) => {
     res.status(404).json({ error: 'Movements not found' })
   }
 }
+const getBalance = async (req, res) => {
+  try {
+    const balance = await movementsService.getBalance()
+    res.status(201).json(balance)
+  } catch (error) {
+    res.status(404).json({ error: 'Sorry, balance cannot calculate' })
+  }
+}
 const createMovement = async (req, res) => {
   try {
     const movement = await movementsService.createMovement(req.body)
@@ -60,6 +68,7 @@ module.exports = {
   getAllMovements,
   getOneMovement,
   getMovementTotalAndQuantity,
+  getBalance,
   createMovement,
   updateMovement,
   deleteMovement

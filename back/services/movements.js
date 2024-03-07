@@ -71,6 +71,28 @@ const getMovementTotalAndQuantity = async (req, res) => {
     throw new Error(error)
   }
 }
+const getBalance = async () => {
+  try {
+    const incomeAmountTotal = await Movement.sum('amount', {
+      where: {
+        idMovementType: {
+          [Op.eq]: 1
+        }
+      }
+    })
+    const expenseAmountTotal = await Movement.sum('amount', {
+      where: {
+        idMovementType: {
+          [Op.eq]: 2
+        }
+      }
+    })
+    const balance = (incomeAmountTotal || 0) - (expenseAmountTotal || 0)
+    return { balance, income: incomeAmountTotal || 0, expense: expenseAmountTotal || 0 }
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 const createMovement = async (movementData) => {
   try {
     const movement = await Movement.create({
@@ -122,6 +144,7 @@ module.exports = {
   getAllMovements,
   getOneMovement,
   getMovementTotalAndQuantity,
+  getBalance,
   createMovement,
   updatedMovement,
   deleteMovement
