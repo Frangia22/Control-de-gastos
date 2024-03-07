@@ -1,3 +1,5 @@
+import { NavLink } from 'react-router-dom'
+
 export function ItemUser ({ sidebar, username }) {
   return (
     <li className='hidden lg:block lg:mx-8'>
@@ -11,7 +13,7 @@ export function ItemUser ({ sidebar, username }) {
   )
 }
 
-export function ItemLink ({ sidebar, title, icon }) {
+export function ItemLink ({ sidebar, title, icon, to }) {
   /* Condicional para alternar entre un item y otro
     <>
       {isUserIcon
@@ -29,14 +31,14 @@ export function ItemLink ({ sidebar, title, icon }) {
       </> */
   return (
     <li className='lg:mx-8'>
-      <a className={`flex flex-col items-center lg:flex-row lg:gap-2 hover:bg-slate-50 hover:rounded-full lg:hover:bg-transparent dark:lg:hover:bg-transparent dark:text-slate-50 hover:scale-105 text-gray-900 ${sidebar ? 'w-28 lg:hover:bg-blue-400 lg:dark:hover:bg-blue-500' : 't group relative rounded  px-2 py-1.5'}`}>
+      <NavLink to={to} className={`flex flex-col items-center lg:flex-row lg:gap-2 hover:bg-slate-50 hover:rounded-full lg:hover:bg-transparent dark:lg:hover:bg-transparent dark:text-slate-50 hover:scale-105 text-gray-900 ${sidebar ? 'w-28 lg:hover:bg-blue-400 lg:dark:hover:bg-blue-500' : 't group relative rounded  px-2 py-1.5'}`}>
         {icon}
         {sidebar ? <span className='text-gray-900 dark:text-slate-50 hover:font-bold'>{title}</span> : ''}
         <span className='hidden text-slate-950 dark:text-slate-50'>{title}</span>
         <span className='invisible absolute start-full -top-2/4 -left-6 lg:left-3/4 lg:top-1/2 ms-4 -translate-y-1/2 rounded bg-gray-900 dark:bg-slate-800 px-2 py-1.5 text-xs font-medium text-white group-hover:visible'>
           {title}
         </span>
-      </a>
+      </NavLink>
     </li>
   )
 }
