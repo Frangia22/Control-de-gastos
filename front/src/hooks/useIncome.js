@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getIncomes, getMovementsTotalAndQuantity } from '../services/incomes'
+import { getBalance, getIncomes, getLastExpense, getLastIncome, getMovementsTotalAndQuantity } from '../services/incomes'
 // const API_URL = 'http://localhost:4001/v1/'
 
 export function useIncome () {
@@ -46,4 +46,32 @@ export function useMovementsTotalAndQuantity (type) {
     refreshQuantityAndAmountTotal()
   }, [])
   return { quantityTotal, amountTotal, refreshQuantityAndAmountTotal }
+}
+export function useLastMovements () {
+  const [lastIncome, setLastIncome] = useState([])
+  const [lastExpense, setLastExpense] = useState([])
+  const [incomeTotal, setIncomeTotal] = useState(0)
+  const [expenseTotal, setExpenseTotal] = useState(0)
+  const [balance, setBalance] = useState(0)
+  const refreshDataDash = () => {
+    getLastIncome()
+      .then((income) => {
+        setLastIncome(income)
+      })
+    getLastExpense()
+      .then((data) => {
+        setLastExpense(data)
+      })
+    getBalance()
+      .then((data) => {
+        const { incomeTotal, expenseTotal, balance } = data
+        setIncomeTotal(incomeTotal)
+        setExpenseTotal(expenseTotal)
+        setBalance(balance)
+      })
+  }
+  useEffect(() => {
+    refreshDataDash()
+  }, [])
+  return { lastIncome, lastExpense, incomeTotal, expenseTotal, balance }
 }

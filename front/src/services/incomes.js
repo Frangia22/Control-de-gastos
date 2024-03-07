@@ -15,6 +15,28 @@ export const getMovementsTotalAndQuantity = (type) => {
       return { quantityTotal, amountTotal }
     })
 }
+export const getLastIncome = () => {
+  return fetch(`${API_URL}movements/last-income`)
+    .then((response) => response.json())
+    .then((data) => {
+      return data
+    })
+}
+export const getLastExpense = () => {
+  return fetch(`${API_URL}movements/last-expense`)
+    .then((response) => response.json())
+    .then((data) => {
+      return data
+    })
+}
+export const getBalance = () => {
+  return fetch(`${API_URL}movements/balance`)
+    .then((response) => response.json())
+    .then((data) => {
+      const { balance } = data
+      return { balance }
+    })
+}
 export const createIncome = async (data) => {
   try {
     const res = await fetch(`${API_URL}movements`, {
