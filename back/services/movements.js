@@ -83,7 +83,8 @@ const getLastIncome = async (req, res) => {
     ],
     where: condition,
     limit: 5,
-    order: [['date', 'DESC']]
+    order: [['date', 'DESC']],
+    raw: true
   })
   return lastIncome
 }
@@ -99,7 +100,8 @@ const getLastExpense = async () => {
     ],
     where: condition,
     limit: 5,
-    order: [['date', 'DESC']]
+    order: [['date', 'DESC']],
+    raw: true
   })
   return lastExpense
 }
