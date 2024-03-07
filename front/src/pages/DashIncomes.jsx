@@ -21,7 +21,7 @@ const wayToPay = [
   { name: 'Debito', id: 2 },
   { name: 'Efectivo', id: 3 }
 ]
-export function DashIncomes () {
+export default function DashIncomes () {
   const [amount, setAmount] = useState('')
   const [detail, setDetail] = useState('')
   const [date, setDate] = useState('')

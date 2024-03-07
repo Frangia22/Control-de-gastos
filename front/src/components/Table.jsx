@@ -13,7 +13,7 @@ export function Table ({ title, headers, dataRow, width, actions = false, loadin
     <>
       <div className={`${width} lg:mx-4 bg-slate-50 dark:bg-slate-800 p-2 rounded-xl`}>
         <h1 className='m-0 p-1 text-xl text-center'>{title}</h1>
-        <Filters onChange={onChange} value={value} onSearchChange={onSearchChange} searchValue={searchValue} />
+        {actions && <Filters onChange={onChange} value={value} onSearchChange={onSearchChange} searchValue={searchValue} />}
         <table className='w-full min-w-max table-auto bg-slate-50 dark:bg-slate-900/70 rounded'>
           <thead className='bg-slate-200 dark:bg-slate-900 rounded'>
             <tr>
@@ -53,7 +53,7 @@ export function Table ({ title, headers, dataRow, width, actions = false, loadin
                 : <tr><td className='text-center mx-auto' colSpan={5}>No hay registros</td></tr>}
           </tbody>
         </table>
-        <Pagination totalPages={totalPages} currentPage={currentPage} onPageChange={onPageChange} />
+        {actions && <Pagination totalPages={totalPages} currentPage={currentPage} onPageChange={onPageChange} />}
       </div>
     </>
   )
