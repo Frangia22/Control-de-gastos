@@ -71,6 +71,38 @@ const getMovementTotalAndQuantity = async (req, res) => {
     throw new Error(error)
   }
 }
+const getLastIncome = async (req, res) => {
+  const condition = { idMovementType: { [Op.eq]: 1 } }
+  const lastIncome = await Movement.findAll({
+    attributes: ['id', 'date', 'detail', 'amount'],
+    include: [
+      {
+        model: WayToPay,
+        attributes: ['id', 'name']
+      }
+    ],
+    where: condition,
+    limit: 5,
+    order: [['date', 'DESC']]
+  })
+  return lastIncome
+}
+const getLastExpense = async () => {
+  const condition = { idMovementType: { [Op.eq]: 2 } }
+  const lastExpense = await Movement.findAll({
+    attributes: ['id', 'date', 'detail', 'amount', 'status'],
+    include: [
+      {
+        model: WayToPay,
+        attributes: ['id', 'name']
+      }
+    ],
+    where: condition,
+    limit: 5,
+    order: [['date', 'DESC']]
+  })
+  return lastExpense
+}
 const getBalance = async () => {
   try {
     const incomeAmountTotal = await Movement.sum('amount', {
@@ -145,6 +177,8 @@ module.exports = {
   getOneMovement,
   getMovementTotalAndQuantity,
   getBalance,
+  getLastIncome,
+  getLastExpense,
   createMovement,
   updatedMovement,
   deleteMovement

@@ -34,6 +34,26 @@ const getBalance = async (req, res) => {
     res.status(404).json({ error: 'Sorry, balance cannot calculate' })
   }
 }
+const getLastIncome = async (req, res) => {
+  try {
+    const lastIncome = await movementsService.getLastIncome(req, res)
+    lastIncome.length > 0
+      ? res.status(201).json(lastIncome)
+      : res.status(200).json({ message: 'there are no movements' })
+  } catch (error) {
+    res.status(404).json({ error: 'Last income not found' })
+  }
+}
+const getLastExpense = async (req, res) => {
+  try {
+    const lastExpense = await movementsService.getLastExpense(req, res)
+    lastExpense.length > 0
+      ? res.status(201).json(lastExpense)
+      : res.status(200).json({ message: 'there are no movements' })
+  } catch (error) {
+    res.status(404).json({ error: 'Last expense not found' })
+  }
+}
 const createMovement = async (req, res) => {
   try {
     const movement = await movementsService.createMovement(req.body)
@@ -69,6 +89,8 @@ module.exports = {
   getOneMovement,
   getMovementTotalAndQuantity,
   getBalance,
+  getLastIncome,
+  getLastExpense,
   createMovement,
   updateMovement,
   deleteMovement
