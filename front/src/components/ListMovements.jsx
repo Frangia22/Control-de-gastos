@@ -11,7 +11,7 @@ export function ListMovements ({ title, dataRow, icon, bgIcon }) {
               </div>
               <div className='flex-1 pl-1 mr-16'>
                 <div className='font-medium text-slate-950 dark:text-slate-50'>{item.details}</div>
-                <div className='text-gray-600 dark:text-slate-300 text-sm'>{item.date}</div>
+                <div className='text-gray-600 dark:text-slate-300 text-sm'>{item.date.slice(0, 10)}</div>
               </div>
               <div className='text-base font-bold text-slate-950 dark:text-slate-50'>$ {item.amount}</div>
             </div>

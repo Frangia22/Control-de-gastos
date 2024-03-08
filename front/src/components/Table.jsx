@@ -29,7 +29,7 @@ export function Table ({ title, headers, dataRow, width, actions = false, loadin
           <tbody>
             {loading
               ? <tr><th className='text-center' colSpan={5} rowSpan={5}><span className='loader' /><p>...Cargando listado</p></th></tr>
-              : dataRow
+              : dataRow.length > 0
                 ? dataRow.map((row) =>
                   <tr key={row.id}>
                     {headers.map(header =>

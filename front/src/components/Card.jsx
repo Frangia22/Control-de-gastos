@@ -12,7 +12,7 @@ export function Card ({ title, icon, amount, quanty }) {
           </span>
         </div>
         <h3 className='pt-2 mb-0 text-2xl lg:text-xl font-bold dark:text-slate-100 text-gray-900'>
-          {amount
+          {amount !== undefined && amount !== null
             ? `$ ${amount}`
             : `${quanty}`}
         </h3>
