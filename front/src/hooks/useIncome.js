@@ -5,9 +5,9 @@ import { getBalance, getIncomes, getLastExpense, getLastIncome, getMovementsTota
 export function useIncome () {
   const [loading, setLoading] = useState(false)
   const [dataRow, setDataRow] = useState([])
-  const [totalItems, setTotalItems] = useState()
-  const [totalPages, setTotalPages] = useState()
-  const [currentPage, setCurrentPage] = useState()
+  const [totalItems, setTotalItems] = useState(0)
+  const [totalPages, setTotalPages] = useState(0)
+  const [currentPage, setCurrentPage] = useState(0)
   const refreshData = (rows, search, page) => {
     setLoading(true)
     getIncomes(rows, search, page).then((newDataRow) => {
@@ -64,9 +64,9 @@ export function useLastMovements () {
       })
     getBalance()
       .then((data) => {
-        const { incomeTotal, expenseTotal, balance } = data
-        setIncomeTotal(incomeTotal)
-        setExpenseTotal(expenseTotal)
+        const { income, expense, balance } = data
+        setIncomeTotal(income)
+        setExpenseTotal(expense)
         setBalance(balance)
       })
   }

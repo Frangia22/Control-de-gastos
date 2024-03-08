@@ -33,8 +33,7 @@ export const getBalance = () => {
   return fetch(`${API_URL}movements/balance`)
     .then((response) => response.json())
     .then((data) => {
-      const { balance } = data
-      return { balance }
+      return data
     })
 }
 export const createIncome = async (data) => {
