@@ -15,12 +15,12 @@ export function Sidebar () {
               <BurgerIcon />
             </NavLink>
           </li>
-          <ItemLink sidebar={sidebar} to='/' title='Home' icon={<HomeIcon classIcon='hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
-          <ItemLink sidebar={sidebar} to='/income' title='Ingresos' icon={<IncomesIcon classIcon='hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
-          <ItemLink sidebar={sidebar} title='Egresos' icon={<ExpensesIcon classIcon='hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
-          <ItemLink sidebar={sidebar} title='Cuenta' icon={<ConfigAccountIcon classIcon='hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
+          <ItemLink sidebar={sidebar} to='/' title='Home' icon={<HomeIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
+          <ItemLink sidebar={sidebar} to='/income' title='Ingresos' icon={<IncomesIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
+          <ItemLink sidebar={sidebar} title='Egresos' icon={<ExpensesIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
+          <ItemLink sidebar={sidebar} title='Cuenta' icon={<ConfigAccountIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
           <ItemUser sidebar={sidebar} username='User' />
-          <ItemLink sidebar={sidebar} title='Logout' icon={<LogoutIcon classIcon='hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
+          <ItemLink sidebar={sidebar} title='Logout' icon={<LogoutIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
         </ul>
       </nav>
     </>

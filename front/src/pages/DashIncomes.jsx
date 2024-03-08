@@ -190,15 +190,15 @@ export default function DashIncomes () {
   }
   return (
     <main className='flex flex-col w-full'>
-      <section className='flex flex-col lg:flex-row items-center justify-around lg:h-full lg:w-auto mx-4 lg:my-2'>
+      <section className='flex flex-col lg:flex-row items-center justify-between lg:h-full lg:w-3/4 mx-4 lg:mx-auto lg:my-2'>
         <Card title='Total en pesos' amount={amountTotal} />
         <Card title='Total ingresos' quanty={quantityTotal} />
       </section>
       <section className='lg:flex w-3/4 mx-auto my-2'>
         <Button onClick={() => setVisible(true)} title='Agregar ingreso' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold w-44 py-1 px-6 my-2' />
         <Modal header={typeForm.edit ? 'Editar ingreso' : 'Agregar ingreso'} onClick={clickCloseModal} className={visible ? 'fixed z-40 inset-0 overflow-y-auto bg-slate-950/50' : 'hidden'}>
-          <div className='w-1/2 mx-auto mt-4'>
-            <form onSubmit={handleSubmit}>
+          <div className='md:w-1/2 mx-auto mt-4'>
+            <form className='py-0.5 md:py-2' onSubmit={handleSubmit}>
               <InputText label='Monto' error={errors.amount} onChange={handleAmountChange} value={amount} inputId='amount' />
               <InputText label='Detalles' error={errors.detail} inputId='detail' value={detail} onChange={handleDetailChange} />
               <Calendar label='Fecha' value={date} error={errors.date} onChange={handleDateChange} name='date' placeholder='21-02-2024' />
