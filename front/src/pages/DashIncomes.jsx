@@ -18,11 +18,6 @@ const headersIncome = [
   { key: 'amount', name: 'Monto' },
   { key: 'WayToPay.name', name: 'Forma de pago' }
 ]
-const wayToPay = [
-  { name: 'Transferencia', id: 1 },
-  { name: 'Debito', id: 2 },
-  { name: 'Efectivo', id: 3 }
-]
 export default function DashIncomes () {
   const [idMovement, setId] = useState('')
   const [amount, setAmount] = useState('')
@@ -39,7 +34,7 @@ export default function DashIncomes () {
   const [show, setShow] = useState({ error: false, success: false })
   const [message, setMessage] = useState('')
   const [typeForm, setTypeForm] = useState({ edit: false, id: '' })
-  const { refreshQuantityAndAmountTotal, quantityTotal, amountTotal } = useMovementsTotalAndQuantity(1)
+  const { refreshQuantityAndAmountTotal, quantityTotal, amountTotal, payments } = useMovementsTotalAndQuantity(1)
   const { dataRow, totalPages, currentPage, loading, refreshData } = useIncome({ rows, search })
   const { getDataById, createData, updateData, deleteData } = useApi()
   // Debounce lo aplico antes, ya que si que si lo hago directamente en el handleSearch no podria ver lo que escribo en el input
@@ -152,7 +147,6 @@ export default function DashIncomes () {
         idMovementType: 1,
         status: null
       }
-      console.log(typeForm.edit)
       if (typeForm.edit === false) {
         createData(data)
           .then((res) => {
@@ -221,7 +215,7 @@ export default function DashIncomes () {
               <InputText label='Monto' error={errors.amount} onChange={handleAmountChange} value={amount} inputId='amount' />
               <InputText label='Detalles' error={errors.detail} inputId='detail' value={detail} onChange={handleDetailChange} />
               <Calendar label='Fecha' value={date} error={errors.date} onChange={handleDateChange} name='date' placeholder='21-02-2024' />
-              <Dropdown options={wayToPay} error={errors.waytopay} value={waytopay} onChange={handleWayToPayChange} name='wayToPay' optionLabel='Forma de pago' />
+              <Dropdown options={payments} error={errors.waytopay} value={waytopay} onChange={handleWayToPayChange} name='wayToPay' optionLabel='Forma de pago' />
               <InputText label='Referencia' inputId='reference' value={reference} onChange={handleReferenceChange} />
               <InputText label='Notas' inputId='note' value={notes} onChange={handleNotesChange} />
               <Button disabled={!isFormValid()} type='submit' title={typeForm.edit ? 'Editar ingreso' : 'Agregar ingreso'} buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold my-2 py-1.5 px-3' />
