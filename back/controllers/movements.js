@@ -2,9 +2,10 @@ const { movementsService } = require('../services')
 const getAllMovements = async (req, res) => {
   try {
     const movements = await movementsService.getAllMovements(req, res)
+    // console.log(movements)
     movements.dataRow.length > 0
       ? res.status(201).json(movements)
-      : res.status(200).json({ message: 'there are no movements' })
+      : res.status(200).json({ message: 'there are no movements', dataRow: [] })
   } catch (error) {
     res.status(404).json({ error: 'Movements not found' })
   }
@@ -39,7 +40,7 @@ const getLastIncome = async (req, res) => {
     const lastIncome = await movementsService.getLastIncome(req, res)
     lastIncome.length > 0
       ? res.status(201).json(lastIncome)
-      : res.status(200).json({ message: 'there are no movements' })
+      : res.status(200).json({ message: 'there are no movements', dataRow: [] })
   } catch (error) {
     res.status(404).json({ error: 'Last income not found' })
   }
@@ -49,7 +50,7 @@ const getLastExpense = async (req, res) => {
     const lastExpense = await movementsService.getLastExpense(req, res)
     lastExpense.length > 0
       ? res.status(201).json(lastExpense)
-      : res.status(200).json({ message: 'there are no movements' })
+      : res.status(200).json({ message: 'there are no movements', dataRow: [] })
   } catch (error) {
     res.status(404).json({ error: 'Last expense not found' })
   }

@@ -3,9 +3,10 @@ const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Movement, User, WayToPay, MovementType } = require('../models')
 const getAllMovements = async (req, res) => {
   try {
-    const { page, size, search } = req.query
+    const { page, size, search, type } = req.query
     const { limit, offset } = await getPagination(page, size)
     const condition = search ? { [Op.or]: [{ date: { [Op.substring]: `${search}` } }, { detail: { [Op.like]: `%${search}%` } }] } : null
+    const condition2 = type ? { idMovementType: { [Op.eq]: `${type}` } } : { idMovementType: { [Op.eq]: 1 } }
     const movements = await Movement.findAndCountAll(
       {
         attributes: ['id', 'date', 'detail', 'amount', 'status', 'reference'],
@@ -23,7 +24,9 @@ const getAllMovements = async (req, res) => {
             attributes: ['id', 'name']
           }
         ],
-        where: condition,
+        where: {
+          [Op.and]: [condition, condition2]
+        },
         limit,
         offset,
         raw: true
