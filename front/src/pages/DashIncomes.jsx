@@ -3,13 +3,15 @@ import { Button } from '../components/ButtonsTable'
 import { Card } from '../components/Card'
 import { Table } from '../components/Table'
 import { Calendar, Dropdown, InputText } from '../components/Input'
-import { Modal } from '../components/Modal'
+import { Modal, ModalView } from '../components/Modal'
 import { useIncome, useMovementsTotalAndQuantity } from '../hooks/useIncome'
 import { Popups } from '../components/Popups'
 import { validateIsNumber, validateRequired } from '../helpers/validations'
 import { useApi } from '../hooks/useApi'
 import debounce from 'just-debounce-it'
 import { useSearch } from '../hooks/useFIlters'
+import { ListMovements } from '../components/ListMovements'
+import { DeleteIcon, EditIcon, IncomesIcon } from '../partials/Icons'
 const headersIncome = [
   { key: 'detail', name: 'Detalles' },
   { key: 'date', name: 'Fecha' },
@@ -22,6 +24,7 @@ const wayToPay = [
   { name: 'Efectivo', id: 3 }
 ]
 export default function DashIncomes () {
+  const [idMovement, setId] = useState('')
   const [amount, setAmount] = useState('')
   const [detail, setDetail] = useState('')
   const [date, setDate] = useState('')
@@ -32,6 +35,7 @@ export default function DashIncomes () {
   const { search, setSearch } = useSearch()
   const [errors, setErrors] = useState({ amount: '', date: '', detail: '', waytopay: '', reference: '', notes: '', search: '' })
   const [visible, setVisible] = useState(false)
+  const [visibleDetail, setVisibleDetail] = useState(false)
   const [show, setShow] = useState({ error: false, success: false })
   const [message, setMessage] = useState('')
   const [typeForm, setTypeForm] = useState({ edit: false, id: '' })
@@ -87,6 +91,7 @@ export default function DashIncomes () {
     refreshData(newRows, search)
   }
   const handleEdit = (id) => {
+    setVisibleDetail(false)
     // Buscar el registro a editar por su ID
     getDataById(id)
       .then((res) => {
@@ -110,6 +115,7 @@ export default function DashIncomes () {
           refreshQuantityAndAmountTotal(1)
           setShow({ ...show, success: true })
           setMessage('Movimiento eliminado!!')
+          setVisibleDetail(false)
         }
       })
       .catch((error) => {
@@ -188,6 +194,19 @@ export default function DashIncomes () {
       setErrors(newErrors)
     }
   }
+  const handleViewDetail = (item) => {
+    const { id, amount, detail, date, 'WayToPay.name': wayToPayName } = item
+    setVisibleDetail(true)
+    setId(id)
+    setAmount(amount)
+    setDate(date)
+    setDetail(detail)
+    setWaytopay(wayToPayName)
+  }
+  const handleClose = (event) => {
+    // Verificar si el clic se realizó en el área opaca del modal
+    (event.target.classList.contains('fixed')) && setVisibleDetail(false)
+  }
   return (
     <main className='flex flex-col w-full'>
       <section className='flex flex-col lg:flex-row items-center justify-between lg:h-full lg:w-3/4 mx-4 lg:mx-auto lg:my-2'>
@@ -213,7 +232,23 @@ export default function DashIncomes () {
       <section className='hidden lg:flex lg:flex-row justify-around w-full'>
         <Table title='Ingresos' width='w-3/4' actions onChange={handleRowsChange} onSearchChange={handleSearch} searchValue={search} onDelete={handleDelete} onEdit={handleEdit} value={rows} headers={headersIncome} dataRow={dataRow} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} loading={loading} />
       </section>
+      <section className='flex flex-col gap-4 lg:hidden'>
+        <ListMovements title='Ultimos ingresos' dataRow={dataRow} icon={<IncomesIcon />} bgIcon='bg-green-500/70 dark:bg-green-700/90' onViewDetail={handleViewDetail} />
+        <ModalView header='Operación' onClose={() => setVisibleDetail(false)} onClick={handleClose} className={visibleDetail ? 'fixed z-40 inset-0 w-full overflow-y-auto bg-slate-950/50' : 'hidden'}>
+          <div className='flex flex-col'>
+            <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Monto:<span className='font-bold'> $ {amount}</span></p>
+            <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Detalle:<span className='font-bold'> {detail}</span></p>
+            <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Fecha:<span className='font-bold'> {date.slice(0, 10)}</span></p>
+            <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Forma de pago:<span className='font-bold'> {waytopay}</span></p>
+            <div className='flex gap-4 justify-evenly text-xl text-slate-950 dark:text-slate-100 mb-4'>
+              <Button buttonStyle='bg-transparent border-transparent w-auto my-0' onClick={() => handleEdit(idMovement)} iconButton={<EditIcon classIcon='hover:stroke-green-500/90 dark:stroke-green-500/90 dark:fill-green-500/90 hover:scale-125 w-8 h-8' />} />
+              <Button buttonStyle='bg-transparent border-transparent w-auto my-0' onClick={() => handleDelete(idMovement)} iconButton={<DeleteIcon classIcon='hover:stroke-red-500/90 hover:scale-125 w-8 h-8' />} />
+            </div>
+          </div>
+        </ModalView>
+      </section>
       {show && <Popups showMessage={show.success || show.error} message={message} className={show.error ? 'bg-red-500/70 text-slate-950 dark:text-slate-50' : 'bg-green-500/70 text-slate-950 dark:text-slate-50'} onClick={() => setShow(false)} />}
+      <div className='h-20 lg:hidden' />
     </main>
   )
 }
