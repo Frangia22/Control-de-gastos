@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { Card } from '../components/Card'
 import { ListMovements } from '../components/ListMovements'
 import { Table } from '../components/Table'
 import { useLastMovements } from '../hooks/useIncome'
 import { BalanceIcon, ExpensesIcon, IncomesIcon } from '../partials/Icons'
+import { ModalView } from '../components/Modal'
 const headersIncome = [
   { key: 'detail', name: 'Detalles' },
   { key: 'date', name: 'Fecha' },
@@ -18,6 +20,25 @@ const headersExpense = [
 ]
 export function Dashboard () {
   const { lastIncome, lastExpense, incomeTotal, expenseTotal, balance } = useLastMovements()
+  const [visible, setVisible] = useState(false)
+  const [amount, setAmount] = useState(0)
+  const [date, setDate] = useState('')
+  const [detail, setDetail] = useState('')
+  const [wayToPayName, setWayToPayName] = useState('')
+  const [status, setStatus] = useState('')
+  const handleViewDetail = (item) => {
+    const { amount, detail, date, 'WayToPay.name': wayToPayName, status } = item
+    setVisible(true)
+    setAmount(amount)
+    setDate(date)
+    setDetail(detail)
+    setWayToPayName(wayToPayName)
+    setStatus(status)
+  }
+  const handleClose = (event) => {
+    // Verificar si el clic se realizó en el área opaca del modal
+    (event.target.classList.contains('fixed')) ? setVisible(false) : setVisible(false)
+  }
   return (
     <main className='flex flex-col w-full'>
       <section className='flex flex-col lg:flex-row items-center gap-8 justify-between lg:h-full lg:w-auto mx-4 lg:my-2'>
@@ -30,8 +51,17 @@ export function Dashboard () {
         <Table title='Ultimos egresos' width='w-full lg:basis-1/2' headers={headersExpense} dataRow={lastExpense} />
       </section>
       <section className='flex flex-col gap-4 lg:hidden'>
-        <ListMovements title='Ultimos ingresos' dataRow={lastIncome} icon={<IncomesIcon />} bgIcon='bg-green-500/70 dark:bg-green-700/90' />
-        <ListMovements title='Ultimos egresos' dataRow={lastExpense} icon={<ExpensesIcon />} bgIcon='bg-red-500/70 dark:bg-red-700/90' />
+        <ListMovements title='Ultimos ingresos' dataRow={lastIncome} icon={<IncomesIcon />} bgIcon='bg-green-500/70 dark:bg-green-700/90' onViewDetail={handleViewDetail} />
+        <ListMovements title='Ultimos egresos' dataRow={lastExpense} icon={<ExpensesIcon />} bgIcon='bg-red-500/70 dark:bg-red-700/90' onViewDetail={handleViewDetail} />
+        <ModalView header='Operación' onClick={handleClose} className={visible ? 'fixed z-40 inset-0 w-full overflow-y-auto bg-slate-950/50' : 'hidden'}>
+          <div className='flex flex-col'>
+            <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Monto:<span className='font-bold'> $ {amount}</span></p>
+            <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Detalle:<span className='font-bold'> {detail}</span></p>
+            <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Fecha:<span className='font-bold'> {date.slice(0, 10)}</span></p>
+            <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Forma de pago:<span className='font-bold'> {wayToPayName}</span></p>
+            {status && <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Estado:<span className='font-bold'> {status}</span></p>}
+          </div>
+        </ModalView>
       </section>
       <div className='h-20 lg:hidden' />
     </main>

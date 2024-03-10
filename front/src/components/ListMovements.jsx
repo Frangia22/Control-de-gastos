@@ -1,10 +1,13 @@
-export function ListMovements ({ title, dataRow, icon, bgIcon }) {
+export function ListMovements ({ title, dataRow, icon, bgIcon, onViewDetail }) {
+  const handleViewDetail = (item) => {
+    onViewDetail(item)
+  }
   return (
     <div className='mx-4 bg-slate-50 dark:bg-slate-800 rounded-xl'>
       <h1 className='text-lg m-0 p-1 text-center'>{title}</h1>
       <ul className='flex flex-col mx-2'>
         {dataRow.map(item =>
-          <li key={item.id} className='border-b-2 border-b-gray-400 flex flex-row'>
+          <li key={item.id} className='border-b-2 border-b-gray-400 flex flex-row' onClick={() => handleViewDetail(item)}>
             <div className='select-none cursor-pointer rounded-md flex flex-1 items-center p-2  transition duration-500 ease-in-out transform hover:-translate-y-1 hover:shadow-lg'>
               <div className={`flex flex-col rounded-md w-10 h-10 ${bgIcon} font-bold justify-center items-center mr-4`}>
                 {icon}
