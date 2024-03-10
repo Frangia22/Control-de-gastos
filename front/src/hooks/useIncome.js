@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getBalance, getIncomes, getLastExpense, getLastIncome, getMovementsTotalAndQuantity } from '../services/incomes'
+import { getAllPayments } from '../services/wayToPay'
 // const API_URL = 'http://localhost:4001/v1/'
 
 export function useIncome () {
@@ -34,6 +35,7 @@ export function useIncome () {
 export function useMovementsTotalAndQuantity (type) {
   const [quantityTotal, setQuantityTotal] = useState(0)
   const [amountTotal, setAmountTotal] = useState(0)
+  const [payments, setPayments] = useState([])
   const refreshQuantityAndAmountTotal = (newType = type) => {
     getMovementsTotalAndQuantity(newType)
       .then((newQuantityAndAmountTotal) => {
@@ -41,11 +43,15 @@ export function useMovementsTotalAndQuantity (type) {
         setQuantityTotal(quantityTotal)
         setAmountTotal(amountTotal)
       })
+    getAllPayments()
+      .then((data) => {
+        setPayments(data)
+      })
   }
   useEffect(() => {
     refreshQuantityAndAmountTotal()
   }, [])
-  return { quantityTotal, amountTotal, refreshQuantityAndAmountTotal }
+  return { quantityTotal, amountTotal, payments, refreshQuantityAndAmountTotal }
 }
 export function useLastMovements () {
   const [lastIncome, setLastIncome] = useState([])
