@@ -1,10 +1,13 @@
-export function ListMovements ({ title, dataRow, icon, bgIcon, onViewDetail }) {
+import Filters from './Filters'
+
+export function ListMovements ({ title, dataRow, icon, bgIcon, onViewDetail, actions, onSearchChange, searchValue }) {
   const handleViewDetail = (item) => {
     onViewDetail(item)
   }
   return (
     <div className='mx-4 bg-slate-50 dark:bg-slate-800 rounded-xl'>
       <h1 className='text-lg m-0 p-1 text-center'>{title}</h1>
+      {actions && <Filters onSearchChange={onSearchChange} actions searchValue={searchValue} />}
       <ul className='flex flex-col mx-2'>
         {dataRow.map(item =>
           <li key={item.id} className='border-b-2 border-b-gray-400 flex flex-row' onClick={() => handleViewDetail(item)}>

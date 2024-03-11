@@ -227,7 +227,7 @@ export default function DashIncomes () {
         <Table title='Ingresos' width='w-3/4' actions onChange={handleRowsChange} onSearchChange={handleSearch} searchValue={search} onDelete={handleDelete} onEdit={handleEdit} value={rows} headers={headersIncome} dataRow={dataRow} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} loading={loading} />
       </section>
       <section className='flex flex-col gap-4 lg:hidden'>
-        <ListMovements title='Ultimos ingresos' dataRow={dataRow} icon={<IncomesIcon />} bgIcon='bg-green-500/70 dark:bg-green-700/90' onViewDetail={handleViewDetail} />
+        <ListMovements title='Ingresos' dataRow={dataRow} actions icon={<IncomesIcon />} bgIcon='bg-green-500/70 dark:bg-green-700/90' onViewDetail={handleViewDetail} onSearchChange={handleSearch} searchValue={search} />
         <ModalView header='Operación' onClose={() => setVisibleDetail(false)} onClick={handleClose} className={visibleDetail ? 'fixed z-40 inset-0 w-full overflow-y-auto bg-slate-950/50' : 'hidden'}>
           <div className='flex flex-col'>
             <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Monto:<span className='font-bold'> $ {amount}</span></p>
