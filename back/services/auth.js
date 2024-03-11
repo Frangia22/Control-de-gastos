@@ -1,4 +1,4 @@
-const { comparePassword } = require('../helpers/hash')
+const { comparePassword, hashPassword } = require('../helpers/hash')
 const { User, Rol } = require('../models')
 const jwt = require('../helpers/tokengenator')
 
@@ -38,6 +38,29 @@ const singIn = async (email, password) => {
     throw error
   }
 }
+const signUp = async (user) => {
+  const { email, password } = user
+  if (email === '') {
+    throw new Error('Username or email empty')
+  }
+  if (password === '') {
+    throw new Error('Password empty')
+  }
+  const hashedPassword = await hashPassword(password)
+  try {
+    const user = await User.create({
+      username: email,
+      email,
+      password: hashedPassword,
+      status: true,
+      idRol: 2
+    })
+    return user
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 module.exports = {
-  singIn
+  singIn,
+  signUp
 }
