@@ -3,4 +3,5 @@ const { authController } = require('../../controllers')
 const router = express.Router()
 
 router.post('/', authController.signIn)
+router.post('/sing-up', authController.singUp)
 module.exports = router
