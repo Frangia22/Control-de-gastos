@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Dashboard } from './pages/Dashboard'
 import { Sidebar } from './partials/Sidebar'
 import { Suspense, lazy } from 'react'
+import { Sign } from './pages/Sign'
 const DashIncomes = lazy(() => import('./pages/DashIncomes'))
 
 export function App () {
@@ -12,6 +13,8 @@ export function App () {
         <div className='flex'>
           <Sidebar />
           <Routes>
+            <Route path='/sign-up' Component={() => <Sign title='Sign Up' to='/sign-in' />} />
+            <Route path='/sign-in' Component={() => <Sign title='Log in' to='/sign-up' />} />
             <Route path='/income' Component={DashIncomes} />
             <Route path='/' Component={Dashboard} />
           </Routes>
