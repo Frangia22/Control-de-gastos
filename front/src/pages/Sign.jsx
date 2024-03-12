@@ -49,7 +49,7 @@ export function Sign ({ title, to }) {
         </div>
         <div className='basis-1/2 flex flex-col justify-center items-center mx-4 my-4'>
           <h1 className='mb-4 text-xl'>{title}</h1>
-          <form onSubmit={handleSubmit}>
+          <form className='w-full px-4' onSubmit={handleSubmit}>
             <InputText label='Email o username' error={errors.email} inputId='email' value={email} onChange={handleChangeEmail} />
             <InputText label='Contraseña' error={errors.password} inputId='password' value={password} onChange={handleChangePassword} />
             <Button disabled={!isFormValid()} type='submit' title={title} buttonStyle='dark:bg-green-500/90 dark:border-green-400/90 font-semibold rounded-lg' />
