@@ -6,7 +6,12 @@ export const validateIsNumber = (value, fieldName) => {
 }
 export const validateEmail = (value) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  return emailRegex.test(value) ? '' : 'Ingrese un correo electrónico válido'
+  const regexUsername = /^[a-zA-Z0-9_-]{4,}$/
+  if (value.includes('@')) {
+    return emailRegex.test(value) ? '' : 'Ingrese un correo electrónico válido'
+  } else {
+    return regexUsername.test(value) ? '' : 'Ingrese un username válido, debe tener al menos 4 caracteres'
+  }
 }
 export const validatePassword = (value) => {
   const passwordRegex = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[@#$%^&+=!.]).{8,}$/

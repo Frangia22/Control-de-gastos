@@ -29,9 +29,9 @@ export function Sign ({ title, to }) {
         password
       }
       if (title === 'Log in') {
-        console.log(user)
+        console.log('Usuario logueado: ', user)
       } else {
-        console.log(user)
+        console.log('Usuario registrado: ', user)
       }
     } else {
       const newErrors = {
