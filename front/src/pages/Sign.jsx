@@ -42,12 +42,12 @@ export function Sign ({ title, to }) {
     }
   }
   return (
-    <section className='mx-auto my-32'>
-      <div className='flex w-1/2 mx-auto dark:bg-slate-800 rounded-xl shadow-md dark:shadow-slate-700'>
+    <section className='grid w-3/5 place-items-center mb-0 mx-auto'>
+      <div className='flex w-2/4 h-1/2 dark:bg-slate-800 rounded-xl shadow-md dark:shadow-slate-700'>
         <div className='basis-1/2'>
           <img className='h-full object-cover rounded-l-xl' src='../../public/img/sign.avif' alt='Imagen ilustrativa' />
         </div>
-        <div className='basis-1/2 flex flex-col items-center mx-2 my-4'>
+        <div className='basis-1/2 flex flex-col justify-center items-center mx-4 my-4'>
           <h1 className='mb-4 text-xl'>{title}</h1>
           <form onSubmit={handleSubmit}>
             <InputText label='Email o username' error={errors.email} inputId='email' value={email} onChange={handleChangeEmail} />
