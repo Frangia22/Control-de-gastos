@@ -2,12 +2,17 @@ import { useState } from 'react'
 import { Button } from '../components/ButtonsTable'
 import { InputText } from '../components/Input'
 import { validateEmail, validatePassword, validateRequired } from '../helpers/validations'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { signIn, signUp } from '../services/incomes'
+import { Popups } from '../components/Popups'
 
 export function Sign ({ title, to }) {
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState({ email: '', password: '' })
+  const [show, setShow] = useState({ error: false, success: false })
+  const [message, setMessage] = useState('')
   const handleChangeEmail = (event) => {
     const newEmail = event.target.value
     setEmail(newEmail)
@@ -29,9 +34,31 @@ export function Sign ({ title, to }) {
         password
       }
       if (title === 'Log in') {
+        signIn(user)
+          .then((res) => {
+            if (res) {
+              navigate('/')
+            }
+          })
+          .catch((error) => {
+            setShow({ ...show, error: true })
+            setMessage(`Error al ingresar, ${error.message}`)
+          })
         console.log('Usuario logueado: ', user)
       } else {
-        console.log('Usuario registrado: ', user)
+        signUp(user)
+          .then((res) => {
+            if (res) {
+              setShow({ ...show, success: true })
+              setEmail('')
+              setPassword('')
+              setMessage('Usuario creado!!')
+            }
+          })
+          .catch((error) => {
+            setShow({ ...show, error: true })
+            setMessage(`Error al crear el usuario, ${error.message}`)
+          })
       }
     } else {
       const newErrors = {
@@ -57,6 +84,7 @@ export function Sign ({ title, to }) {
           {title === 'Log in' ? <Link className='text-xs' to={to}>No tengo cuenta?</Link> : <Link className='text-xs' to={to}>Ya tengo cuenta?</Link>}
         </div>
       </div>
+      {show && <Popups showMessage={show.success || show.error} message={message} className={show.error ? 'bg-red-500/70 text-slate-950 dark:text-slate-50' : 'bg-green-500/70 text-slate-950 dark:text-slate-50'} onClick={() => setShow(false)} />}
     </section>
   )
 }

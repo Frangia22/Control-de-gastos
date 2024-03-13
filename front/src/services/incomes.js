@@ -85,3 +85,31 @@ export const updateIncome = async (id, data) => {
     throw new Error(error)
   }
 }
+export const signUp = async (user) => {
+  try {
+    const res = await fetch(`${API_URL}auth/sing-up`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(user)
+    })
+    return res.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+export const signIn = async (user) => {
+  try {
+    const res = await fetch(`${API_URL}auth/`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(user)
+    })
+    return res.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
