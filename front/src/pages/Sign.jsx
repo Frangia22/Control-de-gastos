@@ -44,7 +44,6 @@ export function Sign ({ title, to }) {
             setShow({ ...show, error: true })
             setMessage(`Error al ingresar, ${error.message}`)
           })
-        console.log('Usuario logueado: ', user)
       } else {
         signUp(user)
           .then((res) => {

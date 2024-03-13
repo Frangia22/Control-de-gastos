@@ -30,8 +30,8 @@ const singIn = async (email, password) => {
     }
     const token = await jwt.generateToken({
       user: user[0].id,
-      username: user[0].nombreUsuario,
-      rol: user[0].Rol.nombreRol
+      username: user[0].username,
+      rol: user[0].Rol.rolName
     })
     return ({ token })
   } catch (error) {
