@@ -29,11 +29,12 @@ const singIn = async (email, password) => {
       throw new Error('Password incorrect')
     }
     const token = await jwt.generateToken({
-      user: user[0].id,
+      idUser: user[0].id,
       username: user[0].username,
       rol: user[0].Rol.rolName
     })
-    return ({ token })
+    const decodedToken = await jwt.decodeToken(token)
+    return { token, decodedToken }
   } catch (error) {
     throw error
   }

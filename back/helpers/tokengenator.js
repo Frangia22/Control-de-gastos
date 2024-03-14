@@ -1,9 +1,12 @@
 const jwt = require('jsonwebtoken')
 
 const generateToken = async (user) => {
+  const { idUser, username, rol } = user
   return jwt.sign(
     {
-      user
+      idUser,
+      username,
+      rol
     }, process.env.SESSION_SECRET,
     {
       expiresIn: '1h'
