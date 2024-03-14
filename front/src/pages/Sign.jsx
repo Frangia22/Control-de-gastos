@@ -37,6 +37,11 @@ export function Sign ({ title, to }) {
         signIn(user)
           .then((res) => {
             if (res) {
+              const { idUser, username, rol } = res.decodedToken
+              window.localStorage.setItem('token', res.token)
+              window.localStorage.setItem('idUser', idUser)
+              window.localStorage.setItem('username', username)
+              window.localStorage.setItem('rol', rol)
               navigate('/')
             }
           })
@@ -69,7 +74,7 @@ export function Sign ({ title, to }) {
   }
   return (
     <section className='grid w-3/5 place-items-center mb-0 mx-auto'>
-      <div className='flex w-2/4 h-1/2 dark:bg-slate-800 rounded-xl shadow-md dark:shadow-slate-700'>
+      <div className='flex w-2/4 dark:bg-slate-800 rounded-xl shadow-md dark:shadow-slate-700'>
         <div className='basis-1/2'>
           <img className='h-full object-cover rounded-l-xl' src='../../public/img/sign.avif' alt='Imagen ilustrativa' />
         </div>

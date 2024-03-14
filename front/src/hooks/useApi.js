@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { singIn } from '../../../back/services/auth'
 
 const API_URL = 'http://localhost:4001/v1/'
 export function useApi () {
@@ -93,7 +92,7 @@ export function useApi () {
   const signIn = async (user) => {
     setError(null)
     try {
-      const res = await singIn(user)
+      const res = await signIn(user)
       return res
     } catch (error) {
       setError(error.message)
