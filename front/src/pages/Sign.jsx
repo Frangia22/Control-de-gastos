@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { Button } from '../components/ButtonsTable'
 import { InputText } from '../components/Input'
 import { validateEmail, validatePassword, validateRequired } from '../helpers/validations'
 import { Link, useNavigate } from 'react-router-dom'
 import { signIn, signUp } from '../services/incomes'
 import { Popups } from '../components/Popups'
+import { AuthContext } from '../context/useAuth'
 
 export function Sign ({ title, to }) {
   const navigate = useNavigate()
+  const { login } = useContext(AuthContext)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState({ email: '', password: '' })
@@ -38,10 +40,9 @@ export function Sign ({ title, to }) {
           .then((res) => {
             if (res) {
               const { idUser, username, rol } = res.decodedToken
-              window.localStorage.setItem('token', res.token)
-              window.localStorage.setItem('idUser', idUser)
-              window.localStorage.setItem('username', username)
-              window.localStorage.setItem('rol', rol)
+              const token = res.token
+              const userAuth = { idUser, username, rol, token }
+              login(userAuth)
               navigate('/')
             }
           })
