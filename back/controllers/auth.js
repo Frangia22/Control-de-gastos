@@ -33,7 +33,18 @@ const singUp = async (req, res) => {
     }
   }
 }
+const verifyToken = async (req, res) => {
+  const { token } = req.body
+  try {
+    const decodedToken = await authService.verifyToken(token)
+    res.status(200).json({ message: 'User authenticado', decodedToken })
+  } catch (error) {
+    console.error(error)
+    res.status(404).json({ error: error.message })
+  }
+}
 module.exports = {
   signIn,
-  singUp
+  singUp,
+  verifyToken
 }
