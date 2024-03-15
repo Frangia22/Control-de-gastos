@@ -1,9 +1,17 @@
-import { createContext, useState } from 'react'
+import { createContext, useEffect, useState } from 'react'
 
 export const AuthContext = createContext()
 export function AuthProvider ({ children }) {
   const [user, setUser] = useState({ username: null, rol: null })
   const [token, setToken] = useState(null)
+  useEffect(() => {
+    const persistedToken = window.localStorage.getItem('token')
+    if (persistedToken) {
+      setToken(persistedToken)
+      // Aquí puedes hacer una petición para verificar si el token sigue siendo válido
+      // Si no lo es, puedes hacer logout y redireccionar al login
+    }
+  }, [])
   const login = (userData) => {
     const { idUser, username, rol, token } = userData
     const newUser = username

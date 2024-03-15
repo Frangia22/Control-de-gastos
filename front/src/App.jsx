@@ -5,6 +5,7 @@ import { Sidebar } from './partials/Sidebar'
 import { Suspense, lazy } from 'react'
 import { Sign } from './pages/Sign'
 import { AuthProvider } from './context/useAuth'
+import ProtectedRoute from './components/ProtectedRoute'
 const DashIncomes = lazy(() => import('./pages/DashIncomes'))
 
 export function App () {
@@ -18,7 +19,7 @@ export function App () {
               <Route path='/sign-up' Component={() => <Sign title='Sign Up' to='/sign-in' />} />
               <Route path='/sign-in' Component={() => <Sign title='Log in' to='/sign-up' />} />
               <Route path='/income' Component={DashIncomes} />
-              <Route path='/' Component={Dashboard} />
+              <Route path='/' element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             </Routes>
           </div>
         </BrowserRouter>
