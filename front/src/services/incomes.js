@@ -113,3 +113,21 @@ export const signIn = async (user) => {
     throw new Error(error)
   }
 }
+export const verifyToken = async (token) => {
+  try {
+    const res = await fetch(`${API_URL}auth/verify-token`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ token })
+    })
+    if (!res.ok) {
+      throw new Error('Failed to verify token')
+    }
+    const data = await res.json()
+    return data
+  } catch (error) {
+    throw new Error(error)
+  }
+}
