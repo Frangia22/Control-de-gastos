@@ -2,8 +2,15 @@ import { createContext, useEffect, useState } from 'react'
 
 export const AuthContext = createContext()
 export function AuthProvider ({ children }) {
-  const [user, setUser] = useState({ username: null, rol: null })
-  const [token, setToken] = useState(null)
+  const [user, setUser] = useState(() => {
+    const newUser = window.localStorage.getItem('username')
+    const newRol = window.localStorage.getItem('rol')
+    return { username: newUser, rol: newRol }
+  })
+  const [token, setToken] = useState(() => {
+    const newToken = window.localStorage.getItem('token')
+    return newToken
+  })
   useEffect(() => {
     const persistedToken = window.localStorage.getItem('token')
     if (persistedToken) {
@@ -19,8 +26,8 @@ export function AuthProvider ({ children }) {
     setUser({ username: newUser, rol: newRol })
     setToken(token)
     window.localStorage.setItem('idUser', idUser)
-    window.localStorage.setItem('username', username)
-    window.localStorage.setItem('rol', rol)
+    window.localStorage.setItem('username', newUser)
+    window.localStorage.setItem('rol', newRol)
     window.localStorage.setItem('token', token)
   }
   const logout = async () => {

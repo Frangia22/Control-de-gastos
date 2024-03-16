@@ -18,7 +18,7 @@ export function App () {
             <Routes>
               <Route path='/sign-up' Component={() => <Sign title='Sign Up' to='/sign-in' />} />
               <Route path='/sign-in' Component={() => <Sign title='Log in' to='/sign-up' />} />
-              <Route path='/income' Component={DashIncomes} />
+              <Route path='/income' element={<ProtectedRoute><DashIncomes /></ProtectedRoute>} />
               <Route path='/' element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             </Routes>
           </div>
