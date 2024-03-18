@@ -8,6 +8,9 @@ module.exports = (sequelize, DataTypes) => {
       this.hasMany(models.Rol, {
         foreignKey: 'idRol'
       })
+      this.belongsTo(models.RouteMethod, {
+        foreignKey: 'idRouteMethod'
+      })
     }
   }
   Permission.init({
