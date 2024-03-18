@@ -2,24 +2,14 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up (queryInterface, Sequelize) {
-    await queryInterface.createTable('Permissions', {
+    await queryInterface.createTable('methods', {
       id: {
         allowNull: false,
         autoIncrement: true,
         primaryKey: true,
         type: Sequelize.INTEGER
       },
-      idRol: {
-        type: Sequelize.INTEGER,
-        references: {
-          model: 'rols',
-          key: 'id'
-        }
-      },
-      idRouteMethod: {
-        type: Sequelize.INTEGER
-      },
-      name: {
+      method: {
         type: Sequelize.STRING
       },
       createdAt: {
@@ -33,6 +23,6 @@ module.exports = {
     })
   },
   async down (queryInterface, Sequelize) {
-    await queryInterface.dropTable('Permissions')
+    await queryInterface.dropTable('methods')
   }
 }
