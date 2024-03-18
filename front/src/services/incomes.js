@@ -122,11 +122,7 @@ export const verifyToken = async (token) => {
       },
       body: JSON.stringify({ token })
     })
-    if (!res.ok) {
-      throw new Error('Failed to verify token')
-    }
-    const data = await res.json()
-    return data
+    return res.json()
   } catch (error) {
     throw new Error(error)
   }

@@ -3,8 +3,8 @@ import { AuthContext } from '../context/useAuth'
 import { Navigate } from 'react-router'
 
 const ProtectedRoute = ({ children }) => {
-  const { token } = useContext(AuthContext)
-  if (!token) {
+  const { token, verifyExpirationToken } = useContext(AuthContext)
+  if (!token || !verifyExpirationToken(token)) {
     return <Navigate to='/sign-in' replace />
   }
   return children

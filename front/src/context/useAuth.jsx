@@ -1,4 +1,5 @@
 import { createContext, useEffect, useState } from 'react'
+import { verifyToken } from '../services/incomes.js'
 
 export const AuthContext = createContext()
 export function AuthProvider ({ children }) {
@@ -19,6 +20,14 @@ export function AuthProvider ({ children }) {
       // Si no lo es, puedes hacer logout y redireccionar al login
     }
   }, [])
+  const verifyExpirationToken = async (token) => {
+    const isValidToken = await verifyToken(token)
+    if (isValidToken.error === 'Invalid token') {
+      setUser({ username: null, rol: null })
+      setToken(null)
+      window.localStorage.clear()
+    }
+  }
   const login = (userData) => {
     const { idUser, username, rol, token } = userData
     const newUser = username
@@ -39,7 +48,7 @@ export function AuthProvider ({ children }) {
     window.localStorage.removeItem('token')
   }
   return (
-    <AuthContext.Provider value={{ user, login, logout, token }}>
+    <AuthContext.Provider value={{ user, login, logout, token, verifyExpirationToken }}>
       {children}
     </AuthContext.Provider>
   )

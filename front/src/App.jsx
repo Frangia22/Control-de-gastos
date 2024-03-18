@@ -6,6 +6,7 @@ import { Suspense, lazy } from 'react'
 import { Sign } from './pages/Sign'
 import { AuthProvider } from './context/useAuth'
 import ProtectedRoute from './components/ProtectedRoute'
+import { NotFound } from './pages/NotFound'
 const DashIncomes = lazy(() => import('./pages/DashIncomes'))
 
 export function App () {
@@ -20,6 +21,7 @@ export function App () {
               <Route path='/sign-in' Component={() => <Sign title='Log in' to='/sign-up' />} />
               <Route path='/income' element={<ProtectedRoute><DashIncomes /></ProtectedRoute>} />
               <Route path='/' element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+              <Route path='*' element={<NotFound />} />
             </Routes>
           </div>
         </BrowserRouter>
