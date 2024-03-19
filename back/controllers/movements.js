@@ -29,7 +29,7 @@ const getMovementTotalAndQuantity = async (req, res) => {
 }
 const getBalance = async (req, res) => {
   try {
-    const balance = await movementsService.getBalance()
+    const balance = await movementsService.getBalance(req, res)
     res.status(201).json(balance)
   } catch (error) {
     res.status(404).json({ error: 'Sorry, balance cannot calculate' })

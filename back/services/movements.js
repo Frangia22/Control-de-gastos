@@ -3,10 +3,10 @@ const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Movement, User, WayToPay, MovementType } = require('../models')
 const getAllMovements = async (req, res) => {
   try {
-    const { page, size, search, type } = req.query
+    const { page, size, search, type, user } = req.query
     const { limit, offset } = await getPagination(page, size)
     const condition = search ? { [Op.or]: [{ date: { [Op.substring]: `${search}` } }, { detail: { [Op.like]: `%${search}%` } }] } : null
-    const condition2 = type ? { idMovementType: { [Op.eq]: `${type}` } } : { idMovementType: { [Op.eq]: 1 } }
+    const condition2 = type ? { [Op.and]: [{ idMovementType: { [Op.eq]: `${type}` } }, { idUser: { [Op.eq]: `${user}` } }] } : { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: `${user}` } }] }
     const movements = await Movement.findAndCountAll(
       {
         attributes: ['id', 'date', 'detail', 'amount', 'status', 'reference'],
@@ -59,8 +59,8 @@ const getOneMovement = async (id) => {
 }
 const getMovementTotalAndQuantity = async (req, res) => {
   try {
-    const { type } = req.query
-    const condition = type ? { idMovementType: { [Op.eq]: `${type}` } } : { idMovementType: { [Op.eq]: 1 } }
+    const { type, user } = req.query
+    const condition = type ? { [Op.and]: [{ idMovementType: { [Op.eq]: `${type}` } }, { idUser: { [Op.eq]: `${user}` } }] } : { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: `${user}` } }] }
     const result = await Movement.findAll({
       attributes: [
         [Sequelize.fn('COUNT', '*'), 'quantityTotal'],
@@ -69,13 +69,14 @@ const getMovementTotalAndQuantity = async (req, res) => {
       where: condition
     })
     const { quantityTotal, amountTotal } = result[0].dataValues
-    return { quantityTotal, amountTotal }
+    return { quantityTotal: quantityTotal || 0, amountTotal: amountTotal || 0 }
   } catch (error) {
     throw new Error(error)
   }
 }
 const getLastIncome = async (req, res) => {
-  const condition = { idMovementType: { [Op.eq]: 1 } }
+  const { user } = req.query
+  const condition = { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: `${user}` } }] }
   const lastIncome = await Movement.findAll({
     attributes: ['id', 'date', 'detail', 'amount'],
     include: [
@@ -91,8 +92,9 @@ const getLastIncome = async (req, res) => {
   })
   return lastIncome
 }
-const getLastExpense = async () => {
-  const condition = { idMovementType: { [Op.eq]: 2 } }
+const getLastExpense = async (req, res) => {
+  const { user } = req.query
+  const condition = { [Op.and]: [{ idMovementType: { [Op.eq]: 2 } }, { idUser: { [Op.eq]: `${user}` } }] }
   const lastExpense = await Movement.findAll({
     attributes: ['id', 'date', 'detail', 'amount', 'status'],
     include: [
@@ -108,20 +110,33 @@ const getLastExpense = async () => {
   })
   return lastExpense
 }
-const getBalance = async () => {
+const getBalance = async (req, res) => {
+  const { user } = req.query
   try {
     const incomeAmountTotal = await Movement.sum('amount', {
       where: {
-        idMovementType: {
-          [Op.eq]: 1
-        }
+        [Op.and]: [{
+          idMovementType: {
+            [Op.eq]: 1
+          }
+        }, {
+          idUser: {
+            [Op.eq]: `${user}`
+          }
+        }]
       }
     })
     const expenseAmountTotal = await Movement.sum('amount', {
       where: {
-        idMovementType: {
-          [Op.eq]: 2
-        }
+        [Op.and]: [{
+          idMovementType: {
+            [Op.eq]: 2
+          }
+        }, {
+          idUser: {
+            [Op.eq]: `${user}`
+          }
+        }]
       }
     })
     const balance = (incomeAmountTotal || 0) - (expenseAmountTotal || 0)
