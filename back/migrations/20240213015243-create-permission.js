@@ -12,7 +12,7 @@ module.exports = {
       idRol: {
         type: Sequelize.INTEGER,
         references: {
-          model: 'rols',
+          model: 'Rols',
           key: 'id'
         }
       },
