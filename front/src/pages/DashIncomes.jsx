@@ -143,7 +143,7 @@ export default function DashIncomes () {
         idWayToPay: waytopay,
         reference,
         note: notes,
-        idUser: 1,
+        idUser: window.localStorage.getItem('idUser'),
         idMovementType: 1,
         status: null
       }

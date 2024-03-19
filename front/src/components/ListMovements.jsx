@@ -9,20 +9,22 @@ export function ListMovements ({ title, dataRow, icon, bgIcon, onViewDetail, act
       <h1 className='text-lg m-0 p-1 text-center'>{title}</h1>
       {actions && <Filters onSearchChange={onSearchChange} actions searchValue={searchValue} />}
       <ul className='flex flex-col mx-2'>
-        {dataRow.map(item =>
-          <li key={item.id} className='border-b-2 border-b-gray-400 flex flex-row' onClick={() => handleViewDetail(item)}>
-            <div className='select-none cursor-pointer rounded-md flex flex-1 items-center p-2  transition duration-500 ease-in-out transform hover:-translate-y-1 hover:shadow-lg'>
-              <div className={`flex flex-col rounded-md w-10 h-10 ${bgIcon} font-bold justify-center items-center mr-4`}>
-                {icon}
+        {dataRow.length > 0
+          ? dataRow.map(item =>
+            <li key={item.id} className='border-b-2 border-b-gray-400 flex flex-row' onClick={() => handleViewDetail(item)}>
+              <div className='select-none cursor-pointer rounded-md flex flex-1 items-center p-2  transition duration-500 ease-in-out transform hover:-translate-y-1 hover:shadow-lg'>
+                <div className={`flex flex-col rounded-md w-10 h-10 ${bgIcon} font-bold justify-center items-center mr-4`}>
+                  {icon}
+                </div>
+                <div className='flex-1 pl-1 mr-16'>
+                  <div className='font-medium text-slate-950 dark:text-slate-50'>{item.detail}</div>
+                  <div className='text-gray-600 dark:text-slate-300 text-sm'>{item.date.slice(0, 10)}</div>
+                </div>
+                <div className='text-base font-bold text-slate-950 dark:text-slate-50'>$ {item.amount}</div>
               </div>
-              <div className='flex-1 pl-1 mr-16'>
-                <div className='font-medium text-slate-950 dark:text-slate-50'>{item.detail}</div>
-                <div className='text-gray-600 dark:text-slate-300 text-sm'>{item.date.slice(0, 10)}</div>
-              </div>
-              <div className='text-base font-bold text-slate-950 dark:text-slate-50'>$ {item.amount}</div>
-            </div>
-          </li>
-        )}
+            </li>
+          )
+          : <li className='text-center list-none'>No hay registros</li>}
       </ul>
     </div>
   )
