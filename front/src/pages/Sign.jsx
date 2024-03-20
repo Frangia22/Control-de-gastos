@@ -57,7 +57,10 @@ export function Sign ({ title, to }) {
               setShow({ ...show, success: true })
               setEmail('')
               setPassword('')
-              setMessage('Usuario creado!!')
+              setTimeout(() => {
+                navigate('/sign-in')
+              }, 2000)
+              setMessage('Usuario creado!!, Inicie sesión en 2s')
             }
           })
           .catch((error) => {
@@ -74,19 +77,19 @@ export function Sign ({ title, to }) {
     }
   }
   return (
-    <section className='grid w-3/5 place-items-center mb-0 mx-auto'>
-      <div className='flex w-2/4 dark:bg-slate-800 rounded-xl shadow-md dark:shadow-slate-700'>
-        <div className='basis-1/2'>
+    <section className='grid w-full h-screen md:h-auto mx-2 md:w-3/5 place-items-center mb-0 md:mx-auto'>
+      <div className='flex w-full md:w-2/4 bg-slate-50/30 dark:bg-slate-800 rounded-xl shadow-md dark:shadow-slate-700'>
+        <div className='hidden md:block md:basis-1/2'>
           <img className='h-full object-cover rounded-l-xl' src='../../public/img/sign.avif' alt='Imagen ilustrativa' />
         </div>
-        <div className='basis-1/2 flex flex-col justify-center items-center mx-4 my-4'>
+        <div className='basis-full md:basis-1/2 flex flex-col justify-center items-center mx-4 my-4'>
           <h1 className='mb-4 text-xl'>{title}</h1>
           <form className='w-full px-4' onSubmit={handleSubmit}>
             <InputText label='Email o username' error={errors.email} inputId='email' value={email} onChange={handleChangeEmail} />
             <InputText label='Contraseña' error={errors.password} inputId='password' value={password} onChange={handleChangePassword} />
-            <Button disabled={!isFormValid()} type='submit' title={title} buttonStyle='dark:bg-green-500/90 dark:border-green-400/90 font-semibold rounded-lg' />
+            <Button disabled={!isFormValid()} type='submit' title={title} buttonStyle='bg-green-500/90 border-green-600/95 text-slate-900 dark:bg-green-500/90 dark:border-green-400/90 font-semibold rounded-lg' />
           </form>
-          {title === 'Log in' ? <Link className='text-xs' to={to}>No tengo cuenta?</Link> : <Link className='text-xs' to={to}>Ya tengo cuenta?</Link>}
+          {title === 'Log in' ? <Link className='text-xs font-medium text-slate-950 dark:text-slate-50' to={to}>No tengo cuenta?</Link> : <Link className='text-xs' to={to}>Ya tengo cuenta?</Link>}
         </div>
       </div>
       {show && <Popups showMessage={show.success || show.error} message={message} className={show.error ? 'bg-red-500/70 text-slate-950 dark:text-slate-50' : 'bg-green-500/70 text-slate-950 dark:text-slate-50'} onClick={() => setShow(false)} />}
