@@ -22,20 +22,41 @@ const verifyToken = async (token) => {
 }
 
 const checkToken = async (req, res, next) => {
-  if (!req.headers['authorization']) {
+  if (!req.headers.authorization) {
     return res.json({ error: 'No hay token' })
   }
-  const token = req.headers['authorization']
-  let payload
+  const token = req.headers.authorization.split(' ')[1]
   try {
-    payload = jwt.verify(token, process.env.SESSION_SECRET)
-    // payload
+    const payload = jwt.verify(token, process.env.SESSION_SECRET)
+    req.user = payload
   } catch (error) {
     return res.json({ error: 'Token invalido' })
   }
   next()
 }
+/*
+const checkToken = async (req, res, next) => {
+  const token = req.headers.authorization
 
+  if (!token) {
+    return res.status(401).json({ error: 'Acceso no autorizado' })
+  }
+
+  try {
+    const decodedToken = jwt.verify(token, process.env.SESSION_SECRET)
+    const user = await User.findByPk(decodedToken.id)
+
+    if (!user) {
+      return res.status(401).json({ error: 'Usuario no encontrado' })
+    }
+
+    req.user = user
+    next()
+  } catch (error) {
+    return res.status(401).json({ error: 'Token inválido' })
+  }
+}
+*/
 const decodeToken = async (token) => {
   return jwt.decode(token, null)
 }

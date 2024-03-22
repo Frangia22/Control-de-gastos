@@ -1,7 +1,12 @@
 const API_URL = 'http://localhost:4001/v1/'
 const userId = window.localStorage.getItem('idUser')
+const token = window.localStorage.getItem('token')
 export const getIncomes = (rows, search, page) => {
-  return fetch(`${API_URL}movements/?size=${rows || 5}&search=${search || ''}&page=${page || 0}&user=${userId}`)
+  return fetch(`${API_URL}movements/?size=${rows || 5}&search=${search || ''}&page=${page || 0}&user=${userId}`, {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  })
     .then((response) => response.json())
     .then((data) => {
       const { dataRow, totalItems, totalPages, currentPage } = data
