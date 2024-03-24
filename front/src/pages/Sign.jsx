@@ -38,17 +38,20 @@ export function Sign ({ title, to }) {
       if (title === 'Log in') {
         signIn(user)
           .then((res) => {
-            if (res) {
+            if (res && res.token) {
               const { idUser, username, rol } = res.decodedToken
               const token = res.token
               const userAuth = { idUser, username, rol, token }
               login(userAuth)
               navigate('/')
+            } else {
+              setShow({ ...show, error: true })
+              setMessage(`Error al ingresar, ${res.error}`)
             }
           })
           .catch((error) => {
             setShow({ ...show, error: true })
-            setMessage(`Error al ingresar, ${error.message}`)
+            setMessage(`Error al ingresar, ${error}`)
           })
       } else {
         signUp(user)
@@ -61,6 +64,9 @@ export function Sign ({ title, to }) {
                 navigate('/sign-in')
               }, 2000)
               setMessage('Usuario creado!!, Inicie sesión en 2s')
+            } else {
+              setShow({ ...show, error: true })
+              setMessage(`Error al crear usuario, ${res.error}`)
             }
           })
           .catch((error) => {
