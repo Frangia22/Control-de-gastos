@@ -968,7 +968,7 @@ input:not([type=submit],[type=button],[type=reset],[type=range],[type=file],[rea
 }
 input::-webkit-input-placeholder,input::placeholder,select:invalid,textarea::-webkit-input-placeholder,textarea::placeholder{
     color:var(--form-element-placeholder-color);
-    opacity:1
+    opacity: 0.75;
 }
 input:not([type=checkbox],[type=radio]),select,textarea{
     /* margin-bottom:var(--spacing) */
