@@ -43,7 +43,7 @@ const getUsers = async (req, res) => {
 const getOneUser = async (id) => {
   try {
     const user = await User.findByPk(id, {
-      attributes: ['id', 'firstname', 'lastname', 'email', 'status'],
+      attributes: ['id', 'firstname', 'lastname', 'username', 'email', 'status'],
       include: [
         {
           model: Rol,
