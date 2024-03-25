@@ -1,0 +1,24 @@
+const API_URL = 'http://localhost:4001/v1/'
+const userId = window.localStorage.getItem('idUser')
+export const getDataUserByPk = async () => {
+  try {
+    const res = await fetch(`${API_URL}users/${userId}`)
+    return res.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+export const updateDataUser = async (data) => {
+  try {
+    const res = await fetch(`${API_URL}users/${userId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    })
+    return res.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

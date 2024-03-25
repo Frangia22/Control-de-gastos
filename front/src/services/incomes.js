@@ -80,7 +80,7 @@ export const getIncomeById = async (id) => {
 export const updateIncome = async (id, data) => {
   try {
     const res = await fetch(`${API_URL}movements/${id}`, {
-      method: 'DELETE',
+      method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
       },
