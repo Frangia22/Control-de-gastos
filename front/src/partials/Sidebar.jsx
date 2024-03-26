@@ -15,10 +15,9 @@ export function Sidebar () {
   }
   const initialWordUser = user?.username && user.username[0].toUpperCase()
   const pathname = window.location.pathname
-  console.log(pathname)
   return (
     <>
-      <nav className={`footer z-40 opacity-95 h-20 w-screen lg:static lg:block bg-white ${token ? 'dark:bg-gray-700 lg:bg-transparent dark:lg:bg-transparent lg:bg-gradient-to-l lg:from-slate-50 dark:lg:from-slate-800 shadow-inner' : 'bg-transparent'}  lg:h-screen ${sidebar ? 'lg:w-40' : 'lg:w-12'}`}>
+      <nav className={`footer z-40 opacity-95 h-20 w-screen lg:static lg:block bg-transparent ${token ? 'dark:bg-gray-700 lg:bg-transparent dark:lg:bg-transparent lg:bg-gradient-to-l lg:from-slate-50 dark:lg:from-slate-800 shadow-inner' : 'bg-transparent'}  lg:h-screen ${sidebar ? 'lg:w-40' : 'lg:w-12'}`}>
         <ul className={`flex w-screen justify-evenly lg:flex-col lg:w-auto list-none ${sidebar ? 'items-start' : ''} ${token ? '' : 'hidden'} `}>
           <li className={`hidden lg:block ${sidebar ? 'self-end mx-4' : 'lg:block'}`}>
             <NavLink onClick={() => setSidebar(!sidebar)}>
