@@ -9,7 +9,7 @@ export function ListMovements ({ title, dataRow, icon, bgIcon, onViewDetail, act
       <h1 className='text-lg m-0 p-1 text-center'>{title}</h1>
       {actions && <Filters onSearchChange={onSearchChange} actions searchValue={searchValue} />}
       <ul className='flex flex-col mx-2'>
-        {dataRow.length > 0
+        {dataRow && dataRow.length > 0
           ? dataRow.map(item =>
             <li key={item.id} className='border-b-2 border-b-gray-400 flex flex-row' onClick={() => handleViewDetail(item)}>
               <div className='select-none cursor-pointer rounded-md flex flex-1 items-center p-2  transition duration-500 ease-in-out transform hover:-translate-y-1 hover:shadow-lg'>

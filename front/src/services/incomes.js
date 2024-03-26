@@ -2,9 +2,9 @@ const API_URL = 'http://localhost:4001/v1/'
 const userId = window.localStorage.getItem('idUser')
 const token = window.localStorage.getItem('token')
 export const getIncomes = (rows, search, page) => {
-  return fetch(`${API_URL}movements/?size=${rows || 5}&search=${search || ''}&page=${page || 0}&user=${userId}`, {
+  return fetch(`${API_URL}movements/?size=${rows || 5}&search=${search || ''}&page=${page || 0}&user=${userId || window.localStorage.getItem('idUser')}`, {
     headers: {
-      Authorization: `Bearer ${token}`
+      Authorization: `Bearer ${token || window.localStorage.getItem('token')}`
     }
   })
     .then((response) => response.json())
@@ -14,7 +14,7 @@ export const getIncomes = (rows, search, page) => {
     })
 }
 export const getMovementsTotalAndQuantity = (type) => {
-  return fetch(`${API_URL}movements/movements-total-and-quantity?type=${type || 1}&user=${userId}`)
+  return fetch(`${API_URL}movements/movements-total-and-quantity?type=${type || 1}&user=${userId || window.localStorage.getItem('idUser')}`)
     .then((response) => response.json())
     .then((data) => {
       const { quantityTotal, amountTotal } = data
@@ -22,21 +22,21 @@ export const getMovementsTotalAndQuantity = (type) => {
     })
 }
 export const getLastIncome = () => {
-  return fetch(`${API_URL}movements/last-income?user=${userId}`)
+  return fetch(`${API_URL}movements/last-income?user=${userId || window.localStorage.getItem('idUser')}`)
     .then((response) => response.json())
     .then((data) => {
       return data
     })
 }
 export const getLastExpense = () => {
-  return fetch(`${API_URL}movements/last-expense?user=${userId}`)
+  return fetch(`${API_URL}movements/last-expense?user=${userId || window.localStorage.getItem('idUser')}`)
     .then((response) => response.json())
     .then((data) => {
       return data
     })
 }
 export const getBalance = () => {
-  return fetch(`${API_URL}movements/balance?user=${userId}`)
+  return fetch(`${API_URL}movements/balance?user=${userId || window.localStorage.getItem('idUser')}`)
     .then((response) => response.json())
     .then((data) => {
       return data
