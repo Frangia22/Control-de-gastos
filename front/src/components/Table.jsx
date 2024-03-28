@@ -53,7 +53,7 @@ export function Table ({ title, headers, dataRow, width, actions = false, loadin
                     )}
                   </tr>
                 )
-                : <tr><td className='text-center mx-auto' colSpan={5}>No hay registros</td></tr>}
+                : <tr><td className='text-center mx-auto' colSpan={6}>No hay registros</td></tr>}
           </tbody>
         </table>
         {actions && <Pagination totalPages={totalPages} currentPage={currentPage} onPageChange={onPageChange} />}

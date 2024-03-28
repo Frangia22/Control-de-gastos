@@ -5,6 +5,7 @@ import { Table } from '../components/Table'
 import { useLastMovements } from '../hooks/useIncome'
 import { BalanceIcon, ExpensesIcon, IncomesIcon } from '../partials/Icons'
 import { ModalView } from '../components/Modal'
+import { ButtonsTable } from '../components/ButtonsTable'
 const headersIncome = [
   { key: 'detail', name: 'Detalles' },
   { key: 'date', name: 'Fecha' },
@@ -59,7 +60,7 @@ export function Dashboard () {
             <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Detalle:<span className='font-bold'> {detail}</span></p>
             <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Fecha:<span className='font-bold'> {date.slice(0, 10)}</span></p>
             <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Forma de pago:<span className='font-bold'> {wayToPayName}</span></p>
-            {status && <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Estado:<span className='font-bold'> {status}</span></p>}
+            {status && <p className='text-xl text-slate-950 dark:text-slate-50 my-2 flex items-center gap-2'>Estado:<ButtonsTable value={status} /></p>}
           </div>
         </ModalView>
       </section>

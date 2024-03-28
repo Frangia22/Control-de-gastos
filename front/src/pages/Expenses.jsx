@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Button } from '../components/ButtonsTable'
+import { Button, ButtonsTable } from '../components/ButtonsTable'
 import { Card } from '../components/Card'
 import { Calendar, Dropdown, InputText } from '../components/Input'
 import { ListMovements } from '../components/ListMovements'
@@ -107,6 +107,7 @@ export function Expenses () {
         setDetail(detail)
         setDate(date.slice(0, 10))
         setWaytopay(WayToPay.id)
+        console.log(status)
         setStatus(status)
         setReference(reference)
         setNotes(notes)
@@ -203,13 +204,14 @@ export function Expenses () {
     }
   }
   const handleViewDetail = (item) => {
-    const { id, amount, detail, date, 'WayToPay.name': wayToPayName } = item
+    const { id, amount, detail, date, 'WayToPay.name': wayToPayName, status } = item
     setVisibleDetail(true)
     setId(id)
     setAmount(amount)
     setDate(date)
     setDetail(detail)
     setWaytopay(wayToPayName)
+    setStatus(status)
   }
   const handleClose = (event) => {
     // Verificar si el clic se realizó en el área opaca del modal
@@ -242,13 +244,14 @@ export function Expenses () {
         <Table title='Egresos' width='w-3/4' actions onChange={handleRowsChange} onSearchChange={handleSearch} searchValue={search} onDelete={handleDelete} onEdit={handleEdit} value={rows} headers={headersExpense} dataRow={dataRow} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} loading={loading} />
       </section>
       <section className='flex flex-col gap-4 lg:hidden'>
-        <ListMovements title='Egresos' dataRow={dataRow} actions icon={<ExpensesIcon />} bgIcon='bg-green-500/70 dark:bg-green-700/90' onViewDetail={handleViewDetail} onSearchChange={handleSearch} searchValue={search} />
+        <ListMovements title='Egresos' dataRow={dataRow} actions icon={<ExpensesIcon />} bgIcon='bg-red-500/70 dark:bg-red-700/90' onViewDetail={handleViewDetail} onSearchChange={handleSearch} searchValue={search} />
         <ModalView header='Operación' onClose={() => setVisibleDetail(false)} onClick={handleClose} className={visibleDetail ? 'fixed z-40 inset-0 w-full overflow-y-auto bg-slate-950/50' : 'hidden'}>
           <div className='flex flex-col'>
             <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Monto:<span className='font-bold'> $ {amount}</span></p>
             <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Detalle:<span className='font-bold'> {detail}</span></p>
             <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Fecha:<span className='font-bold'> {date.slice(0, 10)}</span></p>
             <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Forma de pago:<span className='font-bold'> {waytopay}</span></p>
+            <p className='text-xl text-slate-950 dark:text-slate-50 my-2 flex items-center gap-2'>Estado: <ButtonsTable value={status} /></p>
             <div className='flex gap-4 justify-evenly text-xl text-slate-950 dark:text-slate-100 mb-4'>
               <Button buttonStyle='bg-transparent border-transparent w-auto my-0' onClick={() => handleEdit(idMovement)} iconButton={<EditIcon classIcon='hover:stroke-green-500/90 dark:stroke-green-500/90 dark:fill-green-500/90 hover:scale-125 w-8 h-8' />} />
               <Button buttonStyle='bg-transparent border-transparent w-auto my-0' onClick={() => handleDelete(idMovement)} iconButton={<DeleteIcon classIcon='hover:stroke-red-500/90 hover:scale-125 w-8 h-8' />} />
