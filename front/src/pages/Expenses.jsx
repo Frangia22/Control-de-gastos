@@ -17,7 +17,13 @@ const headersExpense = [
   { key: 'detail', name: 'Detalles' },
   { key: 'date', name: 'Fecha' },
   { key: 'amount', name: 'Monto' },
-  { key: 'WayToPay.name', name: 'Forma de pago' }
+  { key: 'WayToPay.name', name: 'Forma de pago' },
+  { key: 'status', name: 'Estado' }
+]
+const typeStatus = [
+  { key: '1', name: 'Pagado' },
+  { key: '2', name: 'Pendiente' },
+  { key: '3', name: 'No pagado' }
 ]
 export function Expenses () {
   const [idMovement, setId] = useState('')
@@ -25,11 +31,12 @@ export function Expenses () {
   const [detail, setDetail] = useState('')
   const [date, setDate] = useState('')
   const [waytopay, setWaytopay] = useState('')
+  const [status, setStatus] = useState('')
   const [reference, setReference] = useState('')
   const [notes, setNotes] = useState('')
   const [rows, setRows] = useState(5)
   const { search, setSearch } = useSearch()
-  const [errors, setErrors] = useState({ amount: '', date: '', detail: '', waytopay: '', reference: '', notes: '', search: '' })
+  const [errors, setErrors] = useState({ amount: '', date: '', detail: '', waytopay: '', status: '', reference: '', notes: '', search: '' })
   const [visible, setVisible] = useState(false)
   const [visibleDetail, setVisibleDetail] = useState(false)
   const [show, setShow] = useState({ error: false, success: false })
@@ -71,6 +78,11 @@ export function Expenses () {
     setWaytopay(newWayToPay)
     setErrors({ ...errors, waytopay: validateRequired(newWayToPay, 'Forma de pago') })
   }
+  const handleStatusChange = (event) => {
+    const newStatus = event.target.value
+    setStatus(newStatus)
+    setErrors({ ...errors, status: validateRequired(newStatus, 'Estado') })
+  }
   const handleReferenceChange = (event) => {
     const newReference = event.target.value
     setReference(newReference)
@@ -89,12 +101,13 @@ export function Expenses () {
     // Buscar el registro a editar por su ID
     getDataById(id)
       .then((res) => {
-        const { amount, WayToPay, date, detail, reference, notes } = res
+        const { amount, WayToPay, date, detail, reference, notes, status } = res
         // Precargar los valores del registro en los campos del modal
         setAmount(amount)
         setDetail(detail)
         setDate(date.slice(0, 10))
         setWaytopay(WayToPay.id)
+        setStatus(status)
         setReference(reference)
         setNotes(notes)
       })
@@ -118,7 +131,7 @@ export function Expenses () {
       })
   }
   const isFormValid = () => {
-    return !validateRequired(amount) && !validateIsNumber(amount) && !validateRequired(detail) && !validateRequired(date) && !validateRequired(waytopay) && Object.values(errors).every(error => error === '')
+    return !validateRequired(amount) && !validateIsNumber(amount) && !validateRequired(detail) && !validateRequired(date) && !validateRequired(waytopay) && !validateRequired(status) && Object.values(errors).every(error => error === '')
   }
   const clickCloseModal = () => {
     setVisible(false)
@@ -127,9 +140,10 @@ export function Expenses () {
     setDate('')
     setDetail('')
     setWaytopay('')
+    setStatus('')
     setReference('')
     setNotes('')
-    setErrors({ amount: '', date: '', detail: '', waytopay: '', reference: '', notes: '' })
+    setErrors({ amount: '', date: '', detail: '', waytopay: '', status: '', reference: '', notes: '' })
   }
   const handleSubmit = (event) => {
     event.preventDefault()
@@ -140,11 +154,11 @@ export function Expenses () {
         detail,
         date,
         idWayToPay: waytopay,
+        status,
         reference,
         note: notes,
         idUser: window.localStorage.getItem('idUser'),
-        idMovementType: 2,
-        status: null
+        idMovementType: 2
       }
       if (typeForm.edit === false) {
         createData(data)
@@ -182,7 +196,8 @@ export function Expenses () {
         amount: (validateRequired(amount, 'Monto'), validateIsNumber(amount, 'Monto')),
         detail: validateRequired(detail, 'Detalle'),
         date: validateRequired(date, 'Fecha'),
-        waytopay: validateRequired(waytopay, 'Forma de pago')
+        waytopay: validateRequired(waytopay, 'Forma de pago'),
+        status: validateRequired(status, 'Estado')
       }
       setErrors(newErrors)
     }
@@ -215,6 +230,7 @@ export function Expenses () {
               <InputText label='Detalles' error={errors.detail} inputId='detail' value={detail} onChange={handleDetailChange} />
               <Calendar label='Fecha' value={date} error={errors.date} onChange={handleDateChange} name='date' placeholder='21-02-2024' />
               <Dropdown options={payments} error={errors.waytopay} value={waytopay} onChange={handleWayToPayChange} name='wayToPay' optionLabel='Forma de pago' />
+              <Dropdown options={typeStatus} error={errors.status} value={status} onChange={handleStatusChange} name='status' optionLabel='Estado' />
               <InputText label='Referencia' inputId='reference' value={reference} onChange={handleReferenceChange} />
               <InputText label='Notas' inputId='note' value={notes} onChange={handleNotesChange} />
               <Button disabled={!isFormValid()} type='submit' title={typeForm.edit ? 'Editar egreso' : 'Agregar egreso'} buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold my-2 py-1.5 px-3' />

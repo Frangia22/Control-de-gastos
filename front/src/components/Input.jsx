@@ -23,7 +23,7 @@ export function Dropdown ({ options, value, optionLabel, name, className, onChan
       <label htmlFor={optionLabel} className='block text-sm font-medium text-slate-950 dark:text-slate-50'>{optionLabel}</label>
       <select name={name} value={value} onChange={onChange} id={optionLabel} className='w-full rounded-md border-gray-400 dark:border-gray-200 px-2 py-1 text-slate-950 dark:text-slate-50 placeholder:text-slate-950 dark:placeholder:text-slate-50 mb-0 shadow-sm sm:text-sm'>
         {
-          optionLabel === 'Forma de pago' && <option>Seleccione</option>
+          (optionLabel === 'Forma de pago' || 'Estado') && <option>Seleccione</option>
         }
         {
         options.map(item =>
