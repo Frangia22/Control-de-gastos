@@ -17,7 +17,7 @@ export function Sidebar () {
   const pathname = window.location.pathname
   return (
     <>
-      <nav className={`footer z-40 opacity-95 h-20 w-screen lg:static lg:block bg-transparent ${token ? 'dark:bg-gray-700 lg:bg-transparent dark:lg:bg-transparent lg:bg-gradient-to-l lg:from-slate-50 dark:lg:from-slate-800 shadow-inner' : 'bg-transparent'}  lg:h-screen ${sidebar ? 'lg:w-40' : 'lg:w-12'}`}>
+      <nav className={`footer z-40 opacity-95 h-20 w-screen lg:static lg:block bg-transparent ${token ? 'dark:bg-gray-700 lg:bg-transparent dark:lg:bg-transparent lg:bg-gradient-to-l lg:from-slate-50 dark:lg:from-slate-800 shadow-inner' : 'bg-transparent dark:bg-transparent'}  lg:h-screen ${sidebar ? 'lg:w-40' : 'lg:w-12'}`}>
         <ul className={`flex w-screen justify-evenly lg:flex-col lg:w-auto list-none ${sidebar ? 'items-start' : ''} ${token ? '' : 'hidden'} `}>
           <li className={`hidden lg:block ${sidebar ? 'self-end mx-4' : 'lg:block'}`}>
             <NavLink onClick={() => setSidebar(!sidebar)}>
@@ -26,7 +26,7 @@ export function Sidebar () {
           </li>
           <ItemLink sidebar={sidebar} to='/' title='Home' icon={<HomeIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' fill={pathname === '/' ? 'fill-slate-950 dark:fill-slate-50' : 'fill-none'} />} />
           <ItemLink sidebar={sidebar} to='/income' title='Ingresos' icon={<IncomesIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' fill={pathname === '/income' ? 'fill-slate-950 dark:fill-slate-50' : 'fill-none'} />} />
-          <ItemLink sidebar={sidebar} title='Egresos' icon={<ExpensesIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
+          <ItemLink sidebar={sidebar} title='Egresos' to='/expense' icon={<ExpensesIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
           <ItemLink sidebar={sidebar} to='/account' title='Cuenta' icon={<ConfigAccountIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' fill={pathname === '/account' ? 'fill-slate-950 dark:fill-slate-50' : 'fill-none'} />} />
           <ItemUser sidebar={sidebar} username={user?.username} initialWordUser={initialWordUser} />
           <ItemLink sidebar={sidebar} title='Logout' onClick={handleLogout} icon={<LogoutIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />

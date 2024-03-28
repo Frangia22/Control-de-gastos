@@ -10,8 +10,10 @@ export function useIncome () {
   const [totalPages, setTotalPages] = useState(0)
   const [currentPage, setCurrentPage] = useState(0)
   const refreshData = (rows, search, page) => {
+    const pathname = window.location.pathname
+    const type = pathname === '/expense' ? 2 : 1
     setLoading(true)
-    getIncomes(rows, search, page).then((newDataRow) => {
+    getIncomes(rows, search, type, page).then((newDataRow) => {
       const { dataRow, totalItems, totalPages, currentPage } = newDataRow
       setDataRow(dataRow)
       setTotalItems(totalItems)
