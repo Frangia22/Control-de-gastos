@@ -40,7 +40,7 @@ const getAllMovements = async (req, res) => {
 const getOneMovement = async (id) => {
   try {
     const movement = await Movement.findByPk(id, {
-      attributes: ['id', 'date', 'detail', 'amount', 'status'],
+      attributes: ['id', 'date', 'detail', 'amount', 'status', 'reference', 'notes'],
       include: [
         {
           model: User,
