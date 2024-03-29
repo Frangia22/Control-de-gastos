@@ -17,3 +17,9 @@ export const validatePassword = (value) => {
   const passwordRegex = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[@#$%^&+=!.]).{8,}$/
   return passwordRegex.test(value) ? '' : 'La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un carácter especial'
 }
+export const validateMinLength = (value, length, fieldName) => {
+  return value.length < length ? `${fieldName} debe ser mayor a ${length} caracteres` : ''
+}
+export const validateMaxLength = (value, length, fieldName) => {
+  return value.length > length ? `${fieldName} debe ser menor a ${length} caracteres` : ''
+}

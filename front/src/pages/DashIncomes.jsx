@@ -6,7 +6,7 @@ import { Calendar, Dropdown, InputText } from '../components/Input'
 import { Modal, ModalView } from '../components/Modal'
 import { useIncome, useMovementsTotalAndQuantity } from '../hooks/useIncome'
 import { Popups } from '../components/Popups'
-import { validateIsNumber, validateRequired } from '../helpers/validations'
+import { validateIsNumber, validateMaxLength, validateMinLength, validateRequired } from '../helpers/validations'
 import { useApi } from '../hooks/useApi'
 import debounce from 'just-debounce-it'
 import { useSearch } from '../hooks/useFIlters'
@@ -60,7 +60,7 @@ export default function DashIncomes () {
   const handleDetailChange = (event) => {
     const newDetail = event.target.value
     setDetail(newDetail)
-    setErrors({ ...errors, detail: validateRequired(newDetail, 'Detalle') })
+    setErrors({ ...errors, detail: (validateRequired(newDetail, 'Detalle') || validateMinLength(newDetail, 3, 'Detalle') || validateMaxLength(newDetail, 30, 'Detalle')) })
   }
   const handleDateChange = (event) => {
     const newDate = event.target.value
@@ -119,17 +119,20 @@ export default function DashIncomes () {
       })
   }
   const isFormValid = () => {
-    return !validateRequired(amount) && !validateIsNumber(amount) && !validateRequired(detail) && !validateRequired(date) && !validateRequired(waytopay) && Object.values(errors).every(error => error === '')
+    return !validateRequired(amount) && !validateIsNumber(amount) && !validateRequired(detail) && !validateMinLength(detail) && !validateMaxLength(detail) && !validateRequired(date) && !validateRequired(waytopay) && Object.values(errors).every(error => error === '')
   }
-  const clickCloseModal = () => {
-    setVisible(false)
-    setTypeForm({ edit: false, id: null })
+  const resetForm = () => {
     setAmount('')
     setDate('')
     setDetail('')
     setWaytopay('')
     setReference('')
     setNotes('')
+  }
+  const clickCloseModal = () => {
+    setVisible(false)
+    setTypeForm({ edit: false, id: null })
+    resetForm()
     setErrors({ amount: '', date: '', detail: '', waytopay: '', reference: '', notes: '' })
   }
   const handleSubmit = (event) => {
@@ -181,7 +184,7 @@ export default function DashIncomes () {
     } else {
       const newErrors = {
         amount: (validateRequired(amount, 'Monto'), validateIsNumber(amount, 'Monto')),
-        detail: validateRequired(detail, 'Detalle'),
+        detail: (validateRequired(detail, 'Detalle'), validateMinLength(detail, 3, 'Detalle'), validateMaxLength(detail, 30, 'Detalle')),
         date: validateRequired(date, 'Fecha'),
         waytopay: validateRequired(waytopay, 'Forma de pago')
       }
