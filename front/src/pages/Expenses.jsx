@@ -228,13 +228,13 @@ export function Expenses () {
         <Modal header={typeForm.edit ? 'Editar egreso' : 'Agregar egreso'} onClick={clickCloseModal} className={visible ? 'fixed z-40 inset-0 overflow-y-auto bg-slate-950/50' : 'hidden'}>
           <div className='md:w-1/2 mx-auto mt-4'>
             <form className='py-0.5 md:py-2' onSubmit={handleSubmit}>
-              <InputText label='Monto' error={errors.amount} onChange={handleAmountChange} value={amount} inputId='amount' />
-              <InputText label='Detalles' error={errors.detail} inputId='detail' value={detail} onChange={handleDetailChange} />
+              <InputText label='Monto' placeholder='1000' error={errors.amount} onChange={handleAmountChange} value={amount} inputId='amount' />
+              <InputText label='Detalles' placeholder='Couta 1' error={errors.detail} inputId='detail' value={detail} onChange={handleDetailChange} />
               <Calendar label='Fecha' value={date} error={errors.date} onChange={handleDateChange} name='date' placeholder='21-02-2024' />
               <Dropdown options={payments} error={errors.waytopay} value={waytopay} onChange={handleWayToPayChange} name='wayToPay' optionLabel='Forma de pago' />
               <Dropdown options={typeStatus} error={errors.status} value={status} onChange={handleStatusChange} name='status' optionLabel='Estado' />
-              <InputText label='Referencia' inputId='reference' value={reference} onChange={handleReferenceChange} />
-              <InputText label='Notas' inputId='note' value={notes} onChange={handleNotesChange} />
+              <InputText label='Referencia' placeholder='Compras' inputId='reference' value={reference} onChange={handleReferenceChange} />
+              <InputText label='Notas' placeholder='Opcional' inputId='note' value={notes} onChange={handleNotesChange} />
               <Button disabled={!isFormValid()} type='submit' title={typeForm.edit ? 'Editar egreso' : 'Agregar egreso'} buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold my-2 py-1.5 px-3' />
             </form>
           </div>
