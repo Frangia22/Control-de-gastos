@@ -750,7 +750,6 @@ button{
 }
 [role=button],button,input[type=button],input[type=reset],input[type=submit]{
     --background-color:var(--primary);
-    --border-color:var(--primary);
     --color:var(--primary-inverse);
     --box-shadow:var(--button-box-shadow, 0 0 0 rgba(0, 0, 0, 0));
     border:var(--border-width) solid var(--border-color);

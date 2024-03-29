@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react'
 import { Button } from '../components/ButtonsTable'
-import { InputText } from '../components/Input'
+import { InputText, Password } from '../components/Input'
 import { validateEmail, validatePassword, validateRequired } from '../helpers/validations'
 import { Link, useNavigate } from 'react-router-dom'
 import { signIn, signUp } from '../services/incomes'
@@ -91,8 +91,8 @@ export function Sign ({ title, to }) {
         <div className='basis-full md:basis-1/2 flex flex-col justify-center items-center mx-4 my-4'>
           <h1 className='mb-4 text-xl'>{title}</h1>
           <form className='w-full px-4' onSubmit={handleSubmit}>
-            <InputText label='Email o username' error={errors.email} inputId='email' value={email} onChange={handleChangeEmail} />
-            <InputText label='Contraseña' error={errors.password} inputId='password' value={password} onChange={handleChangePassword} />
+            <InputText label='Email o username' error={errors.email} placeholder='example@example.com' inputId='email' value={email} onChange={handleChangeEmail} />
+            <Password error={errors.password} value={password} onChange={handleChangePassword} />
             <Button disabled={!isFormValid()} type='submit' title={title} buttonStyle='bg-green-500/90 border-green-600/95 text-slate-900 dark:bg-green-500/90 dark:border-green-400/90 font-semibold rounded-lg' />
           </form>
           {title === 'Log in' ? <Link className='text-xs font-medium text-slate-950 dark:text-slate-50' to={to}>No tengo cuenta?</Link> : <Link className='text-xs' to={to}>Ya tengo cuenta?</Link>}

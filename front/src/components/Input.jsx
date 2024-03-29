@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import { EyeIcon, EyeSlashIcon } from '../partials/Icons'
+
 export function InputText ({ label, inputId, placeholder, icon, className, value, onChange, error }) {
   return (
     <div className={className || error ? 'relative mb-6' : 'relative mb-10'}>
@@ -40,6 +43,24 @@ export function Calendar ({ name, placeholder, label, value, onChange, error }) 
     <div className={error ? 'relative mb-6' : 'relative mb-10'}>
       <label htmlFor={label} className='block text-sm font-medium text-slate-950 dark:text-slate-50'>{label}</label>
       <input type='date' name={name} value={value} onChange={onChange} placeholder={placeholder} id={name} className='w-full rounded-md border-gray-400 dark:border-gray-200 px-2 py-1 text-slate-950 dark:text-slate-50 placeholder:text-slate-950 dark:placeholder:text-slate-50 mb-0 shadow-sm sm:text-sm' />
+      {error && <span className='text-sm text-red-500/90'>* {error}</span>}
+    </div>
+  )
+}
+export function Password ({ error, value, onChange }) {
+  const [showPassword, setShowPassword] = useState(false)
+  const handleToggleShowPassword = () => {
+    setShowPassword(!showPassword)
+  }
+  return (
+    <div className={error ? 'relative mb-6' : 'relative mb-10'}>
+      <label htmlFor='password' className='block text-sm font-medium text-slate-950 dark:text-slate-50'>Contraseña</label>
+      <div className='relative'>
+        <input type={showPassword ? 'text' : 'password'} name='password' value={value} onChange={onChange} placeholder='********' id='password' className='w-full rounded-md border-gray-400 dark:border-gray-200 px-2 py-1 text-slate-950 dark:text-slate-50 placeholder:text-slate-950 dark:placeholder:text-slate-50 mb-0 shadow-sm sm:text-sm' />
+        <button type='button' className='absolute right-0 px-1 top-0 w-8 h-full dark:text-slate-50 dark:hover:text-slate-100 text-slate-700 hover:text-slate-900' onClick={handleToggleShowPassword}>
+          {showPassword ? <EyeSlashIcon /> : <EyeIcon />}
+        </button>
+      </div>
       {error && <span className='text-sm text-red-500/90'>* {error}</span>}
     </div>
   )
