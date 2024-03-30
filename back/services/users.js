@@ -2,6 +2,7 @@ const { hashPassword, comparePassword } = require('../helpers/hash')
 const { User, Rol } = require('../models')
 const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Op } = require('sequelize')
+const { validateUserData } = require('../helpers/validations')
 const getUsers = async (req, res) => {
   try {
     const { page, size, search } = req.query
@@ -67,6 +68,10 @@ const getRols = async (req, res) => {
   }
 }
 const createUser = async (userData) => {
+  const errors = await validateUserData(userData)
+  if (Object.keys(errors).length > 0) {
+    throw new Error(JSON.stringify(errors))
+  }
   try {
     const findEmailExists = await User.findAll({
       where: {
@@ -92,6 +97,10 @@ const createUser = async (userData) => {
 const updateUser = async (id, bodyData) => {
   let { firstname, lastname, username, email, password = null, newPassword = null, status, idRol } = bodyData
   let userData = {}
+  const errors = await validateUserData(bodyData, true)
+  if (Object.keys(errors).length > 0) {
+    throw new Error(JSON.stringify(errors))
+  }
   try {
     const findUserExist = await User.findByPk(id)
     if (findUserExist != null) {
