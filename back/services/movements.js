@@ -1,6 +1,7 @@
 const { Op, Sequelize } = require('sequelize')
 const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Movement, User, WayToPay, MovementType } = require('../models')
+const { validateMovementData } = require('../helpers/validations')
 const getAllMovements = async (req, res) => {
   try {
     const { page, size, search, type, user } = req.query
@@ -146,6 +147,11 @@ const getBalance = async (req, res) => {
   }
 }
 const createMovement = async (movementData) => {
+  const errors = await validateMovementData(movementData)
+  console.log(errors)
+  if (Object.keys(errors).length > 0) {
+    throw new Error(JSON.stringify(errors))
+  }
   try {
     const movement = await Movement.create({
       date: movementData.date,
