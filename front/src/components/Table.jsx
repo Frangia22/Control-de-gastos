@@ -3,6 +3,7 @@ import { DeleteIcon, EditIcon } from '../partials/Icons'
 import { Button, ButtonsTable } from './ButtonsTable'
 // import { Filters } from './Filters'
 import { Suspense, lazy } from 'react'
+import { SkeletonTable, SkeletonTd } from './SkeletonTable'
 const Pagination = lazy(() => import('./Pagination'))
 const Filters = lazy(() => import('./Filters'))
 export function Table ({ title, headers, dataRow, width, actions = false, loading, onChange, value, onDelete, onEdit, onSearchChange, searchValue, totalPages, currentPage, onPageChange }) {
@@ -13,7 +14,7 @@ export function Table ({ title, headers, dataRow, width, actions = false, loadin
     onEdit(id) // Call the prop function to handle the delete logic
   }
   return (
-    <Suspense fallback={<><span className='loader' /><p>Cargando ...</p></>}>
+    <Suspense fallback={<SkeletonTable width={width} headers={headers} actions={actions} />}>
       <div className={`${width} lg:mx-4 bg-slate-50 dark:bg-slate-800 p-2 rounded-xl`}>
         <h1 className='m-0 p-1 text-xl text-center'>{title}</h1>
         {actions && <Filters onChange={onChange} value={value} onSearchChange={onSearchChange} searchValue={searchValue} />}
@@ -28,7 +29,7 @@ export function Table ({ title, headers, dataRow, width, actions = false, loadin
           </thead>
           <tbody>
             {loading
-              ? <tr><th className='text-center' colSpan={5} rowSpan={5}><span className='loader' /><p>...Cargando listado</p></th></tr>
+              ? <tr><th className='text-center' colSpan={5} rowSpan={5}><SkeletonTd actions headers={headers} /></th></tr>
               : dataRow && dataRow.length > 0
                 ? dataRow.map((row) =>
                   <tr key={row.id}>

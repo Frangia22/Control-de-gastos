@@ -5,6 +5,7 @@ import { validateRequired } from '../helpers/validations'
 import { useUser } from '../hooks/useUser'
 import { updateDataUser } from '../services/users'
 import { Popups } from '../components/Popups'
+import { SkeletonAccount } from '../components/SkeletonAccount'
 
 export function Account () {
   const { dataUser, userData, loading } = useUser()
@@ -83,7 +84,7 @@ export function Account () {
     <>
       <section className='grid place-content-center justify-items-center mx-4 md:mx-auto mb-0 w-full'>
         {loading
-          ? <div><span className='loader' /><p>Cargando ...</p></div>
+          ? <div><SkeletonAccount /></div>
           : (
             <div className='w-full md:w-1/3 bg-slate-50 dark:bg-slate-800 rounded-2xl px-4'>
               <h1 className='text-center text-xl mb-0 mt-8 md:mt-2 py-2'>Mi cuenta</h1>
