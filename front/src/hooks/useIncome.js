@@ -37,12 +37,15 @@ export function useMovementsTotalAndQuantity (type) {
   const [quantityTotal, setQuantityTotal] = useState(0)
   const [amountTotal, setAmountTotal] = useState(0)
   const [payments, setPayments] = useState([])
+  const [loadingCard, setLoading] = useState(false)
   const refreshQuantityAndAmountTotal = (newType = type) => {
+    setLoading(true)
     getMovementsTotalAndQuantity(newType)
       .then((newQuantityAndAmountTotal) => {
         const { quantityTotal, amountTotal } = newQuantityAndAmountTotal
         setQuantityTotal(quantityTotal)
         setAmountTotal(amountTotal)
+        setLoading(false)
       })
     getAllPayments()
       .then((data) => {
@@ -52,7 +55,7 @@ export function useMovementsTotalAndQuantity (type) {
   useEffect(() => {
     refreshQuantityAndAmountTotal()
   }, [])
-  return { quantityTotal, amountTotal, payments, refreshQuantityAndAmountTotal }
+  return { quantityTotal, amountTotal, payments, refreshQuantityAndAmountTotal, loadingCard }
 }
 export function useLastMovements () {
   const [lastIncome, setLastIncome] = useState([])

@@ -34,7 +34,7 @@ export default function DashIncomes () {
   const [show, setShow] = useState({ error: false, success: false })
   const [message, setMessage] = useState('')
   const [typeForm, setTypeForm] = useState({ edit: false, id: '' })
-  const { refreshQuantityAndAmountTotal, quantityTotal, amountTotal, payments } = useMovementsTotalAndQuantity(1)
+  const { refreshQuantityAndAmountTotal, quantityTotal, amountTotal, payments, loadingCard } = useMovementsTotalAndQuantity(1)
   const { dataRow, totalPages, currentPage, loading, refreshData } = useIncome({ rows, search })
   const { getDataById, createData, updateData, deleteData } = useApi()
   // Debounce lo aplico antes, ya que si que si lo hago directamente en el handleSearch no podria ver lo que escribo en el input
@@ -207,8 +207,8 @@ export default function DashIncomes () {
   return (
     <main className='flex flex-col w-full'>
       <section className='flex flex-col lg:flex-row items-center justify-between lg:h-full lg:w-3/4 mx-4 lg:mx-auto lg:my-2'>
-        <Card title='Total en pesos' amount={amountTotal} />
-        <Card title='Total ingresos' quanty={quantityTotal} />
+        <Card loading={loadingCard} title='Total en pesos' amount={amountTotal} />
+        <Card loading={loadingCard} title='Total ingresos' quanty={quantityTotal} />
       </section>
       <section className='lg:flex w-3/4 mx-auto my-2'>
         <Button onClick={() => setVisible(true)} title='Agregar ingreso' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold w-44 py-1 px-6 my-2' />
