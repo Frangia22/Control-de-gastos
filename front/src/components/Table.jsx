@@ -32,7 +32,7 @@ export function Table ({ title, headers, dataRow, width, actions = false, loadin
               ? <tr><th className='text-center' colSpan={5} rowSpan={5}><SkeletonTd actions headers={headers} /></th></tr>
               : dataRow && dataRow.length > 0
                 ? dataRow.map((row) =>
-                  <tr key={row.id}>
+                  <tr className='odd:bg-slate-200/5 even:bg-slate-200 dark:odd:bg-slate-900/5 dark:even:bg-slate-900' key={row.id}>
                     {headers.map(header =>
                       <td className='text-xs text-slate-950 dark:text-slate-100' key={header.key}>
                         {header.key === 'amount'

@@ -11,7 +11,7 @@ export function ListMovements ({ title, dataRow, icon, bgIcon, onViewDetail, act
       <ul className='flex flex-col mx-2'>
         {dataRow && dataRow.length > 0
           ? dataRow.map(item =>
-            <li key={item.id} className='border-b-2 border-b-gray-400 flex flex-row' onClick={() => handleViewDetail(item)}>
+            <li key={item.id} className='odd:bg-slate-200/5 even:bg-slate-200 dark:odd:bg-slate-900/5 dark:even:bg-slate-900 flex flex-row' onClick={() => handleViewDetail(item)}>
               <div className='select-none cursor-pointer rounded-md flex flex-1 items-center p-2  transition duration-500 ease-in-out transform hover:-translate-y-1 hover:shadow-lg'>
                 <div className={`flex flex-col rounded-md w-10 h-10 ${bgIcon} font-bold justify-center items-center mr-4`}>
                   {icon}
