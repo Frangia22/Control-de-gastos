@@ -1,9 +1,9 @@
 const express = require('express')
 const { movementsController } = require('../../controllers')
-const { checkToken } = require('../../helpers/tokengenator')
+const { checkToken, hasPermission } = require('../../helpers/tokengenator')
 const router = express.Router()
 
-router.get('/', checkToken, movementsController.getAllMovements)
+router.get('/', checkToken, hasPermission('Ver Movimientos'), movementsController.getAllMovements)
 router.get('/movements-total-and-quantity', movementsController.getMovementTotalAndQuantity)
 router.get('/balance', movementsController.getBalance)
 router.get('/last-income', movementsController.getLastIncome)

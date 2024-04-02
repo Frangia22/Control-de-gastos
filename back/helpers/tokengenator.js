@@ -1,4 +1,6 @@
 const jwt = require('jsonwebtoken')
+const { Permission, Rol } = require('../models')
+const { Op } = require('sequelize')
 
 const generateToken = async (user) => {
   const { idUser, username, rol } = user
@@ -34,6 +36,32 @@ const checkToken = async (req, res, next) => {
   }
   next()
 }
+const hasPermission = (permissionName) => {
+  return async (req, res, next) => {
+    const { user } = req
+    if (!user) {
+      return res.status(401).json({ message: 'Unauthorized' })
+    }
+    const role = user.rol
+    console.log(role)
+    if (!role) {
+      return res.status(401).json({ message: 'Unauthorized' })
+    }
+    const rols = await Rol.findAll({
+      attributes: ['id', 'rolName'],
+      where: [{ rolName: { [Op.eq]: `${role}` } }],
+      raw: true
+    })
+    const permissions = await Permission.findAll()
+    const hasPermission = permissions.some(permission => {
+      return permission.idRol === rols[0].id && permission.name === permissionName
+    })
+    if (!hasPermission) {
+      return res.status(403).json({ message: 'Forbidden' })
+    }
+    next()
+  }
+}
 /*
 const checkToken = async (req, res, next) => {
   const token = req.headers.authorization
@@ -61,4 +89,4 @@ const decodeToken = async (token) => {
   return jwt.decode(token, null)
 }
 
-module.exports = { generateToken, verifyToken, checkToken, decodeToken }
+module.exports = { generateToken, verifyToken, checkToken, decodeToken, hasPermission }
