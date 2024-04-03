@@ -21,9 +21,9 @@ const headersExpense = [
   { key: 'status', name: 'Estado' }
 ]
 const typeStatus = [
-  { key: '1', name: 'Pagado' },
-  { key: '2', name: 'Pendiente' },
-  { key: '3', name: 'No pagado' }
+  { id: '1', name: 'Pagado' },
+  { id: '2', name: 'Pendiente' },
+  { id: '3', name: 'No pagado' }
 ]
 export function Expenses () {
   const [idMovement, setId] = useState('')
