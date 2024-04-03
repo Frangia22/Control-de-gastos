@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:4001/v1/'
+const API_URL = import.meta.env.VITE_API_URL
 export const getAllPayments = () => {
   return fetch(`${API_URL}way-to-pay`)
     .then((response) => response.json())
