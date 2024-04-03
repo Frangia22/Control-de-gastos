@@ -1,5 +1,6 @@
 const { comparePassword, hashPassword } = require('../helpers/hash')
 const { User, Rol } = require('../models')
+const { Op } = require('sequelize')
 const jwt = require('../helpers/tokengenator')
 const jsonWebToken = require('jsonwebtoken')
 
@@ -8,7 +9,10 @@ const singIn = async (email, password) => {
   try {
     const user = await User.findAll({
       where: {
-        email
+        [Op.or]: [
+          { username: email },
+          { email }
+        ]
       },
       attributes: ['id', 'firstname', 'lastname', 'username', 'email', 'password', 'status'],
       include: [
