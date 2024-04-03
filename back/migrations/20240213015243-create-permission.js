@@ -19,7 +19,7 @@ module.exports = {
       idRouteMethod: {
         type: Sequelize.INTEGER,
         references: {
-          model: 'routeMethods',
+          model: 'RouteMethods',
           key: 'id'
         }
       },

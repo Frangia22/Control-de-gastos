@@ -4,10 +4,10 @@
 module.exports = {
   async up (queryInterface, Sequelize) {
     const methods = [
-      { method: 'GET', status: true, createdAt: new Date(), updatedAt: new Date() },
-      { method: 'POST', status: true, createdAt: new Date(), updatedAt: new Date() },
-      { method: 'PUT', status: true, createdAt: new Date(), updatedAt: new Date() },
-      { method: 'DELETE', status: true, createdAt: new Date(), updatedAt: new Date() }
+      { method: 'GET', createdAt: new Date(), updatedAt: new Date() },
+      { method: 'POST', createdAt: new Date(), updatedAt: new Date() },
+      { method: 'PUT', createdAt: new Date(), updatedAt: new Date() },
+      { method: 'DELETE', createdAt: new Date(), updatedAt: new Date() }
     ]
     await queryInterface.bulkInsert('Methods', methods)
   },

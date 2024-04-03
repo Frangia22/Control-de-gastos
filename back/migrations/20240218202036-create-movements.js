@@ -15,7 +15,7 @@ module.exports = {
       idUser: {
         type: Sequelize.INTEGER,
         references: {
-          model: 'users',
+          model: 'Users',
           key: 'id'
         }
       },
@@ -28,14 +28,14 @@ module.exports = {
       idMovementType: {
         type: Sequelize.INTEGER,
         references: {
-          model: 'movementtypes',
+          model: 'MovementTypes',
           key: 'id'
         }
       },
       idWayToPay: {
         type: Sequelize.INTEGER,
         references: {
-          model: 'waytopays',
+          model: 'WayToPays',
           key: 'id'
         }
       },

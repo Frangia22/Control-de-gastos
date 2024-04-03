@@ -2,7 +2,7 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up (queryInterface, Sequelize) {
-    await queryInterface.createTable('routeMethods', {
+    await queryInterface.createTable('RouteMethods', {
       id: {
         allowNull: false,
         autoIncrement: true,
@@ -12,14 +12,14 @@ module.exports = {
       idRoute: {
         type: Sequelize.INTEGER,
         references: {
-          model: 'routes',
+          model: 'Routes',
           key: 'id'
         }
       },
       idMethod: {
         type: Sequelize.INTEGER,
         references: {
-          model: 'methods',
+          model: 'Methods',
           key: 'id'
         }
       },
@@ -37,6 +37,6 @@ module.exports = {
     })
   },
   async down (queryInterface, Sequelize) {
-    await queryInterface.dropTable('routeMethods')
+    await queryInterface.dropTable('RouteMethods')
   }
 }
