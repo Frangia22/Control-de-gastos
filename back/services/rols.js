@@ -18,14 +18,53 @@ const getRols = async (req, res) => {
     throw new Error(error)
   }
 }
-const createRole = async () => {
-
+const createRole = async (roleData) => {
+  try {
+    const findRoleExists = await Rol.findAll({
+      attributes: ['id', 'rolName', 'status'],
+      where: {
+        rolName: roleData.rolName
+      }
+    })
+    if (findRoleExists.length > 0) return false
+    const role = await Rol.create({
+      rolName: roleData.rolName,
+      status: roleData.status
+    })
+    return role
+  } catch (error) {
+    console.error(error)
+    throw new Error(error)
+  }
 }
-const updateRole = async () => {
-
+const updateRole = async (id, roleData) => {
+  try {
+    const findRoleExists = await Rol.findByPk(id, {
+      attributes: ['id', 'rolName', 'status']
+    })
+    if (findRoleExists.length > 0) return false
+    const roleUpdate = await Rol.update(roleData, {
+      where: {
+        id
+      }
+    })
+    return roleUpdate
+  } catch (error) {
+    throw new Error(error)
+  }
 }
-const deleteRole = async () => {
-
+const deleteRole = async (req, res) => {
+  try {
+    const ids = req.split(',')
+    const deleteCount = await Rol.destroy({
+      where: {
+        id: ids
+      }
+    })
+    return deleteCount
+  } catch (error) {
+    throw new Error(error)
+  }
 }
 module.exports = {
   getRols,

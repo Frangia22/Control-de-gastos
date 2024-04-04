@@ -8,14 +8,36 @@ const getRols = async (req, res) => {
     throw new Error(error)
   }
 }
-const createRole = async () => {
-
+const createRole = async (req, res) => {
+  try {
+    const role = await roleService.createRole(req.body)
+    role
+      ? res.status(201).json({ message: 'Role created successfully' })
+      : res.status(400).json({ error: 'Role already exists' })
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Role not created' })
+  }
 }
-const updateRole = async () => {
-
+const updateRole = async (req, res) => {
+  try {
+    const roleUpdated = await roleService.updateRole(req.params.id, req.body)
+    roleUpdated
+      ? res.status(200).json({ message: 'Role updated successfully' })
+      : res.status(400).json({ error: 'Role update not found' })
+  } catch (error) {
+    res.status(500).json({ error: 'Role not updated' })
+  }
 }
-const deleteRole = async () => {
-
+const deleteRole = async (req, res) => {
+  try {
+    const deleteCount = await roleService.deleteRole(req.params.id)
+    deleteCount > 0
+      ? res.status(200).json({ message: 'Role/s deleted', count: deleteCount })
+      : res.status(404).json({ error: 'Role/s deleted not found' })
+  } catch (error) {
+    res.status(500).json({ error: 'Role/s not deleted' })
+  }
 }
 module.exports = {
   getRols,
