@@ -7,9 +7,10 @@ import { Sign } from './pages/Sign'
 import { AuthProvider } from './context/useAuth'
 import ProtectedRoute from './components/ProtectedRoute'
 import { NotFound } from './pages/NotFound'
-import { Account } from './pages/Account'
-import { Expenses } from './pages/Expenses'
 import { SkeletonIncomeExpense } from './components/SkeletonIncomeExpense'
+import { SkeletonAccount } from './components/SkeletonAccount'
+const Account = lazy(() => import('./pages/Account'))
+const Expenses = lazy(() => import('./pages/Expenses'))
 const DashIncomes = lazy(() => import('./pages/DashIncomes'))
 
 export function App () {
@@ -21,9 +22,9 @@ export function App () {
           <Routes>
             <Route path='/sign-up' Component={() => <Sign title='Sign Up' to='/sign-in' />} />
             <Route path='/sign-in' Component={() => <Sign title='Log in' to='/sign-up' />} />
-            <Route path='/account' element={<ProtectedRoute><Account /></ProtectedRoute>} />
+            <Route path='/account' element={<Suspense fallback={<section className='grid place-content-center justify-items-center mx-4 md:mx-auto mb-0 w-full'><SkeletonAccount /></section>}><ProtectedRoute><Account /></ProtectedRoute></Suspense>} />
             <Route path='/income' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute><DashIncomes /></ProtectedRoute></Suspense>} />
-            <Route path='/expense' element={<ProtectedRoute><Expenses /></ProtectedRoute>} />
+            <Route path='/expense' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute><Expenses /></ProtectedRoute></Suspense>} />
             <Route path='/' element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path='*' element={<NotFound />} />
           </Routes>
