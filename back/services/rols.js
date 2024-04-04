@@ -18,6 +18,16 @@ const getRols = async (req, res) => {
     throw new Error(error)
   }
 }
+const getOneRole = async (id) => {
+  try {
+    const role = await Rol.findByPk(id, {
+      attributes: ['id', 'rolName', 'status']
+    })
+    return role
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 const createRole = async (roleData) => {
   try {
     const findRoleExists = await Rol.findAll({
@@ -68,6 +78,7 @@ const deleteRole = async (req, res) => {
 }
 module.exports = {
   getRols,
+  getOneRole,
   createRole,
   updateRole,
   deleteRole

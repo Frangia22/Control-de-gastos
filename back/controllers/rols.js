@@ -8,6 +8,14 @@ const getRols = async (req, res) => {
     throw new Error(error)
   }
 }
+const getOneRole = async (req, res) => {
+  try {
+    const role = await roleService.getOneRole(req.params.id)
+    res.json(role)
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 const createRole = async (req, res) => {
   try {
     const role = await roleService.createRole(req.body)
@@ -41,6 +49,7 @@ const deleteRole = async (req, res) => {
 }
 module.exports = {
   getRols,
+  getOneRole,
   createRole,
   updateRole,
   deleteRole
