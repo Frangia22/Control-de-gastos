@@ -25,7 +25,7 @@ const typeStatus = [
   { id: '2', name: 'Pendiente' },
   { id: '3', name: 'No pagado' }
 ]
-export function Expenses () {
+export default function Expenses () {
   const [idMovement, setId] = useState('')
   const [amount, setAmount] = useState('')
   const [detail, setDetail] = useState('')

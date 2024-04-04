@@ -7,7 +7,7 @@ import { updateDataUser } from '../services/users'
 import { Popups } from '../components/Popups'
 import { SkeletonAccount } from '../components/SkeletonAccount'
 
-export function Account () {
+export default function Account () {
   const { dataUser, userData, loading } = useUser()
   const [firstname, setFirstname] = useState('')
   const [lastname, setLastname] = useState('')
