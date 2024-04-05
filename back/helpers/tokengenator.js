@@ -3,12 +3,13 @@ const { Permission, Rol } = require('../models')
 const { Op } = require('sequelize')
 
 const generateToken = async (user) => {
-  const { idUser, username, rol } = user
+  const { idUser, username, rol, permissions } = user
   return jwt.sign(
     {
       idUser,
       username,
-      rol
+      rol,
+      permissions
     }, process.env.SESSION_SECRET,
     {
       expiresIn: '1h'

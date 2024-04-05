@@ -1,5 +1,5 @@
 const { comparePassword, hashPassword } = require('../helpers/hash')
-const { User, Rol } = require('../models')
+const { User, Rol, Permission } = require('../models')
 const { Op } = require('sequelize')
 const jwt = require('../helpers/tokengenator')
 const jsonWebToken = require('jsonwebtoken')
@@ -18,10 +18,18 @@ const singIn = async (email, password) => {
       include: [
         {
           model: Rol,
-          attributes: ['rolName']
+          attributes: ['id', 'rolName']
         }
       ]
     })
+    const permission = await Permission.findAll({
+      attributes: ['name'],
+      where: {
+        idRol: user[0].Rol.id
+      },
+      raw: true
+    })
+    const permissions = permission.map(permiss => permiss.name)
     if (!user || user.length === 0) {
       throw new Error('User or password incorrect')
     }
@@ -36,7 +44,8 @@ const singIn = async (email, password) => {
     const token = await jwt.generateToken({
       idUser: user[0].id,
       username: user[0].username,
-      rol: user[0].Rol.rolName
+      rol: user[0].Rol.rolName,
+      permissions
     })
     const decodedToken = await jwt.decodeToken(token)
     return { token, decodedToken }
