@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
-import { BurgerIcon, HomeIcon, IncomesIcon, ExpensesIcon, ConfigAccountIcon, LogoutIcon } from './Icons'
+import { BurgerIcon, HomeIcon, IncomesIcon, ExpensesIcon, ConfigAccountIcon, LogoutIcon, UserIcon, UsersIcon } from './Icons'
 import { ItemLink, ItemUser } from './ItemLink'
 import './Sidebar.css'
 import { AuthContext } from '../context/useAuth'
@@ -27,7 +27,9 @@ export function Sidebar () {
           <ItemLink sidebar={sidebar} to='/' title='Home' icon={<HomeIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' fill={pathname === '/' ? 'fill-slate-950 dark:fill-slate-50' : 'fill-none'} />} />
           <ItemLink sidebar={sidebar} to='/income' title='Ingresos' icon={<IncomesIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' fill={pathname === '/income' ? 'fill-slate-950 dark:fill-slate-50' : 'fill-none'} />} />
           <ItemLink sidebar={sidebar} title='Egresos' to='/expense' icon={<ExpensesIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
-          <ItemLink sidebar={sidebar} to='/account' title='Cuenta' icon={<ConfigAccountIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' fill={pathname === '/account' ? 'fill-slate-950 dark:fill-slate-50' : 'fill-none'} />} />
+          <ItemLink sidebar={sidebar} to='/account' title='Cuenta' icon={<UserIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' fill={pathname === '/account' ? 'fill-slate-950 dark:fill-slate-50' : 'fill-none'} />} />
+          {user.rol === 'Admin' ? <ItemLink sidebar={sidebar} to='/users' title='Usuarios' icon={<UsersIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' fill={pathname === '/users' ? 'fill-slate-950 dark:fill-slate-50' : 'fill-none'} />} /> : null}
+          {user.rol === 'Admin' ? <ItemLink sidebar={sidebar} to='/config' title='Configuración' icon={<ConfigAccountIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' fill={pathname === '/config' ? 'fill-slate-950 dark:fill-slate-50' : 'fill-none'} />} /> : null}
           <ItemUser sidebar={sidebar} username={user?.username} initialWordUser={initialWordUser} />
           <ItemLink sidebar={sidebar} title='Logout' onClick={handleLogout} icon={<LogoutIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
         </ul>

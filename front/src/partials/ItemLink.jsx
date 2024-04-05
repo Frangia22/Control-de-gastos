@@ -33,7 +33,7 @@ export function ItemLink ({ sidebar, title, icon, to, onClick }) {
     <li className='lg:mx-8'>
       <NavLink aria-label={title} onClick={onClick} to={to} className={`flex flex-col items-center lg:flex-row lg:gap-2 dark:text-slate-50 hover:scale-105 text-gray-900 ${sidebar ? 'w-28 lg:hover:bg-violet-400/70 lg:dark:hover:bg-violet-500 hover:rounded' : 't group relative rounded  px-2 py-1.5'}`}>
         {icon}
-        {sidebar ? <span className='text-gray-900 dark:text-slate-50 hover:font-bold'>{title}</span> : ''}
+        {sidebar ? <span className='text-gray-900 dark:text-slate-50 hover:font-bold truncate hover:overflow-visible'>{title}</span> : ''}
         <span className='md:hidden text-slate-950 dark:text-slate-50'>{title}</span>
         <span className='fixed invisible md:absolute start-full lg:left-3/4 lg:top-1/2 ms-4 -translate-y-1/2 rounded bg-gray-900 dark:bg-slate-800 px-2 py-1.5 text-xs font-medium text-white md:group-hover:visible'>
           {title}
