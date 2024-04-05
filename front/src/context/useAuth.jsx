@@ -6,7 +6,8 @@ export function AuthProvider ({ children }) {
   const [user, setUser] = useState(() => {
     const newUser = window.localStorage.getItem('username')
     const newRol = window.localStorage.getItem('rol')
-    return { username: newUser, rol: newRol }
+    const newPermissions = window.localStorage.getItem('permissions')
+    return { username: newUser, rol: newRol, permissions: newPermissions }
   })
   const [token, setToken] = useState(() => {
     const newToken = window.localStorage.getItem('token')
@@ -15,7 +16,7 @@ export function AuthProvider ({ children }) {
   useEffect(() => {
     const persistedToken = window.localStorage.getItem('token')
     if (persistedToken) {
-      setToken(persistedToken)
+      setToken(persistedToken || window.localStorage.getItem('token'))
       // Aquí puedes hacer una petición para verificar si el token sigue siendo válido
       // Si no lo es, puedes hacer logout y redireccionar al login
     }
@@ -23,20 +24,22 @@ export function AuthProvider ({ children }) {
   const verifyExpirationToken = async (token) => {
     const isValidToken = await verifyToken(token)
     if (isValidToken.error === 'Invalid token') {
-      setUser({ username: null, rol: null })
+      setUser({ username: null, rol: null, permissions: null })
       setToken(null)
       window.localStorage.clear()
     }
   }
   const login = (userData) => {
-    const { idUser, username, rol, token } = userData
+    const { idUser, username, rol, permissions, token } = userData
     const newUser = username
     const newRol = rol
-    setUser({ username: newUser, rol: newRol })
+    const newPermissions = permissions
+    setUser({ username: newUser, rol: newRol, permissions: newPermissions })
     setToken(token)
     window.localStorage.setItem('idUser', idUser)
     window.localStorage.setItem('username', newUser)
     window.localStorage.setItem('rol', newRol)
+    window.localStorage.setItem('permissions', newPermissions)
     window.localStorage.setItem('token', token)
   }
   const logout = async () => {
@@ -45,6 +48,7 @@ export function AuthProvider ({ children }) {
     window.localStorage.removeItem('idUser')
     window.localStorage.removeItem('username')
     window.localStorage.removeItem('rol')
+    window.localStorage.removeItem('permissions')
     window.localStorage.removeItem('token')
   }
   return (

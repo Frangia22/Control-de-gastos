@@ -39,9 +39,9 @@ export function Sign ({ title, to }) {
         signIn(user)
           .then((res) => {
             if (res && res.token) {
-              const { idUser, username, rol } = res.decodedToken
+              const { idUser, username, rol, permissions } = res.decodedToken
               const token = res.token
-              const userAuth = { idUser, username, rol, token }
+              const userAuth = { idUser, username, rol, permissions, token }
               login(userAuth)
               navigate('/')
             } else {

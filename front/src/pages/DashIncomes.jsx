@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useContext, useState } from 'react'
 import { Button } from '../components/ButtonsTable'
 import { Card } from '../components/Card'
 import { Table } from '../components/Table'
@@ -12,6 +12,7 @@ import debounce from 'just-debounce-it'
 import { useSearch } from '../hooks/useFIlters'
 import { ListMovements } from '../components/ListMovements'
 import { DeleteIcon, EditIcon, IncomesIcon } from '../partials/Icons'
+import { AuthContext } from '../context/useAuth'
 const headersIncome = [
   { key: 'detail', name: 'Detalles' },
   { key: 'date', name: 'Fecha' },
@@ -37,6 +38,7 @@ export default function DashIncomes () {
   const { refreshQuantityAndAmountTotal, quantityTotal, amountTotal, payments, loadingCard } = useMovementsTotalAndQuantity(1)
   const { dataRow, totalPages, currentPage, loading, refreshData } = useIncome({ rows, search })
   const { getDataById, createData, updateData, deleteData } = useApi()
+  const { user } = useContext(AuthContext)
   // Debounce lo aplico antes, ya que si que si lo hago directamente en el handleSearch no podria ver lo que escribo en el input
   const debounceSearchData = useCallback(
     debounce((rows, search) => {
@@ -211,7 +213,7 @@ export default function DashIncomes () {
         <Card loading={loadingCard} title='Total ingresos' quanty={quantityTotal} />
       </section>
       <section className='lg:flex w-3/4 mx-auto my-2'>
-        <Button onClick={() => setVisible(true)} title='Agregar ingreso' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold w-44 py-1 px-6 my-2' />
+        {user.permissions.includes('createMovement') ? <Button onClick={() => setVisible(true)} title='Agregar ingreso' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold w-44 py-1 px-6 my-2' /> : ''}
         <Modal header={typeForm.edit ? 'Editar ingreso' : 'Agregar ingreso'} onClick={clickCloseModal} className={visible ? 'fixed z-40 inset-0 overflow-y-auto bg-slate-950/50' : 'hidden'}>
           <div className='md:w-1/2 mx-auto mt-4'>
             <form className='py-0.5 md:py-2' onSubmit={handleSubmit}>
@@ -227,7 +229,7 @@ export default function DashIncomes () {
         </Modal>
       </section>
       <section className='hidden lg:flex lg:flex-row justify-around w-full'>
-        <Table title='Ingresos' width='w-3/4' actions onChange={handleRowsChange} onSearchChange={handleSearch} searchValue={search} onDelete={handleDelete} onEdit={handleEdit} value={rows} headers={headersIncome} dataRow={dataRow} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} loading={loading} />
+        <Table title='Ingresos' width='w-3/4' actions={user.permissions.includes('updateMovement') ?? true} onChange={handleRowsChange} onSearchChange={handleSearch} searchValue={search} onDelete={handleDelete} onEdit={handleEdit} value={rows} headers={headersIncome} dataRow={dataRow} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} loading={loading} />
       </section>
       <section className='flex flex-col gap-4 lg:hidden'>
         <ListMovements title='Ingresos' dataRow={dataRow} actions icon={<IncomesIcon />} bgIcon='bg-green-500/70 dark:bg-green-700/90' onViewDetail={handleViewDetail} onSearchChange={handleSearch} searchValue={search} />
