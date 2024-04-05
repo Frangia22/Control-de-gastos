@@ -20,7 +20,7 @@ export function Sidebar () {
       <nav className={`footer z-40 opacity-95 h-20 w-screen lg:static lg:block bg-transparent lg:bg-transparent ${token ? 'bg-white dark:bg-gray-700 lg:bg-transparent dark:lg:bg-transparent lg:bg-gradient-to-l lg:from-slate-50 dark:lg:from-slate-800 shadow-inner' : 'bg-transparent dark:bg-transparent'}  lg:h-screen ${sidebar ? 'lg:w-40' : 'lg:w-12'}`}>
         <ul className={`flex w-screen justify-evenly lg:flex-col lg:w-auto list-none ${sidebar ? 'items-start' : ''} ${token ? '' : 'hidden'} `}>
           <li className={`hidden lg:block ${sidebar ? 'self-end mx-4' : 'lg:block'}`}>
-            <NavLink onClick={() => setSidebar(!sidebar)}>
+            <NavLink aria-label='Open menu' onClick={() => setSidebar(!sidebar)}>
               <BurgerIcon />
             </NavLink>
           </li>
