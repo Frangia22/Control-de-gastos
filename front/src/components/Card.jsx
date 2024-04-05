@@ -11,7 +11,7 @@ export function Card ({ title, icon, amount, quanty, loading }) {
           <div className='relative rounded-[10px] bg-white dark:bg-slate-800 p-12 lg:p-10'>
             <div>
               <span className='text-base text-gray-900 dark:text-slate-100 font-medium'>{title}</span>
-              <span className='absolute left-2/3 lg:left-2/3 lg:top-1/4'>
+              <span className='absolute left-2/3 lg:left-2/3 lg:top-1/4 hover:animate-pulse'>
                 {/* <IncomesIcon classIcon='bg-blue-100 rounded-xl lg:rounded-md p-1 w-16 h-16 lg:w-8 lg:h-8' /> */}
                 {icon}
               </span>
