@@ -4,7 +4,7 @@ const token = window.localStorage.getItem('token')
 export const getIncomes = (rows, search, type, page) => {
   return fetch(`${API_URL}movements/?size=${rows || 5}&search=${search || ''}&page=${page || 0}&user=${userId || window.localStorage.getItem('idUser')}&type=${type || 1}`, {
     headers: {
-      Authorization: `Bearer ${token || window.localStorage.getItem('token')}`
+      Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
     }
   })
     .then((response) => response.json())
