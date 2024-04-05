@@ -154,7 +154,7 @@ kbd{
     --font-weight:bolder
 }
 :root:not([data-theme=dark]),[data-theme=light]{
-    --background-color:#11191f; /* Cambiar el color por este si quiero tener los dos temas: #F3EFF5*/
+    --background-color:#F3EFF5; /* Cambiar el color por este si quiero tener los dos temas: #F3EFF5*/
     --color:hsl(205, 20%, 32%);
     --h1-color:hsl(205, 30%, 15%);
     --h2-color:#24333e;
