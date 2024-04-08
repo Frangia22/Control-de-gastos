@@ -1,8 +1,12 @@
-import { useState } from 'react'
-import { getDataUserByPk, updateDataUser } from '../services/users'
+import { useEffect, useState } from 'react'
+import { getDataUserByPk, getUsersAndRol, updateDataUser } from '../services/users'
 // const userId = window.localStorage.getItem('idUser')
 export const useUser = () => {
   const [userData, setUserData] = useState({})
+  const [dataRow, setDataRow] = useState([])
+  const [totalItems, setTotalItems] = useState(0)
+  const [totalPages, setTotalPages] = useState(0)
+  const [currentPage, setCurrentPage] = useState(0)
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
 
@@ -29,6 +33,23 @@ export const useUser = () => {
       setError(error.message)
     }
   }
+  const getUsers = async () => {
+    try {
+      setLoading(true)
+      const users = await getUsersAndRol()
+      const { dataRow, totalItems, totalPages, currentPage } = users
+      setDataRow(dataRow)
+      setTotalItems(totalItems)
+      setTotalPages(totalPages)
+      setCurrentPage(currentPage)
+      setLoading(false)
+    } catch (error) {
+      setError(error.message)
+    }
+  }
+  useEffect(() => {
+    getUsers()
+  }, [])
 
-  return { dataUser, error, userData, updateUser, loading }
+  return { dataUser, error, userData, updateUser, dataRow, getUsers, totalItems, totalPages, currentPage, loading }
 }

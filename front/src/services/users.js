@@ -22,3 +22,11 @@ export const updateDataUser = async (data) => {
     throw new Error(error)
   }
 }
+export const getUsersAndRol = async () => {
+  try {
+    const res = await fetch(`${API_URL}users`)
+    return res.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
