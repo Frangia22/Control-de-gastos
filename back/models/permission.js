@@ -5,8 +5,9 @@ const {
 module.exports = (sequelize, DataTypes) => {
   class Permission extends Model {
     static associate (models) {
-      this.hasMany(models.Rol, {
-        foreignKey: 'idRol'
+      this.belongsToMany(models.Rol, {
+        through: 'PermissionRol',
+        foreignKey: 'idPermission'
       })
       this.belongsTo(models.RouteMethod, {
         foreignKey: 'idRouteMethod'
@@ -14,9 +15,9 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Permission.init({
-    idRol: DataTypes.INTEGER,
     idRouteMethod: DataTypes.INTEGER,
-    name: DataTypes.STRING
+    name: DataTypes.STRING,
+    status: DataTypes.BOOLEAN
   }, {
     sequelize,
     modelName: 'Permission'
