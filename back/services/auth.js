@@ -24,9 +24,13 @@ const singIn = async (email, password) => {
     })
     const permission = await Permission.findAll({
       attributes: ['name'],
-      where: {
-        idRol: user[0].Rol.id
-      },
+      include: [{
+        model: Rol,
+        where: { id: user[0].Rol.id },
+        through: {
+          attributes: []
+        }
+      }],
       raw: true
     })
     const permissions = permission.map(permiss => permiss.name)
