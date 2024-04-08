@@ -4,10 +4,10 @@
 module.exports = {
   async up (queryInterface, Sequelize) {
     const permission = [
-      { idRol: 2, idRouteMethod: 1, name: 'viewMovements', createdAt: new Date(), updatedAt: new Date() },
-      { idRol: 2, idRouteMethod: 2, name: 'createMovement', createdAt: new Date(), updatedAt: new Date() },
-      { idRol: 2, idRouteMethod: 3, name: 'updateMovement', createdAt: new Date(), updatedAt: new Date() },
-      { idRol: 2, idRouteMethod: 4, name: 'deleteMovement', createdAt: new Date(), updatedAt: new Date() }
+      { idRouteMethod: 1, name: 'viewMovements', status: true, createdAt: new Date(), updatedAt: new Date() },
+      { idRouteMethod: 2, name: 'createMovement', status: true, createdAt: new Date(), updatedAt: new Date() },
+      { idRouteMethod: 3, name: 'updateMovement', status: true, createdAt: new Date(), updatedAt: new Date() },
+      { idRouteMethod: 4, name: 'deleteMovement', status: true, createdAt: new Date(), updatedAt: new Date() }
     ]
     await queryInterface.bulkInsert('Permissions', permission)
   },
