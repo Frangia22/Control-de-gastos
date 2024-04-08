@@ -9,13 +9,6 @@ module.exports = {
         primaryKey: true,
         type: Sequelize.INTEGER
       },
-      idRol: {
-        type: Sequelize.INTEGER,
-        references: {
-          model: 'Rols',
-          key: 'id'
-        }
-      },
       idRouteMethod: {
         type: Sequelize.INTEGER,
         references: {
@@ -25,6 +18,9 @@ module.exports = {
       },
       name: {
         type: Sequelize.STRING
+      },
+      status: {
+        type: Sequelize.BOOLEAN
       },
       createdAt: {
         allowNull: false,
