@@ -24,6 +24,22 @@ export function ButtonsTable ({ value }) {
           </div>
         </div>
       )
+    case 0:
+      return (
+        <div className='w-max'>
+          <div className='relative grid items-center font-bold uppercase whitespace-nowrap select-none bg-red-300/50 text-red-900 dark:bg-red-200/85 dark:text-red-600 py-0.5 px-2 text-xs rounded-md'>
+            <span className=''>{value === 0 && 'Desactivado'}</span>
+          </div>
+        </div>
+      )
+    case 1:
+      return (
+        <div className='w-max'>
+          <div className='relative grid items-center font-bold uppercase whitespace-nowrap select-none bg-green-300/50 text-green-900 dark:bg-green-200/85 dark:text-green-600 py-0.5 px-2 text-xs rounded-md'>
+            {value === 1 && <span className=''>Activo</span>}
+          </div>
+        </div>
+      )
     default:
       return ''
   }
