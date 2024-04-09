@@ -11,7 +11,7 @@ const headers = [
 ]
 const headersRol = [
   { key: 'rolName', name: 'Rol' },
-  { key: '[0].Permissions.name', name: 'Permisos' }
+  { key: 'Permissions', name: 'Permisos' }
 ]
 const options = [
   { id: 1, name: 'viewMovements' },

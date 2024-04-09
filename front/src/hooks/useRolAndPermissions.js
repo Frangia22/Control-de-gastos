@@ -10,7 +10,7 @@ export const useRolAndPermissions = () => {
       setLoading(true)
       const rolsAndPermissions = await getRolsAndPermissions()
       const { dataRow } = rolsAndPermissions
-      console.log(dataRow)
+      console.log(dataRols['Permissions.name'])
       setDataRols(dataRow)
       setLoading(false)
     } catch (error) {
