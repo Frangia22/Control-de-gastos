@@ -1,6 +1,7 @@
 import { Button } from '../components/ButtonsTable'
 import { Dropdown } from '../components/Input'
 import { Table } from '../components/Table'
+import { useRolAndPermissions } from '../hooks/useRolAndPermissions'
 import { useUser } from '../hooks/useUser'
 const headers = [
   { key: 'username', name: 'Username' },
@@ -10,10 +11,7 @@ const headers = [
 ]
 const headersRol = [
   { key: 'rolName', name: 'Rol' },
-  { key: 'permissions', name: 'Permisos' }
-]
-const dataRowRol = [
-  { rolName: 'Cliente', permissions: 'viewMovements, createMovements' }
+  { key: '[0].Permissions.name', name: 'Permisos' }
 ]
 const options = [
   { id: 1, name: 'viewMovements' },
@@ -21,6 +19,7 @@ const options = [
 ]
 
 export function Users () {
+  const { dataRols } = useRolAndPermissions()
   const { dataRow } = useUser()
   return (
     <main className='flex flex-col w-full justify-center'>
@@ -33,7 +32,7 @@ export function Users () {
             <Button title='Asignar' type='submit' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold my-2 py-1.5 px-3' />
           </form>
         </div>
-        <Table title='Roles y permisos' width='w-1/4' headers={headersRol} dataRow={dataRowRol} />
+        <Table title='Roles y permisos' width='w-1/4' headers={headersRol} dataRow={dataRols} />
       </section>
       <section className='hidden lg:flex lg:flex-row justify-around'>
         <Table title='Usuarios' width='w-3/4' headers={headers} dataRow={dataRow} />
