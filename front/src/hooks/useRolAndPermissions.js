@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getRols, getRolsAndPermissions, getPermisisons } from '../services/rolsAndPermissions'
+import { getRols, getRolsAndPermissions, getPermisisons, assignPermission } from '../services/rolsAndPermissions'
 
 export const useRolAndPermissions = () => {
   const [dataRols, setDataRols] = useState([])
@@ -36,10 +36,18 @@ export const useRolAndPermissions = () => {
       setError(error.message)
     }
   }
+  const assignedPermisison = async (data) => {
+    try {
+      const res = await assignPermission(data)
+      return res
+    } catch (error) {
+      setError(error)
+    }
+  }
   useEffect(() => {
     getDataRolsAndPermissions()
     getRolsAll()
     getPermissionsAll()
   }, [])
-  return { dataRols, getDataRolsAndPermissions, rols, getRolsAll, permissions, loading, error }
+  return { dataRols, getDataRolsAndPermissions, rols, getRolsAll, permissions, assignedPermisison, loading, error }
 }

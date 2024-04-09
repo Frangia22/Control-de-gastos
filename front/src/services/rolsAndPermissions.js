@@ -23,3 +23,17 @@ export const getPermisisons = async () => {
     throw new Error(error)
   }
 }
+export const assignPermission = async (data) => {
+  try {
+    const res = await fetch(`${API_URL}rols/assign-permission`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    })
+    return res.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
