@@ -1,4 +1,4 @@
-const { Rol } = require('../models')
+const { Rol, Permission } = require('../models')
 const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Op } = require('sequelize')
 const getRols = async (req, res) => {
@@ -8,6 +8,17 @@ const getRols = async (req, res) => {
     const condition = search ? { [Op.eq]: [{ rolName: { [Op.substring]: `${search}` } }] } : null
     const rols = await Rol.findAndCountAll({
       attributes: ['id', 'rolName', 'status'],
+      include: [
+        {
+          model: Permission,
+          as: 'Permissions',
+          attributes: ['name'],
+          through: {
+            attributes: []
+          },
+          raw: true
+        }
+      ],
       where: condition,
       limit,
       offset
