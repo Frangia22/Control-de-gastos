@@ -1,7 +1,27 @@
 const { Rol, Permission } = require('../models')
 const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Op } = require('sequelize')
-const getRols = async (req, res) => {
+const getRols = async () => {
+  try {
+    const rols = await Rol.findAll({
+      attributes: ['id', 'rolName']
+    })
+    return rols
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+const getPermisisons = async () => {
+  try {
+    const permisions = await Permission.findAll({
+      attributes: ['id', 'name']
+    })
+    return permisions
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+const getRolsAndPermissions = async (req, res) => {
   try {
     const { page, size, search } = req.query
     const { limit, offset } = await getPagination(page, size)
@@ -89,6 +109,8 @@ const deleteRole = async (req, res) => {
 }
 module.exports = {
   getRols,
+  getPermisisons,
+  getRolsAndPermissions,
   getOneRole,
   createRole,
   updateRole,

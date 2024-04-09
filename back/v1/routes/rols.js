@@ -4,6 +4,8 @@ const { roleController } = require('../../controllers')
 
 /* GET users listing. */
 router.get('/', roleController.getRols)
+router.get('/permissions', roleController.getPermisisons)
+router.get('/and-permissions', roleController.getRolsAndPermissions)
 router.get('/:id', roleController.getOneRole)
 router.post('/', roleController.createRole)
 router.put('/:id', roleController.updateRole)
