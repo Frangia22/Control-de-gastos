@@ -43,6 +43,17 @@ const createRole = async (req, res) => {
     res.status(500).json({ error: 'Role not created' })
   }
 }
+const assignPermission = async (req, res) => {
+  try {
+    const assignPermission = await roleService.assignPermission(req.body)
+    assignPermission
+      ? res.status(201).json({ message: 'Permission assigned successfully' })
+      : res.status(400).json({ error: 'Permission already assigned' })
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Permission not assigned' })
+  }
+}
 const updateRole = async (req, res) => {
   try {
     const roleUpdated = await roleService.updateRole(req.params.id, req.body)
@@ -69,6 +80,7 @@ module.exports = {
   getRolsAndPermissions,
   getOneRole,
   createRole,
+  assignPermission,
   updateRole,
   deleteRole
 }

@@ -1,4 +1,4 @@
-const { Rol, Permission } = require('../models')
+const { Rol, Permission, PermissionRol } = require('../models')
 const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Op } = require('sequelize')
 const getRols = async () => {
@@ -78,6 +78,39 @@ const createRole = async (roleData) => {
     throw new Error(error)
   }
 }
+const assignPermission = async (permissionData) => {
+  try {
+    const findRoleExists = await Rol.findOne({
+      attributes: ['id', 'rolName'],
+      where: {
+        id: permissionData.idRol
+      }
+    })
+    if (!findRoleExists) return false
+    const findPermissionExists = await Permission.findOne({
+      attributes: ['id', 'name'],
+      where: {
+        id: permissionData.idPermission
+      }
+    })
+    if (!findPermissionExists) return false
+    const findPermissionAndRolExisting = await PermissionRol.findOne({
+      where: {
+        [Op.and]: [
+          { idRol: { [Op.eq]: `${permissionData.idRol}` } }, { idPermission: { [Op.eq]: `${permissionData.idPermission}` } }
+        ]
+      }
+    })
+    if (findPermissionAndRolExisting) return false
+    const assignRoleAndPermission = await PermissionRol.create({
+      idRol: permissionData.idRol,
+      idPermission: permissionData.idPermission
+    })
+    return assignRoleAndPermission
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 const updateRole = async (id, roleData) => {
   try {
     const findRoleExists = await Rol.findByPk(id, {
@@ -113,6 +146,7 @@ module.exports = {
   getRolsAndPermissions,
   getOneRole,
   createRole,
+  assignPermission,
   updateRole,
   deleteRole
 }
