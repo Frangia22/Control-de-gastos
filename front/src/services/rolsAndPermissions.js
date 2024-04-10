@@ -37,3 +37,16 @@ export const assignPermission = async (data) => {
     throw new Error(error)
   }
 }
+export const deletePermission = async (data) => {
+  try {
+    const res = await fetch(`${API_URL}rols/delete-permission/${data.idRol}&${data.idPermission}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+    return res.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
