@@ -11,6 +11,7 @@ import { SkeletonIncomeExpense } from './components/SkeletonIncomeExpense'
 import { SkeletonAccount } from './components/SkeletonAccount'
 import { Forbidden } from './pages/Forbidden'
 import { Users } from './pages/Users'
+import { Config } from './pages/Config'
 const Account = lazy(() => import('./pages/Account'))
 const Expenses = lazy(() => import('./pages/Expenses'))
 const DashIncomes = lazy(() => import('./pages/DashIncomes'))
@@ -28,6 +29,7 @@ export function App () {
             <Route path='/income' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute><DashIncomes /></ProtectedRoute></Suspense>} />
             <Route path='/expense' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute><Expenses /></ProtectedRoute></Suspense>} />
             <Route path='/users' element={<ProtectedRoute><Users /></ProtectedRoute>} />
+            <Route path='/config' element={<ProtectedRoute><Config /></ProtectedRoute>} />
             <Route path='/' element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path='/forbidden' element={<Forbidden />} />
             <Route path='*' element={<NotFound />} />
