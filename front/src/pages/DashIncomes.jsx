@@ -239,10 +239,11 @@ export default function DashIncomes () {
             <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Detalle:<span className='font-bold'> {detail}</span></p>
             <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Fecha:<span className='font-bold'> {date.slice(0, 10)}</span></p>
             <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Forma de pago:<span className='font-bold'> {waytopay}</span></p>
-            <div className='flex gap-4 justify-evenly text-xl text-slate-950 dark:text-slate-100 mb-4'>
-              <Button buttonStyle='bg-transparent border-transparent w-auto my-0' onClick={() => handleEdit(idMovement)} iconButton={<EditIcon classIcon='hover:stroke-green-500/90 dark:stroke-green-500/90 dark:fill-green-500/90 hover:scale-125 w-8 h-8' />} />
-              <Button buttonStyle='bg-transparent border-transparent w-auto my-0' onClick={() => handleDelete(idMovement)} iconButton={<DeleteIcon classIcon='hover:stroke-red-500/90 hover:scale-125 w-8 h-8' />} />
-            </div>
+            {user.permissions.includes('updateMovement') &&
+              <div className='flex gap-4 justify-evenly text-xl text-slate-950 dark:text-slate-100 mb-4'>
+                <Button buttonStyle='bg-transparent border-transparent w-auto my-0' onClick={() => handleEdit(idMovement)} iconButton={<EditIcon classIcon='hover:stroke-green-500/90 dark:stroke-green-500/90 dark:fill-green-500/90 hover:scale-125 w-8 h-8' />} />
+                <Button buttonStyle='bg-transparent border-transparent w-auto my-0' onClick={() => handleDelete(idMovement)} iconButton={<DeleteIcon classIcon='hover:stroke-red-500/90 hover:scale-125 w-8 h-8' />} />
+              </div>}
           </div>
         </ModalView>
       </section>

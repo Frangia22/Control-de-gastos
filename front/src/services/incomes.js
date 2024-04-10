@@ -1,8 +1,7 @@
 const API_URL = import.meta.env.VITE_API_URL
-const userId = window.localStorage.getItem('idUser')
 const token = window.localStorage.getItem('token')
 export const getIncomes = (rows, search, type, page) => {
-  return fetch(`${API_URL}movements/?size=${rows || 5}&search=${search || ''}&page=${page || 0}&user=${userId || window.localStorage.getItem('idUser')}&type=${type || 1}`, {
+  return fetch(`${API_URL}movements/?size=${rows || 5}&search=${search || ''}&page=${page || 0}&user=${window.localStorage.getItem('idUser')}&type=${type || 1}`, {
     headers: {
       Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
     }
@@ -14,7 +13,7 @@ export const getIncomes = (rows, search, type, page) => {
     })
 }
 export const getMovementsTotalAndQuantity = (type) => {
-  return fetch(`${API_URL}movements/movements-total-and-quantity?type=${type || 1}&user=${userId || window.localStorage.getItem('idUser')}`)
+  return fetch(`${API_URL}movements/movements-total-and-quantity?type=${type || 1}&user=${window.localStorage.getItem('idUser')}`)
     .then((response) => response.json())
     .then((data) => {
       const { quantityTotal, amountTotal } = data
@@ -22,21 +21,21 @@ export const getMovementsTotalAndQuantity = (type) => {
     })
 }
 export const getLastIncome = () => {
-  return fetch(`${API_URL}movements/last-income?user=${userId || window.localStorage.getItem('idUser')}`)
+  return fetch(`${API_URL}movements/last-income?user=${window.localStorage.getItem('idUser')}`)
     .then((response) => response.json())
     .then((data) => {
       return data
     })
 }
 export const getLastExpense = () => {
-  return fetch(`${API_URL}movements/last-expense?user=${userId || window.localStorage.getItem('idUser')}`)
+  return fetch(`${API_URL}movements/last-expense?user=${window.localStorage.getItem('idUser')}`)
     .then((response) => response.json())
     .then((data) => {
       return data
     })
 }
 export const getBalance = () => {
-  return fetch(`${API_URL}movements/balance?user=${userId || window.localStorage.getItem('idUser')}`)
+  return fetch(`${API_URL}movements/balance?user=${window.localStorage.getItem('idUser')}`)
     .then((response) => response.json())
     .then((data) => {
       return data

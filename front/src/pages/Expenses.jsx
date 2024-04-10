@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useContext, useState } from 'react'
 import { Button, ButtonsTable } from '../components/ButtonsTable'
 import { Card } from '../components/Card'
 import { Calendar, Dropdown, InputText } from '../components/Input'
@@ -12,6 +12,7 @@ import { validateIsNumber, validateRequired } from '../helpers/validations'
 import { DeleteIcon, EditIcon, ExpensesIcon } from '../partials/Icons'
 import { useApi } from '../hooks/useApi'
 import { useIncome, useMovementsTotalAndQuantity } from '../hooks/useIncome'
+import { AuthContext } from '../context/useAuth'
 
 const headersExpense = [
   { key: 'detail', name: 'Detalles' },
@@ -45,6 +46,7 @@ export default function Expenses () {
   const { refreshQuantityAndAmountTotal, quantityTotal, amountTotal, payments } = useMovementsTotalAndQuantity(2)
   const { dataRow, totalPages, currentPage, loading, refreshData } = useIncome({ rows, search })
   const { getDataById, createData, updateData, deleteData } = useApi()
+  const { user } = useContext(AuthContext)
   const debounceSearchData = useCallback(
     debounce((rows, search) => {
       refreshData(rows, search)
@@ -224,7 +226,7 @@ export default function Expenses () {
         <Card title='Total egresos' quanty={quantityTotal} />
       </section>
       <section className='lg:flex w-3/4 mx-auto my-2'>
-        <Button onClick={() => setVisible(true)} title='Agregar egreso' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold w-44 py-1 px-6 my-2' />
+        {user.permissions.includes('createMovement') && <Button onClick={() => setVisible(true)} title='Agregar egreso' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold w-44 py-1 px-6 my-2' />}
         <Modal header={typeForm.edit ? 'Editar egreso' : 'Agregar egreso'} onClick={clickCloseModal} className={visible ? 'fixed z-40 inset-0 overflow-y-auto bg-slate-950/50' : 'hidden'}>
           <div className='md:w-1/2 mx-auto mt-4'>
             <form className='py-0.5 md:py-2' onSubmit={handleSubmit}>
@@ -241,7 +243,7 @@ export default function Expenses () {
         </Modal>
       </section>
       <section className='hidden lg:flex lg:flex-row justify-around w-full'>
-        <Table title='Egresos' width='w-3/4' actions onChange={handleRowsChange} onSearchChange={handleSearch} searchValue={search} onDelete={handleDelete} onEdit={handleEdit} value={rows} headers={headersExpense} dataRow={dataRow} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} loading={loading} />
+        <Table title='Egresos' width='w-3/4' actions={user.permissions.includes('updateMovement') ?? true} onChange={handleRowsChange} onSearchChange={handleSearch} searchValue={search} onDelete={handleDelete} onEdit={handleEdit} value={rows} headers={headersExpense} dataRow={dataRow} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} loading={loading} />
       </section>
       <section className='flex flex-col gap-4 lg:hidden'>
         <ListMovements title='Egresos' dataRow={dataRow} actions icon={<ExpensesIcon />} bgIcon='bg-red-500/70 dark:bg-red-700/90' onViewDetail={handleViewDetail} onSearchChange={handleSearch} searchValue={search} />
