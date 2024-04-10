@@ -40,8 +40,8 @@ export function Table ({ title, headers, dataRow, width, actions = false, loadin
                           : header.key === 'date'
                             ? `${row[header.key].slice(0, 10)}`
                             : header.key === 'Permissions'
-                              ? <ul className='mb-0 marker:text-green-400'>{row[header.key].map(permission => <li className='mb-0 text-sm' key={Math.random(0, 8)}>{permission.name}</li>)}</ul>
-                              // ? row[header.key].map(permission => permission.name).join(', ')
+                              // ? <ul className='mb-0 marker:text-green-400'>{row[header.key].map(permission => <li className='mb-0 text-sm' key={Math.random(0, 8)}>{permission.name}</li>)}</ul>
+                              ? row[header.key].map(permission => permission.name).join(', ')
                               : header.key === 'status'
                                 ? (
                                   <ButtonsTable value={row[header.key]} />
