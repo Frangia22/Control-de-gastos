@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken')
-const { Permission, Rol } = require('../models')
+const { Permission, Rol, PermissionRol } = require('../models')
 const { Op } = require('sequelize')
 
 const generateToken = async (user) => {
@@ -38,13 +38,13 @@ const checkToken = async (req, res, next) => {
   next()
 }
 const hasPermission = (permissionName) => {
+  console.log('Nombre permiso', permissionName) // viewMovemetns
   return async (req, res, next) => {
     const { user } = req
     if (!user) {
       return res.status(401).json({ message: 'Unauthorized' })
     }
     const role = user.rol
-    console.log(role)
     if (!role) {
       return res.status(401).json({ message: 'Unauthorized' })
     }
@@ -53,9 +53,14 @@ const hasPermission = (permissionName) => {
       where: [{ rolName: { [Op.eq]: `${role}` } }],
       raw: true
     })
-    const permissions = await Permission.findAll()
-    const hasPermission = permissions.some(permission => {
-      return permission.idRol === rols[0].id && permission.name === permissionName
+    const permissions = await Permission.findAll({
+      attributes: ['id', 'name'],
+      where: [{ name: { [Op.eq]: `${permissionName}` } }],
+      raw: true
+    })
+    const permissionsAndRol = await PermissionRol.findAll()
+    const hasPermission = permissionsAndRol.some(permission => {
+      return permission.idRol === rols[0].id && permission.idPermission === permissions[0].id
     })
     if (!hasPermission) {
       return res.status(403).json({ message: 'Forbidden' })
