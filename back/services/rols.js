@@ -140,6 +140,43 @@ const deleteRole = async (req, res) => {
     throw new Error(error)
   }
 }
+const deletePermission = async (req, res) => {
+  const { idRol, idPermission } = req
+  try {
+    const findRoleExists = await Rol.findOne({
+      attributes: ['id', 'rolName'],
+      where: {
+        id: idRol
+      }
+    })
+    if (!findRoleExists) return false
+    const findPermissionExists = await Permission.findOne({
+      attributes: ['id', 'name'],
+      where: {
+        id: idPermission
+      }
+    })
+    if (!findPermissionExists) return false
+    const findPermissionAndRolExisting = await PermissionRol.findOne({
+      where: {
+        [Op.and]: [
+          { idRol: { [Op.eq]: `${idRol}` } }, { idPermission: { [Op.eq]: `${idPermission}` } }
+        ]
+      }
+    })
+    if (!findPermissionAndRolExisting) return false
+    const deletedRoleAndPermission = await PermissionRol.destroy({
+      where: {
+        [Op.and]: [
+          { idRol: { [Op.eq]: `${idRol}` } }, { idPermission: { [Op.eq]: `${idPermission}` } }
+        ]
+      }
+    })
+    return deletedRoleAndPermission
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 module.exports = {
   getRols,
   getPermisisons,
@@ -148,5 +185,6 @@ module.exports = {
   createRole,
   assignPermission,
   updateRole,
-  deleteRole
+  deleteRole,
+  deletePermission
 }

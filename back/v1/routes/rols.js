@@ -11,5 +11,6 @@ router.post('/', roleController.createRole)
 router.post('/assign-permission', roleController.assignPermission)
 router.put('/:id', roleController.updateRole)
 router.delete('/:id', roleController.deleteRole)
+router.delete('/delete-permission/:idRol&:idPermission', roleController.deletePermission)
 
 module.exports = router

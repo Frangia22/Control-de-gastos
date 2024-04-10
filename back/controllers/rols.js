@@ -74,6 +74,17 @@ const deleteRole = async (req, res) => {
     res.status(500).json({ error: 'Role/s not deleted' })
   }
 }
+const deletePermission = async (req, res) => {
+  try {
+    const deletedPermission = await roleService.deletePermission(req.params)
+    deletedPermission
+      ? res.status(201).json({ message: 'Permission deleted successfully' })
+      : res.status(400).json({ error: 'Permission already deleted' })
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Permission not deleted' })
+  }
+}
 module.exports = {
   getRols,
   getPermisisons,
@@ -82,5 +93,6 @@ module.exports = {
   createRole,
   assignPermission,
   updateRole,
-  deleteRole
+  deleteRole,
+  deletePermission
 }
