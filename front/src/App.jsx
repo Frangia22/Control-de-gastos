@@ -26,10 +26,10 @@ export function App () {
             <Route path='/sign-up' Component={() => <Sign title='Sign Up' to='/sign-in' />} />
             <Route path='/sign-in' Component={() => <Sign title='Log in' to='/sign-up' />} />
             <Route path='/account' element={<Suspense fallback={<section className='grid place-content-center justify-items-center mx-4 md:mx-auto mb-0 w-full'><SkeletonAccount /></section>}><ProtectedRoute><Account /></ProtectedRoute></Suspense>} />
-            <Route path='/income' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute><DashIncomes /></ProtectedRoute></Suspense>} />
-            <Route path='/expense' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute><Expenses /></ProtectedRoute></Suspense>} />
-            <Route path='/users' element={<ProtectedRoute><Users /></ProtectedRoute>} />
-            <Route path='/config' element={<ProtectedRoute><Config /></ProtectedRoute>} />
+            <Route path='/income' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute permission='viewMovements'><DashIncomes /></ProtectedRoute></Suspense>} />
+            <Route path='/expense' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute permission='viewMovements'><Expenses /></ProtectedRoute></Suspense>} />
+            <Route path='/users' element={<ProtectedRoute permission='viewUsers'><Users /></ProtectedRoute>} />
+            <Route path='/config' element={<ProtectedRoute permission='viewUsers'><Config /></ProtectedRoute>} />
             <Route path='/' element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path='/forbidden' element={<Forbidden />} />
             <Route path='*' element={<NotFound />} />

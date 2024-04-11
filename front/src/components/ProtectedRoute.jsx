@@ -2,12 +2,13 @@ import { useContext } from 'react'
 import { AuthContext } from '../context/useAuth'
 import { Navigate } from 'react-router'
 
-const ProtectedRoute = ({ children }) => {
+const ProtectedRoute = ({ children, permission = 'viewMovements' }) => {
   const { token, user, verifyExpirationToken } = useContext(AuthContext)
   if (!token || !verifyExpirationToken(token)) {
     return <Navigate to='/sign-in' replace />
   }
-  if (!user.permissions.includes('viewMovements')) {
+  // console.log(user.permissions.includes(permission))
+  if (!user.permissions.includes(permission)) {
     return <Navigate to='/forbidden' replace />
   }
   return children
