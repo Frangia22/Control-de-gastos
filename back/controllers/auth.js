@@ -52,6 +52,7 @@ const sendEmailResetPassword = async (req, res) => {
     }
   } catch (error) {
     console.error(error)
+    res.status(500).json({ error: 'Error interno del servidor' }, error)
   }
 }
 const resetPassword = async (req, res) => {
@@ -64,6 +65,13 @@ const resetPassword = async (req, res) => {
     }
   } catch (error) {
     console.error(error)
+    if (error.message === 'Token not provided') {
+      res.status(404).json({ error: 'No hay token' })
+    } else if (error.message === 'Token not valid') {
+      res.status(403).json({ error: 'Token invalido' })
+    } else {
+      res.status(500).json({ error: 'Error interno del servidor' })
+    }
   }
 }
 module.exports = {
