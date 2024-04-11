@@ -3,7 +3,7 @@ import { Button } from '../components/ButtonsTable'
 import { InputText, Password } from '../components/Input'
 import { validateEmail, validatePassword, validateRequired } from '../helpers/validations'
 import { Link, useNavigate } from 'react-router-dom'
-import { signIn, signUp } from '../services/incomes'
+import { signIn, signUp } from '../services/auth'
 import { Popups } from '../components/Popups'
 import { AuthContext } from '../context/useAuth'
 

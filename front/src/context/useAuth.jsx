@@ -1,5 +1,5 @@
 import { createContext, useEffect, useState } from 'react'
-import { verifyToken } from '../services/incomes.js'
+import { verifyToken } from '../services/auth.js'
 
 export const AuthContext = createContext()
 export function AuthProvider ({ children }) {
