@@ -24,7 +24,11 @@ export const updateDataUser = async (data) => {
 }
 export const getUsersAndRol = async () => {
   try {
-    const res = await fetch(`${API_URL}users`)
+    const res = await fetch(`${API_URL}users`, {
+      headers: {
+        Authorization: `Bearer ${window.localStorage.getItem('token')}`
+      }
+    })
     return res.json()
   } catch (error) {
     throw new Error(error)

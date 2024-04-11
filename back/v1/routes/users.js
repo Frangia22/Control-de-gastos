@@ -1,9 +1,10 @@
 const express = require('express')
 const router = express.Router()
 const { userController } = require('../../controllers')
+const { checkToken, hasPermission } = require('../../helpers/tokengenator')
 
 /* GET users listing. */
-router.get('/', userController.getUsers)
+router.get('/', checkToken, hasPermission('viewUsers'), userController.getUsers)
 router.get('/:id', userController.getOneUser)
 router.get('/rols', userController.getRols)
 router.post('/', userController.createUser)
