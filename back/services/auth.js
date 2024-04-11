@@ -98,14 +98,36 @@ const sendEmailResetPassword = async (email) => {
       throw new Error('El correo electrónico proporcionado no está asociado a ninguna cuenta.')
     }
     const token = await generateResetToken(email)
-    await sendEmailReset(email, token)
+    console.log(token)
+    // await sendEmailReset(email, token)
     return { success: true }
   } catch (error) {
     throw new Error('No se pudo restablecer la contraseña. Inténtelo de nuevo más tarde.')
   }
 }
-const resetPassword = async () => {
-
+const resetPassword = async (token, password) => {
+  if (token === '') {
+    throw new Error('Token not provided')
+  }
+  try {
+    const decoded = await jsonWebToken.verify(token, process.env.SESSION_SECRET)
+    const { email } = decoded
+    const user = await User.findOne({ where: { email } })
+    if (!user) {
+      throw new Error('El correo electrónico proporcionado no está asociado a ninguna cuenta.')
+    }
+    const hashedPassword = await hashPassword(password)
+    const updatedPassword = await User.update(
+      { password: hashedPassword },
+      {
+        where: {
+          email
+        }
+      })
+    return updatedPassword
+  } catch (error) {
+    console.error(error)
+  }
 }
 module.exports = {
   singIn,

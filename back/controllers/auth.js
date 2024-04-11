@@ -55,7 +55,16 @@ const sendEmailResetPassword = async (req, res) => {
   }
 }
 const resetPassword = async (req, res) => {
-
+  const { token, password } = req.body
+  console.log(token, password)
+  try {
+    const resetPassword = await authService.resetPassword(token, password)
+    if (resetPassword) {
+      res.status(200).json({ success: true, message: 'Contraseña reestablecida con exito' })
+    }
+  } catch (error) {
+    console.error(error)
+  }
 }
 module.exports = {
   signIn,
