@@ -3,6 +3,7 @@ const { User, Rol, Permission } = require('../models')
 const { Op } = require('sequelize')
 const jwt = require('../helpers/tokengenator')
 const jsonWebToken = require('jsonwebtoken')
+const { generateResetToken, sendEmailReset } = require('../utils/resetPassword')
 
 const singIn = async (email, password) => {
   // eslint-disable-next-line no-useless-catch
@@ -90,8 +91,26 @@ const verifyToken = async (token) => {
     throw new Error('Invalid token')
   }
 }
+const sendEmailResetPassword = async (email) => {
+  try {
+    const user = await User.findOne({ where: { email } })
+    if (!user) {
+      throw new Error('El correo electrónico proporcionado no está asociado a ninguna cuenta.')
+    }
+    const token = await generateResetToken(email)
+    await sendEmailReset(email, token)
+    return { success: true }
+  } catch (error) {
+    throw new Error('No se pudo restablecer la contraseña. Inténtelo de nuevo más tarde.')
+  }
+}
+const resetPassword = async () => {
+
+}
 module.exports = {
   singIn,
   signUp,
-  verifyToken
+  verifyToken,
+  sendEmailResetPassword,
+  resetPassword
 }

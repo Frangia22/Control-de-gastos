@@ -5,4 +5,6 @@ const router = express.Router()
 router.post('/', authController.signIn)
 router.post('/sing-up', authController.singUp)
 router.post('/verify-token', authController.verifyToken)
+router.post('/reset-password', authController.sendEmailResetPassword)
+router.post('/forgot-password', authController.resetPassword)
 module.exports = router

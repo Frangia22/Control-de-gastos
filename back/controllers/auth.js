@@ -43,8 +43,24 @@ const verifyToken = async (req, res) => {
     res.status(404).json({ error: error.message })
   }
 }
+const sendEmailResetPassword = async (req, res) => {
+  const { email } = req.body
+  try {
+    const sendEmailResetPassword = await authService.sendEmailResetPassword(email)
+    if (sendEmailResetPassword) {
+      res.status(200).json({ success: true, message: 'Correo de reestablecimiento enviado' })
+    }
+  } catch (error) {
+    console.error(error)
+  }
+}
+const resetPassword = async (req, res) => {
+
+}
 module.exports = {
   signIn,
   singUp,
-  verifyToken
+  verifyToken,
+  sendEmailResetPassword,
+  resetPassword
 }

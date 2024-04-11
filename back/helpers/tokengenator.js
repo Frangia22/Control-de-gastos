@@ -38,7 +38,6 @@ const checkToken = async (req, res, next) => {
   next()
 }
 const hasPermission = (permissionName) => {
-  console.log('Nombre permiso', permissionName) // viewMovemetns
   return async (req, res, next) => {
     const { user } = req
     if (!user) {
