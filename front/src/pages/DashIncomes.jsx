@@ -4,7 +4,7 @@ import { Card } from '../components/Card'
 import { Table } from '../components/Table'
 import { Calendar, Dropdown, InputText } from '../components/Input'
 import { Modal, ModalView } from '../components/Modal'
-import { useIncome, useMovementsTotalAndQuantity } from '../hooks/useIncome'
+import { useMovements, useMovementsTotalAndQuantity } from '../hooks/useMovements'
 import { Popups } from '../components/Popups'
 import { validateIsNumber, validateMaxLength, validateMinLength, validateRequired } from '../helpers/validations'
 import { useApi } from '../hooks/useApi'
@@ -36,7 +36,7 @@ export default function DashIncomes () {
   const [message, setMessage] = useState('')
   const [typeForm, setTypeForm] = useState({ edit: false, id: '' })
   const { refreshQuantityAndAmountTotal, quantityTotal, amountTotal, payments, loadingCard } = useMovementsTotalAndQuantity(1)
-  const { dataRow, totalPages, currentPage, loading, refreshData } = useIncome({ rows, search })
+  const { dataRow, totalPages, currentPage, loading, refreshData } = useMovements({ rows, search })
   const { getDataById, createData, updateData, deleteData } = useApi()
   const { user } = useContext(AuthContext)
   // Debounce lo aplico antes, ya que si que si lo hago directamente en el handleSearch no podria ver lo que escribo en el input

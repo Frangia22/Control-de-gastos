@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { getBalance, getIncomes, getLastExpense, getLastIncome, getMovementsTotalAndQuantity } from '../services/incomes'
+import { getBalance, getIncomes, getLastExpense, getLastIncome, getMovementsTotalAndQuantity } from '../services/movements'
 import { getAllPayments } from '../services/wayToPay'
 // const API_URL = 'http://localhost:4001/v1/'
 
-export function useIncome () {
+export function useMovements () {
   const [loading, setLoading] = useState(false)
   const [dataRow, setDataRow] = useState([])
   const [totalItems, setTotalItems] = useState(0)

@@ -11,7 +11,7 @@ import debounce from 'just-debounce-it'
 import { validateIsNumber, validateRequired } from '../helpers/validations'
 import { DeleteIcon, EditIcon, ExpensesIcon } from '../partials/Icons'
 import { useApi } from '../hooks/useApi'
-import { useIncome, useMovementsTotalAndQuantity } from '../hooks/useIncome'
+import { useMovements, useMovementsTotalAndQuantity } from '../hooks/useMovements'
 import { AuthContext } from '../context/useAuth'
 
 const headersExpense = [
@@ -44,7 +44,7 @@ export default function Expenses () {
   const [message, setMessage] = useState('')
   const [typeForm, setTypeForm] = useState({ edit: false, id: '' })
   const { refreshQuantityAndAmountTotal, quantityTotal, amountTotal, payments } = useMovementsTotalAndQuantity(2)
-  const { dataRow, totalPages, currentPage, loading, refreshData } = useIncome({ rows, search })
+  const { dataRow, totalPages, currentPage, loading, refreshData } = useMovements({ rows, search })
   const { getDataById, createData, updateData, deleteData } = useApi()
   const { user } = useContext(AuthContext)
   const debounceSearchData = useCallback(
