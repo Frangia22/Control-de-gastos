@@ -13,7 +13,11 @@ export const getIncomes = (rows, search, type, page) => {
     })
 }
 export const getMovementsTotalAndQuantity = (type) => {
-  return fetch(`${API_URL}movements/movements-total-and-quantity?type=${type || 1}&user=${window.localStorage.getItem('idUser')}`)
+  return fetch(`${API_URL}movements/movements-total-and-quantity?type=${type || 1}&user=${window.localStorage.getItem('idUser')}`, {
+    headers: {
+      Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
+    }
+  })
     .then((response) => response.json())
     .then((data) => {
       const { quantityTotal, amountTotal } = data
@@ -21,21 +25,33 @@ export const getMovementsTotalAndQuantity = (type) => {
     })
 }
 export const getLastIncome = () => {
-  return fetch(`${API_URL}movements/last-income?user=${window.localStorage.getItem('idUser')}`)
+  return fetch(`${API_URL}movements/last-income?user=${window.localStorage.getItem('idUser')}`, {
+    headers: {
+      Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
+    }
+  })
     .then((response) => response.json())
     .then((data) => {
       return data
     })
 }
 export const getLastExpense = () => {
-  return fetch(`${API_URL}movements/last-expense?user=${window.localStorage.getItem('idUser')}`)
+  return fetch(`${API_URL}movements/last-expense?user=${window.localStorage.getItem('idUser')}`, {
+    headers: {
+      Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
+    }
+  })
     .then((response) => response.json())
     .then((data) => {
       return data
     })
 }
 export const getBalance = () => {
-  return fetch(`${API_URL}movements/balance?user=${window.localStorage.getItem('idUser')}`)
+  return fetch(`${API_URL}movements/balance?user=${window.localStorage.getItem('idUser')}`, {
+    headers: {
+      Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
+    }
+  })
     .then((response) => response.json())
     .then((data) => {
       return data
@@ -70,7 +86,11 @@ export const deleteIncome = async (id) => {
 }
 export const getIncomeById = async (id) => {
   try {
-    const res = await fetch(`${API_URL}movements/${id}`)
+    const res = await fetch(`${API_URL}movements/${id}`, {
+      headers: {
+        Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
+      }
+    })
     return res.json()
   } catch (error) {
     throw new Error(error)
