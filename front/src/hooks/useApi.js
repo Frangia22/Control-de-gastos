@@ -80,23 +80,5 @@ export function useApi () {
       setError(error.message)
     }
   }
-  const signUp = async (user) => {
-    setError(null)
-    try {
-      const response = await signUp(user)
-      return response
-    } catch (error) {
-      setError(error.message)
-    }
-  }
-  const signIn = async (user) => {
-    setError(null)
-    try {
-      const res = await signIn(user)
-      return res
-    } catch (error) {
-      setError(error.message)
-    }
-  }
-  return { getDataById, createData, updateData, deleteData, signUp, signIn, error }
+  return { getDataById, createData, updateData, deleteData, error }
 }
