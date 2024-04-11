@@ -28,6 +28,7 @@ export function App () {
             <Route path='/sign-up' Component={() => <SkeletonSign><Sign title='Sign Up' to='/sign-in' /></SkeletonSign>} />
             <Route path='/sign-in' Component={() => <SkeletonSign><Sign title='Log in' to='/sign-up' /></SkeletonSign>} />
             <Route path='/forgot-password' Component={() => <SkeletonSign><ForgotPassword title='Reestablecer contraseña' /></SkeletonSign>} />
+            <Route path='/reset-password/:token' Component={() => <SkeletonSign><ForgotPassword title='Nueva contraseña' /></SkeletonSign>} />
             <Route path='/account' element={<Suspense fallback={<section className='grid place-content-center justify-items-center mx-4 md:mx-auto mb-0 w-full'><SkeletonAccount /></section>}><ProtectedRoute><Account /></ProtectedRoute></Suspense>} />
             <Route path='/income' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute permission='viewMovements'><DashIncomes /></ProtectedRoute></Suspense>} />
             <Route path='/expense' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute permission='viewMovements'><Expenses /></ProtectedRoute></Suspense>} />
