@@ -1,0 +1,46 @@
+const nodemailer = require('nodemailer')
+const jwt = require('jsonwebtoken')
+const crypto = require('crypto')
+const sendEmailReset = async (email, token) => {
+  const transporter = nodemailer.createTransport({
+    service: 'hotmail',
+    host: process.env.HOST_EMAIL,
+    port: process.env.PORT_EMAIL,
+    secure: false, // Use `true` for port 465, `false` for all other ports
+    auth: {
+      user: process.env.EMAIL_ADDRESS,
+      pass: process.env.EMAIL_PASSWORD
+    },
+    tls: {
+      ciphers: 'SSLv3'
+    }
+  })
+  const mailOptions = {
+    from: process.env.EMAIL_ADDRESS_FROM,
+    to: email,
+    subject: 'Restablecimiento de contraseña',
+    text: `Hola, para restablecer tu contraseña haz clic en el siguiente enlace: ${process.env.FRONTEND_URL}/reset-password/${token}`
+  }
+  try {
+    console.log('Llego')
+    await transporter.sendMail(mailOptions)
+    console.log('Paso')
+  } catch (error) {
+    console.log(error)
+    throw new Error(error)
+  }
+}
+const generateResetToken = async (email) => {
+  return jwt.sign(
+    {
+      token: crypto.randomBytes(16).toString('hex'),
+      email
+    }, process.env.SESSION_SECRET,
+    {
+      expiresIn: '10m'
+    })
+}
+module.exports = {
+  sendEmailReset,
+  generateResetToken
+}
