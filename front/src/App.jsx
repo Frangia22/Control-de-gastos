@@ -12,6 +12,8 @@ import { SkeletonAccount } from './components/SkeletonAccount'
 import { Forbidden } from './pages/Forbidden'
 import { Users } from './pages/Users'
 import { Config } from './pages/Config'
+import { SkeletonSign } from './components/SkeletonSing'
+import { ForgotPassword } from './pages/ForgotPasword'
 const Account = lazy(() => import('./pages/Account'))
 const Expenses = lazy(() => import('./pages/Expenses'))
 const DashIncomes = lazy(() => import('./pages/DashIncomes'))
@@ -23,8 +25,9 @@ export function App () {
         <div className='flex'>
           <Sidebar />
           <Routes>
-            <Route path='/sign-up' Component={() => <Sign title='Sign Up' to='/sign-in' />} />
-            <Route path='/sign-in' Component={() => <Sign title='Log in' to='/sign-up' />} />
+            <Route path='/sign-up' Component={() => <SkeletonSign><Sign title='Sign Up' to='/sign-in' /></SkeletonSign>} />
+            <Route path='/sign-in' Component={() => <SkeletonSign><Sign title='Log in' to='/sign-up' /></SkeletonSign>} />
+            <Route path='/forgot-password' Component={() => <SkeletonSign><ForgotPassword title='Reestablecer contraseña' /></SkeletonSign>} />
             <Route path='/account' element={<Suspense fallback={<section className='grid place-content-center justify-items-center mx-4 md:mx-auto mb-0 w-full'><SkeletonAccount /></section>}><ProtectedRoute><Account /></ProtectedRoute></Suspense>} />
             <Route path='/income' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute permission='viewMovements'><DashIncomes /></ProtectedRoute></Suspense>} />
             <Route path='/expense' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute permission='viewMovements'><Expenses /></ProtectedRoute></Suspense>} />
