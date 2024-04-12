@@ -31,33 +31,43 @@ export function ForgotPassword ({ title }) {
   const isPassValid = () => {
     return !validateRequired(password) && !validatePassword(password) && Object.values(errors).every(error => error === '')
   }
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     if (isEmailValid() || isPassValid()) {
       if (title === 'Nueva contraseña') {
         try {
-          resetPassword(token, password)
-          setShow({ ...show, success: true })
-          setTimeout(() => {
-            navigate('/sign-in')
-          }, 2000)
-          setPassword('')
-          setMessage('Contraseña cambiada!!')
+          const res = await resetPassword(token, password)
+          if (!res.error) {
+            setShow({ ...show, success: true })
+            setTimeout(() => {
+              navigate('/sign-in')
+            }, 2000)
+            setPassword('')
+            setMessage('Contraseña cambiada!!')
+          } else {
+            setShow({ ...show, error: true })
+            setPassword('')
+            setMessage(`Error, ${res.error}`)
+          }
         } catch (err) {
-          console.error(err)
           setShow({ ...show, error: true })
           setMessage('Error al cambiar contraseña')
         }
       } else {
         try {
-          sendEmailResetPassword(email)
-          setShow({ ...show, success: true })
-          setMessage('Correo de reestablecimiento enviado!!')
-          setEmail('')
+          const res = await sendEmailResetPassword(email)
+          if (!res.error) {
+            setShow({ ...show, success: true })
+            setMessage('Correo de reestablecimiento enviado!!')
+            setEmail('')
+          } else {
+            setShow({ ...show, error: true })
+            setMessage(res.error || 'Error al enviar correo')
+            setEmail('')
+          }
         } catch (err) {
-          console.error(err)
           setShow({ ...show, error: true })
-          setMessage('Error al enviar correo')
+          setMessage(err || 'Error al enviar correo')
         }
       }
     } else {

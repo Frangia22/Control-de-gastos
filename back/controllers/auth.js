@@ -51,24 +51,27 @@ const sendEmailResetPassword = async (req, res) => {
       res.status(200).json({ success: true, message: 'Correo de reestablecimiento enviado' })
     }
   } catch (error) {
-    console.error(error)
-    res.status(500).json({ error: 'Error interno del servidor' }, error)
+    if (error.message === 'El correo electrónico proporcionado no está asociado a ninguna cuenta') {
+      res.status(404).json({ error: 'El correo electrónico proporcionado no está asociado a ninguna cuenta' })
+    } else {
+      res.status(500).json({ error: 'Error interno del servidor' })
+    }
   }
 }
 const resetPassword = async (req, res) => {
   const { token, password } = req.body
-  console.log(token, password)
   try {
     const resetPassword = await authService.resetPassword(token, password)
     if (resetPassword) {
       res.status(200).json({ success: true, message: 'Contraseña reestablecida con exito' })
     }
   } catch (error) {
-    console.error(error)
     if (error.message === 'Token not provided') {
-      res.status(404).json({ error: 'No hay token' })
+      res.status(400).json({ error: 'Token not provided' })
     } else if (error.message === 'Token not valid') {
-      res.status(403).json({ error: 'Token invalido' })
+      res.status(403).json({ error: 'Token not valid' })
+    } else if (error.message === 'Token expired') {
+      res.status(403).json({ error: 'Token expirado' })
     } else {
       res.status(500).json({ error: 'Error interno del servidor' })
     }

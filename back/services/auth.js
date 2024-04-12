@@ -95,14 +95,13 @@ const sendEmailResetPassword = async (email) => {
   try {
     const user = await User.findOne({ where: { email } })
     if (!user) {
-      throw new Error('El correo electrónico proporcionado no está asociado a ninguna cuenta.')
+      throw new Error('El correo electrónico proporcionado no está asociado a ninguna cuenta')
     }
     const token = await generateResetToken(email)
-    // console.log(token)
     await sendEmailReset(email, token)
     return { success: true }
   } catch (error) {
-    throw new Error('No se pudo enviar el correo de reestablecimiento. Inténtelo de nuevo más tarde.', error)
+    throw new Error(error.message)
   }
 }
 const resetPassword = async (token, password) => {
@@ -129,7 +128,11 @@ const resetPassword = async (token, password) => {
       })
     return updatedPassword
   } catch (error) {
-    throw new Error('No se pudo restablecer la contraseña. Inténtelo de nuevo más tarde.', error)
+    if (error.message === 'jwt expired') {
+      throw new Error('Token expired')
+    } else {
+      throw new Error('No se pudo restablecer la contraseña. Inténtelo de nuevo más tarde.')
+    }
   }
 }
 module.exports = {
