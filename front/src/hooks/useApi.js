@@ -12,7 +12,7 @@ export function useApi () {
       setError(error)
     } */
     try {
-      const res = await fetch(`${API_URL}/movements`, {
+      const res = await fetch(`${API_URL}movements`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -50,7 +50,7 @@ export function useApi () {
   }
   const getDataById = async (id) => {
     try {
-      const res = await fetch(`${API_URL}/movements/${id}`)
+      const res = await fetch(`${API_URL}movements/${id}`)
       if (res.ok) {
         return res.json()
       } else {
@@ -63,7 +63,7 @@ export function useApi () {
   }
   const updateData = async (id, data) => {
     try {
-      const res = await fetch(`${API_URL}/movements/${id}`, {
+      const res = await fetch(`${API_URL}movements/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json'
