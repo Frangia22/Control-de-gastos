@@ -1,29 +1,23 @@
-import { useState, useEffect } from 'react'
-import { verifyToken } from '../services/movements'
+import { useState } from 'react'
+import { sendEmailResetPass, resetPass } from '../services/auth'
 
 export const useAuth = () => {
-  const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    const token = window.localStorage.getItem('token')
-    if (token) {
-      verifyToken(token)
-        .then(data => {
-          setUser(data.decodedToken)
-        })
-        .catch(error => {
-          console.error('Error verifying token:', error)
-        })
-        .finally(() => {
-          setLoading(false)
-        })
-    } else {
-      setLoading(false)
+  const [error, setError] = useState(null)
+  const sendEmailResetPassword = async (email) => {
+    try {
+      const res = await sendEmailResetPass(email)
+      return res
+    } catch (error) {
+      setError(error)
     }
-  }, [])
-
-  const isAuthenticated = !!user
-
-  return { user, isAuthenticated, loading }
+  }
+  const resetPassword = async (token, password) => {
+    try {
+      const res = await resetPass(token, password)
+      return res
+    } catch (error) {
+      setError(error)
+    }
+  }
+  return { sendEmailResetPassword, resetPassword, error }
 }

@@ -41,3 +41,31 @@ export const verifyToken = async (token) => {
     throw new Error(error)
   }
 }
+export const sendEmailResetPass = async (email) => {
+  try {
+    const res = await fetch(`${API_URL}auth/reset-password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ email })
+    })
+    return res.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+export const resetPass = async (token, password) => {
+  try {
+    const res = await fetch(`${API_URL}auth/forgot-password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ token, password })
+    })
+    return res.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

@@ -92,7 +92,7 @@ export function Sign ({ title, to }) {
           <Button disabled={!isFormValid()} type='submit' title={title} buttonStyle='bg-green-500/90 border-green-600/95 text-slate-900 dark:bg-green-500/90 dark:border-green-400/90 font-semibold rounded-lg' />
         </form>
         {title === 'Log in' ? <Link className='text-xs font-medium text-slate-950 dark:text-slate-50' to={to}>No tengo cuenta?</Link> : <Link className='text-xs' to={to}>Ya tengo cuenta?</Link>}
-        {/* {title === 'Log in' && <Link className='text-xs font-medium text-slate-950 dark:text-slate-50' to='/forgot-password'>Olvide mi contraseña?</Link>} */}
+        {title === 'Log in' && <Link className='text-xs font-medium text-slate-950 dark:text-slate-50' to='/forgot-password'>Olvide mi contraseña?</Link>}
       </div>
       {show && <Popups showMessage={show.success || show.error} message={message} className={show.error ? 'bg-red-500/70 text-slate-950 dark:text-slate-50' : 'bg-green-500/70 text-slate-950 dark:text-slate-50'} onClick={() => setShow(false)} />}
     </>
