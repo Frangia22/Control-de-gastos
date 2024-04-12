@@ -19,7 +19,7 @@ const sendEmailReset = async (email, token) => {
     from: process.env.EMAIL_ADDRESS_FROM,
     to: email,
     subject: 'Restablecimiento de contraseña',
-    text: `Hola, para restablecer tu contraseña haz clic en el siguiente enlace: ${process.env.FRONTEND_URL}/reset-password/${token}`
+    html: `Hola, <br> Para restablecer tu contraseña haz clic en el siguiente enlace: ${process.env.FRONTEND_URL}/reset-password/${token} <br><br>Tenga en cuenta que el enlace expira en 10 minutos`
   }
   try {
     console.log('Llego')

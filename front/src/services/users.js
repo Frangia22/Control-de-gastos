@@ -2,7 +2,7 @@ const API_URL = import.meta.env.VITE_API_URL
 const userId = window.localStorage.getItem('idUser')
 export const getDataUserByPk = async () => {
   try {
-    const res = await fetch(`${API_URL}users/${userId || window.localStorage.getItem('idUser')}`)
+    const res = await fetch(`${API_URL}users/${window.localStorage.getItem('idUser') || userId}`)
     return res.json()
   } catch (error) {
     throw new Error(error)
@@ -10,7 +10,7 @@ export const getDataUserByPk = async () => {
 }
 export const updateDataUser = async (data) => {
   try {
-    const res = await fetch(`${API_URL}users/${userId || window.localStorage.getItem('idUser')}`, {
+    const res = await fetch(`${API_URL}users/${window.localStorage.getItem('idUser') || userId}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
