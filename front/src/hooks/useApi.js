@@ -50,7 +50,11 @@ export function useApi () {
   }
   const getDataById = async (id) => {
     try {
-      const res = await fetch(`${API_URL}movements/${id}`)
+      const res = await fetch(`${API_URL}movements/${id}`, {
+        headers: {
+          Authorization: `Bearer ${window.localStorage.getItem('token')}`
+        }
+      })
       if (res.ok) {
         return res.json()
       } else {
