@@ -226,7 +226,7 @@ export default function Expenses () {
         <Card title='Total egresos' quanty={quantityTotal} />
       </section>
       <section className='lg:flex w-3/4 mx-auto my-2'>
-        {user.permissions.includes('createMovement') && <Button onClick={() => setVisible(true)} title='Agregar egreso' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold w-44 py-1 px-6 my-2' />}
+        {user.permissions.includes('createMovement') && <Button onClick={() => setVisible(true)} title='Agregar egreso' buttonStyle='hover:skew-x-6 animate-pulse rounded-lg bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold w-44 py-1 px-6 my-2' />}
         <Modal header={typeForm.edit ? 'Editar egreso' : 'Agregar egreso'} onClick={clickCloseModal} className={visible ? 'fixed z-40 inset-0 overflow-y-auto bg-slate-950/50' : 'hidden'}>
           <div className='md:w-1/2 mx-auto mt-4'>
             <form className='py-0.5 md:py-2' onSubmit={handleSubmit}>
@@ -237,7 +237,7 @@ export default function Expenses () {
               <Dropdown options={typeStatus} error={errors.status} value={status} onChange={handleStatusChange} name='status' optionLabel='Estado' />
               <InputText label='Referencia' placeholder='Compras' inputId='reference' value={reference} onChange={handleReferenceChange} />
               <InputText label='Notas' placeholder='Opcional' inputId='note' value={notes} onChange={handleNotesChange} />
-              <Button disabled={!isFormValid()} type='submit' title={typeForm.edit ? 'Editar egreso' : 'Agregar egreso'} buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold my-2 py-1.5 px-3' />
+              <Button disabled={!isFormValid()} type='submit' title={typeForm.edit ? 'Editar egreso' : 'Agregar egreso'} buttonStyle='rounded-lg bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold my-2 py-1.5 px-3' />
             </form>
           </div>
         </Modal>

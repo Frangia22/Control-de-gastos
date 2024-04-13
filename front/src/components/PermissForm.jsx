@@ -59,7 +59,7 @@ export function PermissForm ({ title, action, rols, permissions, onSubmit, onDel
       <form className='px-2' onSubmit={handleSubmit}>
         <Dropdown optionLabel='Rol' value={role} error={errors.role} onChange={handleRoleChange} name='role' options={rols} />
         <Dropdown optionLabel='Permiso' value={permission} error={errors.permission} onChange={handlePermissionChange} name={permission} options={permissions} />
-        <Button title={action} type='submit' buttonStyle='rounded-full bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold my-2 py-1.5 px-3' />
+        <Button title={action} type='submit' buttonStyle='rounded-lg bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold my-2 py-1.5 px-3' />
       </form>
     </div>
   )
