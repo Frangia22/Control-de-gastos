@@ -1,6 +1,6 @@
 export function SkeletonInput () {
   return (
-    <div className='relative mb-6'>
+    <div className='relative mb-6 w-full'>
       <div className='h-5 w-20 bg-slate-300 dark:bg-slate-950 rounded mt-2' />
       <div className='h-6 w-full bg-slate-300 dark:bg-slate-950 rounded my-1' />
     </div>
@@ -15,7 +15,7 @@ export function SkeletonAccount () {
         <SkeletonInput />
         <SkeletonInput />
         <SkeletonInput />
-        <div className='h-8 w-full bg-slate-300 dark:bg-slate-950 rounded mb-6' />
+        <div className='h-8 w-full bg-slate-300 dark:bg-slate-950 rounded-lg mb-6' />
       </div>
     </div>
   )

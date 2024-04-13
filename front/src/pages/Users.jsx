@@ -1,3 +1,4 @@
+import { SkeletonTable } from '../components/SkeletonTable'
 import { Table } from '../components/Table'
 import { useUser } from '../hooks/useUser'
 const headers = [
@@ -8,11 +9,13 @@ const headers = [
 ]
 
 export function Users () {
-  const { dataRow, currentPage, totalPages } = useUser()
+  const { dataRow, currentPage, totalPages, loading } = useUser()
   return (
     <main className='flex flex-col w-full justify-center'>
       <section className='hidden lg:flex lg:flex-row justify-around'>
-        <Table title='Usuarios' width='w-3/4' actions headers={headers} dataRow={dataRow} currentPage={currentPage} totalPages={totalPages} />
+        {loading
+          ? <SkeletonTable width='w-3/4' actions headers={[1, 2, 3, 4, 5]} />
+          : <Table title='Usuarios' width='w-3/4' actions headers={headers} dataRow={dataRow} currentPage={currentPage} totalPages={totalPages} />}
       </section>
     </main>
   )

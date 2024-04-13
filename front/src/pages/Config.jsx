@@ -3,13 +3,14 @@ import { Table } from '../components/Table'
 import { useRolAndPermissions } from '../hooks/useRolAndPermissions'
 import { Popups } from '../components/Popups'
 import { PermissForm } from '../components/PermissForm'
+import { SkeletonTable } from '../components/SkeletonTable'
 const headersRol = [
   { key: 'rolName', name: 'Rol' },
   { key: 'Permissions', name: 'Permisos' }
 ]
 
 export function Config () {
-  const { dataRols, rols, permissions, getDataRolsAndPermissions } = useRolAndPermissions()
+  const { dataRols, rols, permissions, getDataRolsAndPermissions, loading } = useRolAndPermissions()
   const [show, setShow] = useState({ error: false, success: false })
   const [message, setMessage] = useState('')
   const handlePermissionSubmit = (res) => {
@@ -39,7 +40,9 @@ export function Config () {
         <PermissForm onDelete={handlePermissionDelete} rols={rols} permissions={permissions} title='Quitar permiso a rol' action='Quitar' />
       </section>
       <section className='hidden lg:flex lg:flex-row justify-around'>
-        <Table title='Roles y permisos' width='w-3/4' headers={headersRol} dataRow={dataRols} />
+        {loading
+          ? <SkeletonTable width='w-3/4' headers={[1, 2]} />
+          : <Table title='Roles y permisos' width='w-3/4' headers={headersRol} dataRow={dataRols} />}
       </section>
       {show && <Popups showMessage={show.success || show.error} message={message} className={show.error ? 'bg-red-500/70 text-slate-950 dark:text-slate-50' : 'bg-green-500/70 text-slate-950 dark:text-slate-50'} onClick={() => setShow(false)} />}
     </main>
