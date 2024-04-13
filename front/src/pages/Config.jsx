@@ -3,7 +3,7 @@ import { Table } from '../components/Table'
 import { useRolAndPermissions } from '../hooks/useRolAndPermissions'
 import { Popups } from '../components/Popups'
 import { PermissForm } from '../components/PermissForm'
-import { SkeletonTable } from '../components/SkeletonTable'
+import { SkeletonTable } from '../components/skeletons/SkeletonTable'
 const headersRol = [
   { key: 'rolName', name: 'Rol' },
   { key: 'Permissions', name: 'Permisos' }

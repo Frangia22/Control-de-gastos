@@ -1,6 +1,6 @@
-import { SkeletonCard } from '../SkeletonCard'
-import { SkeletonListMovements } from '../SkeletonIncomeExpense'
-import { SkeletonTable } from '../SkeletonTable'
+import { SkeletonCard } from './SkeletonCard'
+import { SkeletonListMovements } from './SkeletonIncomeExpense'
+import { SkeletonTable } from './SkeletonTable'
 
 export function SkeletonDashboard () {
   return (

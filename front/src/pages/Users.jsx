@@ -1,4 +1,4 @@
-import { SkeletonTable } from '../components/SkeletonTable'
+import { SkeletonTable } from '../components/skeletons/SkeletonTable'
 import { Table } from '../components/Table'
 import { useUser } from '../hooks/useUser'
 const headers = [

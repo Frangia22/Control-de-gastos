@@ -5,7 +5,7 @@ import { validateRequired } from '../helpers/validations'
 import { useUser } from '../hooks/useUser'
 import { updateDataUser } from '../services/users'
 import { Popups } from '../components/Popups'
-import { SkeletonAccount } from '../components/SkeletonAccount'
+import { SkeletonAccount } from '../components/skeletons/SkeletonAccount'
 
 export default function Account () {
   const { dataUser, userData, loading } = useUser()

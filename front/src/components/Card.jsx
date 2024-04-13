@@ -1,4 +1,4 @@
-import { SkeletonCard } from './SkeletonCard'
+import { SkeletonCard } from './skeletons/SkeletonCard'
 
 export function Card ({ title, icon, amount, quanty, loading }) {
   return (

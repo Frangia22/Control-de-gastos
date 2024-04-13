@@ -1,17 +1,15 @@
 import { DeleteIcon, EditIcon } from '../partials/Icons'
-// import { Pagination } from './Pagination'
 import { Button, ButtonsTable } from './ButtonsTable'
-// import { Filters } from './Filters'
 import { Suspense, lazy } from 'react'
-import { SkeletonTable, SkeletonTd } from './SkeletonTable'
+import { SkeletonTable, SkeletonTd } from './skeletons/SkeletonTable'
 const Pagination = lazy(() => import('./Pagination'))
 const Filters = lazy(() => import('./Filters'))
 export function Table ({ title, headers, dataRow, width, actions = false, loading, onChange, value, onDelete, onEdit, onSearchChange, searchValue, totalPages, currentPage, onPageChange }) {
   const handleDeleteClick = (id) => {
-    onDelete(id) // Call the prop function to handle the delete logic
+    onDelete(id)
   }
   const handleEdit = (id) => {
-    onEdit(id) // Call the prop function to handle the delete logic
+    onEdit(id)
   }
   return (
     <Suspense fallback={<SkeletonTable width={width} headers={headers} actions={actions} />}>
