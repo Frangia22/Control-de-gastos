@@ -19,7 +19,7 @@ const headersExpense = [
   { key: 'WayToPay.name', name: 'Forma de pago' },
   { key: 'status', name: 'Estado' }
 ]
-export function Dashboard () {
+export default function Dashboard () {
   const { lastIncome, lastExpense, incomeTotal, expenseTotal, balance } = useLastMovements()
   const [visible, setVisible] = useState(false)
   const [amount, setAmount] = useState(0)

@@ -1,6 +1,4 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
-// import { DashIncomes } from './pages/DashIncomes'
-import { Dashboard } from './pages/Dashboard'
 import { Sidebar } from './partials/Sidebar'
 import { Suspense, lazy } from 'react'
 import { Sign } from './pages/Sign'
@@ -14,9 +12,11 @@ import { Users } from './pages/Users'
 import { Config } from './pages/Config'
 import { SkeletonSign } from './components/SkeletonSing'
 import { ForgotPassword } from './pages/ForgotPasword'
+import { SkeletonDashboard } from './components/skeletons/SkeletonDashboard'
 const Account = lazy(() => import('./pages/Account'))
 const Expenses = lazy(() => import('./pages/Expenses'))
 const DashIncomes = lazy(() => import('./pages/DashIncomes'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
 
 export function App () {
   return (
@@ -34,7 +34,7 @@ export function App () {
             <Route path='/expense' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute permission='viewMovements'><Expenses /></ProtectedRoute></Suspense>} />
             <Route path='/users' element={<ProtectedRoute permission='viewUsers'><Users /></ProtectedRoute>} />
             <Route path='/config' element={<ProtectedRoute permission='viewUsers'><Config /></ProtectedRoute>} />
-            <Route path='/' element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path='/' element={<Suspense fallback={<SkeletonDashboard />}><ProtectedRoute><Dashboard /></ProtectedRoute></Suspense>} />
             <Route path='/forbidden' element={<Forbidden />} />
             <Route path='*' element={<NotFound />} />
           </Routes>
