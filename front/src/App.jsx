@@ -13,6 +13,7 @@ import { Config } from './pages/Config'
 import { SkeletonSign } from './components/skeletons/SkeletonSing'
 import { ForgotPassword } from './pages/ForgotPasword'
 import { SkeletonDashboard } from './components/skeletons/SkeletonDashboard'
+import { Home } from './pages/Home'
 const Account = lazy(() => import('./pages/Account'))
 const Expenses = lazy(() => import('./pages/Expenses'))
 const DashIncomes = lazy(() => import('./pages/DashIncomes'))
@@ -35,6 +36,7 @@ export function App () {
             <Route path='/users' element={<ProtectedRoute permission='viewUsers'><Users /></ProtectedRoute>} />
             <Route path='/config' element={<ProtectedRoute permission='viewUsers'><Config /></ProtectedRoute>} />
             <Route path='/' element={<Suspense fallback={<SkeletonDashboard />}><ProtectedRoute><Dashboard /></ProtectedRoute></Suspense>} />
+            <Route path='/home' element={<Home />} />
             <Route path='/forbidden' element={<Forbidden />} />
             <Route path='*' element={<NotFound />} />
           </Routes>
