@@ -33,7 +33,7 @@ const validateMovementData = async (field) => {
 const validateUserData = async (field, typeForm) => {
   const errors = {}
   const minLength = 3
-  const maxLength = 25
+  const maxLength = 40
   if (!validateRequired(field.username)) {
     errors.username = 'El username no puede estar vacío.'
   } else if (!validateMaxLength(field.username, maxLength)) {
