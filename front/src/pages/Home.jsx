@@ -4,11 +4,11 @@ export function Home () {
   const pathname = window.location.pathname
   return (
     <>
-      <nav className='w-full md:w-1/2 mx-auto inset-x-0 my-4 rounded-full absolute shadow dark:bg-slate-700/20'>
-        <ul className='flex mx-auto text-center justify-center w-full py-1'>
-          <li className='py-1'><Link className={'w-36 text-base dark:text-slate-50 dark:hover:text-green-500 hover:font-semibold' && pathname === '/home' ? 'text-green-600 dark:text-green-500 font-bold' : ''} to='/'>Inicio</Link></li>
-          <li className='py-1'><Link className='w-36 text-base dark:text-slate-50 dark:hover:text-green-500 hover:font-semibold' to='/sign-in'>Sign in</Link></li>
-          <li className='py-1'><Link className='w-36 text-base dark:text-slate-50 dark:hover:text-green-500 hover:font-semibold' to='/sign-up'>Sign up</Link></li>
+      <nav className='w-full md:w-1/2 mx-auto inset-x-0 my-4 rounded-full absolute shadow bg-gray-200/40 dark:bg-slate-700/20'>
+        <ul className='flex mx-auto text-center justify-evenly md:justify-center w-full py-1'>
+          <li className='py-1 md:w-36'><Link className={'text-base dark:text-slate-50 dark:hover:text-green-500 hover:font-semibold' && pathname === '/home' ? 'text-green-600 dark:text-green-500 font-bold' : ''} to='/'>Inicio</Link></li>
+          <li className='py-1 md:w-36'><Link className='text-base dark:text-slate-50 dark:hover:text-green-500 hover:font-semibold' to='/sign-in'>Sign in</Link></li>
+          <li className='py-1 md:w-36'><Link className='text-base dark:text-slate-50 dark:hover:text-green-500 hover:font-semibold' to='/sign-up'>Sign up</Link></li>
         </ul>
       </nav>
       <main className='min-h-screen w-full'>
@@ -23,9 +23,9 @@ export function Home () {
                 />
               </div>
               <div className='lg:py-24'>
-                <h2 className='text-3xl font-bold sm:text-4xl'>Obtén un balance de tus ingresos y egresos</h2>
+                <h2 className='text-3xl font-bold sm:text-4xl text-gray-900 dark:text-slate-50'>Obtén un balance de tus ingresos y egresos</h2>
 
-                <p className='mt-4 dark:text-gray-400'>
+                <p className='mt-4 dark:text-gray-400 text-gray-800'>
                   Visualiza de manera rápida los ingresos, egresos totales y balance del mes en una pantalla principal
                   como también los últimos movimientos realizados
                 </p>
@@ -40,7 +40,7 @@ export function Home () {
             </div>
           </div>
         </section>
-        <section className='bg-slate-800/20 text-white mb-8'>
+        <section className='bg-gray-300/40 dark:bg-slate-800/20 text-white mb-8'>
           <div className='mx-auto max-w-screen-xl flex h-72 lg:h-64 items-center'>
             <div className='mx-auto max-w-3xl text-center'>
               <h1
@@ -68,21 +68,21 @@ export function Home () {
                 />
               </div>
               <div className='lg:py-24'>
-                <h2 className='text-3xl font-bold sm:text-4xl'>Gestión de ingresos y egresos</h2>
-                <p className='mt-4 dark:text-slate-300 text-slate-900'>
+                <h2 className='text-3xl font-bold sm:text-4xl dark:text-slate-50 text-gray-900'>Gestión de ingresos y egresos</h2>
+                <p className='mt-4 dark:text-slate-300 text-slate-800'>
                   Agregar, editar, eliminar y visualizar ingresos y gastos mensuales
                 </p>
               </div>
             </div>
           </div>
         </section>
-        <footer className='bg-slate-800/5 mb-0'>
+        <footer className='bg-gray-300/40 dark:bg-slate-800/5 mb-0'>
           <div className='mx-auto max-w-screen-xl px-2 py-4 sm:px-3 lg:px-4'>
             <div className='sm:flex sm:items-center sm:justify-between'>
               <div className='flex justify-center text-teal-600 sm:justify-start'>
                 <img className='w-10 h-10' src='../../wallet.svg' alt='Logo web' />
               </div>
-              <p className='mt-4 text-center text-sm text-slate-300 lg:my-3 lg:text-right'>
+              <p className='mt-4 text-center text-sm text-slate-900 dark:text-slate-300 lg:my-3 lg:text-right'>
                 Copyright &copy; 2024. Derechos reservados
               </p>
             </div>
