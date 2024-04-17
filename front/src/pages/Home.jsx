@@ -31,7 +31,7 @@ export function Home () {
                 </p>
 
                 <Link
-                  href='/sign-up'
+                  to='/sign-up'
                   className='mt-8 block text-center md:inline-block rounded bg-green-600 px-12 py-3 text-sm font-medium text-white transition hover:bg-green-700 focus:outline-none focus:ring focus:ring-yellow-400'
                 >
                   Crear cuenta
