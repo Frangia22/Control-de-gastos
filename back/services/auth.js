@@ -88,7 +88,7 @@ const verifyToken = async (token) => {
     const decoded = await jsonWebToken.verify(token, process.env.SESSION_SECRET)
     return decoded
   } catch (error) {
-    throw new Error('Invalid token')
+    throw new Error(error)
   }
 }
 const sendEmailResetPassword = async (email) => {

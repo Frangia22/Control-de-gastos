@@ -42,6 +42,7 @@ const updateUser = async (req, res) => {
       ? res.status(200).json({ message: 'User updated' })
       : res.status(400).json({ message: 'User not found' })
   } catch (error) {
+    console.error(error.message)
     res.status(500).json({ error: 'User not updated' })
   }
 }
