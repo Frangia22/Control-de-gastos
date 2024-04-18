@@ -2,6 +2,10 @@ const { Op, Sequelize } = require('sequelize')
 const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Movement, User, WayToPay, MovementType } = require('../models')
 const { validateMovementData } = require('../helpers/validations')
+const { getMonth } = require('../utils/getMonth')
+const { startOfMonth, endOfMonth } = getMonth()
+const conditionDate = { date: { [Op.between]: [startOfMonth, endOfMonth] } }
+
 const getAllMovements = async (req, res) => {
   try {
     const { page, size, search, type, user } = req.query
@@ -67,7 +71,9 @@ const getMovementTotalAndQuantity = async (req, res) => {
         [Sequelize.fn('COUNT', '*'), 'quantityTotal'],
         [Sequelize.fn('SUM', Sequelize.col('amount')), 'amountTotal']
       ],
-      where: condition
+      where: {
+        [Op.and]: [condition, conditionDate]
+      }
     })
     const { quantityTotal, amountTotal } = result[0].dataValues
     return { quantityTotal: quantityTotal || 0, amountTotal: amountTotal || 0 }
@@ -124,7 +130,7 @@ const getBalance = async (req, res) => {
           idUser: {
             [Op.eq]: `${user}`
           }
-        }]
+        }, conditionDate]
       }
     })
     const expenseAmountTotal = await Movement.sum('amount', {
@@ -137,7 +143,7 @@ const getBalance = async (req, res) => {
           idUser: {
             [Op.eq]: `${user}`
           }
-        }]
+        }, conditionDate]
       }
     })
     const balance = (incomeAmountTotal || 0) - (expenseAmountTotal || 0)
