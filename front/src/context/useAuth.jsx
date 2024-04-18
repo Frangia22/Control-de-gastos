@@ -23,7 +23,7 @@ export function AuthProvider ({ children }) {
   }, [])
   const verifyExpirationToken = async (token) => {
     const isValidToken = await verifyToken(token)
-    if (isValidToken.error === 'Invalid token') {
+    if (isValidToken.error === 'Token expirado') {
       setUser({ username: null, rol: null, permissions: null })
       setToken(null)
       window.localStorage.clear()

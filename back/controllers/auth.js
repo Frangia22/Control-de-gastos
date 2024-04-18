@@ -41,7 +41,7 @@ const verifyToken = async (req, res) => {
   } catch (error) {
     if (error.message === 'Token not provided') {
       res.status(404).json({ error: 'No hay token' })
-    } else if (error.message === 'jwt expired') {
+    } else if (error.message === 'TokenExpiredError: jwt expired') {
       res.status(401).json({ error: 'Token expirado' })
     } else {
       console.error(error)
