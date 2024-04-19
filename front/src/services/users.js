@@ -22,6 +22,20 @@ export const updateDataUser = async (data) => {
     throw new Error(error)
   }
 }
+export const updateStatusUser = async (id, data) => {
+  try {
+    const res = await fetch(`${API_URL}users/status/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    })
+    return res.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 export const getUsersAndRol = async (rows, search, page) => {
   try {
     const res = await fetch(`${API_URL}users/?size=${rows || 5}&search=${search || ''}&page=${page || 0}`, {

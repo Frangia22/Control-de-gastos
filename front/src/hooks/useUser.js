@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getDataUserByPk, getUsersAndRol, updateDataUser } from '../services/users'
+import { getDataUserByPk, getUsersAndRol, updateDataUser, updateStatusUser } from '../services/users'
 // const userId = window.localStorage.getItem('idUser')
 export const useUser = () => {
   const [userData, setUserData] = useState({})
@@ -33,6 +33,19 @@ export const useUser = () => {
       setError(error.message)
     }
   }
+  const updateUserStatus = async (id, data) => {
+    try {
+      const res = await updateStatusUser(id, data)
+      if (res) {
+        return res
+      } else {
+        const errorData = await res.json()
+        setError(errorData)
+      }
+    } catch (error) {
+      setError(error.message)
+    }
+  }
   const getUsers = async (rows, search, page) => {
     try {
       setLoading(true)
@@ -51,5 +64,5 @@ export const useUser = () => {
     getUsers()
   }, [])
 
-  return { dataUser, error, userData, updateUser, dataRow, getUsers, totalItems, totalPages, currentPage, loading }
+  return { dataUser, error, userData, updateUser, updateUserStatus, dataRow, getUsers, totalItems, totalPages, currentPage, loading }
 }
