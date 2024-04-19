@@ -9,6 +9,7 @@ router.get('/:id', userController.getOneUser)
 router.get('/rols', userController.getRols)
 router.post('/', userController.createUser)
 router.put('/:id', userController.updateUser)
+router.put('/status/:id', checkToken, hasPermission('updateUser'), userController.updateStatusUser)
 router.delete('/:id', userController.deleteUser)
 
 module.exports = router

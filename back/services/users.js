@@ -114,6 +114,22 @@ const updateUser = async (id, bodyData) => {
     throw new Error(error)
   }
 }
+const updateStatusUser = async (id, bodyData) => {
+  try {
+    const findUserExist = await User.findByPk(id)
+    if (findUserExist != null) {
+      const userUpdated = await User.update(bodyData, {
+        where: {
+          id
+        }
+      })
+      return userUpdated
+    }
+    return false
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 const deleteUser = async (req, res) => {
   try {
     const ids = req.split(',')
@@ -133,5 +149,6 @@ module.exports = {
   getRols,
   createUser,
   updateUser,
+  updateStatusUser,
   deleteUser
 }

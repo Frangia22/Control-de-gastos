@@ -46,6 +46,17 @@ const updateUser = async (req, res) => {
     res.status(500).json({ error: 'User not updated' })
   }
 }
+const updateStatusUser = async (req, res) => {
+  try {
+    const userUpdated = await userService.updateStatusUser(req.params.id, req.body)
+    userUpdated
+      ? res.status(200).json({ message: 'User updated' })
+      : res.status(400).json({ message: 'User not found' })
+  } catch (error) {
+    console.error(error.message)
+    res.status(500).json({ error: 'User not updated' })
+  }
+}
 const deleteUser = async (req, res) => {
   try {
     const deleteCount = await userService.deleteUser(req.params.id)
@@ -62,5 +73,6 @@ module.exports = {
   getRols,
   createUser,
   updateUser,
+  updateStatusUser,
   deleteUser
 }
