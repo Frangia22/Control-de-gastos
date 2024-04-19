@@ -33,10 +33,10 @@ export const useUser = () => {
       setError(error.message)
     }
   }
-  const getUsers = async () => {
+  const getUsers = async (rows, search, page) => {
     try {
       setLoading(true)
-      const users = await getUsersAndRol()
+      const users = await getUsersAndRol(rows, search, page)
       const { dataRow, totalItems, totalPages, currentPage } = users
       setDataRow(dataRow)
       setTotalItems(totalItems)
