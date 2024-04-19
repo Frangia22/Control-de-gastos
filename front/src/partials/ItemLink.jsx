@@ -13,24 +13,9 @@ export function ItemUser ({ sidebar, username, initialWordUser }) {
   )
 }
 
-export function ItemLink ({ sidebar, title, icon, to, onClick }) {
-  /* Condicional para alternar entre un item y otro
-    <>
-      {isUserIcon
-        ? <ItemUser sidebar={sidebar} username={title} />
-        : <li className='mx-8'>
-          <a className={`flex flex-row gap-2 bg-blue-50 text-gray-900 ${sidebar ? 'w-28 hover:bg-blue-200' : 't group relative rounded px-2 py-1.5'}`}>
-            {icon}
-            {sidebar ? <span className='text-gray-900 hover:font-bold'>{title}</span> : ''}
-            <span className='invisible absolute start-full top-1/2 ms-4 -translate-y-1/2 rounded bg-gray-900 px-2 py-1.5 text-xs font-medium text-white group-hover:visible'>
-              {title}
-            </span>
-          </a>
-           eslint-disable-next-line react/jsx-closing-tag-location
-        </li>}
-      </> */
+export function ItemLink ({ sidebar, title, icon, to, onClick, showInMobile }) {
   return (
-    <li className='lg:mx-8'>
+    <li className={`lg:mx-8 ${showInMobile && 'hidden md:block'}`}>
       <NavLink aria-label={title} onClick={onClick} to={to} className={`flex flex-col items-center lg:flex-row lg:gap-2 dark:text-slate-50 hover:scale-105 text-gray-900 ${sidebar ? 'w-28 lg:hover:bg-violet-400/70 lg:dark:hover:bg-violet-500 hover:rounded' : 't group relative rounded  px-2 py-1.5'}`}>
         {icon}
         {sidebar ? <span className='text-gray-900 dark:text-slate-50 hover:font-bold truncate hover:overflow-visible'>{title}</span> : ''}
