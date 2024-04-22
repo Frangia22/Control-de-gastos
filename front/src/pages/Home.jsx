@@ -1,7 +1,13 @@
+import { useContext } from 'react'
 import { Link } from 'react-router-dom'
+import { AuthContext } from '../context/useAuth'
 
 export function Home () {
   const pathname = window.location.pathname
+  const { token, verifyExpirationToken } = useContext(AuthContext)
+  if (!token || !verifyExpirationToken(token)) {
+    window.localStorage.clear()
+  }
   return (
     <>
       <nav className='w-full md:w-1/2 mx-auto inset-x-0 my-4 rounded-full absolute shadow bg-gray-200/40 dark:bg-slate-700/20'>

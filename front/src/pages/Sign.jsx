@@ -9,12 +9,15 @@ import { AuthContext } from '../context/useAuth'
 
 export function Sign ({ title, to }) {
   const navigate = useNavigate()
-  const { login } = useContext(AuthContext)
+  const { login, token, verifyExpirationToken } = useContext(AuthContext)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState({ email: '', password: '' })
   const [show, setShow] = useState({ error: false, success: false })
   const [message, setMessage] = useState('')
+  if (!token || !verifyExpirationToken(token)) {
+    window.localStorage.clear()
+  }
   const handleChangeEmail = (event) => {
     const newEmail = event.target.value
     setEmail(newEmail)
