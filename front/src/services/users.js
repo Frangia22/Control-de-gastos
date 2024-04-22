@@ -27,7 +27,8 @@ export const updateStatusUser = async (id, data) => {
     const res = await fetch(`${API_URL}users/status/${id}`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${window.localStorage.getItem('token')}`
       },
       body: JSON.stringify(data)
     })
