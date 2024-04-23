@@ -33,10 +33,25 @@ const singUp = async (req, res) => {
     }
   }
 }
-const verifyToken = async (req, res) => {
+/* Con POST const verifyToken = async (req, res) => {
   const { token } = req.body
   try {
     const decodedToken = await authService.verifyToken(token)
+    res.status(200).json({ message: 'User authenticado', decodedToken })
+  } catch (error) {
+    if (error.message === 'Token not provided') {
+      res.status(404).json({ error: 'No hay token' })
+    } else if (error.message === 'TokenExpiredError: jwt expired') {
+      res.status(401).json({ error: 'Token expirado' })
+    } else {
+      console.error(error)
+      res.status(500).json({ error: error.message })
+    }
+  }
+} */
+const verifyToken = async (req, res) => {
+  try {
+    const decodedToken = await authService.verifyToken(req, res)
     res.status(200).json({ message: 'User authenticado', decodedToken })
   } catch (error) {
     if (error.message === 'Token not provided') {

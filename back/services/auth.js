@@ -80,7 +80,19 @@ const signUp = async (user) => {
     throw new Error(error)
   }
 }
-const verifyToken = async (token) => {
+/* Con POST const verifyToken = async (token) => {
+  if (token === '') {
+    throw new Error('Token not provided')
+  }
+  try {
+    const decoded = await jsonWebToken.verify(token, process.env.SESSION_SECRET)
+    return decoded
+  } catch (error) {
+    throw new Error(error)
+  }
+} */
+const verifyToken = async (req, res) => {
+  const { token } = req.query
   if (token === '') {
     throw new Error('Token not provided')
   }

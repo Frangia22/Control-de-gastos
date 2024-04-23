@@ -27,7 +27,7 @@ export const signIn = async (user) => {
     throw new Error(error)
   }
 }
-export const verifyToken = async (token) => {
+/* Con POST export const verifyToken = async (token) => {
   try {
     const res = await fetch(`${API_URL}auth/verify-token`, {
       method: 'POST',
@@ -35,6 +35,18 @@ export const verifyToken = async (token) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({ token })
+    })
+    return res.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+} */
+export const verifyToken = async (token) => {
+  try {
+    const res = await fetch(`${API_URL}auth/verify-token/?token=${token}`, {
+      headers: {
+        'Content-Type': 'application/json'
+      }
     })
     return res.json()
   } catch (error) {
