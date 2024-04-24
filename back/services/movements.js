@@ -2,7 +2,7 @@ const { Op, Sequelize } = require('sequelize')
 const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Movement, User, WayToPay, MovementType } = require('../models')
 const { validateMovementData } = require('../helpers/validations')
-const { getMonth } = require('../utils/getMonth')
+const { getMonth, getDate } = require('../utils/getMonth')
 const { startOfMonth, endOfMonth } = getMonth()
 const conditionDate = { date: { [Op.between]: [startOfMonth, endOfMonth] } }
 
@@ -152,6 +152,66 @@ const getBalance = async (req, res) => {
     throw new Error(error)
   }
 }
+const getTotalAmountForMonth = async (req, res) => {
+  const { user } = req.query
+  try {
+    const historyAmountMovements = []
+    // Para cada mes del año, calcula el total de ingresos y gastos
+    for (let month = 1; month <= 12; month++) {
+      const { startOfDayMonth, endOfDayMonth } = getDate(month)
+      // Calcula el total de ingresos para el mes y año específicos
+      const incomeAmountTotal = await Movement.sum('amount', {
+        where: {
+          [Op.and]: [{
+            idMovementType: {
+              [Op.eq]: 1
+            }
+          }, {
+            idUser: {
+              [Op.eq]: `${user}`
+            }
+          }],
+          createdAt: {
+            [Op.between]: [
+              startOfDayMonth, // Primer día del mes
+              endOfDayMonth // Último día del mes
+            ]
+          }
+        }
+      })
+      // Calcula el total de gastos para el mes y año específicos
+      const expenseAmountTotal = await Movement.sum('amount', {
+        where: {
+          [Op.and]: [{
+            idMovementType: {
+              [Op.eq]: 2
+            }
+          }, {
+            idUser: {
+              [Op.eq]: `${user}`
+            }
+          }],
+          date: {
+            [Op.between]: [
+              startOfDayMonth, // Primer día del mes
+              endOfDayMonth // Último día del mes
+            ]
+          }
+        }
+      })
+      // Agrega los resultados al array de resultados
+      historyAmountMovements.push({
+        month,
+        year: 2024,
+        incomeAmountTotal: incomeAmountTotal || 0,
+        expenseAmountTotal: expenseAmountTotal || 0
+      })
+    }
+    return historyAmountMovements
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 const createMovement = async (movementData) => {
   const errors = await validateMovementData(movementData)
   console.log(errors)
@@ -209,6 +269,7 @@ module.exports = {
   getOneMovement,
   getMovementTotalAndQuantity,
   getBalance,
+  getTotalAmountForMonth,
   getLastIncome,
   getLastExpense,
   createMovement,

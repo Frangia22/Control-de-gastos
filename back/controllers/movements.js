@@ -35,6 +35,14 @@ const getBalance = async (req, res) => {
     res.status(404).json({ error: 'Sorry, balance cannot calculate' })
   }
 }
+const getHistoryMovements = async (req, res) => {
+  try {
+    const historyAmountMovements = await movementsService.getTotalAmountForMonth(req, res)
+    res.status(201).json(historyAmountMovements)
+  } catch (error) {
+    res.status(404).json({ error: 'Sorry, balance cannot calculate' })
+  }
+}
 const getLastIncome = async (req, res) => {
   try {
     const lastIncome = await movementsService.getLastIncome(req, res)
@@ -90,6 +98,7 @@ module.exports = {
   getOneMovement,
   getMovementTotalAndQuantity,
   getBalance,
+  getHistoryMovements,
   getLastIncome,
   getLastExpense,
   createMovement,
