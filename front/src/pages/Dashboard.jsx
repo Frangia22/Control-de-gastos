@@ -6,6 +6,7 @@ import { useLastMovements } from '../hooks/useMovements'
 import { BalanceIcon, ExpensesIcon, IncomesIcon } from '../partials/Icons'
 import { ModalView } from '../components/Modal'
 import { ButtonsTable } from '../components/ButtonsTable'
+import { BarChart, Bar, CartesianGrid, XAxis, YAxis, Legend, Tooltip, Rectangle } from 'recharts'
 const headersIncome = [
   { key: 'detail', name: 'Detalles' },
   { key: 'date', name: 'Fecha' },
@@ -18,6 +19,28 @@ const headersExpense = [
   { key: 'amount', name: 'Monto' },
   { key: 'WayToPay.name', name: 'Forma de pago' },
   { key: 'status', name: 'Estado' }
+]
+const data = [
+  {
+    month: 'Enero',
+    balance: 500
+  },
+  {
+    month: 'Febrero',
+    balance: 1000
+  },
+  {
+    month: 'Marzo',
+    balance: 2000
+  },
+  {
+    month: 'Abril',
+    balance: 4000
+  },
+  {
+    month: 'Mayo',
+    balance: 3000
+  }
 ]
 export default function Dashboard () {
   const { lastIncome, lastExpense, incomeTotal, expenseTotal, balance } = useLastMovements()
@@ -46,6 +69,26 @@ export default function Dashboard () {
         <Card title='Ingresos' icon={<IncomesIcon classIcon='bg-green-400/75 dark:bg-green-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={incomeTotal} />
         <Card title='Egresos' icon={<ExpensesIcon classIcon='bg-red-400/75 dark:bg-red-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={expenseTotal} />
         <Card title='Balance' icon={<BalanceIcon classIcon='bg-blue-400/75 dark:bg-blue-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={balance} />
+      </section>
+      <section className='flex flex-col lg:flex-row items-center gap-8 justify-between lg:h-full lg:w-auto mx-4 lg:my-2'>
+        <BarChart
+          width={600}
+          height={300}
+          data={data}
+          margin={{
+            top: 5,
+            right: 30,
+            left: 20,
+            bottom: 5
+          }}
+        >
+          <CartesianGrid strokeDasharray='3 3' />
+          <XAxis dataKey='month' />
+          <YAxis />
+          <Tooltip />
+          <Legend />
+          <Bar dataKey='balance' fill='#8884d8' activeBar={<Rectangle fill='pink' stroke='blue' />} />
+        </BarChart>
       </section>
       <section className='hidden lg:flex lg:flex-row'>
         <Table title='Ultimos ingresos' width='w-full lg:basis-1/2' headers={headersIncome} dataRow={lastIncome} />
