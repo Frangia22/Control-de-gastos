@@ -155,10 +155,14 @@ const getBalance = async (req, res) => {
 const getTotalAmountForMonth = async (req, res) => {
   const { user } = req.query
   try {
+    const months = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ]
     const historyAmountMovements = []
     // Para cada mes del año, calcula el total de ingresos y gastos
-    for (let month = 1; month <= 12; month++) {
-      const { startOfDayMonth, endOfDayMonth } = getDate(month)
+    for (let month = 0; month < 12; month++) {
+      const { startOfDayMonth, endOfDayMonth } = getDate(month + 1)
       // Calcula el total de ingresos para el mes y año específicos
       const incomeAmountTotal = await Movement.sum('amount', {
         where: {
@@ -171,7 +175,7 @@ const getTotalAmountForMonth = async (req, res) => {
               [Op.eq]: `${user}`
             }
           }],
-          createdAt: {
+          date: {
             [Op.between]: [
               startOfDayMonth, // Primer día del mes
               endOfDayMonth // Último día del mes
@@ -193,18 +197,18 @@ const getTotalAmountForMonth = async (req, res) => {
           }],
           date: {
             [Op.between]: [
-              startOfDayMonth, // Primer día del mes
-              endOfDayMonth // Último día del mes
+              startOfDayMonth,
+              endOfDayMonth
             ]
           }
         }
       })
       // Agrega los resultados al array de resultados
       historyAmountMovements.push({
-        month,
+        Mes: months[month],
         year: 2024,
-        incomeAmountTotal: incomeAmountTotal || 0,
-        expenseAmountTotal: expenseAmountTotal || 0
+        Ingresos: incomeAmountTotal || 0,
+        Egresos: expenseAmountTotal || 0
       })
     }
     return historyAmountMovements
