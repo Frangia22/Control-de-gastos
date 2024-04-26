@@ -6,7 +6,8 @@ import { useLastMovements } from '../hooks/useMovements'
 import { BalanceIcon, ExpensesIcon, IncomesIcon } from '../partials/Icons'
 import { ModalView } from '../components/Modal'
 import { ButtonsTable } from '../components/ButtonsTable'
-import { XAxis, YAxis, Legend, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts'
+import ReactApexChart from 'react-apexcharts'
+// import { XAxis, YAxis, Legend, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts'
 const headersIncome = [
   { key: 'detail', name: 'Detalles' },
   { key: 'date', name: 'Fecha' },
@@ -41,6 +42,47 @@ export default function Dashboard () {
     // Verificar si el clic se realizó en el área opaca del modal
     (event.target.classList.contains('fixed')) ? setVisible(false) : setVisible(false)
   }
+  const ingresos = []
+  const egresos = []
+  movementsHistory.map((movement) =>
+    ingresos.push(movement.Ingresos)
+  )
+  movementsHistory.map((movement) =>
+    egresos.push(movement.Egresos)
+  )
+  const series =
+    [
+      {
+        name: 'Ingresos',
+        data: ingresos
+      },
+      {
+        name: 'Egresos',
+        data: egresos
+      }
+    ]
+  const options = {
+    chart: {
+      type: 'bar',
+      foreColor: ['#f0f0f0', '#0f0f0f']
+    },
+    tooltip: {
+      theme: 'dark'
+    },
+    dataLabels: {
+      enabled: false
+    },
+    xaxis: {
+      categories: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
+    },
+    yaxis: {
+      labels: {
+        formatter: (val) => {
+          return val / 1000 + 'K'
+        }
+      }
+    }
+  }
   return (
     <main className='flex flex-col w-full'>
       <section className='flex flex-col lg:flex-row items-center gap-8 justify-between lg:h-full lg:w-auto mx-4 lg:my-2'>
@@ -48,8 +90,16 @@ export default function Dashboard () {
         <Card title='Egresos' icon={<ExpensesIcon classIcon='bg-red-400/75 dark:bg-red-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={expenseTotal} />
         <Card title='Balance' icon={<BalanceIcon classIcon='bg-blue-400/75 dark:bg-blue-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={balance} />
       </section>
-      <section className='flex flex-col lg:flex-row items-center gap-8 justify-between lg:h-full lg:w-auto mx-4 lg:my-2'>
-        <ResponsiveContainer className='rounded-lg dark:bg-slate-800 p-2' width='100%' height={250}>
+      <section className='flex flex-col lg:flex-row items-center justify-between lg:h-full lg:w-auto mx-4 lg:my-2'>
+        <article className='rounded-lg w-full dark:bg-slate-800 p-2'>
+          <ReactApexChart
+            options={options}
+            series={series}
+            type='bar'
+            height={250}
+          />
+        </article>
+        {/* <ResponsiveContainer className='rounded-lg dark:bg-slate-800 p-2' width='100%' height={250}>
           <AreaChart
             width={500}
             height={200}
@@ -62,13 +112,13 @@ export default function Dashboard () {
             }}
           >
             <XAxis className='hidden md:block' tick={{ fill: '#f0f0f0' }} dataKey='Mes' tickFormatter={1} />
-            <YAxis scale='linear' tick={{ fill: '#f0f0f0' }} />
+            <YAxis an scale='linear' tick={{ fill: '#f0f0f0' }} />
             <Tooltip labelStyle={{ color: '#000000' }} />
             <Legend />
-            <Area type='monotoneX' dataKey='Ingresos' fill='#21b55a' stroke='#21b55a' legendType='start' activeBar={{ stroke: 'green' }} />
-            <Area type='monotoneX' dataKey='Egresos' fill='#da4143' stroke='#da4143' legendType='start' />
+            <Area type='monotoneX' dataKey='Ingresos' fill='#21b55a' stroke='#21b55a' legendType='start' activeDot={{ stroke: 'green' }} />
+            <Area type='monotoneX' dataKey='Egresos' fill='#da4143' stroke='#da4143' legendType='start' dot={{ fill: 'red' }} />
           </AreaChart>
-        </ResponsiveContainer>
+        </ResponsiveContainer> */}
       </section>
       <section className='hidden lg:flex lg:flex-row'>
         <Table title='Ultimos ingresos' width='w-full lg:basis-1/2' headers={headersIncome} dataRow={lastIncome} />
