@@ -57,6 +57,17 @@ export const getBalance = () => {
       return data
     })
 }
+export const getHistoryMovements = () => {
+  return fetch(`${API_URL}movements/history-movements?user=${window.localStorage.getItem('idUser')}`, {
+    headers: {
+      Authorization: `Bearer ${window.localStorage.getItem('token')}`
+    }
+  })
+    .then((response) => response.json())
+    .then((data) => {
+      return data
+    })
+}
 export const createIncome = async (data) => {
   try {
     const res = await fetch(`${API_URL}movements`, {
