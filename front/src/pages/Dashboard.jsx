@@ -6,7 +6,7 @@ import { useLastMovements } from '../hooks/useMovements'
 import { BalanceIcon, ExpensesIcon, IncomesIcon } from '../partials/Icons'
 import { ModalView } from '../components/Modal'
 import { ButtonsTable } from '../components/ButtonsTable'
-import { BarChart, Bar, CartesianGrid, XAxis, YAxis, Legend, Tooltip, Rectangle } from 'recharts'
+import { XAxis, YAxis, Legend, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts'
 const headersIncome = [
   { key: 'detail', name: 'Detalles' },
   { key: 'date', name: 'Fecha' },
@@ -20,30 +20,8 @@ const headersExpense = [
   { key: 'WayToPay.name', name: 'Forma de pago' },
   { key: 'status', name: 'Estado' }
 ]
-const data = [
-  {
-    month: 'Enero',
-    balance: 500
-  },
-  {
-    month: 'Febrero',
-    balance: 1000
-  },
-  {
-    month: 'Marzo',
-    balance: 2000
-  },
-  {
-    month: 'Abril',
-    balance: 4000
-  },
-  {
-    month: 'Mayo',
-    balance: 3000
-  }
-]
 export default function Dashboard () {
-  const { lastIncome, lastExpense, incomeTotal, expenseTotal, balance } = useLastMovements()
+  const { lastIncome, lastExpense, incomeTotal, expenseTotal, balance, movementsHistory } = useLastMovements()
   const [visible, setVisible] = useState(false)
   const [amount, setAmount] = useState(0)
   const [date, setDate] = useState('')
@@ -71,24 +49,26 @@ export default function Dashboard () {
         <Card title='Balance' icon={<BalanceIcon classIcon='bg-blue-400/75 dark:bg-blue-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={balance} />
       </section>
       <section className='flex flex-col lg:flex-row items-center gap-8 justify-between lg:h-full lg:w-auto mx-4 lg:my-2'>
-        <BarChart
-          width={600}
-          height={300}
-          data={data}
-          margin={{
-            top: 5,
-            right: 30,
-            left: 20,
-            bottom: 5
-          }}
-        >
-          <CartesianGrid strokeDasharray='3 3' />
-          <XAxis dataKey='month' />
-          <YAxis />
-          <Tooltip />
-          <Legend />
-          <Bar dataKey='balance' fill='#8884d8' activeBar={<Rectangle fill='pink' stroke='blue' />} />
-        </BarChart>
+        <ResponsiveContainer className='rounded-lg dark:bg-slate-800 p-2' width='100%' height={250}>
+          <AreaChart
+            width={500}
+            height={200}
+            data={movementsHistory}
+            margin={{
+              top: 5,
+              right: 10,
+              left: 10,
+              bottom: 5
+            }}
+          >
+            <XAxis className='hidden md:block' tick={{ fill: '#f0f0f0' }} dataKey='Mes' tickFormatter={1} />
+            <YAxis scale='linear' tick={{ fill: '#f0f0f0' }} />
+            <Tooltip labelStyle={{ color: '#000000' }} />
+            <Legend />
+            <Area type='monotoneX' dataKey='Ingresos' fill='#21b55a' stroke='#21b55a' legendType='start' activeBar={{ stroke: 'green' }} />
+            <Area type='monotoneX' dataKey='Egresos' fill='#da4143' stroke='#da4143' legendType='start' />
+          </AreaChart>
+        </ResponsiveContainer>
       </section>
       <section className='hidden lg:flex lg:flex-row'>
         <Table title='Ultimos ingresos' width='w-full lg:basis-1/2' headers={headersIncome} dataRow={lastIncome} />
