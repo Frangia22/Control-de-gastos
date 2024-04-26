@@ -16,8 +16,8 @@ const getMonth = () => {
 }
 const getDate = (month) => {
   const currentDate = new Date()
-  const startOfDayMonth = `${currentDate.getFullYear()}-${month}-01`
-  const endOfDayMonth = `${currentDate.getFullYear()}-${month}-31`
+  const startOfDayMonth = `${currentDate.getFullYear()}-${month - 1}-27`
+  const endOfDayMonth = `${currentDate.getFullYear()}-${month}-26`
   return { startOfDayMonth, endOfDayMonth }
 }
 module.exports = {
