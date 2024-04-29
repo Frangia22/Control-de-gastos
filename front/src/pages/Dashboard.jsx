@@ -64,13 +64,25 @@ export default function Dashboard () {
   const options = {
     chart: {
       type: 'bar',
-      foreColor: ['#f0f0f0', '#0f0f0f']
+      foreColor: ['#f8fafc', '#020617']
+    },
+    title: {
+      text: 'Historial de ingresos y egresos',
+      align: 'center',
+      floating: false,
+      style: {
+        fontWeight: 'medium'
+      }
     },
     tooltip: {
       theme: 'dark'
     },
     dataLabels: {
       enabled: false
+    },
+    colors: ['#22c55e', '#ef4444'],
+    fill: {
+      colors: ['#22c55e', '#ef4444']
     },
     xaxis: {
       categories: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
