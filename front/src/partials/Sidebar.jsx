@@ -24,7 +24,7 @@ export function Sidebar () {
               <BurgerIcon />
             </NavLink>
           </li>
-          <ItemLink sidebar={sidebar} to='/' title='Home' icon={<HomeIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' fill={pathname === '/' ? 'fill-slate-950 dark:fill-slate-50' : 'fill-none'} />} />
+          <ItemLink sidebar={sidebar} to='/dashboard' title='Home' icon={<HomeIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' fill={pathname === '/dashboard' ? 'fill-slate-950 dark:fill-slate-50' : 'fill-none'} />} />
           <ItemLink sidebar={sidebar} to='/income' title='Ingresos' icon={<IncomesIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' fill={pathname === '/income' ? 'fill-slate-950 dark:fill-slate-50' : 'fill-none'} />} />
           <ItemLink sidebar={sidebar} title='Egresos' to='/expense' icon={<ExpensesIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
           <ItemLink sidebar={sidebar} to='/account' title='Cuenta' icon={<UserIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' fill={pathname === '/account' ? 'fill-slate-950 dark:fill-slate-50' : 'fill-none'} />} />

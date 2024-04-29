@@ -35,8 +35,8 @@ export function App () {
             <Route path='/expense' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute permission='viewMovements'><Expenses /></ProtectedRoute></Suspense>} />
             <Route path='/users' element={<ProtectedRoute permission='viewUsers'><Users /></ProtectedRoute>} />
             <Route path='/config' element={<ProtectedRoute permission='viewUsers'><Config /></ProtectedRoute>} />
-            <Route path='/' element={<Suspense fallback={<SkeletonDashboard />}><ProtectedRoute><Dashboard /></ProtectedRoute></Suspense>} />
-            <Route path='/home' element={<Home />} />
+            <Route path='/dashboard' element={<Suspense fallback={<SkeletonDashboard />}><ProtectedRoute><Dashboard /></ProtectedRoute></Suspense>} />
+            <Route path='/' element={<Home />} />
             <Route path='/forbidden' element={<Forbidden />} />
             <Route path='*' element={<NotFound />} />
           </Routes>

@@ -46,7 +46,7 @@ export function Sign ({ title, to }) {
               const token = res.token
               const userAuth = { idUser, username, rol, permissions, token }
               login(userAuth)
-              navigate('/')
+              navigate('/dashboard')
             } else {
               setShow({ ...show, error: true })
               setMessage(`Error al ingresar, ${res.error}`)

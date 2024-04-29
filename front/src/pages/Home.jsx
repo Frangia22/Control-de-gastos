@@ -12,7 +12,7 @@ export function Home () {
     <>
       <nav className='w-full md:w-1/2 mx-auto inset-x-0 my-4 rounded-full absolute shadow bg-gray-200/40 dark:bg-slate-700/20'>
         <ul className='flex mx-auto text-center justify-evenly md:justify-center w-full py-1'>
-          <li className='py-1 md:w-36'><Link className={'text-base text-gray-800 hover:text-green-600 dark:text-slate-50 dark:hover:text-green-500 hover:font-semibold' && pathname === '/home' ? 'text-green-600 dark:text-green-500 font-bold' : ''} to='/'>Inicio</Link></li>
+          <li className='py-1 md:w-36'><Link className={'text-base text-gray-800 hover:text-green-600 dark:text-slate-50 dark:hover:text-green-500 hover:font-semibold' && pathname === '/' ? 'text-green-600 dark:text-green-500 font-bold' : ''} to='/'>Inicio</Link></li>
           <li className='py-1 md:w-36'><Link className='text-base text-gray-800 hover:text-green-600 dark:text-slate-50 dark:hover:text-green-500 hover:font-semibold' to='/sign-in'>Sign in</Link></li>
           <li className='py-1 md:w-36'><Link className='text-base text-gray-800 hover:text-green-600 dark:text-slate-50 dark:hover:text-green-500 hover:font-semibold' to='/sign-up'>Sign up</Link></li>
         </ul>
