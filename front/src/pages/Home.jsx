@@ -18,8 +18,8 @@ export function Home () {
         </ul>
       </nav>
       <main className='min-h-screen w-full'>
-        <section className='mb-2 mt-8 md:mt-auto'>
-          <div className='mx-auto max-w-screen-xl px-4 py-4 sm:px-3 sm:py-6 lg:px-4 lg:py-8'>
+        <section className='mb-2 mt-8 md:mt-12 lg:mt-auto'>
+          <div className='mx-auto max-w-screen-xl px-4 py-4 sm:px-3 sm:py-6 md:px-4 md:py-8'>
             <div className='grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-16'>
               <div className='relative h-64 overflow-hidden rounded-lg sm:h-80 lg:order-last lg:h-full'>
                 <img
@@ -28,7 +28,7 @@ export function Home () {
                   className='absolute inset-0 h-full w-full object-contain'
                 />
               </div>
-              <div className='lg:py-24'>
+              <div className='md:max-w-xl md:mx-auto lg:py-24'>
                 <h2 className='text-3xl font-bold sm:text-4xl text-gray-900 dark:text-slate-50'>Obtén un balance de tus ingresos y egresos</h2>
 
                 <p className='mt-4 dark:text-gray-400 text-gray-800'>
@@ -55,7 +55,7 @@ export function Home () {
                 Nuestro objetivo
               </h1>
 
-              <p className='mx-4 md:mx-auto mt-4 md:max-w-4xl text-justify md:text-center sm:text-xl/relaxed'>
+              <p className='mx-4 md:mx-auto mt-4 md:max-w-xl lg:max-w-4xl text-justify md:text-center sm:text-xl/relaxed'>
                 Llevar un control de los gastos e ingresos mensuales de una persona que se maneja con distintos tipos de dinero,
                 es decir que sus gastos sean con dinero digital o físico como también si se maneja con varias cuentas bancarias
                 o billeteras virtuales
@@ -64,7 +64,7 @@ export function Home () {
           </div>
         </section>
         <section className='mb-2'>
-          <div className='mx-auto max-w-screen-xl px-4 py-4 sm:px-3 sm:py-6 lg:px-4 lg:py-8'>
+          <div className='mx-auto lg:max-w-screen-xl md:max-w-xl md:mx-auto px-4 py-4 sm:px-3 sm:py-6 lg:px-4 lg:py-8'>
             <div className='grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-16'>
               <div className='relative h-64 overflow-hidden rounded-lg sm:h-80 lg:order-first lg:h-full'>
                 <img
