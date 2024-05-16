@@ -34,6 +34,7 @@ const getAllMovements = async (req, res) => {
         },
         limit,
         offset,
+        order: [['date', 'DESC']],
         raw: true
       }
     )

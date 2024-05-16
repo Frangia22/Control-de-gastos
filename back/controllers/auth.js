@@ -29,7 +29,7 @@ const singUp = async (req, res) => {
     } else if (error.message === 'Password empty') {
       res.status(403).json({ error: 'Usuario deshabilitado' })
     } else {
-      res.status(500).json({ error: 'Error interno del servidor' })
+      res.status(500).json({ error: error.message })
     }
   }
 }

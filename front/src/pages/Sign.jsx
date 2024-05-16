@@ -59,14 +59,14 @@ export function Sign ({ title, to }) {
       } else {
         signUp(user)
           .then((res) => {
-            if (res) {
-              setShow({ ...show, success: true })
+            if (res && res.message) {
               setEmail('')
               setPassword('')
+              setShow({ ...show, success: true })
+              setMessage('Usuario creado!!, Inicie sesión en 2s')
               setTimeout(() => {
                 navigate('/sign-in')
               }, 2000)
-              setMessage('Usuario creado!!, Inicie sesión en 2s')
             } else {
               setShow({ ...show, error: true })
               setMessage(`Error al crear usuario, ${res.error}`)

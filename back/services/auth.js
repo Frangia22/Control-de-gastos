@@ -66,6 +66,17 @@ const signUp = async (user) => {
   if (password === '') {
     throw new Error('Password empty')
   }
+  const userExists = await User.findOne({
+    where: {
+      [Op.or]: [
+        { username: email },
+        { email }
+      ]
+    }
+  })
+  if (userExists) {
+    throw new Error('El email o username ya esta registrado')
+  }
   const hashedPassword = await hashPassword(password)
   try {
     const user = await User.create({
