@@ -96,7 +96,7 @@ export default function Dashboard() {
     }
   }
   return (
-    <main className='flex flex-col w-full lg:w-[calc(100vw-64px)] 2xl:w-full'>
+    <main className='flex flex-col w-full lg:ml-[48px] lg:w-[calc(100vw-64px)] 2xl:w-full'>
       <section className='flex flex-col lg:flex-row items-center gap-8 justify-between lg:h-full lg:w-auto mx-4 lg:my-2'>
         <Card title='Ingresos' icon={<IncomesIcon classIcon='bg-green-400/75 dark:bg-green-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={incomeTotal} />
         <Card title='Egresos' icon={<ExpensesIcon classIcon='bg-red-400/75 dark:bg-red-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={expenseTotal} />
