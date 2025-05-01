@@ -3,8 +3,6 @@ const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Movement, User, WayToPay, MovementType } = require('../models')
 const { validateMovementData } = require('../helpers/validations')
 const { getMonth, getDate } = require('../utils/getMonth')
-const { startOfMonth, endOfMonth } = getMonth()
-const conditionDate = { date: { [Op.between]: [startOfMonth, endOfMonth] } }
 
 const getAllMovements = async (req, res) => {
   try {
@@ -67,6 +65,8 @@ const getMovementTotalAndQuantity = async (req, res) => {
   try {
     const { type, user } = req.query
     const condition = type ? { [Op.and]: [{ idMovementType: { [Op.eq]: `${type}` } }, { idUser: { [Op.eq]: `${user}` } }] } : { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: `${user}` } }] }
+    const { startOfMonth, endOfMonth } = getMonth()
+    const conditionDate = { date: { [Op.between]: [startOfMonth, endOfMonth] } }
     const result = await Movement.findAll({
       attributes: [
         [Sequelize.fn('COUNT', '*'), 'quantityTotal'],
@@ -120,6 +120,8 @@ const getLastExpense = async (req, res) => {
 }
 const getBalance = async (req, res) => {
   const { user } = req.query
+  const { startOfMonth, endOfMonth } = getMonth()
+  const conditionDate = { date: { [Op.between]: [startOfMonth, endOfMonth] } }
   try {
     const incomeAmountTotal = await Movement.sum('amount', {
       where: {
@@ -207,7 +209,7 @@ const getTotalAmountForMonth = async (req, res) => {
       // Agrega los resultados al array de resultados
       historyAmountMovements.push({
         Mes: months[month],
-        year: 2024,
+        year: new Date().getFullYear(),
         Ingresos: incomeAmountTotal || 0,
         Egresos: expenseAmountTotal || 0
       })
