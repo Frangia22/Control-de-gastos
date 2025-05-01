@@ -9,7 +9,7 @@ import { Popups } from '../components/Popups'
 import { validateIsNumber, validateMaxLength, validateMinLength, validateRequired } from '../helpers/validations'
 import { useApi } from '../hooks/useApi'
 import debounce from 'just-debounce-it'
-import { useSearch } from '../hooks/useFIlters'
+import { useSearch } from '../hooks/useFilters'
 import { ListMovements } from '../components/ListMovements'
 import { DeleteIcon, EditIcon, IncomesIcon } from '../partials/Icons'
 import { AuthContext } from '../context/useAuth'
@@ -19,7 +19,7 @@ const headersIncome = [
   { key: 'amount', name: 'Monto' },
   { key: 'WayToPay.name', name: 'Forma de pago' }
 ]
-export default function DashIncomes () {
+export default function DashIncomes() {
   const [idMovement, setId] = useState('')
   const [amount, setAmount] = useState('')
   const [detail, setDetail] = useState('')

@@ -6,7 +6,7 @@ import { ListMovements } from '../components/ListMovements'
 import { Modal, ModalView } from '../components/Modal'
 import { Popups } from '../components/Popups'
 import { Table } from '../components/Table'
-import { useSearch } from '../hooks/useFIlters'
+import { useSearch } from '../hooks/useFilters'
 import debounce from 'just-debounce-it'
 import { validateIsNumber, validateRequired } from '../helpers/validations'
 import { DeleteIcon, EditIcon, ExpensesIcon } from '../partials/Icons'
@@ -26,7 +26,7 @@ const typeStatus = [
   { id: 'Pendiente', name: 'Pendiente' },
   { id: 'No pagado', name: 'No pagado' }
 ]
-export default function Expenses () {
+export default function Expenses() {
   const [idMovement, setId] = useState('')
   const [amount, setAmount] = useState('')
   const [detail, setDetail] = useState('')
