@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import { SkeletonTable } from '../components/skeletons/SkeletonTable'
 import { Table } from '../components/Table'
 import { useUser } from '../hooks/useUser'
-import { useSearch } from '../hooks/useFIlters'
+import { useSearch } from '../hooks/useFilters'
 import debounce from 'just-debounce-it'
 import { Popups } from '../components/Popups'
 const headers = [
@@ -11,7 +11,7 @@ const headers = [
   { key: 'Rol.rolName', name: 'Rol' },
   { key: 'status', name: 'Estado' }
 ]
-export function Users () {
+export function Users() {
   const [rows, setRows] = useState(5)
   const { search, setSearch } = useSearch()
   const [show, setShow] = useState({ error: false, success: false })
