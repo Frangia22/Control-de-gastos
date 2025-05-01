@@ -2,7 +2,7 @@ import { useContext } from 'react'
 import { Link } from 'react-router-dom'
 import { AuthContext } from '../context/useAuth'
 
-export function Home () {
+export function Home() {
   const pathname = window.location.pathname
   const { token, verifyExpirationToken } = useContext(AuthContext)
   if (!token || !verifyExpirationToken(token)) {
@@ -21,11 +21,11 @@ export function Home () {
         <section className='mb-2 mt-8 md:mt-12 lg:mt-auto'>
           <div className='mx-auto max-w-screen-xl px-4 py-4 sm:px-3 sm:py-6 md:px-4 md:py-8'>
             <div className='grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-16'>
-              <div className='relative h-64 overflow-hidden rounded-lg sm:h-80 lg:order-last lg:h-full'>
+              <div className='relative h-40 overflow-hidden rounded-lg mt-[40px] lg:mt-0 sm:h-64 lg:order-last lg:h-full'>
                 <img
                   alt='Imagen dashboard balance'
                   src='../../img/dash.webp'
-                  className='absolute inset-0 h-full w-full object-contain'
+                  className='absolute inset-0 size-[80%] mx-auto sm:size-[60%] lg:size-full object-contain'
                 />
               </div>
               <div className='md:max-w-xl md:mx-auto lg:py-24'>
@@ -70,7 +70,7 @@ export function Home () {
                 <img
                   alt='Imagen versión mobile'
                   src='../../img/mobile.webp'
-                  className='absolute inset-0 h-full w-full object-contain'
+                  className='absolute inset-0 size-[80%] mx-auto lg:size-full object-contain'
                 />
               </div>
               <div className='lg:py-24'>
