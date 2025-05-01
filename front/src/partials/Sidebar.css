@@ -12,7 +12,7 @@
 .bg-green-apple-ligth{
     background-color: var(--green-apple-ligth);
 }
-@media (max-width:  640px) {
+@media (max-width:  768px) {
     
     .footer {
         position: fixed;
