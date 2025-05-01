@@ -1,9 +1,9 @@
 import { SkeletonCard } from './skeletons/SkeletonCard'
 
-export function Card ({ title, icon, amount, quanty, loading }) {
+export function Card({ title, icon, amount, quanty, loading }) {
   return (
     <article
-      className='w-full md:basis-1/5 my-2 hover:animate-background rounded-xl bg-gradient-to-r from-green-300 via-blue-500 to-purple-600 p-0.5 shadow-xl transition hover:bg-[length:400%_400%] hover:shadow-sm hover:[animation-duration:_4s]'
+      className='w-full md:basis-[35%] xl:basis-1/5 my-2 hover:animate-background rounded-xl bg-gradient-to-r from-green-300 via-blue-500 to-purple-600 p-0.5 shadow-xl transition hover:bg-[length:400%_400%] hover:shadow-sm hover:[animation-duration:_4s]'
     >
       {loading
         ? <SkeletonCard />
@@ -27,7 +27,7 @@ export function Card ({ title, icon, amount, quanty, loading }) {
           </span>
         </div> */}
           </div>
-          )}
+        )}
     </article>
   )
 }
