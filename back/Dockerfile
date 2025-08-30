@@ -1,7 +1,9 @@
 # Imagen node
 FROM node:alpine3.19
 # Establecer el directorio de trabajo en /app
-WORKDIR /home/Control-de-gastos/back
+#Para VPS --> WORKDIR /home/Control-de-gastos/back
+#Para dokploy
+WORKDIR /app
 
 # Copiar el archivo package.json y package-lock.json (si existe)
 COPY package*.json ./
