@@ -5,7 +5,7 @@ import { ItemLink, ItemUser } from './ItemLink'
 import './Sidebar.css'
 import { AuthContext } from '../context/useAuth'
 
-export function Sidebar() {
+export function Sidebar () {
   const { token, user, logout } = useContext(AuthContext)
   const [sidebar, setSidebar] = useState(false)
   const navigate = useNavigate()
@@ -17,7 +17,7 @@ export function Sidebar() {
   const pathname = window.location.pathname
   return (
     <>
-      <nav className={`footer z-50 h-20 w-screen lg:fixed lg:w-12 bg-transparent lg:bg-transparent ${token ? 'bg-white dark:bg-gray-700 lg:bg-transparent dark:lg:bg-transparent lg:bg-gradient-to-l lg:from-slate-50 dark:lg:from-slate-800 shadow-inner' : 'bg-transparent dark:bg-transparent h-0 md:w-0'}  lg:h-screen ${sidebar ? 'lg:w-40' : token ? 'lg:w-12' : 'sm:hidden'}`}>
+      <nav className={`footer z-50 h-20 w-screen lg:fixed lg:w-12 bg-transparent lg:bg-transparent ${token ? 'bg-white dark:bg-gray-700 lg:bg-slate-100 dark:lg:bg-slate-900 lg:bg-gradient-to-l lg:from-slate-50 dark:lg:from-slate-800 shadow-inner' : 'bg-transparent dark:bg-transparent h-0 md:w-0'}  lg:h-screen ${sidebar ? 'lg:w-40' : token ? 'lg:w-12' : 'sm:hidden'}`}>
         <ul className={`flex w-screen justify-evenly lg:flex-col lg:w-full !ml-0 lg:justify-start list-none ${sidebar ? 'items-start' : ''} ${token ? '' : 'hidden'} `}>
           <li className={`hidden lg:block ${sidebar ? 'self-end mx-4' : 'lg:block'}`}>
             <NavLink aria-label='Open menu' onClick={() => setSidebar(!sidebar)}>
