@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 import { AuthContext } from '../context/useAuth'
-import { Navigate } from 'react-router'
+import { Navigate } from 'react-router-dom'
 
 const ProtectedRoute = ({ children, permission = 'viewMovements' }) => {
   const { token, user, verifyExpirationToken } = useContext(AuthContext)
