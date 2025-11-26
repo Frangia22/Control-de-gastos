@@ -19,7 +19,7 @@ const headersIncome = [
   { key: 'amount', name: 'Monto' },
   { key: 'WayToPay.name', name: 'Forma de pago' }
 ]
-export default function DashIncomes() {
+export default function DashIncomes () {
   const [idMovement, setId] = useState('')
   const [amount, setAmount] = useState('')
   const [detail, setDetail] = useState('')
@@ -212,10 +212,10 @@ export default function DashIncomes() {
         <Card loading={loadingCard} title='Total en pesos' amount={amountTotal} />
         <Card loading={loadingCard} title='Total ingresos' quanty={quantityTotal} />
       </section>
-      <section className='lg:flex w-3/4 mx-auto my-2'>
+      <section className='lg:flex lg:w-3/4 mx-4 lg:mx-auto my-2'>
         {user.permissions.includes('createMovement') ? <Button onClick={() => setVisible(true)} title='Agregar ingreso' buttonStyle='rounded-lg bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold w-44 py-1 px-6 my-2' /> : ''}
         <Modal header={typeForm.edit ? 'Editar ingreso' : 'Agregar ingreso'} onClick={clickCloseModal} className={visible ? 'fixed z-40 inset-0 overflow-y-auto bg-slate-950/50' : 'hidden'}>
-          <div className='md:w-1/2 mx-auto mt-4'>
+          <div className='md:w-1/2 mx-auto mt-4 mb-[80px] md:mb-0'>
             <form className='py-0.5 md:py-2' onSubmit={handleSubmit}>
               <InputText label='Monto' placeholder='1000' error={errors.amount} onChange={handleAmountChange} value={amount} inputId='amount' />
               <InputText label='Detalles' placeholder='Sueldo' error={errors.detail} inputId='detail' value={detail} onChange={handleDetailChange} />
