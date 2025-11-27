@@ -59,14 +59,14 @@ export function ExpenseCategoryChart ({ data }) {
   }
 
   return (
-    <article className='w-full lg:w-[40%] p-2 bg-white dark:bg-[#1e293b] rounded-lg shadow-md'>
+    <article className='w-full lg:w-[40%] p-2 bg-white dark:bg-[#1e293b] rounded-lg shadow-md mt-4'>
       {data.length > 0
         ? (
           <ReactApexChart
             options={options}
             series={series}
             type='donut'
-            height={265}
+            height={320}
           />
           )
         : (

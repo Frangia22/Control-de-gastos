@@ -24,7 +24,7 @@ const headersExpense = [
   { key: 'status', name: 'Estado' }
 ]
 export default function Dashboard () {
-  const { lastIncome, lastExpense, incomeTotal, expenseTotal, balance, movementsHistory } = useLastMovements()
+  const { lastIncome, lastExpense, incomeTotal, expenseTotal, balance, movementsHistory, incomePercentage, expensePercentage, balancePercentage } = useLastMovements()
   const [visible, setVisible] = useState(false)
   const [amount, setAmount] = useState(0)
   const [date, setDate] = useState('')
@@ -107,18 +107,18 @@ export default function Dashboard () {
   }
   return (
     <main className='flex flex-col w-full lg:ml-[48px] lg:w-[calc(100vw-64px)]'>
-      <section className='flex flex-col lg:flex-row items-center gap-8 justify-between lg:h-full lg:w-auto mx-4 lg:my-2'>
-        <Card title='Ingresos' icon={<IncomesIcon classIcon='bg-green-400/75 dark:bg-green-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={incomeTotal} />
-        <Card title='Egresos' icon={<ExpensesIcon classIcon='bg-red-400/75 dark:bg-red-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={expenseTotal} />
-        <Card title='Balance' icon={<BalanceIcon classIcon='bg-blue-400/75 dark:bg-blue-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={balance} />
+      <section className='flex flex-col md:flex-row items-center gap-4 lg:gap-8 justify-between md:items-stretch lg:h-full lg:w-auto mx-4 lg:my-2 flex-wrap'>
+        <Card title='Ingresos' icon={<IncomesIcon classIcon='bg-green-400/75 dark:bg-green-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={incomeTotal} percentage={incomePercentage} />
+        <Card title='Egresos' icon={<ExpensesIcon classIcon='bg-red-400/75 dark:bg-red-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={expenseTotal} percentage={expensePercentage} />
+        <Card title='Balance' icon={<BalanceIcon classIcon='bg-blue-400/75 dark:bg-blue-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={balance} percentage={balancePercentage} />
       </section>
-      <section className='flex flex-col lg:flex-row items-center justify-between lg:h-full lg:w-auto mx-4 lg:my-2 lg:gap-[20px]'>
-        <article className='rounded-lg w-full dark:bg-slate-800 p-2'>
+      <section className='flex flex-col lg:flex-row items-center justify-between lg:w-auto mx-4 lg:my-2 lg:gap-[20px]'>
+        <article className='rounded-lg w-full dark:bg-slate-800 p-2 mt-4'>
           <ReactApexChart
             options={options}
             series={series}
             type='bar'
-            height={250}
+            height={305}
           />
         </article>
         <ExpenseCategoryChart data={expensesByCategory} />

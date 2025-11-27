@@ -243,7 +243,7 @@ export default function Expenses () {
   }
   return (
     <main className='flex flex-col w-full'>
-      <section className='flex flex-col lg:flex-row items-center justify-between lg:h-full lg:w-3/4 mx-4 lg:mx-auto lg:my-2'>
+      <section className='flex flex-col lg:flex-row items-center justify-between lg:h-full lg:w-3/4 mx-4 lg:mx-auto lg:my-2 gap-[25px]'>
         <Card title='Total en pesos' amount={amountTotal} />
         <Card title='Total egresos' quanty={quantityTotal} />
       </section>

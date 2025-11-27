@@ -63,30 +63,32 @@ export function useLastMovements () {
   const [incomeTotal, setIncomeTotal] = useState(0)
   const [expenseTotal, setExpenseTotal] = useState(0)
   const [balance, setBalance] = useState(0)
+  const [incomePercentage, setIncomePercentage] = useState(0)
+  const [expensePercentage, setExpensePercentage] = useState(0)
+  const [balancePercentage, setBalancePercentage] = useState(0)
   const [movementsHistory, setMovementsHistory] = useState([])
+
   const refreshDataDash = () => {
-    getLastIncome()
-      .then((income) => {
-        setLastIncome(income)
-      })
-    getLastExpense()
-      .then((data) => {
-        setLastExpense(data)
-      })
-    getBalance()
-      .then((data) => {
-        const { income, expense, balance } = data
-        setIncomeTotal(income)
-        setExpenseTotal(expense)
-        setBalance(balance)
-      })
-    getHistoryMovements()
-      .then((data) => {
-        setMovementsHistory(data)
-      })
+    getLastIncome().then(setLastIncome)
+    getLastExpense().then(setLastExpense)
+    getMovementsTotalAndQuantity(1).then((data) => {
+      setIncomeTotal(data.amountTotal)
+      setIncomePercentage(data.percentageChange)
+    })
+    getMovementsTotalAndQuantity(2).then((data) => {
+      setExpenseTotal(data.amountTotal)
+      setExpensePercentage(data.percentageChange)
+    })
+    getBalance().then((data) => {
+      setBalance(data.balance)
+      setBalancePercentage(data.percentageChange)
+    })
+    getHistoryMovements().then(setMovementsHistory)
   }
+
   useEffect(() => {
     refreshDataDash()
   }, [])
-  return { lastIncome, lastExpense, incomeTotal, expenseTotal, balance, movementsHistory }
+
+  return { lastIncome, lastExpense, incomeTotal, expenseTotal, balance, movementsHistory, incomePercentage, expensePercentage, balancePercentage }
 }
