@@ -121,3 +121,16 @@ export const updateIncome = async (id, data) => {
     throw new Error(error)
   }
 }
+
+export const getExpensesByCategory = async (month, year) => {
+  try {
+    const res = await fetch(`${API_URL}movements/expenses-by-category?user=${window.localStorage.getItem('idUser')}&month=${month}&year=${year}`, {
+      headers: {
+        Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
+      }
+    })
+    return res.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

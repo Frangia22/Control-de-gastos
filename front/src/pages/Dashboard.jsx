@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Card } from '../components/Card'
 import { ListMovements } from '../components/ListMovements'
 import { Table } from '../components/Table'
@@ -7,7 +7,9 @@ import { BalanceIcon, ExpensesIcon, IncomesIcon } from '../partials/Icons'
 import { ModalView } from '../components/Modal'
 import { ButtonsTable } from '../components/ButtonsTable'
 import ReactApexChart from 'react-apexcharts'
-// import { XAxis, YAxis, Legend, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts'
+import { ExpenseCategoryChart } from '../components/ExpenseCategoryChart'
+import { getExpensesByCategory } from '../services/movements'
+
 const headersIncome = [
   { key: 'detail', name: 'Detalles' },
   { key: 'date', name: 'Fecha' },
@@ -29,6 +31,14 @@ export default function Dashboard () {
   const [detail, setDetail] = useState('')
   const [wayToPayName, setWayToPayName] = useState('')
   const [status, setStatus] = useState('')
+  const [expensesByCategory, setExpensesByCategory] = useState([])
+
+  useEffect(() => {
+    const date = new Date()
+    const month = date.getMonth() + 1
+    const year = date.getFullYear()
+    getExpensesByCategory(month, year).then(setExpensesByCategory)
+  }, [])
   const handleViewDetail = (item) => {
     const { amount, detail, date, 'WayToPay.name': wayToPayName, status } = item
     setVisible(true)
@@ -102,7 +112,7 @@ export default function Dashboard () {
         <Card title='Egresos' icon={<ExpensesIcon classIcon='bg-red-400/75 dark:bg-red-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={expenseTotal} />
         <Card title='Balance' icon={<BalanceIcon classIcon='bg-blue-400/75 dark:bg-blue-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={balance} />
       </section>
-      <section className='flex flex-col lg:flex-row items-center justify-between lg:h-full lg:w-auto mx-4 lg:my-2'>
+      <section className='flex flex-col lg:flex-row items-center justify-between lg:h-full lg:w-auto mx-4 lg:my-2 lg:gap-[20px]'>
         <article className='rounded-lg w-full dark:bg-slate-800 p-2'>
           <ReactApexChart
             options={options}
@@ -111,6 +121,7 @@ export default function Dashboard () {
             height={250}
           />
         </article>
+        <ExpenseCategoryChart data={expensesByCategory} />
         {/* <ResponsiveContainer className='rounded-lg dark:bg-slate-800 p-2' width='100%' height={250}>
           <AreaChart
             width={500}
