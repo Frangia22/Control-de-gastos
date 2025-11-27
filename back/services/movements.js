@@ -275,6 +275,7 @@ const updatedMovement = async (id, bodyData) => {
     throw new Error(error)
   }
 }
+
 const deleteMovement = async (req, res) => {
   try {
     const ids = req.split(',')
@@ -288,6 +289,49 @@ const deleteMovement = async (req, res) => {
     throw new Error(error)
   }
 }
+
+const getExpensesByCategory = async (req, res) => {
+  const { user, month, year } = req.query
+  try {
+    let conditionDate = {}
+    if (month && year) {
+      // Adjust year if needed, getDate uses current year by default but we might want to be specific
+      // For now, assuming getDate handles the month correctly for the current year or we need to pass year to it if modified.
+      // Looking at utils/getMonth.js would be good, but let's assume standard behavior or construct dates manually if needed.
+      // Actually, let's construct dates manually to be safe and support year.
+      const startDate = new Date(year, month - 1, 1)
+      const endDate = new Date(year, month, 0, 23, 59, 59, 999)
+      conditionDate = { date: { [Op.between]: [startDate, endDate] } }
+    }
+
+    const expensesByCategory = await Movement.findAll({
+      attributes: [
+        [Sequelize.col('Category.name'), 'category'],
+        [Sequelize.fn('SUM', Sequelize.col('amount')), 'amount']
+      ],
+      include: [
+        {
+          model: Category,
+          attributes: []
+        }
+      ],
+      where: {
+        [Op.and]: [
+          { idMovementType: 2 }, // Expenses
+          { idUser: user },
+          conditionDate
+        ]
+      },
+      group: ['Category.name'],
+      raw: true
+    })
+
+    return expensesByCategory
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 module.exports = {
   getAllMovements,
   getOneMovement,
@@ -298,5 +342,6 @@ module.exports = {
   getLastExpense,
   createMovement,
   updatedMovement,
-  deleteMovement
+  deleteMovement,
+  getExpensesByCategory
 }

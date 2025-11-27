@@ -9,6 +9,7 @@ router.get('/balance', checkToken, hasPermission('viewMovements'), movementsCont
 router.get('/history-movements', movementsController.getHistoryMovements)
 router.get('/last-income', checkToken, hasPermission('viewMovements'), movementsController.getLastIncome)
 router.get('/last-expense', checkToken, hasPermission('viewMovements'), movementsController.getLastExpense)
+router.get('/expenses-by-category', checkToken, hasPermission('viewMovements'), movementsController.getExpensesByCategory)
 router.get('/:id', checkToken, hasPermission('viewMovements'), movementsController.getOneMovement)
 router.post('/', movementsController.createMovement)
 router.put('/:id', movementsController.updateMovement)

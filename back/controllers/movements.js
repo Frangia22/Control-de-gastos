@@ -93,6 +93,16 @@ const deleteMovement = async (req, res) => {
     res.status(500).json({ error: 'Movement delete error' })
   }
 }
+
+const getExpensesByCategory = async (req, res) => {
+  try {
+    const expenses = await movementsService.getExpensesByCategory(req, res)
+    res.status(200).json(expenses)
+  } catch (error) {
+    res.status(500).json({ error: 'Error fetching expenses by category' })
+  }
+}
+
 module.exports = {
   getAllMovements,
   getOneMovement,
@@ -103,5 +113,6 @@ module.exports = {
   getLastExpense,
   createMovement,
   updateMovement,
-  deleteMovement
+  deleteMovement,
+  getExpensesByCategory
 }
