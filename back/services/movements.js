@@ -2,7 +2,7 @@ const { Op, Sequelize } = require('sequelize')
 const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Movement, User, WayToPay, MovementType, Category } = require('../models')
 const { validateMovementData } = require('../helpers/validations')
-const { getMonth, getDate } = require('../utils/getMonth')
+const { getMonth, getDate, getPreviousMonth } = require('../utils/getMonth')
 
 const getAllMovements = async (req, res) => {
   try {
@@ -73,8 +73,11 @@ const getMovementTotalAndQuantity = async (req, res) => {
   try {
     const { type, user } = req.query
     const condition = type ? { [Op.and]: [{ idMovementType: { [Op.eq]: `${type}` } }, { idUser: { [Op.eq]: `${user}` } }] } : { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: `${user}` } }] }
+
+    // Current Month
     const { startOfMonth, endOfMonth } = getMonth()
     const conditionDate = { date: { [Op.between]: [startOfMonth, endOfMonth] } }
+
     const result = await Movement.findAll({
       attributes: [
         [Sequelize.fn('COUNT', '*'), 'quantityTotal'],
@@ -85,11 +88,42 @@ const getMovementTotalAndQuantity = async (req, res) => {
       }
     })
     const { quantityTotal, amountTotal } = result[0].dataValues
-    return { quantityTotal: quantityTotal || 0, amountTotal: amountTotal || 0 }
+
+    // Previous Month
+    const { startOfPreviousMonth, endOfPreviousMonth } = getPreviousMonth()
+    const conditionDatePrevious = { date: { [Op.between]: [startOfPreviousMonth, endOfPreviousMonth] } }
+
+    const resultPrevious = await Movement.findAll({
+      attributes: [
+        [Sequelize.fn('SUM', Sequelize.col('amount')), 'amountTotal']
+      ],
+      where: {
+        [Op.and]: [condition, conditionDatePrevious]
+      }
+    })
+    const amountTotalPrevious = resultPrevious[0].dataValues.amountTotal || 0
+
+    // Percentage Change Calculation
+    let percentageChange = 0
+    const currentAmount = Number(amountTotal) || 0
+    const previousAmount = Number(amountTotalPrevious)
+
+    if (previousAmount !== 0) {
+      percentageChange = ((currentAmount - previousAmount) / previousAmount) * 100
+    } else if (currentAmount !== 0) {
+      percentageChange = 100
+    }
+
+    return {
+      quantityTotal: quantityTotal || 0,
+      amountTotal: amountTotal || 0,
+      percentageChange: percentageChange.toFixed(1)
+    }
   } catch (error) {
     throw new Error(error)
   }
 }
+
 const getLastIncome = async (req, res) => {
   const { user } = req.query
   const condition = { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: `${user}` } }] }
@@ -112,6 +146,7 @@ const getLastIncome = async (req, res) => {
   })
   return lastIncome
 }
+
 const getLastExpense = async (req, res) => {
   const { user } = req.query
   const condition = { [Op.and]: [{ idMovementType: { [Op.eq]: 2 } }, { idUser: { [Op.eq]: `${user}` } }] }
@@ -134,43 +169,61 @@ const getLastExpense = async (req, res) => {
   })
   return lastExpense
 }
+
 const getBalance = async (req, res) => {
   const { user } = req.query
   const { startOfMonth, endOfMonth } = getMonth()
   const conditionDate = { date: { [Op.between]: [startOfMonth, endOfMonth] } }
+
+  const { startOfPreviousMonth, endOfPreviousMonth } = getPreviousMonth()
+  const conditionDatePrevious = { date: { [Op.between]: [startOfPreviousMonth, endOfPreviousMonth] } }
+
   try {
+    // Current Month
     const incomeAmountTotal = await Movement.sum('amount', {
       where: {
-        [Op.and]: [{
-          idMovementType: {
-            [Op.eq]: 1
-          }
-        }, {
-          idUser: {
-            [Op.eq]: `${user}`
-          }
-        }, conditionDate]
+        [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: `${user}` } }, conditionDate]
       }
     })
     const expenseAmountTotal = await Movement.sum('amount', {
       where: {
-        [Op.and]: [{
-          idMovementType: {
-            [Op.eq]: 2
-          }
-        }, {
-          idUser: {
-            [Op.eq]: `${user}`
-          }
-        }, conditionDate]
+        [Op.and]: [{ idMovementType: { [Op.eq]: 2 } }, { idUser: { [Op.eq]: `${user}` } }, conditionDate]
       }
     })
     const balance = (incomeAmountTotal || 0) - (expenseAmountTotal || 0)
-    return { balance, income: incomeAmountTotal || 0, expense: expenseAmountTotal || 0 }
+
+    // Previous Month
+    const incomeAmountTotalPrevious = await Movement.sum('amount', {
+      where: {
+        [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: `${user}` } }, conditionDatePrevious]
+      }
+    })
+    const expenseAmountTotalPrevious = await Movement.sum('amount', {
+      where: {
+        [Op.and]: [{ idMovementType: { [Op.eq]: 2 } }, { idUser: { [Op.eq]: `${user}` } }, conditionDatePrevious]
+      }
+    })
+    const balancePrevious = (incomeAmountTotalPrevious || 0) - (expenseAmountTotalPrevious || 0)
+
+    // Percentage Change
+    let percentageChange = 0
+    if (balancePrevious !== 0) {
+      percentageChange = ((balance - balancePrevious) / Math.abs(balancePrevious)) * 100
+    } else if (balance !== 0) {
+      percentageChange = 100
+    }
+
+    return {
+      balance,
+      income: incomeAmountTotal || 0,
+      expense: expenseAmountTotal || 0,
+      percentageChange: percentageChange.toFixed(1)
+    }
   } catch (error) {
     throw new Error(error)
   }
 }
+
 const getTotalAmountForMonth = async (req, res) => {
   const { user } = req.query
   try {

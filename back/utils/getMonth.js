@@ -36,7 +36,26 @@ const getDate = (month, year = new Date().getFullYear()) => {
 
   return { startOfDayMonth, endOfDayMonth }
 }
+
+const getPreviousMonth = () => {
+  const currentDate = new Date()
+  const currentMonth = currentDate.getMonth()
+  const currentYear = currentDate.getFullYear()
+
+  // Previous month calculation
+  // If current month is January (0), previous month is December (11) of previous year
+  const previousMonth = currentMonth === 0 ? 11 : currentMonth - 1
+  const previousYear = currentMonth === 0 ? currentYear - 1 : currentYear
+
+  const startOfPreviousMonth = new Date(previousYear, previousMonth, 1)
+  const endOfPreviousMonth = new Date(previousYear, previousMonth + 1, 0)
+  endOfPreviousMonth.setHours(23, 59, 59, 999)
+
+  return { startOfPreviousMonth, endOfPreviousMonth }
+}
+
 module.exports = {
   getMonth,
-  getDate
+  getDate,
+  getPreviousMonth
 }
