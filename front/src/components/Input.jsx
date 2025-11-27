@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { EyeIcon, EyeSlashIcon } from '../partials/Icons'
 
-export function InputText ({ label, inputId, placeholder, icon, className, value, onChange, error }) {
+export function InputText ({ type = 'text', label, inputId, placeholder, icon, className, value, onChange, error }) {
   return (
     <div className={className || error ? 'relative mb-6' : 'relative mb-10'}>
       <label htmlFor={label} className='block text-sm font-medium text-slate-950 dark:text-slate-50'>{label}</label>
       <input
-        type='text'
+        type={type}
         id={inputId}
         value={value}
         onChange={onChange}

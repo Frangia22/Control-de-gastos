@@ -13,6 +13,7 @@ import { useSearch } from '../hooks/useFilters'
 import { ListMovements } from '../components/ListMovements'
 import { DeleteIcon, EditIcon, IncomesIcon } from '../partials/Icons'
 import { AuthContext } from '../context/useAuth'
+import { useCategories } from '../hooks/useCategories'
 const headersIncome = [
   { key: 'detail', name: 'Detalles' },
   { key: 'date', name: 'Fecha' },
@@ -23,19 +24,27 @@ export default function DashIncomes () {
   const [idMovement, setId] = useState('')
   const [amount, setAmount] = useState('')
   const [detail, setDetail] = useState('')
-  const [date, setDate] = useState('')
+  const [date, setDate] = useState(new Date().toISOString().split('T')[0])
   const [waytopay, setWaytopay] = useState('')
   const [reference, setReference] = useState('')
-  const [notes, setNotes] = useState('')
+  const [category, setCategory] = useState('')
   const [rows, setRows] = useState(5)
   const { search, setSearch } = useSearch()
-  const [errors, setErrors] = useState({ amount: '', date: '', detail: '', waytopay: '', reference: '', notes: '', search: '' })
+  const [errors, setErrors] = useState({ amount: '', date: '', detail: '', waytopay: '', reference: '', search: '', category: '' })
+  const { categories } = useCategories()
+  const incomeCategories = categories.filter(cat => cat.type === 'income')
   const [visible, setVisible] = useState(false)
   const [visibleDetail, setVisibleDetail] = useState(false)
+  const [showMoreOptions, setShowMoreOptions] = useState(false)
   const [show, setShow] = useState({ error: false, success: false })
   const [message, setMessage] = useState('')
   const [typeForm, setTypeForm] = useState({ edit: false, id: '' })
   const { refreshQuantityAndAmountTotal, quantityTotal, amountTotal, payments, loadingCard } = useMovementsTotalAndQuantity(1)
+
+  // Set default waytopay when payments are loaded
+  if (payments.length > 0 && waytopay === '') {
+    setWaytopay(payments[0].id)
+  }
   const { dataRow, totalPages, currentPage, loading, refreshData } = useMovements({ rows, search })
   const { getDataById, createData, updateData, deleteData } = useApi()
   const { user } = useContext(AuthContext)
@@ -78,9 +87,22 @@ export default function DashIncomes () {
     const newReference = event.target.value
     setReference(newReference)
   }
-  const handleNotesChange = (event) => {
-    const newNotes = event.target.value
-    setNotes(newNotes)
+  const handleCategoryChange = (event) => {
+    const newCategory = event.target.value
+    setCategory(newCategory)
+
+    // Auto-fill detail with category name
+    const selectedCategory = categories.find(cat => cat.id === Number(newCategory))
+    if (selectedCategory) {
+      setDetail(selectedCategory.name)
+      setErrors({
+        ...errors,
+        category: validateRequired(newCategory, 'Categoría'),
+        detail: (validateRequired(selectedCategory.name, 'Detalle') || validateMinLength(selectedCategory.name, 3, 'Detalle') || validateMaxLength(selectedCategory.name, 30, 'Detalle'))
+      })
+    } else {
+      setErrors({ ...errors, category: validateRequired(newCategory, 'Categoría') })
+    }
   }
   const handleRowsChange = (event) => {
     const newRows = event.target.value
@@ -92,14 +114,14 @@ export default function DashIncomes () {
     // Buscar el registro a editar por su ID
     getDataById(id)
       .then((res) => {
-        const { amount, WayToPay, date, detail, reference, notes } = res
+        const { amount, WayToPay, date, detail, reference, Category } = res
         // Precargar los valores del registro en los campos del modal
         setAmount(amount)
         setDetail(detail)
         setDate(date.slice(0, 10))
         setWaytopay(WayToPay.id)
         setReference(reference)
-        setNotes(notes)
+        setCategory(Category.id)
       })
     setTypeForm({ edit: true, id })
     setVisible(true)
@@ -125,17 +147,18 @@ export default function DashIncomes () {
   }
   const resetForm = () => {
     setAmount('')
-    setDate('')
+    setDate(new Date().toISOString().split('T')[0])
     setDetail('')
-    setWaytopay('')
+    setWaytopay(payments.length > 0 ? payments[0].id : '')
     setReference('')
-    setNotes('')
+    setCategory('')
+    setShowMoreOptions(false)
   }
   const clickCloseModal = () => {
     setVisible(false)
     setTypeForm({ edit: false, id: null })
     resetForm()
-    setErrors({ amount: '', date: '', detail: '', waytopay: '', reference: '', notes: '' })
+    setErrors({ amount: '', date: '', detail: '', waytopay: '', reference: '', category: '' })
   }
   const handleSubmit = (event) => {
     event.preventDefault()
@@ -147,9 +170,9 @@ export default function DashIncomes () {
         date,
         idWayToPay: waytopay,
         reference,
-        note: notes,
         idUser: window.localStorage.getItem('idUser'),
         idMovementType: 1,
+        idCategory: category,
         status: null
       }
       if (typeForm.edit === false) {
@@ -217,12 +240,19 @@ export default function DashIncomes () {
         <Modal header={typeForm.edit ? 'Editar ingreso' : 'Agregar ingreso'} onClick={clickCloseModal} className={visible ? 'fixed z-40 inset-0 overflow-y-auto bg-slate-950/50' : 'hidden'}>
           <div className='md:w-1/2 mx-auto mt-4 mb-[80px] md:mb-0'>
             <form className='py-0.5 md:py-2' onSubmit={handleSubmit}>
-              <InputText label='Monto' placeholder='1000' error={errors.amount} onChange={handleAmountChange} value={amount} inputId='amount' />
+              <InputText type='number' label='Monto' placeholder='1000' error={errors.amount} onChange={handleAmountChange} value={amount} inputId='amount' />
+              <Dropdown options={incomeCategories} error={errors.category} value={category} onChange={handleCategoryChange} name='category' optionLabel='Categoría' />
               <InputText label='Detalles' placeholder='Sueldo' error={errors.detail} inputId='detail' value={detail} onChange={handleDetailChange} />
               <Calendar label='Fecha' value={date} error={errors.date} onChange={handleDateChange} name='date' placeholder='21-02-2024' />
               <Dropdown options={payments} error={errors.waytopay} value={waytopay} onChange={handleWayToPayChange} name='wayToPay' optionLabel='Forma de pago' />
-              <InputText label='Referencia' placeholder='Cuenta X' inputId='reference' value={reference} onChange={handleReferenceChange} />
-              <InputText label='Notas' placeholder='Opcional' inputId='note' value={notes} onChange={handleNotesChange} />
+
+              <button type='button' onClick={() => setShowMoreOptions(!showMoreOptions)} className='text-sm bg-transparent border-none focus:ring-0 hover:underline mb-4'>
+                {showMoreOptions ? 'Ocultar opciones adicionales' : 'Mostrar opciones adicionales'}
+              </button>
+
+              {showMoreOptions && (
+                <InputText label='Referencia' placeholder='Cuenta X' inputId='reference' value={reference} onChange={handleReferenceChange} />
+              )}
               <Button disabled={!isFormValid()} type='submit' title={typeForm.edit ? 'Editar ingreso' : 'Agregar ingreso'} buttonStyle='rounded-lg bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold my-2 py-1.5 px-3' />
             </form>
           </div>
