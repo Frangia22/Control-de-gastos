@@ -6,11 +6,13 @@ const movementRoutes = require('./movements')
 const authRoutes = require('./auth')
 const wayToPaymentRoutes = require('./wayToPay')
 const roleRoutes = require('./rols')
+const categoriesRoutes = require('./categories')
 
 app.use('/users', userRoutes)
 app.use('/movements', movementRoutes)
 app.use('/auth', authRoutes)
 app.use('/rols', roleRoutes)
 app.use('/way-to-pay', wayToPaymentRoutes)
+app.use('/categories', categoriesRoutes)
 
 module.exports = app

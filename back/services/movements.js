@@ -1,6 +1,6 @@
 const { Op, Sequelize } = require('sequelize')
 const { getPagination, PaginateData } = require('../helpers/pagination')
-const { Movement, User, WayToPay, MovementType } = require('../models')
+const { Movement, User, WayToPay, MovementType, Category } = require('../models')
 const { validateMovementData } = require('../helpers/validations')
 const { getMonth, getDate } = require('../utils/getMonth')
 
@@ -25,6 +25,10 @@ const getAllMovements = async (req, res) => {
           {
             model: WayToPay,
             attributes: ['id', 'name']
+          },
+          {
+            model: Category,
+            attributes: ['id', 'name', 'type']
           }
         ],
         where: {
@@ -53,6 +57,10 @@ const getOneMovement = async (id) => {
         {
           model: WayToPay,
           attributes: ['id', 'name']
+        },
+        {
+          model: Category,
+          attributes: ['id', 'name', 'type']
         }
       ]
     })
@@ -91,6 +99,10 @@ const getLastIncome = async (req, res) => {
       {
         model: WayToPay,
         attributes: ['id', 'name']
+      },
+      {
+        model: Category,
+        attributes: ['id', 'name', 'type']
       }
     ],
     where: condition,
@@ -109,6 +121,10 @@ const getLastExpense = async (req, res) => {
       {
         model: WayToPay,
         attributes: ['id', 'name']
+      },
+      {
+        model: Category,
+        attributes: ['id', 'name', 'type']
       }
     ],
     where: condition,
@@ -235,6 +251,7 @@ const createMovement = async (movementData) => {
       idWayToPay: movementData.idWayToPay,
       reference: movementData.reference,
       notes: movementData.notes,
+      idCategory: movementData.idCategory,
       status: movementData.status
     })
     return movement
