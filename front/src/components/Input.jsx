@@ -55,9 +55,9 @@ export function Password ({ error, value, onChange }) {
   return (
     <div className={error ? 'relative mb-6' : 'relative mb-10'}>
       <label htmlFor='password' className='block text-sm font-medium text-slate-950 dark:text-slate-50'>Contraseña</label>
-      <div className='relative'>
+      <div className={`relative ${error ? 'dark:border-red-400 border-red-400' : 'border-gray-400 dark:border-gray-200'}`}>
         <input type={showPassword ? 'text' : 'password'} name='password' value={value} onChange={onChange} placeholder='********' id='password' className='w-full rounded-md border-gray-400 dark:border-gray-200 px-2 py-1 text-slate-950 dark:text-slate-50 placeholder:text-slate-950 dark:placeholder:text-slate-50 mb-0 shadow-sm sm:text-sm' />
-        <button type='button' className={`absolute right-0 px-1 top-0 w-8 h-full dark:text-slate-50 dark:hover:text-slate-100 text-slate-700 hover:text-slate-900 ${error ? 'dark:border-red-400 border-red-400' : 'border-gray-400 dark:border-gray-200'}`} onClick={handleToggleShowPassword}>
+        <button type='button' className='absolute right-0 border-0 px-1 top-0 w-8 h-full bg-transparent dark:text-slate-50 dark:hover:text-slate-100 text-slate-700 hover:text-slate-900' onClick={handleToggleShowPassword}>
           {showPassword ? <EyeSlashIcon /> : <EyeIcon />}
         </button>
       </div>

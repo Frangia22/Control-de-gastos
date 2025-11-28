@@ -16,7 +16,7 @@ export function ExpenseCategoryChart ({ data }) {
       style: {
         fontSize: '16px',
         fontWeight: 'bold',
-        color: '#94a3b8'
+        color: '#f1f5f9'
       }
     },
     plotOptions: {

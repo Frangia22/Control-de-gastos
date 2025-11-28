@@ -482,7 +482,8 @@ main{
 }
 body{
     width:100%;
-    margin:0
+    margin:0;
+    font-family:var(--font-family);
 }
 body>footer,body>header,body>main{
     width:100%;

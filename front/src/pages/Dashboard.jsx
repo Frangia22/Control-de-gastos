@@ -81,7 +81,9 @@ export default function Dashboard () {
       align: 'center',
       floating: false,
       style: {
-        fontWeight: 'medium'
+        fontSize: '16px',
+        fontWeight: 'bold',
+        color: '#f1f5f9'
       }
     },
     tooltip: {
@@ -90,9 +92,9 @@ export default function Dashboard () {
     dataLabels: {
       enabled: false
     },
-    colors: ['#22c55e', '#ef4444'],
+    colors: ['#21c45d', '#dc2828'],
     fill: {
-      colors: ['#22c55e', '#ef4444']
+      colors: ['#21c45d', '#dc2828']
     },
     xaxis: {
       categories: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
