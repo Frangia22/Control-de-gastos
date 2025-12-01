@@ -14,5 +14,8 @@ app.use('/auth', authRoutes)
 app.use('/rols', roleRoutes)
 app.use('/way-to-pay', wayToPaymentRoutes)
 app.use('/categories', categoriesRoutes)
+app.use('/budgets', require('./budgets'))
+app.use('/projections', require('./projections'))
+app.use('/notifications', require('./notifications'))
 
 module.exports = app

@@ -4,11 +4,17 @@ const authController = require('./auth')
 const wayToPayController = require('./wayToPay')
 const roleController = require('./rols')
 const categoriesController = require('./categories')
+const budgetsController = require('./budgets')
+const projectionsController = require('./projections')
+const notificationsController = require('./notifications')
 module.exports = {
   userController,
   movementsController,
   authController,
   roleController,
   wayToPayController,
-  categoriesController
+  categoriesController,
+  budgetsController,
+  projectionsController,
+  notificationsController
 }

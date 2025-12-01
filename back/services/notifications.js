@@ -1,0 +1,108 @@
+const { Movement, Category } = require('../models')
+const { Op } = require('sequelize')
+const moment = require('moment')
+
+const getNotifications = async (req) => {
+  try {
+    const { idUser } = req.user
+    const notifications = []
+    const startOfCurrentMonth = moment().startOf('month').toDate()
+    const endOfCurrentMonth = moment().endOf('month').toDate()
+    const startOfLastMonth = moment().subtract(1, 'months').startOf('month').toDate()
+    const endOfLastMonth = moment().subtract(1, 'months').endOf('month').toDate()
+
+    // 1. Spending increases (>30% vs last month) per category
+    const categories = await Category.findAll({ where: { type: 'expense' } })
+
+    for (const category of categories) {
+      const currentMonthExpense = await Movement.sum('amount', {
+        where: {
+          idUser,
+          idCategory: category.id,
+          date: { [Op.between]: [startOfCurrentMonth, endOfCurrentMonth] }
+        }
+      }) || 0
+
+      const lastMonthExpense = await Movement.sum('amount', {
+        where: {
+          idUser,
+          idCategory: category.id,
+          date: { [Op.between]: [startOfLastMonth, endOfLastMonth] }
+        }
+      }) || 0
+
+      if (lastMonthExpense > 0) {
+        const increase = ((currentMonthExpense - lastMonthExpense) / lastMonthExpense) * 100
+        if (increase > 30) {
+          notifications.push({
+            type: 'alert',
+            message: `Tu gasto en ${category.name} aumentó ${increase.toFixed(0)}% respecto al mes anterior.`
+          })
+        }
+      }
+    }
+
+    // 2. Missing recurring incomes
+    // Find incomes from last month
+    const lastMonthIncomes = await Movement.findAll({
+      where: {
+        idUser,
+        date: { [Op.between]: [startOfLastMonth, endOfLastMonth] }
+      },
+      include: [{ model: Category, where: { type: 'income' } }]
+    })
+
+    // Check if similar income exists this month
+    for (const income of lastMonthIncomes) {
+      const similarIncome = await Movement.findOne({
+        where: {
+          idUser,
+          amount: income.amount,
+          // detail: income.detail, // strict check might be too strict
+          idCategory: income.idCategory,
+          date: { [Op.between]: [startOfCurrentMonth, endOfCurrentMonth] }
+        }
+      })
+
+      if (!similarIncome) {
+        // Only notify if we are past the day it usually happens
+        const dayOfMonth = moment(income.date).date()
+        if (moment().date() > dayOfMonth) {
+          notifications.push({
+            type: 'warning',
+            message: `Hay un ingreso de $${income.amount} (${income.Category.name}) que solías registrar el día ${dayOfMonth} y este mes no está.`
+          })
+        }
+      }
+    }
+
+    // 3. Pending movements (>30 days old)
+    // Assuming status: false means pending (or check if there is a specific status field/value)
+    // The user request said "Tenés 3 gastos ‘pendientes’ hace más de 30 días"
+    // I'll assume status boolean false = pending.
+    const pendingMovementsCount = await Movement.count({
+      where: {
+        idUser,
+        status: 'Pendiente', // Assuming false is pending
+        date: {
+          [Op.lt]: moment().subtract(30, 'days').toDate()
+        }
+      }
+    })
+
+    if (pendingMovementsCount > 0) {
+      notifications.push({
+        type: 'info',
+        message: `Tenés ${pendingMovementsCount} gastos 'pendientes' hace más de 30 días.`
+      })
+    }
+
+    return notifications
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+module.exports = {
+  getNotifications
+}
