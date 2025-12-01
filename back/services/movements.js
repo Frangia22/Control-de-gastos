@@ -385,6 +385,117 @@ const getExpensesByCategory = async (req, res) => {
   }
 }
 
+const getMonthlyStats = async (req, res) => {
+  const { user } = req.query
+  const { startOfMonth, endOfMonth } = getMonth()
+  const conditionDate = { date: { [Op.between]: [startOfMonth, endOfMonth] } }
+
+  try {
+    // 1. Categoría con más gasto
+    const topCategory = await Movement.findAll({
+      attributes: [
+        [Sequelize.col('Category.name'), 'categoryName'],
+        [Sequelize.fn('SUM', Sequelize.col('amount')), 'totalAmount']
+      ],
+      include: [
+        {
+          model: Category,
+          attributes: []
+        }
+      ],
+      where: {
+        [Op.and]: [
+          { idMovementType: 2 }, // Expenses
+          { idUser: user },
+          conditionDate
+        ]
+      },
+      group: ['Category.id', 'Category.name'],
+      order: [[Sequelize.fn('SUM', Sequelize.col('amount')), 'DESC']],
+      limit: 1,
+      raw: true
+    })
+
+    // 2. Día más gastador
+    const topDay = await Movement.findAll({
+      attributes: [
+        'date',
+        [Sequelize.fn('SUM', Sequelize.col('amount')), 'totalAmount']
+      ],
+      where: {
+        [Op.and]: [
+          { idMovementType: 2 }, // Expenses
+          { idUser: user },
+          conditionDate
+        ]
+      },
+      group: ['date'],
+      order: [[Sequelize.fn('SUM', Sequelize.col('amount')), 'DESC']],
+      limit: 1,
+      raw: true
+    })
+
+    // 3. Porcentaje de ahorro
+    const incomeTotal = await Movement.sum('amount', {
+      where: {
+        [Op.and]: [
+          { idMovementType: 1 }, // Income
+          { idUser: user },
+          conditionDate
+        ]
+      }
+    })
+
+    const expenseTotal = await Movement.sum('amount', {
+      where: {
+        [Op.and]: [
+          { idMovementType: 2 }, // Expenses
+          { idUser: user },
+          conditionDate
+        ]
+      }
+    })
+
+    const income = incomeTotal || 0
+    const expense = expenseTotal || 0
+    const savingsPercentage = income > 0 ? ((income - expense) / income) * 100 : 0
+
+    // 4. Ranking de categorías (Top 5)
+    const categoryRanking = await Movement.findAll({
+      attributes: [
+        [Sequelize.col('Category.name'), 'categoryName'],
+        [Sequelize.fn('SUM', Sequelize.col('amount')), 'totalAmount']
+      ],
+      include: [
+        {
+          model: Category,
+          attributes: []
+        }
+      ],
+      where: {
+        [Op.and]: [
+          { idMovementType: 2 }, // Expenses
+          { idUser: user },
+          conditionDate
+        ]
+      },
+      group: ['Category.id', 'Category.name'],
+      order: [[Sequelize.fn('SUM', Sequelize.col('amount')), 'DESC']],
+      limit: 5,
+      raw: true
+    })
+
+    return {
+      topCategory: topCategory[0] || { categoryName: 'N/A', totalAmount: 0 },
+      topDay: topDay[0] || { date: null, totalAmount: 0 },
+      savingsPercentage: savingsPercentage.toFixed(1),
+      categoryRanking: categoryRanking || []
+    }
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 module.exports = {
   getAllMovements,
   getOneMovement,
@@ -396,5 +507,6 @@ module.exports = {
   createMovement,
   updatedMovement,
   deleteMovement,
-  getExpensesByCategory
+  getExpensesByCategory,
+  getMonthlyStats
 }

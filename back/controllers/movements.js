@@ -103,6 +103,15 @@ const getExpensesByCategory = async (req, res) => {
   }
 }
 
+const getMonthlyStats = async (req, res) => {
+  try {
+    const stats = await movementsService.getMonthlyStats(req, res)
+    res.status(200).json(stats)
+  } catch (error) {
+    res.status(500).json({ error: 'Error fetching monthly statistics' })
+  }
+}
+
 module.exports = {
   getAllMovements,
   getOneMovement,
@@ -114,5 +123,6 @@ module.exports = {
   createMovement,
   updateMovement,
   deleteMovement,
-  getExpensesByCategory
+  getExpensesByCategory,
+  getMonthlyStats
 }
