@@ -59,7 +59,7 @@ export function ExpenseCategoryChart ({ data }) {
   }
 
   return (
-    <article className='w-full lg:w-[40%] p-2 bg-white dark:bg-[#1e293b] rounded-lg shadow-md mt-4'>
+    <article className={`w-full lg:w-[40%] p-2 bg-white dark:bg-[#1e293b] rounded-lg shadow-md my-4 ${data.length > 0 ? '' : 'h-[calc(100%-32px)]'}`}>
       {data.length > 0
         ? (
           <ReactApexChart

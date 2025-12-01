@@ -9,6 +9,7 @@ import { ButtonsTable } from '../components/ButtonsTable'
 import ReactApexChart from 'react-apexcharts'
 import { ExpenseCategoryChart } from '../components/ExpenseCategoryChart'
 import { getExpensesByCategory } from '../services/movements'
+import { getProjections, getNotifications } from '../services/intelligence'
 
 const headersIncome = [
   { key: 'detail', name: 'Detalles' },
@@ -32,12 +33,16 @@ export default function Dashboard () {
   const [wayToPayName, setWayToPayName] = useState('')
   const [status, setStatus] = useState('')
   const [expensesByCategory, setExpensesByCategory] = useState([])
+  const [projections, setProjections] = useState([])
+  const [notifications, setNotifications] = useState([])
 
   useEffect(() => {
     const date = new Date()
     const month = date.getMonth() + 1
     const year = date.getFullYear()
     getExpensesByCategory(month, year).then(setExpensesByCategory)
+    getProjections().then(setProjections)
+    getNotifications().then(setNotifications)
   }, [])
   const handleViewDetail = (item) => {
     const { amount, detail, date, 'WayToPay.name': wayToPayName, status } = item
@@ -76,6 +81,12 @@ export default function Dashboard () {
       type: 'bar',
       foreColor: ['#f8fafc', '#020617']
     },
+    plotOptions: {
+      bar: {
+        borderRadius: 10,
+        borderRadiusApplication: 'end'
+      }
+    },
     title: {
       text: 'Historial de ingresos y egresos',
       align: 'center',
@@ -107,6 +118,7 @@ export default function Dashboard () {
       }
     }
   }
+
   return (
     <main className='flex flex-col w-full lg:ml-[48px] lg:w-[calc(100vw-64px)]'>
       <section className='flex flex-col md:flex-row items-center gap-4 lg:gap-8 justify-between md:items-stretch lg:h-full lg:w-auto mx-4 lg:my-2 flex-wrap'>
@@ -115,7 +127,7 @@ export default function Dashboard () {
         <Card title='Balance' icon={<BalanceIcon classIcon='bg-blue-400/75 dark:bg-blue-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={balance} percentage={balancePercentage} />
       </section>
       <section className='flex flex-col lg:flex-row items-center justify-between lg:w-auto mx-4 lg:my-2 lg:gap-[20px]'>
-        <article className='rounded-lg w-full dark:bg-slate-800 p-2 mt-4'>
+        <article className='rounded-lg w-full dark:bg-slate-800 p-2 my-4'>
           <ReactApexChart
             options={options}
             series={series}
@@ -145,7 +157,8 @@ export default function Dashboard () {
           </AreaChart>
         </ResponsiveContainer> */}
       </section>
-      <section className='hidden lg:flex lg:flex-col lg:gap-[20px] xl:gap-0 xl:flex-row'>
+
+      <section className='hidden lg:flex lg:flex-col lg:gap-[20px] xl:gap-0 xl:flex-row mb-4'>
         <Table title='Ultimos ingresos' width='w-[calc(100vw-96px)] xl:basis-1/2' headers={headersIncome} dataRow={lastIncome} />
         <Table title='Ultimos egresos' width='w-[calc(100vw-96px)] xl:basis-1/2' headers={headersExpense} dataRow={lastExpense} />
       </section>
@@ -161,6 +174,45 @@ export default function Dashboard () {
             {status && <p className='text-xl text-slate-950 dark:text-slate-50 my-2 flex items-center gap-2'>Estado:<ButtonsTable value={status} /></p>}
           </div>
         </ModalView>
+      </section>
+      {/* Financial Intelligence Section */}
+      <section className='flex flex-col lg:flex-row gap-4 mx-4 lg:my-2 lg:gap-[30px]'>
+        {/* Projections */}
+        <article className='flex-1 bg-slate-800 rounded-lg p-4 shadow-md my-0'>
+          <h3 className='text-lg font-bold text-slate-100 mb-4'>Proyecciones a 3 meses</h3>
+          <div className='space-y-3'>
+            {projections.map((proj, index) => (
+              <div key={index} className='flex justify-between items-center border-b border-slate-700 pb-2 last:border-0'>
+                <span className='text-slate-300'>{proj.month}</span>
+                <span className={`font-bold ${proj.projectedBalance >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                  ${proj.projectedBalance.toFixed(2)}
+                </span>
+              </div>
+            ))}
+            {projections.length === 0 && <p className='text-slate-400'>No hay datos suficientes para proyectar.</p>}
+          </div>
+        </article>
+
+        {/* Notifications */}
+        <article className='flex-1 bg-slate-800 rounded-lg p-4 shadow-md my-0'>
+          <h3 className='text-lg font-bold text-slate-100 mb-4'>Notificaciones Inteligentes</h3>
+          <div className='space-y-3 max-h-60 overflow-y-auto'>
+            {notifications.map((notif, index) => (
+              <div
+                key={index} className={`p-3 rounded-md border-l-4 ${
+                notif.type === 'alert'
+? 'bg-red-900/20 border-red-500'
+                : notif.type === 'warning'
+? 'bg-yellow-900/20 border-yellow-500'
+                : 'bg-blue-900/20 border-blue-500'
+              }`}
+              >
+                <p className='text-slate-200 text-sm'>{notif.message}</p>
+              </div>
+            ))}
+            {notifications.length === 0 && <p className='text-slate-400'>No hay notificaciones nuevas.</p>}
+          </div>
+        </article>
       </section>
       <div className='h-20 lg:hidden' />
     </main>

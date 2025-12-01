@@ -9,7 +9,7 @@ import { Table } from '../components/Table'
 import { useSearch } from '../hooks/useFilters'
 import debounce from 'just-debounce-it'
 import { validateIsNumber, validateRequired } from '../helpers/validations'
-import { DeleteIcon, EditIcon, ExpensesIcon } from '../partials/Icons'
+import { ExpensesIcon } from '../partials/Icons'
 import { useApi } from '../hooks/useApi'
 import { useMovements, useMovementsTotalAndQuantity } from '../hooks/useMovements'
 import { AuthContext } from '../context/useAuth'
@@ -283,9 +283,9 @@ export default function Expenses () {
             <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Fecha:<span className='font-bold'> {date.slice(0, 10)}</span></p>
             <p className='text-xl text-slate-950 dark:text-slate-50 my-2'>Forma de pago:<span className='font-bold'> {waytopay}</span></p>
             <p className='text-xl text-slate-950 dark:text-slate-50 my-2 flex items-center gap-2'>Estado: <ButtonsTable value={status} /></p>
-            <div className='flex gap-4 justify-evenly text-xl text-slate-950 dark:text-slate-100 mb-4'>
-              <Button buttonStyle='bg-transparent border-transparent w-auto my-0' onClick={() => handleEdit(idMovement)} iconButton={<EditIcon classIcon='hover:stroke-green-500/90 dark:stroke-green-500/90 dark:fill-green-500/90 hover:scale-125 w-8 h-8' />} />
-              <Button buttonStyle='bg-transparent border-transparent w-auto my-0' onClick={() => handleDelete(idMovement)} iconButton={<DeleteIcon classIcon='hover:stroke-red-500/90 hover:scale-125 w-8 h-8' />} />
+            <div className='flex gap-4 justify-evenly text-xl text-slate-950 dark:text-slate-100 mb-[50px] my-1'>
+              <Button buttonStyle='transition duration-500 ease-in-out transform hover:shadow-lg rounded-lg bg-green-500/90 border-green-600/95 hover:border-none text-slate-900 hover:text-stone-950 font-medium hover:font-bold py-1' onClick={() => handleEdit(idMovement)} title='Editar' />
+              <Button buttonStyle='transition duration-500 ease-in-out transform hover:shadow-lg rounded-lg bg-red-400 border-red-600/95 hover:border-none text-slate-900 hover:text-stone-950 font-medium hover:font-bold' onClick={() => handleDelete(idMovement)} title='Eliminar' />
             </div>
           </div>
         </ModalView>
