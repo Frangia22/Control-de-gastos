@@ -2,12 +2,13 @@ import { useState, useEffect } from 'react'
 import { Card } from '../components/Card'
 import { ListMovements } from '../components/ListMovements'
 import { Table } from '../components/Table'
-import { useLastMovements } from '../hooks/useMovements'
+import { useLastMovements, useMonthlyStats } from '../hooks/useMovements'
 import { BalanceIcon, ExpensesIcon, IncomesIcon } from '../partials/Icons'
 import { ModalView } from '../components/Modal'
 import { ButtonsTable } from '../components/ButtonsTable'
 import ReactApexChart from 'react-apexcharts'
 import { ExpenseCategoryChart } from '../components/ExpenseCategoryChart'
+import { MonthlyStatsCard } from '../components/MonthlyStatsCard'
 import { getExpensesByCategory } from '../services/movements'
 import { getProjections, getNotifications } from '../services/intelligence'
 
@@ -26,6 +27,7 @@ const headersExpense = [
 ]
 export default function Dashboard () {
   const { lastIncome, lastExpense, incomeTotal, expenseTotal, balance, movementsHistory, incomePercentage, expensePercentage, balancePercentage } = useLastMovements()
+  const { monthlyStats } = useMonthlyStats()
   const [visible, setVisible] = useState(false)
   const [amount, setAmount] = useState(0)
   const [date, setDate] = useState('')
@@ -125,6 +127,9 @@ export default function Dashboard () {
         <Card title='Ingresos' icon={<IncomesIcon classIcon='bg-green-400/75 dark:bg-green-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={incomeTotal} percentage={incomePercentage} />
         <Card title='Egresos' icon={<ExpensesIcon classIcon='bg-red-400/75 dark:bg-red-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={expenseTotal} percentage={expensePercentage} />
         <Card title='Balance' icon={<BalanceIcon classIcon='bg-blue-400/75 dark:bg-blue-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={balance} percentage={balancePercentage} />
+      </section>
+      <section className='mx-4 my-4'>
+        <MonthlyStatsCard stats={monthlyStats} />
       </section>
       <section className='flex flex-col lg:flex-row items-center justify-between lg:w-auto mx-4 lg:my-2 lg:gap-[20px]'>
         <article className='rounded-lg w-full dark:bg-slate-800 p-2 my-4'>

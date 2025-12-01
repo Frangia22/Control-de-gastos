@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getBalance, getHistoryMovements, getIncomes, getLastExpense, getLastIncome, getMovementsTotalAndQuantity } from '../services/movements'
+import { getBalance, getHistoryMovements, getIncomes, getLastExpense, getLastIncome, getMovementsTotalAndQuantity, getMonthlyStats } from '../services/movements'
 import { getAllPayments } from '../services/wayToPay'
 // const API_URL = 'http://localhost:4001/v1/'
 
@@ -91,4 +91,24 @@ export function useLastMovements () {
   }, [])
 
   return { lastIncome, lastExpense, incomeTotal, expenseTotal, balance, movementsHistory, incomePercentage, expensePercentage, balancePercentage }
+}
+
+export function useMonthlyStats () {
+  const [monthlyStats, setMonthlyStats] = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    setLoading(true)
+    getMonthlyStats()
+      .then((data) => {
+        setMonthlyStats(data)
+        setLoading(false)
+      })
+      .catch((error) => {
+        console.error('Error fetching monthly stats:', error)
+        setLoading(false)
+      })
+  }, [])
+
+  return { monthlyStats, loading }
 }

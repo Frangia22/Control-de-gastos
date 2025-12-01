@@ -134,3 +134,16 @@ export const getExpensesByCategory = async (month, year) => {
     throw new Error(error)
   }
 }
+
+export const getMonthlyStats = async () => {
+  try {
+    const res = await fetch(`${API_URL}movements/monthly-stats?user=${window.localStorage.getItem('idUser')}`, {
+      headers: {
+        Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
+      }
+    })
+    return res.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
