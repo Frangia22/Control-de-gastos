@@ -16,5 +16,6 @@ module.exports = {
   categoriesController,
   budgetsController,
   projectionsController,
-  notificationsController
+  notificationsController,
+  pushController: require('./push') // Export pushController
 }

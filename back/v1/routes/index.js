@@ -17,5 +17,6 @@ app.use('/categories', categoriesRoutes)
 app.use('/budgets', require('./budgets'))
 app.use('/projections', require('./projections'))
 app.use('/notifications', require('./notifications'))
+app.use('/push', require('./push')) // Add push routes
 
 module.exports = app

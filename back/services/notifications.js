@@ -1,4 +1,5 @@
 const { Movement, Category } = require('../models')
+const pushService = require('./push') // Import pushService
 const { Op } = require('sequelize')
 const moment = require('moment')
 
@@ -95,6 +96,18 @@ const getNotifications = async (req) => {
         type: 'info',
         message: `Tenés ${pendingMovementsCount} gastos 'pendientes' hace más de 30 días.`
       })
+    }
+
+    // Send push for high priority notifications
+    if (notifications.length > 0) {
+      const urgentNotifications = notifications.filter(n => n.type === 'alert' || n.type === 'warning')
+      for (const notification of urgentNotifications) {
+        await pushService.sendPushNotification(idUser, {
+          title: notification.type === 'alert' ? '⚠️ Alerta de Presupuesto' : '⚠️ Recordatorio',
+          body: notification.message,
+          icon: '/wallet.svg'
+        })
+      }
     }
 
     return notifications

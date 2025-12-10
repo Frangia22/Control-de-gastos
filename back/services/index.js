@@ -16,5 +16,6 @@ module.exports = {
   categoriesService,
   budgetsService,
   projectionsService,
-  notificationsService
+  notificationsService,
+  pushService: require('./push') // Export pushService
 }
