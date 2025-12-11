@@ -5,8 +5,10 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   plugins: [react(), VitePWA({
     strategies: 'injectManifest',
-    srcDir: 'public',
-    filename: 'sw.js',
+    injectManifest: {
+    swSrc: 'src/sw.js',
+    swDest: 'sw.js'
+  },
     registerType: 'autoUpdate',
     devOptions: {
       enabled: true

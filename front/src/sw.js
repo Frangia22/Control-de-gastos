@@ -1,7 +1,9 @@
 /* global clients */
 // Basic Service Worker for Push Notifications
 // eslint-disable-next-line no-unused-vars
-const manifest = self.__WB_MANIFEST
+import { precacheAndRoute } from 'workbox-precaching'
+
+precacheAndRoute(self.__WB_MANIFEST)
 
 self.addEventListener('push', function (event) {
   if (event.data) {
