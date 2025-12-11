@@ -82,11 +82,11 @@ export default function Account () {
   }
   return (
     <>
-      <section className='grid place-content-center justify-items-center mx-4 md:mx-auto mb-0 w-full'>
+      <section className='grid place-items-center px-4 md:mx-auto mb-0 w-full h-full'>
         {loading
           ? <SkeletonAccount />
           : (
-            <div className='w-full md:w-1/3 bg-slate-50 dark:bg-slate-800 rounded-2xl px-4'>
+            <div className='w-full md:max-w-lg bg-slate-50 dark:bg-slate-800 rounded-2xl px-4'>
               <h1 className='text-center text-xl mb-0 mt-8 md:mt-2 py-2'>Mi cuenta</h1>
               <form className='px-2' onSubmit={handleSubmit}>
                 <InputText placeholder='Lupin' error={errors.firstname} label='Nombre' onChange={handleChangeFirstname} value={firstname} inputId='firstname' />

@@ -4,7 +4,13 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
   plugins: [react(), VitePWA({
+    strategies: 'injectManifest',
+    srcDir: 'public',
+    filename: 'sw.js',
     registerType: 'autoUpdate',
+    devOptions: {
+      enabled: true
+    },
     manifest: {
       name: 'Control de gastos',
       short_name: 'Control de gastos',

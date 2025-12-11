@@ -11,6 +11,7 @@ import { ExpenseCategoryChart } from '../components/ExpenseCategoryChart'
 import { MonthlyStatsCard } from '../components/MonthlyStatsCard'
 import { getExpensesByCategory } from '../services/movements'
 import { getProjections, getNotifications } from '../services/intelligence'
+import { NotificationSettings } from '../components/NotificationSettings'
 
 const headersIncome = [
   { key: 'detail', name: 'Detalles' },
@@ -218,6 +219,7 @@ export default function Dashboard () {
             {notifications.length === 0 && <p className='text-slate-400'>No hay notificaciones nuevas.</p>}
           </div>
         </article>
+        <NotificationSettings />
       </section>
       <div className='h-20 lg:hidden' />
     </main>

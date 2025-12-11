@@ -1,28 +1,50 @@
 import { NavLink } from 'react-router-dom'
 
-export function ItemUser({ sidebar, username, initialWordUser }) {
+export function ItemUser ({ sidebar, username, initialWordUser }) {
   return (
-    <li className='hidden lg:block lg:mx-8'>
-      <div className='flex flex-row gap-2 justify-center'>
-        <span className='grid size-6 place-items-center rounded-2xl bg-red-500 text-xs dark:text-slate-50 text-gray-900'>
-          {initialWordUser}
+    <div className={`flex items-center gap-3 transition-opacity duration-300 ${sidebar ? 'opacity-100' : 'justify-center'}`}>
+      <span className='grid size-8 place-items-center rounded-full bg-violet-600 text-sm font-bold text-white shadow-lg'>
+        {initialWordUser}
+      </span>
+      {sidebar && (
+        <span className='text-sm font-medium text-slate-900 dark:text-slate-100 truncate'>
+          {username}
         </span>
-        {sidebar ? <span className='text-gray-900 dark:text-slate-50 hover:font-bold'>{username}</span> : ''}
-      </div>
-    </li>
+      )}
+    </div>
   )
 }
 
-export function ItemLink({ sidebar, title, icon, to, onClick, showInMobile }) {
+export function ItemLink ({ sidebar, title, icon, to, onClick }) {
   return (
-    <li className={`lg:mx-8 ${showInMobile && 'hidden lg:block'}`}>
-      <NavLink aria-label={title} onClick={onClick} to={to} className={`flex flex-col items-center lg:flex-row lg:gap-2 dark:text-slate-50 hover:scale-105 text-gray-900 ${sidebar ? 'w-28 lg:hover:bg-violet-400/70 lg:dark:hover:bg-violet-500 hover:rounded' : 't group relative rounded  px-2 py-1.5'}`}>
-        {icon}
-        {sidebar ? <span className='text-gray-900 dark:text-slate-50 hover:font-bold truncate hover:overflow-visible'>{title}</span> : ''}
-        <span className='lg:hidden text-slate-950 dark:text-slate-50'>{title}</span>
-        <span className='fixed invisible lg:absolute start-full lg:left-3/4 lg:top-1/2 ms-4 -translate-y-1/2 rounded bg-gray-900 dark:bg-slate-800 px-2 py-1.5 text-xs font-medium text-white lg:group-hover:visible'>
-          {title}
-        </span>
+    <li className='w-full px-2'>
+      <NavLink
+        aria-label={title}
+        onClick={onClick}
+        to={to}
+        className={({ isActive }) => `
+          flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group relative
+          ${isActive
+            ? 'bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100'
+          }
+          ${!sidebar ? 'justify-center' : ''}
+        `}
+      >
+        <span className='shrink-0'>{icon}</span>
+
+        {sidebar && (
+          <span className='font-medium text-sm truncate animate-in fade-in duration-200'>
+            {title}
+          </span>
+        )}
+
+        {/* Tooltip for collapsed state */}
+        {!sidebar && (
+          <div className='absolute left-full ml-2 px-2 py-1 bg-slate-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity group-hover:z-100 whitespace-nowrap'>
+            {title}
+          </div>
+        )}
       </NavLink>
     </li>
   )

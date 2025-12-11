@@ -17,7 +17,7 @@ export function Sidebar () {
   const pathname = window.location.pathname
   return (
     <>
-      <nav className={`footer z-50 h-20 w-screen lg:fixed lg:w-12 bg-transparent lg:bg-transparent ${token ? 'bg-white dark:bg-gray-700 lg:bg-slate-100 dark:lg:bg-slate-900 lg:bg-gradient-to-l lg:from-slate-50 dark:lg:from-slate-800 shadow-inner' : 'bg-transparent dark:bg-transparent h-0 md:w-0'}  lg:h-screen ${sidebar ? 'lg:w-40' : token ? 'lg:w-12' : 'sm:hidden'}`}>
+      <nav className={`hidden z-50 lg:flex flex-col lg:fixed lg:w-12 bg-transparent lg:bg-transparent ${token ? 'bg-white dark:bg-gray-700 lg:bg-slate-100 dark:lg:bg-slate-900 lg:bg-gradient-to-l lg:from-slate-50 dark:lg:from-slate-800 shadow-inner' : 'bg-transparent dark:bg-transparent h-0 md:w-0'}  lg:h-screen ${sidebar ? 'lg:w-40' : token ? 'lg:w-12' : 'sm:hidden'}`}>
         <ul className={`flex w-screen justify-evenly lg:flex-col lg:w-full !ml-0 lg:justify-start list-none ${sidebar ? 'items-start' : ''} ${token ? '' : 'hidden'} `}>
           <li className={`hidden lg:block ${sidebar ? 'self-end mx-4' : 'lg:block'}`}>
             <NavLink aria-label='Open menu' onClick={() => setSidebar(!sidebar)}>
@@ -31,9 +31,13 @@ export function Sidebar () {
           <ItemLink sidebar={sidebar} to='/account' title='Cuenta' icon={<UserIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' fill={pathname === '/account' ? 'fill-slate-950 dark:fill-slate-50' : 'fill-none'} />} />
           {user.rol === 'Admin' ? <ItemLink sidebar={sidebar} to='/users' title='Usuarios' showInMobile icon={<UsersIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' fill={pathname === '/users' ? 'fill-slate-950 dark:fill-slate-50' : 'fill-none'} />} /> : null}
           {user.rol === 'Admin' ? <ItemLink sidebar={sidebar} to='/config' title='Configuración' showInMobile icon={<ConfigAccountIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' fill={pathname === '/config' ? 'fill-slate-950 dark:fill-slate-50' : 'fill-none'} />} /> : null}
-          <ItemUser sidebar={sidebar} username={user?.username} initialWordUser={initialWordUser} />
-          <ItemLink sidebar={sidebar} title='Logout' onClick={handleLogout} icon={<LogoutIcon classIcon='w-6 h-6 hover:scale-125 lg:hover:105 dark:hover:stroke-slate-950 lg:hover:stroke-slate-950 dark:lg:hover:stroke-slate-50' />} />
         </ul>
+        <div className='p-4 lg:px-0 border-t border-slate-200 dark:border-slate-800 hidden md:flex flex-col items-center justify-center w-full'>
+          <ItemUser sidebar={sidebar} username={user?.username} initialWordUser={initialWordUser} />
+          <div className='mt-2 lg:w-full'>
+            <ItemLink sidebar={sidebar} title='Logout' onClick={handleLogout} icon={<LogoutIcon classIcon='w-6 h-6' />} />
+          </div>
+        </div>
       </nav>
     </>
   )

@@ -1,5 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import { Sidebar } from './partials/Sidebar'
+import { Layout } from './components/Layout'
 import { Suspense, lazy } from 'react'
 import { Sign } from './pages/Sign'
 import { AuthProvider } from './context/useAuth'
@@ -24,8 +24,7 @@ export function App () {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className='flex'>
-          <Sidebar />
+        <Layout>
           <Routes>
             <Route path='/sign-up' Component={() => <SkeletonSign><Sign title='Sign Up' to='/sign-in' /></SkeletonSign>} />
             <Route path='/sign-in' Component={() => <SkeletonSign><Sign title='Log in' to='/sign-up' /></SkeletonSign>} />
@@ -42,7 +41,7 @@ export function App () {
             <Route path='/forbidden' element={<Forbidden />} />
             <Route path='*' element={<NotFound />} />
           </Routes>
-        </div>
+        </Layout>
       </BrowserRouter>
     </AuthProvider>
   )
