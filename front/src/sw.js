@@ -1,9 +1,9 @@
-/* global clients */
-// Basic Service Worker for Push Notifications
-// eslint-disable-next-line no-unused-vars
 import { precacheAndRoute } from 'workbox-precaching'
 
 precacheAndRoute(self.__WB_MANIFEST)
+/* global clients */
+// Basic Service Worker for Push Notifications
+// eslint-disable-next-line no-unused-vars
 
 self.addEventListener('push', function (event) {
   if (event.data) {

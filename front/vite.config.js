@@ -6,9 +6,9 @@ export default defineConfig({
   plugins: [react(), VitePWA({
     strategies: 'injectManifest',
     injectManifest: {
-    swSrc: 'src/sw.js',
-    swDest: 'sw.js'
-  },
+      swSrc: 'src/sw.js',
+      swDest: 'public/sw.js'
+    },
     registerType: 'autoUpdate',
     devOptions: {
       enabled: true
