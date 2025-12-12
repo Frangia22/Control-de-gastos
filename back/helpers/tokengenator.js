@@ -1,3 +1,4 @@
+require('dotenv').config()
 const jwt = require('jsonwebtoken')
 const { Permission, Rol, PermissionRol } = require('../models')
 const { Op } = require('sequelize')
@@ -12,7 +13,7 @@ const generateToken = async (user) => {
       permissions
     }, process.env.SESSION_SECRET,
     {
-      expiresIn: '1h'
+      expiresIn: process.env.EXPIRES_IN_TOKEN
     })
 }
 
