@@ -1,7 +1,7 @@
 const validateMovementData = async (field) => {
   const errors = {}
   const minLength = 3
-  const maxLength = 25
+  const maxLength = 120
   if (!validateRequired(field.amount)) {
     errors.amount = 'El monto no puede estar vacío.'
   } else if (!validateIsNumber(field.amount)) {

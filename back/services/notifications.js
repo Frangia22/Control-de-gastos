@@ -1,4 +1,4 @@
-const { Movement, Category } = require('../models')
+const { Movement, Category, SentNotification } = require('../models')
 const pushService = require('./push') // Import pushService
 const { Op } = require('sequelize')
 const moment = require('moment')
@@ -11,6 +11,8 @@ const getNotifications = async (req) => {
     const endOfCurrentMonth = moment().endOf('month').toDate()
     const startOfLastMonth = moment().subtract(1, 'months').startOf('month').toDate()
     const endOfLastMonth = moment().subtract(1, 'months').endOf('month').toDate()
+
+    // ... (previous code)
 
     // 1. Spending increases (>30% vs last month) per category
     const categories = await Category.findAll({ where: { type: 'expense' } })
@@ -37,14 +39,15 @@ const getNotifications = async (req) => {
         if (increase > 30) {
           notifications.push({
             type: 'alert',
-            message: `Tu gasto en ${category.name} aumentó ${increase.toFixed(0)}% respecto al mes anterior.`
+            message: `Tu gasto en ${category.name} aumentó ${increase.toFixed(0)}% respecto al mes anterior.`,
+            identifier: `budget_alert_${category.id}_${moment().format('YYYY-MM')}`,
+            category: 'budget_alert'
           })
         }
       }
     }
 
     // 2. Missing recurring incomes
-    // Find incomes from last month
     const lastMonthIncomes = await Movement.findAll({
       where: {
         idUser,
@@ -53,38 +56,34 @@ const getNotifications = async (req) => {
       include: [{ model: Category, where: { type: 'income' } }]
     })
 
-    // Check if similar income exists this month
     for (const income of lastMonthIncomes) {
       const similarIncome = await Movement.findOne({
         where: {
           idUser,
           amount: income.amount,
-          // detail: income.detail, // strict check might be too strict
           idCategory: income.idCategory,
           date: { [Op.between]: [startOfCurrentMonth, endOfCurrentMonth] }
         }
       })
 
       if (!similarIncome) {
-        // Only notify if we are past the day it usually happens
         const dayOfMonth = moment(income.date).date()
         if (moment().date() > dayOfMonth) {
           notifications.push({
             type: 'warning',
-            message: `Hay un ingreso de $${income.amount} (${income.Category.name}) que solías registrar el día ${dayOfMonth} y este mes no está.`
+            message: `Hay un ingreso de $${income.amount} (${income.Category.name}) que solías registrar el día ${dayOfMonth} y este mes no está.`,
+            identifier: `missing_income_${income.id}_${moment().format('YYYY-MM')}`,
+            category: 'missing_income'
           })
         }
       }
     }
 
-    // 3. Pending movements (>30 days old)
-    // Assuming status: false means pending (or check if there is a specific status field/value)
-    // The user request said "Tenés 3 gastos ‘pendientes’ hace más de 30 días"
-    // I'll assume status boolean false = pending.
+    // 3. Pending movements
     const pendingMovementsCount = await Movement.count({
       where: {
         idUser,
-        status: 'Pendiente', // Assuming false is pending
+        status: 'Pendiente',
         date: {
           [Op.lt]: moment().subtract(30, 'days').toDate()
         }
@@ -94,19 +93,39 @@ const getNotifications = async (req) => {
     if (pendingMovementsCount > 0) {
       notifications.push({
         type: 'info',
-        message: `Tenés ${pendingMovementsCount} gastos 'pendientes' hace más de 30 días.`
+        message: `Tenés ${pendingMovementsCount} gastos 'pendientes' hace más de 30 días.`,
+        identifier: `pending_movements_${moment().format('YYYY-MM-DD')}`,
+        category: 'pending_movements'
       })
     }
 
-    // Send push for high priority notifications
+    // Send push for high priority notifications AND check for duplicates
     if (notifications.length > 0) {
-      const urgentNotifications = notifications.filter(n => n.type === 'alert' || n.type === 'warning')
+      const urgentNotifications = notifications.filter(n => n.type === 'alert' || n.type === 'warning' || n.type === 'info')
       for (const notification of urgentNotifications) {
-        await pushService.sendPushNotification(idUser, {
-          title: notification.type === 'alert' ? '⚠️ Alerta de Presupuesto' : '⚠️ Recordatorio',
-          body: notification.message,
-          icon: '/wallet.svg'
+        // Check if already sent
+        const alreadySent = await SentNotification.findOne({
+          where: {
+            idUser,
+            identifier: notification.identifier
+          }
         })
+
+        if (!alreadySent) {
+          await pushService.sendPushNotification(idUser, {
+            title: notification.type === 'alert' ? '⚠️ Alerta de Presupuesto' : (notification.type === 'warning' ? '⚠️ Recordatorio' : 'ℹ️ Información'),
+            body: notification.message,
+            icon: '/wallet.svg'
+          })
+
+          // Mark as sent
+          await SentNotification.create({
+            idUser,
+            category: notification.category,
+            identifier: notification.identifier,
+            sentAt: new Date()
+          })
+        }
       }
     }
 
