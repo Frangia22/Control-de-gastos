@@ -209,7 +209,7 @@ export default function DashIncomes () {
     } else {
       const newErrors = {
         amount: (validateRequired(amount, 'Monto'), validateIsNumber(amount, 'Monto')),
-        detail: (validateRequired(detail, 'Detalle'), validateMinLength(detail, 3, 'Detalle'), validateMaxLength(detail, 30, 'Detalle')),
+        detail: (validateRequired(detail, 'Detalle'), validateMinLength(detail, 3, 'Detalle'), validateMaxLength(detail, 100, 'Detalle')),
         date: validateRequired(date, 'Fecha'),
         waytopay: validateRequired(waytopay, 'Forma de pago')
       }
