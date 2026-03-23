@@ -21,7 +21,7 @@ registerRoute(navigationRoute)
 self.addEventListener('push', function (event) {
   if (event.data) {
     const data = JSON.parse(event.data.text())
-    const title = data.title || 'Control de Gastos'
+    const title = data.title || 'Finance Tracking'
     const options = {
       body: data.body || 'Nueva notificación',
       icon: data.icon || '/wallet.svg',

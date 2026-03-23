@@ -12,20 +12,29 @@ export default defineConfig({
       globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}']
     },
     manifest: {
-      name: 'Control de gastos',
-      short_name: 'Control de gastos',
-      description: 'Control de gastos',
-      theme_color: '#10181e',
+      name: 'FinanceTracking',
+      short_name: 'Finance',
+      description: 'Controlá tus ingresos, egresos y balance mensual. Gestión de múltiples cuentas y billeteras virtuales.',
+      theme_color: '#16a34a',
+      background_color: '#020617',
+      display: 'standalone',
+      start_url: '/',
+      scope: '/',
+      orientation: 'portrait',
+      categories: ['finance', 'productivity'],
+      lang: 'es',
       icons: [
         {
           src: '/wallet.svg',
           sizes: '192x192',
-          type: 'image/svg+xml'
+          type: 'image/svg+xml',
+          purpose: 'any'
         },
         {
           src: '/wallet.svg',
           sizes: '512x512',
-          type: 'image/svg+xml'
+          type: 'image/svg+xml',
+          purpose: 'maskable'
         }
       ]
     }

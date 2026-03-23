@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /account
+Disallow: /income
+Disallow: /expense
+Disallow: /budgets
+Disallow: /users
+Disallow: /config
+
+Sitemap: https://financetracking.proyectolandia.com.ar/sitemap.xml
