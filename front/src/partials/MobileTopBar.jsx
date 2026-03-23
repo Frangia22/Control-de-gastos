@@ -19,7 +19,9 @@ export function MobileTopBar () {
     <nav className='fixed top-0 left-0 right-0 z-50 h-16 bg-white dark:bg-gray-900 shadow-md flex items-center justify-between px-4 lg:hidden'>
       {/* Logo / App Name */}
       <Link to='/dashboard' className='text-xl font-bold bg-gradient-to-tr animate-background from-green-300 via-blue-500 to-purple-600 bg-clip-text text-transparent'>
-        Control Gastos
+          <span className='font-bold text-slate-50 text-xl tracking-tight'>
+            Finance<span className='text-green-400'>Tracking</span>
+          </span>
       </Link>
 
       {/* User Avatar & Dropdown */}
