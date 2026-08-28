@@ -181,3 +181,4 @@ La Fase 0 se considera completa cuando:
 | `phase-1-design.md` | `PREVISTO` | Diseño acordado de multi-moneda y ahorros (RF-6 a RF-11) |
 | `movements.md` | `ACTIVA` | Spec de dominio de movimientos (as-is + moneda prevista) |
 | `plan.md` | `ACTIVA` | Plan técnico Fase 0 + referencia Fase 1 |
+| `tasks.md` | `ACTIVA` | Tareas de implementación Fase 0 (20–30 min c/u) |
