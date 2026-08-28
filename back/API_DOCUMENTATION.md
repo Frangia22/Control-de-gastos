@@ -120,6 +120,8 @@ Base URL: `/v1`
 
 ## Movements (`/v1/movements`)
 
+> **Fuente de verdad del dominio:** [specs/001-finance-tracking/movements.md](../specs/001-finance-tracking/movements.md)
+
 ### Get All Movements
 
 - **URL**: `/`
