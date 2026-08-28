@@ -1,0 +1,25 @@
+const { validateMovementData } = require('../helpers/validations')
+
+const baseMovement = {
+  amount: '1000',
+  detail: 'Detalle de prueba',
+  date: '2026-01-01',
+  idWayToPay: 1
+}
+
+describe('validateMovementData', () => {
+  it('rechaza detail vacío con mensaje en español', async () => {
+    const errors = await validateMovementData({ ...baseMovement, detail: '' })
+    expect(errors.detail).toBe('El detalle no puede estar vacío.')
+  })
+
+  it('rechaza amount no numérico con mensaje en español', async () => {
+    const errors = await validateMovementData({ ...baseMovement, amount: 'abc' })
+    expect(errors.amount).toBe('El monto debe ser un número.')
+  })
+
+  it('rechaza idWayToPay faltante con mensaje en español', async () => {
+    const errors = await validateMovementData({ ...baseMovement, idWayToPay: '' })
+    expect(errors.idWayToPay).toBe('Metodo de pago no puede estar vacío.')
+  })
+})

@@ -164,13 +164,13 @@ Esta spec acota el alcance de cada principio de `docs/constitution.md` para Fase
 
 La Fase 0 se considera completa cuando:
 
-1. Existe un proceso documentado de specs activas según [specs/README.md](../README.md) y al menos una spec de movimientos revisable sin leer código.
-2. La documentación de la API está alineada o referenciada respecto a la spec activa.
-3. Los componentes nuevos pueden escribirse con contratos tipados y coexistir con los existentes.
-4. Existen contratos tipados de dominio para movimiento, categoría, usuario y presupuesto (moneda como `PREVISTO`).
-5. Las decisiones de Fase 1 están documentadas en [phase-1-design.md](./phase-1-design.md) y listas para derivar plan de implementación.
-6. `pnpm test` (o equivalente) ejecuta y pasa al menos un test de referencia en back y uno en front.
-7. La sección [Conformidad constitucional](#conformidad-constitucional) está completa y cada principio tiene criterio de verificación para Fase 0.
+1. [x] Existe un proceso documentado de specs activas según [specs/README.md](../README.md) y al menos una spec de movimientos revisable sin leer código.
+2. [x] La documentación de la API está alineada o referenciada respecto a la spec activa.
+3. [x] Los componentes nuevos pueden escribirse con contratos tipados y coexistir con los existentes.
+4. [x] Existen contratos tipados de dominio para movimiento, categoría, usuario y presupuesto (moneda como `PREVISTO`).
+5. [x] Las decisiones de Fase 1 están documentadas en [phase-1-design.md](./phase-1-design.md) y listas para derivar plan de implementación.
+6. [x] `pnpm test` (o equivalente) ejecuta y pasa al menos un test de referencia en back y uno en front.
+7. [x] La sección [Conformidad constitucional](#conformidad-constitucional) está completa y cada principio tiene criterio de verificación para Fase 0.
 
 ## Documentos de esta spec
 

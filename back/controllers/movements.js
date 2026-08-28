@@ -1,22 +1,39 @@
 const { movementsService } = require('../services')
+const { getAuthenticatedUserId } = require('../helpers/tenant')
+
+const handleAuthError = (error, res) => {
+  if (error.statusCode === 401) {
+    return res.status(401).json({ message: 'Unauthorized' })
+  }
+  if (error.statusCode === 403) {
+    return res.status(403).json({ message: 'Forbidden' })
+  }
+  return null
+}
+
 const getAllMovements = async (req, res) => {
   try {
     const movements = await movementsService.getAllMovements(req, res)
-    // console.log(movements)
     movements.dataRow.length > 0
       ? res.status(201).json(movements)
       : res.status(200).json({ message: 'there are no movements', dataRow: [] })
   } catch (error) {
+    if (handleAuthError(error, res)) return
     res.status(404).json({ error: 'Movements not found' })
   }
 }
 const getOneMovement = async (req, res) => {
   try {
-    const movement = await movementsService.getOneMovement(req.params.id)
+    const userId = getAuthenticatedUserId(req)
+    const movement = await movementsService.getOneMovement(req.params.id, userId)
+    if (!movement) {
+      return res.status(404).json({ error: 'Movement not found' })
+    }
     res.status(200).json(movement)
     return movement
   } catch (error) {
-    throw new Error(error)
+    if (handleAuthError(error, res)) return
+    res.status(500).json({ error: 'Error fetching movement' })
   }
 }
 const getMovementTotalAndQuantity = async (req, res) => {
@@ -24,6 +41,7 @@ const getMovementTotalAndQuantity = async (req, res) => {
     const incomes = await movementsService.getMovementTotalAndQuantity(req, res)
     res.status(201).json(incomes)
   } catch (error) {
+    if (handleAuthError(error, res)) return
     res.status(404).json({ error: 'Movements not found' })
   }
 }
@@ -32,6 +50,7 @@ const getBalance = async (req, res) => {
     const balance = await movementsService.getBalance(req, res)
     res.status(201).json(balance)
   } catch (error) {
+    if (handleAuthError(error, res)) return
     res.status(404).json({ error: 'Sorry, balance cannot calculate' })
   }
 }
@@ -40,6 +59,7 @@ const getHistoryMovements = async (req, res) => {
     const historyAmountMovements = await movementsService.getTotalAmountForMonth(req, res)
     res.status(201).json(historyAmountMovements)
   } catch (error) {
+    if (handleAuthError(error, res)) return
     res.status(404).json({ error: 'Sorry, balance cannot calculate' })
   }
 }
@@ -50,6 +70,7 @@ const getLastIncome = async (req, res) => {
       ? res.status(201).json(lastIncome)
       : res.status(200).json({ message: 'there are no movements', dataRow: [] })
   } catch (error) {
+    if (handleAuthError(error, res)) return
     res.status(404).json({ error: 'Last income not found' })
   }
 }
@@ -60,6 +81,7 @@ const getLastExpense = async (req, res) => {
       ? res.status(201).json(lastExpense)
       : res.status(200).json({ message: 'there are no movements', dataRow: [] })
   } catch (error) {
+    if (handleAuthError(error, res)) return
     res.status(404).json({ error: 'Last expense not found' })
   }
 }
@@ -75,21 +97,25 @@ const createMovement = async (req, res) => {
 }
 const updateMovement = async (req, res) => {
   try {
-    const movementUpdated = await movementsService.updatedMovement(req.params.id, req.body)
+    const userId = getAuthenticatedUserId(req)
+    const movementUpdated = await movementsService.updatedMovement(req.params.id, req.body, userId)
     movementUpdated
       ? res.status(200).json({ message: 'Movement updated' })
       : res.status(404).json({ error: 'Movement not found' })
   } catch (error) {
+    if (handleAuthError(error, res)) return
     res.status(500).json({ error: 'Movement update error' })
   }
 }
 const deleteMovement = async (req, res) => {
   try {
-    const deleteCount = await movementsService.deleteMovement(req.params.id)
+    const userId = getAuthenticatedUserId(req)
+    const deleteCount = await movementsService.deleteMovement(req.params.id, userId)
     deleteCount > 0
       ? res.status(200).json({ message: 'Movement/s deleted', count: deleteCount })
       : res.status(404).json({ error: 'Movement/s not found' })
   } catch (error) {
+    if (handleAuthError(error, res)) return
     res.status(500).json({ error: 'Movement delete error' })
   }
 }
@@ -99,6 +125,7 @@ const getExpensesByCategory = async (req, res) => {
     const expenses = await movementsService.getExpensesByCategory(req, res)
     res.status(200).json(expenses)
   } catch (error) {
+    if (handleAuthError(error, res)) return
     res.status(500).json({ error: 'Error fetching expenses by category' })
   }
 }
@@ -108,6 +135,7 @@ const getMonthlyStats = async (req, res) => {
     const stats = await movementsService.getMonthlyStats(req, res)
     res.status(200).json(stats)
   } catch (error) {
+    if (handleAuthError(error, res)) return
     res.status(500).json({ error: 'Error fetching monthly statistics' })
   }
 }

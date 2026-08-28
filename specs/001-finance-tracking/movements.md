@@ -11,12 +11,13 @@ Un **movimiento** representa un registro financiero de ingreso o egreso de un us
 
 **Por qué importa:** todo cálculo de flujo de caja (balance, ahorro mensual, comparación con mes anterior) deriva de movimientos. Cualquier cambio en su contrato impacta dashboard, reportes y presupuestos.
 
-## Ámbito y tenancy
+## Ámbito y tenancy `IMPLEMENTADO`
 
 | Aspecto | Regla |
 |---------|-------|
 | Propietario | Cada movimiento pertenece a un único usuario (`idUser`) |
 | Aislamiento | Un usuario solo puede consultar y modificar sus propios movimientos |
+| Autenticación | `idUser` se obtiene del JWT (`req.user.idUser`); el query `?user=` ya no determina el filtro |
 | Moneda (vigente) | Implícita: todos los montos se tratan como ARS |
 | Moneda (prevista) | Ver sección [Contrato previsto — moneda](#contrato-previsto--moneda-fase-1) |
 
@@ -80,7 +81,8 @@ Base: `/v1/movements`
 
 - **Método:** `GET /`
 - **Auth:** sí (`viewMovements`)
-- **Query:** `page`, `size`, `search` (fecha o detalle), `type` (idMovementType), `user` (idUser)
+- **Query:** `page`, `size`, `search` (fecha o detalle), `type` (idMovementType)
+- **Tenancy:** filtra por `idUser` del token JWT; ignora `?user=` si se envía
 - **Comportamiento:** paginado; orden por fecha descendente; por defecto filtra `idMovementType = 1` si no se envía `type`
 - **Éxito:** `201` con datos paginados, o `200` — `{ message: "there are no movements", dataRow: [] }`
 - **Incluye:** User (id, username), MovementType, WayToPay, Category
@@ -89,6 +91,7 @@ Base: `/v1/movements`
 
 - **Método:** `GET /:id`
 - **Auth:** sí (`viewMovements`)
+- **Tenancy:** retorna `403` si el movimiento pertenece a otro usuario; `404` si no existe
 - **Éxito:** `200` — movimiento con relaciones
 
 ### Actualizar movimiento
@@ -112,12 +115,10 @@ Base: `/v1/movements`
 | `GET /balance` | sí | Balance del mes actual: ingresos − egresos + % cambio vs mes anterior |
 | `GET /monthly-stats` | sí | Top categoría, día con más gasto, % ahorro, ranking top 5 categorías |
 | `GET /movements-total-and-quantity` | sí | Total y cantidad del mes actual + % cambio vs mes anterior |
-| `GET /history-movements` | no* | Histórico mensual del año (ingresos y egresos por mes) |
+| `GET /history-movements` | sí | Histórico mensual del año (ingresos y egresos por mes); filtra por `idUser` del token |
 | `GET /last-income` | sí | Últimos 5 ingresos del usuario |
 | `GET /last-expense` | sí | Últimos 5 egresos del usuario |
-| `GET /expenses-by-category` | sí | Gastos agrupados por categoría (query: `user`, `month`, `year`) |
-
-\*Comportamiento vigente; revisar alineación con política de auth en plan técnico.
+| `GET /expenses-by-category` | sí | Gastos agrupados por categoría (query: `month`, `year`) |
 
 ### Cálculos derivados `IMPLEMENTADO`
 
@@ -151,7 +152,7 @@ Al implementar Fase 1, actualizar el estado de esta sección y de los atributos 
 |------|----------------------------------------|------------------------------|
 | Monto cero o negativo | No validado explícitamente | Rechazar con mensaje en español |
 | Movimiento sin categoría | Permitido | Sin cambio |
-| Usuario consulta movimiento ajeno | Depende de filtro por `user` en query; revisar en plan | Aislamiento estricto por `idUser` autenticado |
+| Usuario consulta movimiento ajeno | `403 Forbidden` en get/update; listados y agregados filtran por `idUser` del JWT | Sin cambio |
 | Eliminar varios movimientos | IDs separados por coma en `DELETE /:id` | Sin cambio |
 | Totales con múltiples monedas | No aplica (solo ARS implícito) | Ver tabla de verdad en phase-1-design.md |
 

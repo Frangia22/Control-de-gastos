@@ -3,13 +3,20 @@ const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Movement, User, WayToPay, MovementType, Category } = require('../models')
 const { validateMovementData } = require('../helpers/validations')
 const { getMonth, getDate, getPreviousMonth } = require('../utils/getMonth')
+const { getAuthenticatedUserId } = require('../helpers/tenant')
+const { assertMovementOwnership } = require('../helpers/movementOwnership')
+const {
+  calculateSavingsPercentage,
+  calculatePercentageChange
+} = require('../helpers/movementCalculations')
 
 const getAllMovements = async (req, res) => {
   try {
-    const { page, size, search, type, user } = req.query
+    const { page, size, search, type } = req.query
+    const userId = getAuthenticatedUserId(req)
     const { limit, offset } = await getPagination(page, size)
     const condition = search ? { [Op.or]: [{ date: { [Op.substring]: `${search}` } }, { detail: { [Op.like]: `%${search}%` } }] } : null
-    const condition2 = type ? { [Op.and]: [{ idMovementType: { [Op.eq]: `${type}` } }, { idUser: { [Op.eq]: `${user}` } }] } : { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: `${user}` } }] }
+    const condition2 = type ? { [Op.and]: [{ idMovementType: { [Op.eq]: `${type}` } }, { idUser: { [Op.eq]: userId } }] } : { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: userId } }] }
     const movements = await Movement.findAndCountAll(
       {
         attributes: ['id', 'date', 'detail', 'amount', 'status', 'reference'],
@@ -45,10 +52,10 @@ const getAllMovements = async (req, res) => {
     throw new Error(error)
   }
 }
-const getOneMovement = async (id) => {
+const getOneMovement = async (id, userId) => {
   try {
     const movement = await Movement.findByPk(id, {
-      attributes: ['id', 'date', 'detail', 'amount', 'status', 'reference', 'notes'],
+      attributes: ['id', 'date', 'detail', 'amount', 'status', 'reference', 'notes', 'idUser'],
       include: [
         {
           model: User,
@@ -64,15 +71,18 @@ const getOneMovement = async (id) => {
         }
       ]
     })
+    if (!movement) return null
+    assertMovementOwnership(movement, userId)
     return movement
   } catch (error) {
-    throw new Error(error)
+    throw error
   }
 }
 const getMovementTotalAndQuantity = async (req, res) => {
   try {
-    const { type, user } = req.query
-    const condition = type ? { [Op.and]: [{ idMovementType: { [Op.eq]: `${type}` } }, { idUser: { [Op.eq]: `${user}` } }] } : { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: `${user}` } }] }
+    const { type } = req.query
+    const userId = getAuthenticatedUserId(req)
+    const condition = type ? { [Op.and]: [{ idMovementType: { [Op.eq]: `${type}` } }, { idUser: { [Op.eq]: userId } }] } : { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: userId } }] }
 
     // Current Month
     const { startOfMonth, endOfMonth } = getMonth()
@@ -103,21 +113,13 @@ const getMovementTotalAndQuantity = async (req, res) => {
     })
     const amountTotalPrevious = resultPrevious[0].dataValues.amountTotal || 0
 
-    // Percentage Change Calculation
-    let percentageChange = 0
     const currentAmount = Number(amountTotal) || 0
     const previousAmount = Number(amountTotalPrevious)
-
-    if (previousAmount !== 0) {
-      percentageChange = ((currentAmount - previousAmount) / previousAmount) * 100
-    } else if (currentAmount !== 0) {
-      percentageChange = 100
-    }
 
     return {
       quantityTotal: quantityTotal || 0,
       amountTotal: amountTotal || 0,
-      percentageChange: percentageChange.toFixed(1)
+      percentageChange: calculatePercentageChange(currentAmount, previousAmount)
     }
   } catch (error) {
     throw new Error(error)
@@ -125,8 +127,8 @@ const getMovementTotalAndQuantity = async (req, res) => {
 }
 
 const getLastIncome = async (req, res) => {
-  const { user } = req.query
-  const condition = { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: `${user}` } }] }
+  const userId = getAuthenticatedUserId(req)
+  const condition = { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: userId } }] }
   const lastIncome = await Movement.findAll({
     attributes: ['id', 'date', 'detail', 'amount'],
     include: [
@@ -148,8 +150,8 @@ const getLastIncome = async (req, res) => {
 }
 
 const getLastExpense = async (req, res) => {
-  const { user } = req.query
-  const condition = { [Op.and]: [{ idMovementType: { [Op.eq]: 2 } }, { idUser: { [Op.eq]: `${user}` } }] }
+  const userId = getAuthenticatedUserId(req)
+  const condition = { [Op.and]: [{ idMovementType: { [Op.eq]: 2 } }, { idUser: { [Op.eq]: userId } }] }
   const lastExpense = await Movement.findAll({
     attributes: ['id', 'date', 'detail', 'amount', 'status'],
     include: [
@@ -171,7 +173,7 @@ const getLastExpense = async (req, res) => {
 }
 
 const getBalance = async (req, res) => {
-  const { user } = req.query
+  const userId = getAuthenticatedUserId(req)
   const { startOfMonth, endOfMonth } = getMonth()
   const conditionDate = { date: { [Op.between]: [startOfMonth, endOfMonth] } }
 
@@ -182,12 +184,12 @@ const getBalance = async (req, res) => {
     // Current Month
     const incomeAmountTotal = await Movement.sum('amount', {
       where: {
-        [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: `${user}` } }, conditionDate]
+        [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: userId } }, conditionDate]
       }
     })
     const expenseAmountTotal = await Movement.sum('amount', {
       where: {
-        [Op.and]: [{ idMovementType: { [Op.eq]: 2 } }, { idUser: { [Op.eq]: `${user}` } }, conditionDate]
+        [Op.and]: [{ idMovementType: { [Op.eq]: 2 } }, { idUser: { [Op.eq]: userId } }, conditionDate]
       }
     })
     const balance = (incomeAmountTotal || 0) - (expenseAmountTotal || 0)
@@ -195,29 +197,21 @@ const getBalance = async (req, res) => {
     // Previous Month
     const incomeAmountTotalPrevious = await Movement.sum('amount', {
       where: {
-        [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: `${user}` } }, conditionDatePrevious]
+        [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: userId } }, conditionDatePrevious]
       }
     })
     const expenseAmountTotalPrevious = await Movement.sum('amount', {
       where: {
-        [Op.and]: [{ idMovementType: { [Op.eq]: 2 } }, { idUser: { [Op.eq]: `${user}` } }, conditionDatePrevious]
+        [Op.and]: [{ idMovementType: { [Op.eq]: 2 } }, { idUser: { [Op.eq]: userId } }, conditionDatePrevious]
       }
     })
     const balancePrevious = (incomeAmountTotalPrevious || 0) - (expenseAmountTotalPrevious || 0)
-
-    // Percentage Change
-    let percentageChange = 0
-    if (balancePrevious !== 0) {
-      percentageChange = ((balance - balancePrevious) / Math.abs(balancePrevious)) * 100
-    } else if (balance !== 0) {
-      percentageChange = 100
-    }
 
     return {
       balance,
       income: incomeAmountTotal || 0,
       expense: expenseAmountTotal || 0,
-      percentageChange: percentageChange.toFixed(1)
+      percentageChange: calculatePercentageChange(balance, balancePrevious, { useAbsDenominator: true })
     }
   } catch (error) {
     throw new Error(error)
@@ -225,7 +219,7 @@ const getBalance = async (req, res) => {
 }
 
 const getTotalAmountForMonth = async (req, res) => {
-  const { user } = req.query
+  const userId = getAuthenticatedUserId(req)
   try {
     const months = [
       'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -244,7 +238,7 @@ const getTotalAmountForMonth = async (req, res) => {
             }
           }, {
             idUser: {
-              [Op.eq]: `${user}`
+              [Op.eq]: userId
             }
           }],
           date: {
@@ -264,7 +258,7 @@ const getTotalAmountForMonth = async (req, res) => {
             }
           }, {
             idUser: {
-              [Op.eq]: `${user}`
+              [Op.eq]: userId
             }
           }],
           date: {
@@ -312,29 +306,30 @@ const createMovement = async (movementData) => {
     throw new Error(error)
   }
 }
-const updatedMovement = async (id, bodyData) => {
+const updatedMovement = async (id, bodyData, userId) => {
   try {
     const findMovementExist = await Movement.findByPk(id)
-    if (findMovementExist != null) {
-      const movementUpdated = await Movement.update(bodyData, {
-        where: {
-          id
-        }
-      })
-      return movementUpdated
-    }
-    return false
+    if (findMovementExist == null) return false
+    assertMovementOwnership(findMovementExist, userId)
+    const movementUpdated = await Movement.update(bodyData, {
+      where: {
+        id,
+        idUser: userId
+      }
+    })
+    return movementUpdated
   } catch (error) {
-    throw new Error(error)
+    throw error
   }
 }
 
-const deleteMovement = async (req, res) => {
+const deleteMovement = async (idsParam, userId) => {
   try {
-    const ids = req.split(',')
+    const ids = idsParam.split(',')
     const deleteCount = await Movement.destroy({
       where: {
-        id: ids
+        id: ids,
+        idUser: userId
       }
     })
     return deleteCount
@@ -344,7 +339,8 @@ const deleteMovement = async (req, res) => {
 }
 
 const getExpensesByCategory = async (req, res) => {
-  const { user, month, year } = req.query
+  const { month, year } = req.query
+  const userId = getAuthenticatedUserId(req)
   try {
     let conditionDate = {}
     if (month && year) {
@@ -371,7 +367,7 @@ const getExpensesByCategory = async (req, res) => {
       where: {
         [Op.and]: [
           { idMovementType: 2 }, // Expenses
-          { idUser: user },
+          { idUser: userId },
           conditionDate
         ]
       },
@@ -386,7 +382,7 @@ const getExpensesByCategory = async (req, res) => {
 }
 
 const getMonthlyStats = async (req, res) => {
-  const { user } = req.query
+  const userId = getAuthenticatedUserId(req)
   const { startOfMonth, endOfMonth } = getMonth()
   const conditionDate = { date: { [Op.between]: [startOfMonth, endOfMonth] } }
 
@@ -406,7 +402,7 @@ const getMonthlyStats = async (req, res) => {
       where: {
         [Op.and]: [
           { idMovementType: 2 }, // Expenses
-          { idUser: user },
+          { idUser: userId },
           conditionDate
         ]
       },
@@ -425,7 +421,7 @@ const getMonthlyStats = async (req, res) => {
       where: {
         [Op.and]: [
           { idMovementType: 2 }, // Expenses
-          { idUser: user },
+          { idUser: userId },
           conditionDate
         ]
       },
@@ -440,7 +436,7 @@ const getMonthlyStats = async (req, res) => {
       where: {
         [Op.and]: [
           { idMovementType: 1 }, // Income
-          { idUser: user },
+          { idUser: userId },
           conditionDate
         ]
       }
@@ -450,7 +446,7 @@ const getMonthlyStats = async (req, res) => {
       where: {
         [Op.and]: [
           { idMovementType: 2 }, // Expenses
-          { idUser: user },
+          { idUser: userId },
           conditionDate
         ]
       }
@@ -458,7 +454,7 @@ const getMonthlyStats = async (req, res) => {
 
     const income = incomeTotal || 0
     const expense = expenseTotal || 0
-    const savingsPercentage = income > 0 ? ((income - expense) / income) * 100 : 0
+    const savingsPercentage = calculateSavingsPercentage(income, expense)
 
     // 4. Ranking de categorías (Top 5)
     const categoryRanking = await Movement.findAll({
@@ -475,7 +471,7 @@ const getMonthlyStats = async (req, res) => {
       where: {
         [Op.and]: [
           { idMovementType: 2 }, // Expenses
-          { idUser: user },
+          { idUser: userId },
           conditionDate
         ]
       },
@@ -488,7 +484,7 @@ const getMonthlyStats = async (req, res) => {
     return {
       topCategory: topCategory[0] || { categoryName: 'N/A', totalAmount: 0 },
       topDay: topDay[0] || { date: null, totalAmount: 0 },
-      savingsPercentage: savingsPercentage.toFixed(1),
+      savingsPercentage,
       categoryRanking: categoryRanking || []
     }
   } catch (error) {

@@ -1,0 +1,7 @@
+{
+  "name": "control-de-gastos",
+  "private": true,
+  "scripts": {
+    "test": "pnpm --filter back test && pnpm --filter front test"
+  }
+}

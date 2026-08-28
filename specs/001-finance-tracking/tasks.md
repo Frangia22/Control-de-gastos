@@ -28,47 +28,47 @@
 
 ## Bloque 1 — TypeScript incremental
 
-- [ ] **T-01** Instalar dependencias TypeScript en `/front`
+- [x] **T-01** Instalar dependencias TypeScript en `/front`
   - **RF:** RF-15
   - **Depende de:** T-00d
   - **Hecho cuando:** `typescript`, `@types/react` y `@types/react-dom` están en `front/package.json` y `pnpm install` termina sin errores.
 
-- [ ] **T-02** Crear `front/tsconfig.json` con `allowJs: true`
+- [x] **T-02** Crear `front/tsconfig.json` con `allowJs: true`
   - **RF:** RF-4
   - **Depende de:** T-01
   - **Hecho cuando:** el archivo existe, incluye `src/types/` y no exige migrar `.jsx` existentes.
 
-- [ ] **T-03** Crear `front/src/types/movement.ts`
+- [x] **T-03** Crear `front/src/types/movement.ts`
   - **RF:** RF-5
   - **Depende de:** T-02
   - **Hecho cuando:** exporta interfaz `Movement` con campos `IMPLEMENTADO` + `currencyCode?` marcado opcional (`PREVISTO`).
 
-- [ ] **T-04** Crear `front/src/types/category.ts`
+- [x] **T-04** Crear `front/src/types/category.ts`
   - **RF:** RF-5
   - **Depende de:** T-02
   - **Hecho cuando:** exporta interfaz `Category` alineada con la API vigente.
 
-- [ ] **T-05** Crear `front/src/types/user.ts`
+- [x] **T-05** Crear `front/src/types/user.ts`
   - **RF:** RF-5
   - **Depende de:** T-02
   - **Hecho cuando:** exporta interfaz `User` con campos usados por el front.
 
-- [ ] **T-06** Crear `front/src/types/budget.ts`
+- [x] **T-06** Crear `front/src/types/budget.ts`
   - **RF:** RF-5
   - **Depende de:** T-02
   - **Hecho cuando:** exporta interfaz `Budget` con `idCategory` y `amount`.
 
-- [ ] **T-07** Crear `front/src/types/index.ts` (barrel export)
+- [x] **T-07** Crear `front/src/types/index.ts` (barrel export)
   - **RF:** RF-5
   - **Depende de:** T-03, T-04, T-05, T-06
   - **Hecho cuando:** reexporta Movement, Category, User y Budget desde un único punto de entrada.
 
-- [ ] **T-08** Crear `front/src/components/FoundationSmoke.tsx`
+- [x] **T-08** Crear `front/src/components/FoundationSmoke.tsx`
   - **RF:** RF-4, RF-5
   - **Depende de:** T-07
   - **Hecho cuando:** componente `.tsx` importa un tipo de `src/types/` y compila sin errores.
 
-- [ ] **T-09** Verificar build y dev con convivencia JS + TS
+- [x] **T-09** Verificar build y dev con convivencia JS + TS
   - **RF:** RF-4
   - **Depende de:** T-08
   - **Hecho cuando:** `pnpm dev` y `pnpm build` en `/front` terminan sin errores con `.jsx` y `.tsx` coexistiendo.
@@ -77,32 +77,32 @@
 
 ## Bloque 2 — Tests backend
 
-- [ ] **T-10** Instalar Vitest en `/back`
+- [x] **T-10** Instalar Vitest en `/back`
   - **RF:** RF-15
   - **Depende de:** T-00d
   - **Hecho cuando:** `vitest` está en `back/package.json` devDependencies.
 
-- [ ] **T-11** Configurar script `test` en `/back`
+- [x] **T-11** Configurar script `test` en `/back`
   - **RF:** RF-12
   - **Depende de:** T-10
   - **Hecho cuando:** `pnpm test` en `/back` ejecuta Vitest (aunque aún sin tests).
 
-- [ ] **T-12** Extraer `calculateSavingsPercentage(income, expense)` como función pura
+- [x] **T-12** Extraer `calculateSavingsPercentage(income, expense)` como función pura
   - **RF:** RF-14
   - **Depende de:** T-11
   - **Hecho cuando:** la función vive en módulo importable (ej. `back/helpers/movementCalculations.js`) y `getMonthlyStats` la usa sin cambiar resultado.
 
-- [ ] **T-13** Extraer `calculatePercentageChange(current, previous)` como función pura
+- [x] **T-13** Extraer `calculatePercentageChange(current, previous)` como función pura
   - **RF:** RF-14
   - **Depende de:** T-11
   - **Hecho cuando:** la función vive en el mismo módulo de cálculos y `getBalance` / `getMovementTotalAndQuantity` la usan sin cambiar resultado.
 
-- [ ] **T-14** Escribir `back/__tests__/movements.calculations.test.js`
+- [x] **T-14** Escribir `back/__tests__/movements.calculations.test.js`
   - **RF:** RF-13, RF-14
   - **Depende de:** T-12, T-13
   - **Hecho cuando:** tests pasan para casos: ahorro normal, ingreso 0, gasto > ingreso, crecimiento %, anterior 0, sin cambio.
 
-- [ ] **T-15** Escribir `back/__tests__/validations.movement.test.js`
+- [x] **T-15** Escribir `back/__tests__/validations.movement.test.js`
   - **RF:** RF-13, RF-14
   - **Depende de:** T-11
   - **Hecho cuando:** tests pasan para `detail` vacío, `amount` no numérico y `idWayToPay` faltante; mensajes en español verificados.
@@ -111,17 +111,17 @@
 
 ## Bloque 3 — Tests frontend
 
-- [ ] **T-16** Instalar Vitest + Testing Library + jsdom en `/front`
+- [x] **T-16** Instalar Vitest + Testing Library + jsdom en `/front`
   - **RF:** RF-15
   - **Depende de:** T-00d
   - **Hecho cuando:** `vitest`, `@testing-library/react` y `jsdom` están en `front/package.json`.
 
-- [ ] **T-17** Configurar Vitest en `/front` (`vitest.config.ts`)
+- [x] **T-17** Configurar Vitest en `/front` (`vitest.config.ts`)
   - **RF:** RF-12
   - **Depende de:** T-16, T-02
   - **Hecho cuando:** `pnpm test` en `/front` ejecuta Vitest con entorno jsdom.
 
-- [ ] **T-18** Escribir `front/__tests__/validations.test.js`
+- [x] **T-18** Escribir `front/__tests__/validations.test.js`
   - **RF:** RF-13, RF-14
   - **Depende de:** T-17
   - **Hecho cuando:** al menos un test pasa validando un campo (ej. `detail` vacío devuelve error en español).
@@ -130,12 +130,12 @@
 
 ## Bloque 4 — Agregador de tests (monorepo)
 
-- [ ] **T-19** Crear `package.json` en raíz con workspaces
+- [x] **T-19** Crear `package.json` en raíz con workspaces
   - **RF:** RF-12, RF-15
   - **Depende de:** T-11, T-17
   - **Hecho cuando:** raíz declara workspaces `back` y `front`.
 
-- [ ] **T-20** Agregar script `pnpm test` unificado en raíz
+- [x] **T-20** Agregar script `pnpm test` unificado en raíz
   - **RF:** RF-12
   - **Depende de:** T-19, T-14, T-15, T-18
   - **Hecho cuando:** `pnpm test` desde la raíz ejecuta back + front secuencialmente y falla si cualquiera falla.
@@ -144,32 +144,32 @@
 
 ## Bloque 5 — Multi-tenant (endurecimiento)
 
-- [ ] **T-21** Crear helper `getAuthenticatedUserId(req)` desde JWT
+- [x] **T-21** Crear helper `getAuthenticatedUserId(req)` desde JWT
   - **RF:** RF-17
   - **Depende de:** —
   - **Hecho cuando:** helper extrae `idUser` del token decodificado y lanza/retorna 401 si no hay token válido.
 
-- [ ] **T-22** Aplicar `idUser` del token en `getAllMovements`
+- [x] **T-22** Aplicar `idUser` del token en `getAllMovements`
   - **RF:** RF-17
   - **Depende de:** T-21
   - **Hecho cuando:** el listado filtra por usuario autenticado sin depender de `?user=` del query.
 
-- [ ] **T-23** Aplicar `idUser` del token en consultas agregadas
+- [x] **T-23** Aplicar `idUser` del token en consultas agregadas
   - **RF:** RF-17
   - **Depende de:** T-21
   - **Hecho cuando:** `getBalance`, `getMonthlyStats`, `getMovementTotalAndQuantity`, `getLastIncome`, `getLastExpense` y `getExpensesByCategory` usan `idUser` del token.
 
-- [ ] **T-24** Proteger `GET /history-movements` con `checkToken`
+- [x] **T-24** Proteger `GET /history-movements` con `checkToken`
   - **RF:** RF-17
   - **Depende de:** T-21
   - **Hecho cuando:** la ruta exige autenticación y filtra por usuario del token.
 
-- [ ] **T-25** Validar ownership en `getOneMovement`, `updateMovement` y `deleteMovement`
+- [x] **T-25** Validar ownership en `getOneMovement`, `updateMovement` y `deleteMovement`
   - **RF:** RF-17
   - **Depende de:** T-21
   - **Hecho cuando:** operaciones sobre movimiento de otro usuario retornan 403 o 404.
 
-- [ ] **T-26** Escribir test de tenancy para movimientos
+- [x] **T-26** Escribir test de tenancy para movimientos
   - **RF:** RF-13, RF-17
   - **Depende de:** T-22, T-25
   - **Hecho cuando:** test verifica que usuario A no accede movimiento de usuario B (mock o integración ligera).
@@ -178,17 +178,17 @@
 
 ## Bloque 6 — Cierre Fase 0
 
-- [ ] **T-27** Actualizar `movements.md` — tenancy reforzado
+- [x] **T-27** Actualizar `movements.md` — tenancy reforzado
   - **RF:** RF-2, RF-17
   - **Depende de:** T-22–T-25
   - **Hecho cuando:** sección tenancy refleja `idUser` desde JWT; caso límite "movimiento ajeno" marcado `IMPLEMENTADO`.
 
-- [ ] **T-28** Verificar checklist de criterios de finalización en `spec.md`
+- [x] **T-28** Verificar checklist de criterios de finalización en `spec.md`
   - **RF:** RF-1–RF-5, RF-12–RF-15, RF-17
   - **Depende de:** T-09, T-20, T-26, T-27
   - **Hecho cuando:** los 7 criterios de finalización de `spec.md` están cumplidos y marcados.
 
-- [ ] **T-29** Cerrar issues #4, #5 y #6 en GitHub
+- [x] **T-29** Cerrar issues #4, #5 y #6 en GitHub
   - **RF:** RF-1–RF-5, RF-12–RF-15, RF-17
   - **Depende de:** T-28
   - **Hecho cuando:** las tres issues tienen checklist completo y están cerradas con referencia al commit de Fase 0.
