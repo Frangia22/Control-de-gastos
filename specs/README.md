@@ -17,6 +17,7 @@ Cuando una nueva spec reemplace a la activa, se crea `specs/00N-nombre/` y se ma
 ```
 specs/00N-nombre/
 ├── spec.md              # Requisitos de la fase actual (entregables verificables)
+├── plan.md              # Plan técnico: módulos, datos, decisiones, tests
 ├── phase-1-design.md    # Diseño acordado de fases futuras (opcional)
 └── movements.md         # Contrato de dominio de movimientos (as-is + previsto)
 ```
