@@ -3,6 +3,13 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up (queryInterface) {
+    const [existing] = await queryInterface.sequelize.query(
+      'SELECT COUNT(*) AS count FROM Currencies'
+    )
+    if (Number(existing[0].count) > 0) {
+      return
+    }
+
     const now = new Date()
     await queryInterface.bulkInsert('Currencies', [
       { code: 'ARS', name: 'Peso argentino', symbol: '$', status: true, createdAt: now, updatedAt: now },
@@ -12,6 +19,8 @@ module.exports = {
   },
 
   async down (queryInterface) {
-    await queryInterface.bulkDelete('Currencies', null, {})
+    await queryInterface.bulkDelete('Currencies', {
+      code: ['ARS', 'USD', 'EUR']
+    })
   }
 }

@@ -38,12 +38,7 @@ module.exports = {
       }
     })
 
-    const now = new Date()
-    await queryInterface.bulkInsert('Currencies', [
-      { code: 'ARS', name: 'Peso argentino', symbol: '$', status: true, createdAt: now, updatedAt: now },
-      { code: 'USD', name: 'Dólar estadounidense', symbol: 'US$', status: true, createdAt: now, updatedAt: now },
-      { code: 'EUR', name: 'Euro', symbol: '€', status: true, createdAt: now, updatedAt: now }
-    ])
+    // Catálogo inicial: ver migración 202608280000015-seed-currencies.js
   },
 
   async down (queryInterface) {
