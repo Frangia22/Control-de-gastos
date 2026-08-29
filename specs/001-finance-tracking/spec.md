@@ -1,8 +1,8 @@
 # Spec 001 — Finance Tracking: Fase 0 (Fundación)
 
-> **Estado:** `ACTIVA`
+> **Estado:** `FASE 0 COMPLETA` — referencia histórica; implementación de producto nueva en [spec 002](../002-finance-tracking-multimoney/spec.md)
 > **Gobernanza:** [specs/README.md](../README.md)
-> **Diseño Fase 1:** [phase-1-design.md](./phase-1-design.md) (multi-moneda y ahorros — `PREVISTO`)
+> **Diseño Fase 1 (histórico):** [phase-1-design.md](./phase-1-design.md) — superseded en alcance Fase 1 por spec 002
 
 ## Contexto y objetivo
 

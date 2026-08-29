@@ -1,8 +1,8 @@
 # Spec 001 — Diseño Fase 1 (Multi-moneda y Ahorros)
 
-> **Estado:** `PREVISTO` — decisiones de diseño acordadas; implementación en Fase 1 (issues #1 y #3).
+> **Estado:** `SUPERSEDED` en alcance Fase 1 — ver [spec 002](../002-finance-tracking-multimoney/spec.md)
 > **Gobernanza:** [specs/README.md](../README.md)
-> **Spec activa de fundación:** [spec.md](./spec.md)
+> **Spec de fundación:** [spec.md](./spec.md) (`FASE 0 COMPLETA`)
 
 ## Contexto
 

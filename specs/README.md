@@ -8,7 +8,8 @@ La **spec activa** es la carpeta numerada más reciente en `specs/` que no haya 
 
 | Spec | Estado | Alcance |
 |------|--------|---------|
-| `specs/001-finance-tracking/` | **ACTIVA** | Fase 0 (fundación) + diseño Fase 1 |
+| `specs/002-finance-tracking-multimoney/` | **ACTIVA** | Fase 1 — multi-moneda y ahorros (Entrega 1 y 2) |
+| `specs/001-finance-tracking/` | `FASE 0 COMPLETA` | Fundación (referencia); no destino de nuevos RF de producto |
 
 Cuando una nueva spec reemplace a la activa, se crea `specs/00N-nombre/` y se marca la anterior como `SUPERSEDED` en su `spec.md`.
 
@@ -80,7 +81,7 @@ Documento de dominio que describe el comportamiento **as-is** de ingresos y egre
 
 ## Relación con la constitución
 
-Ver sección [Conformidad constitucional](./001-finance-tracking/spec.md#conformidad-constitucional) en la spec activa. Principios aplicables durante el trabajo con specs:
+Ver sección [Conformidad constitucional](./002-finance-tracking-multimoney/spec.md#conformidad-constitucional) en la spec activa (002). Principios aplicables durante el trabajo con specs:
 
 - **Principio 1:** nueva dependencia → actualizar spec activa primero.
 - **Principio 2:** spec antes que código; API doc referencia, no duplica.
@@ -93,4 +94,6 @@ Ver sección [Conformidad constitucional](./001-finance-tracking/spec.md#conform
 | #4 Bootstrap specs | Este README + [movements.md](./001-finance-tracking/movements.md) |
 | #5 TypeScript | RF-4, RF-5 en `spec.md` |
 | #6 Tests | RF-12, RF-13 en `spec.md` |
-| #7 Decisiones dominio | `phase-1-design.md` |
+| #7 Decisiones dominio | [phase-1-design.md](./001-finance-tracking/phase-1-design.md) (histórico) → [spec 002](./002-finance-tracking-multimoney/spec.md) |
+| #1 Multi-moneda | [spec 002](./002-finance-tracking-multimoney/spec.md) Entrega 1 |
+| #3 Ahorros | [spec 002](./002-finance-tracking-multimoney/spec.md) Entrega 2 |
