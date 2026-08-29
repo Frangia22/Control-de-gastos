@@ -324,6 +324,213 @@ Base URL: `/v1`
 
 ---
 
+## Wallet Presets (`/v1/wallet-presets`)
+
+> **Fuente de verdad del dominio:** [specs/002-finance-tracking-multimoney/savings.md](../specs/002-finance-tracking-multimoney/savings.md)
+
+### Get All Wallet Presets
+
+- **URL**: `/`
+- **Method**: `GET`
+- **Requires Auth**: Yes
+- **Description**: Returns shared suggested wallet names (Takenos, Ripio, Lemon, etc.).
+- **Response** `200 OK`:
+  ```json
+  [
+    { "id": 1, "name": "Takenos", "status": true },
+    { "id": 2, "name": "Ripio", "status": true }
+  ]
+  ```
+
+---
+
+## Savings (`/v1/savings`)
+
+> **Fuente de verdad del dominio:** [specs/002-finance-tracking-multimoney/savings.md](../specs/002-finance-tracking-multimoney/savings.md)
+
+### List Wallets
+
+- **URL**: `/wallets`
+- **Method**: `GET`
+- **Requires Auth**: Yes
+- **Description**: Lists all wallets for the authenticated user with balances per currency and optional `totalConvertedArs`.
+- **Response** `200 OK`:
+  ```json
+  [
+    {
+      "id": 5,
+      "idUser": 7,
+      "name": "Ripio",
+      "idWalletPreset": 2,
+      "balances": [
+        { "currencyCode": "ARS", "amount": 0 },
+        { "currencyCode": "USD", "amount": 150 },
+        { "currencyCode": "EUR", "amount": 0 }
+      ],
+      "totalConvertedArs": 201825,
+      "conversionAvailable": true,
+      "createdAt": "2026-08-28T12:00:00.000Z"
+    }
+  ]
+  ```
+
+### Create Wallet
+
+- **URL**: `/wallets`
+- **Method**: `POST`
+- **Requires Auth**: Yes
+- **Request Body**:
+  - `name` (string, required): Wallet name (unique per user).
+  - `idWalletPreset` (integer, optional): Suggested preset ID.
+  - `initialBalances` (array, optional): `[{ currencyCode, amount }]` — amount must be > 0.
+- **Response** `201 Created`: wallet object (same shape as list item).
+
+### Get Wallet by ID
+
+- **URL**: `/wallets/:id`
+- **Method**: `GET`
+- **Requires Auth**: Yes
+- **Description**: Wallet detail including `transactions` history (newest first).
+- **Errors**: `404` — wallet not found or not owned by user.
+
+### Rename Wallet
+
+- **URL**: `/wallets/:id`
+- **Method**: `PATCH`
+- **Requires Auth**: Yes
+- **Request Body**:
+  - `name` (string, required): New name (unique per user).
+- **Response** `200 OK`: updated wallet object.
+
+### Delete Wallet
+
+- **URL**: `/wallets/:id`
+- **Method**: `DELETE`
+- **Requires Auth**: Yes
+- **Description**: Deletes wallet only if all currency balances are zero.
+- **Response** `200 OK`: `{ "message": "Wallet eliminada correctamente." }`
+- **Error** `400`: wallet has non-zero balance.
+
+### Register Wallet Transaction (deposit / withdrawal)
+
+- **URL**: `/wallets/:id/transactions`
+- **Method**: `POST`
+- **Requires Auth**: Yes
+- **Request Body**:
+  - `type` (string, required): `deposit` | `withdrawal`
+  - `amount` (float, required): Must be > 0.
+  - `currencyCode` (string, required): `ARS` | `USD` | `EUR`
+  - `date` (date, optional): Defaults to now.
+  - `notes` (string, optional)
+  - `linkMonthlyFlow` (boolean, optional): If `true`, creates linked monthly movement.
+  - `idCategory` (integer, required when linking): Category for monthly movement.
+  - `idWayToPay` (integer, required when linking): Payment method.
+  - `detail` (string, optional): Detail for linked monthly movement.
+- **Description**:
+  - `deposit` + link → monthly **expense**.
+  - `withdrawal` + link → monthly **income**.
+- **Response** `201 Created`: `{ transaction, wallet }`
+- **Error** `400`: insufficient balance on withdrawal.
+
+### Update Wallet Transaction
+
+- **URL**: `/transactions/:transactionId`
+- **Method**: `PATCH`
+- **Requires Auth**: Yes
+- **Request Body**:
+  - `amount`, `currencyCode`, `date`, `notes` (optional fields to update)
+  - `syncLinkedMovement` (boolean, optional): Propagate amount/currency to linked monthly movement.
+- **Response** `200 OK`: `{ transaction, wallet }`
+
+### Delete Wallet Transaction
+
+- **URL**: `/transactions/:transactionId`
+- **Method**: `DELETE`
+- **Requires Auth**: Yes
+- **Description**: Deletes transaction; cascades to linked monthly movement if present.
+- **Response** `200 OK`: `{ message, wallet }`
+
+### Transfer Between Wallets
+
+- **URL**: `/transfers`
+- **Method**: `POST`
+- **Requires Auth**: Yes
+- **Description**: Atomic withdrawal from source + deposit to destination (same currency only).
+- **Request Body**:
+  - `fromWalletId` (integer, required)
+  - `toWalletId` (integer, required)
+  - `amount` (float, required): Must be > 0.
+  - `currencyCode` (string, required): `ARS` | `USD` | `EUR`
+  - `date` (date, optional)
+  - `notes` (string, optional)
+  - `linkMonthlyFlow` (boolean, optional): Creates monthly expense (withdrawal) + income (deposit).
+  - `idCategoryExpense` (integer, required when linking)
+  - `idCategoryIncome` (integer, required when linking)
+  - `idWayToPay` (integer, required when linking)
+  - `detailExpense`, `detailIncome` (string, optional)
+- **Response** `201 Created`:
+  ```json
+  {
+    "transferGroupId": "uuid",
+    "linkedMovementIds": [1044, 1045],
+    "monthlyFlowLinked": true,
+    "fromWallet": { },
+    "toWallet": { }
+  }
+  ```
+- **Errors** `400`: same wallet, insufficient balance, missing categories when linking.
+
+### Get Savings Total
+
+- **URL**: `/total`
+- **Method**: `GET`
+- **Requires Auth**: Yes
+- **Description**: Sum of all wallet balances converted to ARS (dashboard optional block).
+- **Response** `200 OK` (conversion available):
+  ```json
+  {
+    "conversionStatus": "ok",
+    "savingsTotalArs": 296715,
+    "walletsCount": 3
+  }
+  ```
+- **Response** (conversion unavailable):
+  ```json
+  {
+    "conversionStatus": "unavailable",
+    "conversionMessage": "No se pudieron calcular los totales convertidos.",
+    "savingsTotalArs": null
+  }
+  ```
+
+---
+
+## User Dashboard Preferences (`/v1/users/preferences`)
+
+> **Fuente de verdad del dominio:** [specs/002-finance-tracking-multimoney/savings.md](../specs/002-finance-tracking-multimoney/savings.md) (RF-13)
+
+### Get Dashboard Preferences
+
+- **URL**: `/dashboard`
+- **Method**: `GET`
+- **Requires Auth**: Yes
+- **Description**: Returns whether the savings total card is shown on the dashboard.
+- **Response** `200 OK`:
+  ```json
+  { "showSavingsTotalOnDashboard": false }
+  ```
+
+### Update Dashboard Preferences
+
+- **URL**: `/dashboard`
+- **Method**: `PATCH`
+- **Requires Auth**: Yes
+- **Request Body**:
+  - `showSavingsTotalOnDashboard` (boolean, required)
+- **Response** `200 OK`: updated preferences object.
+
+---
+
 ## Roles (`/v1/rols`)
 
 ### Get Roles
