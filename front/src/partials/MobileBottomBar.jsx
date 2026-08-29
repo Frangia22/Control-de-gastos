@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { HomeIcon, IncomesIcon, ExpensesIcon, BudgetsIcon } from './Icons'
+import { HomeIcon, IncomesIcon, ExpensesIcon, BudgetsIcon, SavingsIcon } from './Icons'
 
 export function MobileBottomBar () {
   const { pathname } = useLocation()
@@ -34,6 +34,12 @@ export function MobileBottomBar () {
           icon={<BudgetsIcon classIcon='w-6 h-6' fill={pathname === '/budgets' ? 'fill-[#F2F2F2]' : 'fill-none'} />}
           label='Presupuesto'
           isActive={pathname === '/budgets'}
+        />
+        <BottomNavItem
+          to='/savings'
+          icon={<SavingsIcon classIcon='w-6 h-6' fill={pathname === '/savings' ? 'fill-[#F2F2F2]' : 'fill-none'} />}
+          label='Ahorros'
+          isActive={pathname === '/savings'}
         />
       </ul>
     </nav>

@@ -3,7 +3,8 @@ import { Card } from '../components/Card'
 import { ListMovements } from '../components/ListMovements'
 import { Table } from '../components/Table'
 import { useLastMovements, useMonthlyStats } from '../hooks/useMovements'
-import { BalanceIcon, ExpensesIcon, IncomesIcon } from '../partials/Icons'
+import { BalanceIcon, ExpensesIcon, IncomesIcon, SavingsIcon } from '../partials/Icons'
+import { useDashboardPreferences } from '../hooks/useDashboardPreferences'
 import { ModalView } from '../components/Modal'
 import { ButtonsTable } from '../components/ButtonsTable'
 import ReactApexChart from 'react-apexcharts'
@@ -29,6 +30,13 @@ const headersExpense = [
 export default function Dashboard () {
   const { lastIncome, lastExpense, incomeTotal, expenseTotal, balance, movementsHistory, incomePercentage, expensePercentage, balancePercentage, conversionWarning } = useLastMovements()
   const { monthlyStats } = useMonthlyStats()
+  const {
+    showSavingsTotal,
+    savingsTotalArs,
+    conversionWarning: savingsConversionWarning,
+    loading: prefsLoading,
+    toggleSavingsTotal
+  } = useDashboardPreferences()
   const [visible, setVisible] = useState(false)
   const [amount, setAmount] = useState(0)
   const [date, setDate] = useState('')
@@ -130,6 +138,33 @@ export default function Dashboard () {
         <Card title='Ingresos' icon={<IncomesIcon classIcon='bg-green-400/75 dark:bg-green-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={incomeTotal} percentage={incomePercentage} />
         <Card title='Egresos' icon={<ExpensesIcon classIcon='bg-red-400/75 dark:bg-red-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={expenseTotal} percentage={expensePercentage} />
         <Card title='Balance' icon={<BalanceIcon classIcon='bg-blue-400/75 dark:bg-blue-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={balance} percentage={balancePercentage} />
+        {showSavingsTotal && (
+          <Card
+            title='Ahorros'
+            icon={<SavingsIcon classIcon='bg-violet-400/75 dark:bg-violet-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />}
+            amount={savingsTotalArs ?? 0}
+          />
+        )}
+      </section>
+      <section className='mx-4 my-2'>
+        <article className='rounded-lg bg-slate-800 border border-slate-700 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3'>
+          <div>
+            <h3 className='text-slate-100 font-medium'>Total ahorrado en el dashboard</h3>
+            <p className='text-sm text-slate-400'>Mostrar la suma de tus wallets convertida a ARS.</p>
+            {showSavingsTotal && savingsConversionWarning && (
+              <p className='text-sm text-amber-300 mt-2'>{savingsConversionWarning}</p>
+            )}
+          </div>
+          <label className='flex items-center gap-2 text-slate-200 shrink-0'>
+            <input
+              type='checkbox'
+              checked={showSavingsTotal}
+              disabled={prefsLoading}
+              onChange={(e) => toggleSavingsTotal(e.target.checked)}
+            />
+            Mostrar total
+          </label>
+        </article>
       </section>
       <section className='mx-4 my-4'>
         <MonthlyStatsCard stats={monthlyStats} />

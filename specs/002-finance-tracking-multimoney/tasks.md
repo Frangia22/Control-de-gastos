@@ -259,37 +259,37 @@
 
 ## Entrega 2 — Bloque H: UI ahorros y dashboard
 
-- [ ] **T-44** Tipos TS: `wallet.ts`, `userPreferences.ts` + barrel
+- [x] **T-44** Tipos TS: `wallet.ts`, `userPreferences.ts` + barrel
   - **RF:** RF-9, RF-11, RF-13, RNF-5
   - **Depende de:** T-31
   - **Hecho cuando:** `UserWallet`, `WalletTransaction`, `WalletPreset`, preferencia dashboard exportados; compilan.
 
-- [ ] **T-45** Cliente `front/src/services/savings.js`
+- [x] **T-45** Cliente `front/src/services/savings.js`
   - **RF:** RF-9, RF-12
   - **Depende de:** T-35, T-44
   - **Hecho cuando:** funciones HTTP para wallets, transacciones y transferencias; sin lógica de negocio.
 
-- [ ] **T-46** Página `Savings.tsx` — listado y detalle de wallets
+- [x] **T-46** Página `Savings.tsx` — listado y detalle de wallets
   - **RF:** RF-9, RF-11, HU-6, HU-7
   - **Depende de:** T-45
   - **Hecho cuando:** usuario crea wallet (sugerida o custom), ve saldos por moneda e historial.
 
-- [ ] **T-47** Formularios depósito/retiro con opción vincular flujo mensual
+- [x] **T-47** Formularios depósito/retiro con opción vincular flujo mensual
   - **RF:** RF-10, HU-8
   - **Depende de:** T-37, T-46
   - **Hecho cuando:** checkbox vincular; categoría obligatoria si acepta; botón deshabilitado tras primer envío.
 
-- [ ] **T-48** UI transferencia entre wallets (misma moneda + vinculación opcional)
+- [x] **T-48** UI transferencia entre wallets (misma moneda + vinculación opcional)
   - **RF:** RF-12, HU-9
   - **Depende de:** T-39, T-46
   - **Hecho cuando:** flujo único confirma retiro+depósito; vincular genera egreso+ingreso mensuales.
 
-- [ ] **T-49** Hook `useDashboardPreferences` + toggle total ahorrado
+- [x] **T-49** Hook `useDashboardPreferences` + toggle total ahorrado
   - **RF:** RF-13, HU-10
   - **Depende de:** T-40, T-36
   - **Hecho cuando:** default oculto; activar muestra total ARS (o 0 sin wallets); persiste entre sesiones.
 
-- [ ] **T-50** Total convertido ARS en detalle de wallet
+- [x] **T-50** Total convertido ARS en detalle de wallet
   - **RF:** RF-9, RF-4
   - **Depende de:** T-36, T-14
   - **Hecho cuando:** vista wallet muestra `totalConvertedArs` cuando cotización disponible; aviso si falla.
@@ -298,22 +298,22 @@
 
 ## Entrega 2 — Bloque I: Documentación y cierre
 
-- [ ] **T-51** Crear `specs/002-finance-tracking-multimoney/savings.md`
+- [x] **T-51** Crear `specs/002-finance-tracking-multimoney/savings.md`
   - **RF:** RF-9–RF-12
   - **Depende de:** T-39
   - **Hecho cuando:** entidad, operaciones, vínculos y transferencias documentados con estados `IMPLEMENTADO`.
 
-- [ ] **T-52** Actualizar `back/API_DOCUMENTATION.md` — endpoints savings y preferencia
+- [x] **T-52** Actualizar `back/API_DOCUMENTATION.md` — endpoints savings y preferencia
   - **RF:** RF-9–RF-13 (principio 2)
   - **Depende de:** T-39, T-40
   - **Hecho cuando:** rutas wallets/transfers/preferences documentadas; referencia a `savings.md`.
 
-- [ ] **T-53** Verificar criterios de finalización Entrega 2 y cerrar issue #3
+- [x] **T-53** Verificar criterios de finalización Entrega 2 y cerrar issue #3
   - **RF:** RF-9–RF-14
   - **Depende de:** T-30–T-52
   - **Hecho cuando:** checklist `spec.md` §Entrega 2 cumplido; `pnpm test` verde; issue #3 cerrada.
 
-- [ ] **T-54** Verificar criterios de finalización Fase 1 completa
+- [x] **T-54** Verificar criterios de finalización Fase 1 completa
   - **RF:** RF-1–RF-14, RNF-1–RNF-9
   - **Depende de:** T-29, T-53
   - **Hecho cuando:** ambas entregas completas; sin regresiones Fase 0; matriz RF del plan §6 cubierta.
