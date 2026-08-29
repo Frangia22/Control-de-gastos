@@ -326,8 +326,8 @@ _Ninguna. Las dudas de la elaboración inicial y la revisión QA (gobernanza, EU
 | Documento | Estado | Contenido |
 |-----------|--------|-----------|
 | `spec.md` (este archivo) | `ACTIVA` | Requisitos Fase 1 — Entrega 1 y Entrega 2 |
-| `plan.md` | pendiente | Plan técnico (a derivar de esta spec) |
-| `tasks.md` | pendiente | Tareas de implementación (a derivar del plan) |
+| `plan.md` | `ACTIVA` | Plan técnico Fase 1 (módulos, datos, decisiones, tests) |
+| `tasks.md` | `ACTIVA` | Tareas de implementación Fase 1 (Entrega 1 y 2) |
 
 ## Conformidad constitucional
 
