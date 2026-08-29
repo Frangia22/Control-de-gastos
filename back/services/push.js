@@ -1,16 +1,35 @@
 const webpush = require('web-push')
 const { PushSubscription } = require('../models')
 
-// Configure web-push
-webpush.setVapidDetails(
-  process.env.VAPID_SUBJECT,
-  process.env.VAPID_PUBLIC_KEY,
+let vapidInitialized = false
+
+const isPushConfigured = () => Boolean(
+  process.env.VAPID_SUBJECT &&
+  process.env.VAPID_PUBLIC_KEY &&
   process.env.VAPID_PRIVATE_KEY
 )
 
+const ensureVapidConfigured = () => {
+  if (!isPushConfigured()) {
+    return false
+  }
+  if (!vapidInitialized) {
+    webpush.setVapidDetails(
+      process.env.VAPID_SUBJECT,
+      process.env.VAPID_PUBLIC_KEY,
+      process.env.VAPID_PRIVATE_KEY
+    )
+    vapidInitialized = true
+  }
+  return true
+}
+
 const subscribeToPush = async (idUser, subscription) => {
+  if (!ensureVapidConfigured()) {
+    throw new Error('Push notifications no están configuradas (VAPID).')
+  }
+
   try {
-    // Check if subscription already exists
     const existing = await PushSubscription.findOne({
       where: {
         idUser,
@@ -47,6 +66,10 @@ const unsubscribeFromPush = async (idUser, endpoint) => {
 }
 
 const sendPushNotification = async (idUser, payload) => {
+  if (!ensureVapidConfigured()) {
+    return { message: 'Push notifications disabled' }
+  }
+
   try {
     const subscriptions = await PushSubscription.findAll({
       where: { idUser }
@@ -66,7 +89,6 @@ const sendPushNotification = async (idUser, payload) => {
       return webpush.sendNotification(pushSubscription, payloadString)
         .catch(err => {
           if (err.statusCode === 410 || err.statusCode === 404) {
-            // Subscription is invalid or expired, delete it
             return sub.destroy()
           }
           console.error('Error sending push notification', err)
@@ -81,6 +103,7 @@ const sendPushNotification = async (idUser, payload) => {
 }
 
 module.exports = {
+  isPushConfigured,
   subscribeToPush,
   unsubscribeFromPush,
   sendPushNotification

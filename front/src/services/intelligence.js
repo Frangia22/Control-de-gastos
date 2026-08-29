@@ -7,7 +7,12 @@ export const getProjections = () => {
       Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
     }
   })
-    .then((response) => response.json())
+    .then(async (response) => {
+      if (!response.ok) return { conversionStatus: 'unavailable', projections: [] }
+      const data = await response.json()
+      return Array.isArray(data) ? { conversionStatus: 'ok', projections: data } : data
+    })
+    .catch(() => ({ conversionStatus: 'unavailable', projections: [] }))
 }
 
 export const getNotifications = () => {
@@ -16,5 +21,10 @@ export const getNotifications = () => {
       Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
     }
   })
-    .then((response) => response.json())
+    .then(async (response) => {
+      if (!response.ok) return []
+      const data = await response.json()
+      return Array.isArray(data) ? data : []
+    })
+    .catch(() => [])
 }

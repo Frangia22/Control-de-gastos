@@ -128,7 +128,7 @@
   - **Depende de:** T-14
   - **Hecho cuando:** montos mostrados en ARS convertido o aviso si API caída.
 
-- [ ] **T-21** Tests `movements.aggregates.test.js` (balance, stats, presupuestos con mock de tasas)
+- [x] **T-21** Tests `movements.aggregates.test.js` (balance, stats, presupuestos con mock de tasas)
   - **RF:** RF-6, RF-7, RNF-6
   - **Depende de:** T-17, T-18, T-19
   - **Hecho cuando:** tests verifican totales convertidos y degradación graceful ante fallo de APIs.
@@ -138,7 +138,7 @@
   - **Depende de:** T-02
   - **Hecho cuando:** respuesta mensual incluye `{ ARS, USD, EUR }` por mes; mes sin movimientos = 0 por moneda.
 
-- [ ] **T-23** Tests `movements.history.test.js` (histórico por moneda)
+- [x] **T-23** Tests `movements.history.test.js` (histórico por moneda)
   - **RF:** RF-6b, RNF-6
   - **Depende de:** T-22
   - **Hecho cuando:** test verifica mes con USD+ARS devuelve totales separados; no invoca `exchangeRateService`.
@@ -167,12 +167,12 @@
   - **Depende de:** T-06, T-05
   - **Hecho cuando:** `currencyCode` y validación monto > 0 marcados `IMPLEMENTADO`; tenancy JWT vigente.
 
-- [ ] **T-28** Actualizar `back/API_DOCUMENTATION.md` (moneda + histórico RF-6b)
+- [x] **T-28** Actualizar `back/API_DOCUMENTATION.md` (moneda + histórico RF-6b)
   - **RF:** RF-1, RNF-5 (principio 2)
   - **Depende de:** T-04, T-22
   - **Hecho cuando:** endpoints documentados referencian `movements.md`; JSON incluye `currencyCode` y formato histórico por moneda.
 
-- [ ] **T-29** Verificar criterios de finalización Entrega 1 y cerrar issue #1
+- [x] **T-29** Verificar criterios de finalización Entrega 1 y cerrar issue #1
   - **RF:** RF-1–RF-8, RF-14
   - **Depende de:** T-05–T-28
   - **Hecho cuando:** checklist `spec.md` §Entrega 1 cumplido; `pnpm test` verde; issue #1 cerrada.

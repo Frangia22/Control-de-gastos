@@ -8,7 +8,7 @@ const { generateResetToken, sendEmailReset } = require('../utils/resetPassword')
 const singIn = async (email, password) => {
   // eslint-disable-next-line no-useless-catch
   try {
-    const user = await User.findAll({
+    const users = await User.findAll({
       where: {
         [Op.or]: [
           { username: email },
@@ -23,11 +23,31 @@ const singIn = async (email, password) => {
         }
       ]
     })
+
+    if (!users || users.length === 0) {
+      throw new Error('User or password incorrect')
+    }
+
+    const foundUser = users[0]
+
+    if (!foundUser.status) {
+      throw new Error('User disabled')
+    }
+
+    const validPassword = await comparePassword(password, foundUser.password)
+    if (!validPassword) {
+      throw new Error('Password incorrect')
+    }
+
+    if (!foundUser.Rol?.id) {
+      throw new Error('User role not configured')
+    }
+
     const permission = await Permission.findAll({
       attributes: ['name'],
       include: [{
         model: Rol,
-        where: { id: user[0].Rol.id },
+        where: { id: foundUser.Rol.id },
         through: {
           attributes: []
         }
@@ -35,21 +55,11 @@ const singIn = async (email, password) => {
       raw: true
     })
     const permissions = permission.map(permiss => permiss.name)
-    if (!user || user.length === 0) {
-      throw new Error('User or password incorrect')
-    }
-    const activeUser = (user[0].status === true)
-    if (!activeUser) {
-      throw new Error('User disabled')
-    }
-    const validPassword = await comparePassword(password, user[0].password)
-    if (!validPassword) {
-      throw new Error('Password incorrect')
-    }
+
     const token = await jwt.generateToken({
-      idUser: user[0].id,
-      username: user[0].username,
-      rol: user[0].Rol.rolName,
+      idUser: foundUser.id,
+      username: foundUser.username,
+      rol: foundUser.Rol.rolName,
       permissions
     })
     const decodedToken = await jwt.decodeToken(token)

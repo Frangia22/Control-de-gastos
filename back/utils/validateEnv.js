@@ -14,6 +14,7 @@ module.exports = {
       DB_DIALECT: envalid.str(),
       LOG_LEVEL: envalid.str({ choices: ['debug', 'info', 'error'] }),
       CORS: envalid.str(),
+      EXPIRES_IN_TOKEN: envalid.str({ default: '7d' }),
     });
   },
 };

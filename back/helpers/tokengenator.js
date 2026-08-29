@@ -13,7 +13,7 @@ const generateToken = async (user) => {
       permissions
     }, process.env.SESSION_SECRET,
     {
-      expiresIn: process.env.EXPIRES_IN_TOKEN
+      expiresIn: process.env.EXPIRES_IN_TOKEN || '7d'
     })
 }
 
@@ -27,30 +27,26 @@ const verifyToken = async (token) => {
 
 const checkToken = async (req, res, next) => {
   if (!req.headers.authorization) {
-    return res.json({ error: 'No hay token' })
+    return res.status(401).json({ error: 'No hay token' })
   }
   const token = req.headers.authorization.split(' ')[1]
   try {
     const payload = jwt.verify(token, process.env.SESSION_SECRET)
     req.user = payload
   } catch (error) {
-    return res.json({ error: 'Token invalido' })
+    return res.status(401).json({ error: 'Token invalido' })
   }
   next()
 }
 const hasPermission = (permissionName) => {
   return async (req, res, next) => {
     const { user } = req
-    if (!user) {
-      return res.status(401).json({ message: 'Unauthorized' })
-    }
-    const role = user.rol
-    if (!role) {
+    if (!user || !user.rol) {
       return res.status(401).json({ message: 'Unauthorized' })
     }
     const rols = await Rol.findAll({
       attributes: ['id', 'rolName'],
-      where: [{ rolName: { [Op.eq]: `${role}` } }],
+      where: [{ rolName: { [Op.eq]: `${user.rol}` } }],
       raw: true
     })
     const permissions = await Permission.findAll({
@@ -58,11 +54,16 @@ const hasPermission = (permissionName) => {
       where: [{ name: { [Op.eq]: `${permissionName}` } }],
       raw: true
     })
+
+    if (!rols.length || !permissions.length) {
+      return res.status(403).json({ message: 'Forbidden' })
+    }
+
     const permissionsAndRol = await PermissionRol.findAll()
-    const hasPermission = permissionsAndRol.some(permission => {
+    const allowed = permissionsAndRol.some((permission) => {
       return permission.idRol === rols[0].id && permission.idPermission === permissions[0].id
     })
-    if (!hasPermission) {
+    if (!allowed) {
       return res.status(403).json({ message: 'Forbidden' })
     }
     next()

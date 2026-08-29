@@ -118,6 +118,27 @@ Base URL: `/v1`
 
 ---
 
+## Currencies (`/v1/currencies`)
+
+> **Fuente de verdad del dominio:** [specs/001-finance-tracking/movements.md](../specs/001-finance-tracking/movements.md) (catálogo compartido)
+
+### Get All Currencies
+
+- **URL**: `/`
+- **Method**: `GET`
+- **Requires Auth**: Yes
+- **Description**: Returns the shared currency catalog (ARS, USD, EUR).
+- **Response** `200 OK`:
+  ```json
+  [
+    { "id": 1, "code": "ARS", "name": "Peso argentino", "symbol": "$", "status": true },
+    { "id": 2, "code": "USD", "name": "Dólar estadounidense", "symbol": "US$", "status": true },
+    { "id": 3, "code": "EUR", "name": "Euro", "symbol": "€", "status": true }
+  ]
+  ```
+
+---
+
 ## Movements (`/v1/movements`)
 
 > **Fuente de verdad del dominio:** [specs/001-finance-tracking/movements.md](../specs/001-finance-tracking/movements.md)
@@ -127,7 +148,57 @@ Base URL: `/v1`
 - **URL**: `/`
 - **Method**: `GET`
 - **Requires Auth**: Yes (`viewMovements` permission)
-- **Description**: Retrieves movements for the authenticated user.
+- **Description**: Retrieves movements for the authenticated user. Each item includes `currencyCode` (original currency).
+
+### Get Movement Totals and Quantity
+
+- **URL**: `/movements-total-and-quantity`
+- **Method**: `GET`
+- **Requires Auth**: Yes
+- **Query**:
+  - `type` (integer, optional): `1` = income, `2` = expense. Default `1`.
+- **Description**: Monthly total and quantity for the movement type, converted to ARS.
+- **Response** `200 OK` (conversión disponible):
+  ```json
+  {
+    "conversionStatus": "ok",
+    "quantityTotal": 5,
+    "amountTotal": 150000,
+    "percentageChange": "12.5",
+    "exchangeRates": { "USD": 1345.5, "EUR": 1460.2, "source": "dolarapi" }
+  }
+  ```
+- **Response** (APIs de cotización caídas):
+  ```json
+  {
+    "conversionStatus": "unavailable",
+    "conversionMessage": "No se pudieron calcular los totales convertidos.",
+    "quantityTotal": 5,
+    "amountTotal": null,
+    "percentageChange": null
+  }
+  ```
+
+### Get History Movements (annual, per currency — RF-6b)
+
+- **URL**: `/history-movements`
+- **Method**: `GET`
+- **Requires Auth**: Yes
+- **Description**: Annual history with totals **per currency per month**. Does not convert to a unified ARS total.
+- **Response** `200 OK`:
+  ```json
+  [
+    {
+      "Mes": "Agosto",
+      "year": 2026,
+      "byCurrency": {
+        "ARS": { "income": 850000, "expense": 30000 },
+        "USD": { "income": 0, "expense": 30 },
+        "EUR": { "income": 0, "expense": 0 }
+      }
+    }
+  ]
+  ```
 
 ### Get Monthly Statistics
 
@@ -141,7 +212,18 @@ Base URL: `/v1`
 - **URL**: `/balance`
 - **Method**: `GET`
 - **Requires Auth**: Yes
-- **Description**: Returns the current balance.
+- **Description**: Returns the current month balance (income, expense, balance) converted to ARS.
+- **Response** `200 OK`:
+  ```json
+  {
+    "conversionStatus": "ok",
+    "balance": 820000,
+    "income": 850000,
+    "expense": 30000,
+    "percentageChange": "5.0",
+    "exchangeRates": { "USD": 1345.5, "EUR": 1460.2 }
+  }
+  ```
 
 ### Create Movement
 
@@ -151,7 +233,8 @@ Base URL: `/v1`
 - **Request Body**:
   - `date` (date): Date of movement.
   - `detail` (string): Description.
-  - `amount` (float): Amount.
+  - `amount` (float): Amount (**must be > 0**).
+  - `currencyCode` (string, optional): `ARS` | `USD` | `EUR`. Default `ARS`.
   - `idMovementType` (integer): Type (Income/Expense).
   - `idWayToPay` (integer): Payment method.
   - `idCategory` (integer): Category ID.
@@ -166,7 +249,7 @@ Base URL: `/v1`
 - **Params**:
   - `id` (integer): Movement ID.
 - **Request Body**:
-  - Fields to update.
+  - Fields to update (including `currencyCode` from catalog).
 
 ### Delete Movement
 
@@ -202,7 +285,24 @@ Base URL: `/v1`
 - **URL**: `/status`
 - **Method**: `GET`
 - **Requires Auth**: Yes
-- **Description**: Retrieves status of budgets (spent vs limit).
+- **Description**: Retrieves status of budgets (spent vs limit in ARS). Expenses in any currency are converted to ARS for comparison.
+- **Response** `200 OK`:
+  ```json
+  {
+    "conversionStatus": "ok",
+    "budgets": [
+      {
+        "id": 1,
+        "amount": 50000,
+        "spent": 45365,
+        "percentage": 90.73,
+        "remaining": 4635
+      }
+    ],
+    "exchangeRates": { "USD": 1345.5, "EUR": 1460.2 }
+  }
+  ```
+- **Response** (cotización no disponible): `conversionStatus: "unavailable"`, `spent` and `percentage` are `null`.
 
 ### Update Budget
 

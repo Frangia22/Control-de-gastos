@@ -12,6 +12,8 @@ const signIn = async (req, res) => {
       res.status(403).json({ error: 'Usuario deshabilitado' })
     } else if (error.message === 'Password incorrect') {
       res.status(401).json({ error: 'Usuario o contraseña incorrectos' })
+    } else if (error.message === 'User role not configured') {
+      res.status(500).json({ error: 'El usuario no tiene un rol asignado. Contactá al administrador.' })
     } else {
       res.status(500).json({ error: 'Error interno del servidor' })
     }

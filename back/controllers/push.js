@@ -1,6 +1,16 @@
 const { pushService } = require('../services')
 
+const pushNotConfigured = (res) => {
+  res.status(503).json({
+    error: 'Las notificaciones push no están configuradas en el servidor.'
+  })
+}
+
 const subscribe = async (req, res) => {
+  if (!pushService.isPushConfigured()) {
+    return pushNotConfigured(res)
+  }
+
   try {
     const { idUser } = req.user
     const subscription = req.body
@@ -23,6 +33,10 @@ const unsubscribe = async (req, res) => {
 }
 
 const sendTestNotification = async (req, res) => {
+  if (!pushService.isPushConfigured()) {
+    return pushNotConfigured(res)
+  }
+
   try {
     const { idUser } = req.user
     await pushService.sendPushNotification(idUser, {
@@ -37,6 +51,10 @@ const sendTestNotification = async (req, res) => {
 }
 
 const getVapidPublicKey = (req, res) => {
+  if (!pushService.isPushConfigured()) {
+    return pushNotConfigured(res)
+  }
+
   res.status(200).json({ publicKey: process.env.VAPID_PUBLIC_KEY })
 }
 

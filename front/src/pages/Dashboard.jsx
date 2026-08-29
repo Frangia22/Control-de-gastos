@@ -44,7 +44,7 @@ export default function Dashboard () {
     const month = date.getMonth() + 1
     const year = date.getFullYear()
     getExpensesByCategory(month, year).then(setExpensesByCategory)
-    getProjections().then(setProjections)
+    getProjections().then((result) => setProjections(result?.projections || []))
     getNotifications().then(setNotifications)
   }, [])
   const handleViewDetail = (item) => {
