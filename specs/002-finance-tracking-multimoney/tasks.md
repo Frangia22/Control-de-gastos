@@ -1,6 +1,6 @@
 # Tareas — Spec 002 Fase 1 (Multi-moneda y Ahorros)
 
-> **Spec:** [spec.md](./spec.md) · **Plan:** pendiente (`plan.md`); referencia técnica [plan 001 §Fase 1](../001-finance-tracking/plan.md) · **Issues:** [#1](https://github.com/Frangia22/Control-de-gastos/issues/1), [#3](https://github.com/Frangia22/Control-de-gastos/issues/3)
+> **Spec:** [spec.md](./spec.md) · **Plan:** [plan.md](./plan.md) · **Issues:** [#1](https://github.com/Frangia22/Control-de-gastos/issues/1), [#3](https://github.com/Frangia22/Control-de-gastos/issues/3)
 >
 > Tareas de **20–30 min** en orden de dependencia. Marcar `[x]` al completar.
 
@@ -9,7 +9,7 @@
 ## Pre-requisitos
 
 - [x] **T-00** Fase 0 completada (spec 001, tests bootstrap, tenancy JWT)
-  - **RF:** —
+  - **RF:** RF-14
   - **Hecho cuando:** `pnpm test` pasa en raíz; spec 001 marcada `FASE 0 COMPLETA`.
 
 ---
@@ -21,262 +21,302 @@
   - **Depende de:** T-00
   - **Hecho cuando:** migración `up`/`down` reversible existe; seeder inserta 3 monedas; `pnpm sequelize db:migrate` termina sin error en entorno local.
 
-- [ ] **T-02** Migración `currencyCode` en `Movement` + backfill ARS en históricos
+- [ ] **T-02** Migración `currencyCode` FK en `Movements` + backfill ARS en históricos
   - **RF:** RF-1, RNF-2, RNF-7
   - **Depende de:** T-01
-  - **Hecho cuando:** columna `currencyCode` NOT NULL con default `ARS`; registros existentes quedan con `ARS`; migración reversible documentada.
+  - **Hecho cuando:** columna `currencyCode` NOT NULL con default `ARS`; registros existentes quedan con `ARS`; migración reversible.
 
 - [ ] **T-03** Modelo Sequelize `Currency` y asociación en `Movement`
   - **RF:** RF-1, RF-8
   - **Depende de:** T-02
-  - **Hecho cuando:** `Movement` expone `currencyCode`; modelo `Currency` consultable desde servicios.
+  - **Hecho cuando:** `Movement` expone `currencyCode`; modelo `Currency` consultable desde `services/currencies.js`.
 
-- [ ] **T-04** Endpoint `GET /v1/currencies` (catálogo compartido)
-  - **RF:** RF-8
+- [ ] **T-04** `services/currencies.js` + endpoint `GET /v1/currencies`
+  - **RF:** RF-8, RF-14
   - **Depende de:** T-03
-  - **Hecho cuando:** respuesta JSON lista ARS, USD, EUR; requiere autenticación; documentado en API.
+  - **Hecho cuando:** respuesta JSON lista ARS, USD, EUR; requiere autenticación; controller delgado sin lógica de negocio.
 
 ---
 
 ## Entrega 1 — Bloque B: Movimientos con moneda
 
-- [ ] **T-05** Validar monto > 0 en `validateMovementData` (back)
+- [ ] **T-05** Validar monto > 0 en `helpers/validations.js`
   - **RF:** RF-2
   - **Depende de:** T-00
-  - **Hecho cuando:** monto `0` o negativo devuelve error en español; test en `back/__tests__/` pasa.
+  - **Hecho cuando:** monto `0` o negativo devuelve error en español; test en `validations.movement.test.js` pasa.
 
 - [ ] **T-06** Persistir `currencyCode` en create/update de movimientos
   - **RF:** RF-1, RF-14
   - **Depende de:** T-02, T-03
-  - **Hecho cuando:** POST/PUT aceptan `currencyCode` del catálogo; rechazan códigos inválidos; `idUser` sigue desde JWT.
+  - **Hecho cuando:** POST/PUT aceptan `currencyCode` del catálogo; rechazan códigos inválidos; `idUser` desde JWT.
 
-- [ ] **T-07** Tests unitarios create movimiento con moneda
+- [ ] **T-07** Tests create/update movimiento con moneda
   - **RF:** RF-1, RNF-6
   - **Depende de:** T-06
   - **Hecho cuando:** tests cubren ARS/USD/EUR válidos y código inválido rechazado.
 
-- [ ] **T-08** Actualizar `front/src/types/movement.ts` (`currencyCode` obligatorio)
-  - **RF:** RF-1, RNF-6 (principio 6)
+- [ ] **T-08** Crear `front/src/types/currency.ts` y actualizar `movement.ts`
+  - **RF:** RF-1, RNF-5
   - **Depende de:** T-02
-  - **Hecho cuando:** tipo `Movement` incluye `currencyCode: 'ARS' | 'USD' | 'EUR'`; compila sin errores.
+  - **Hecho cuando:** `CurrencyCode` exportado; `Movement.currencyCode` obligatorio; barrel `types/index.ts` actualizado; compila.
 
-- [ ] **T-09** Selector de moneda en formularios ingreso/egreso (ARS preseleccionado)
-  - **RF:** RF-1, HU-2
+- [ ] **T-09** Cliente `front/src/services/currencies.js` + hook selector
+  - **RF:** RF-1, RF-8
   - **Depende de:** T-04, T-08
-  - **Hecho cuando:** formulario abre con ARS; usuario puede cambiar antes de guardar; envía `currencyCode` al API.
+  - **Hecho cuando:** hook carga catálogo; formulario abre con ARS preseleccionado; envía `currencyCode` al API.
 
 - [ ] **T-10** Diálogo confirmación al editar moneda (movimiento no vinculado)
   - **RF:** RF-3
   - **Depende de:** T-09
-  - **Hecho cuando:** cambiar moneda muestra advertencia; cancelar no persiste; confirmar guarda misma cifra numérica.
+  - **Hecho cuando:** cambiar moneda muestra advertencia en español; cancelar no persiste; confirmar guarda misma cifra numérica.
 
 ---
 
 ## Entrega 1 — Bloque C: Servicio de cotización
 
-- [ ] **T-11** Registrar dependencia HTTP en spec (verificar RNF-9) e implementar `exchangeRateService`
-  - **RF:** RF-4, RNF-9
+- [ ] **T-11** Spike manual: verificar cotización EUR blue en DolarAPI y Bluelytics
+  - **RF:** RF-4
   - **Depende de:** T-00
-  - **Hecho cuando:** servicio obtiene cotización blue USD→ARS y EUR→ARS vía DolarAPI con fallback Bluelytics; sin llamadas desde controllers.
+  - **Hecho cuando:** resultado documentado en comentario del servicio o nota en PR; si EUR no disponible, decisión de fallback registrada antes de implementar.
 
-- [ ] **T-12** Cache global TTL 15 minutos en `exchangeRateService`
+- [ ] **T-12** Implementar `services/exchangeRate.js` (DolarAPI → Bluelytics, `fetch` nativo)
+  - **RF:** RF-4, RNF-9
+  - **Depende de:** T-11
+  - **Hecho cuando:** servicio obtiene cotización blue USD→ARS y EUR→ARS; sin llamadas desde controllers; sin dependencia npm nueva (DT-9).
+
+- [ ] **T-13** Cache global TTL 15 minutos en `exchangeRateService`
   - **RF:** RF-4, RNF-8
-  - **Depende de:** T-11
-  - **Hecho cuando:** segunda llamada dentro de 15 min no invoca API externa; expiración refresca en siguiente consulta.
+  - **Depende de:** T-12
+  - **Hecho cuando:** segunda llamada dentro de 15 min no invoca API externa; expiración refresca en siguiente consulta; misma ventana para todos los usuarios.
 
-- [ ] **T-13** Helper `convertAmountToArs(amount, currencyCode, rates)` con redondeo 2 decimales
+- [ ] **T-14** Helper `helpers/currencyConversion.js` — `convertAmountToArs` + redondeo 2 decimales
   - **RF:** RF-4, RF-5, RNF-3
-  - **Depende de:** T-11
-  - **Hecho cuando:** función pura redondea antes de devolver; ARS devuelve monto sin conversión.
+  - **Depende de:** T-12
+  - **Hecho cuando:** función pura redondea por movimiento antes de devolver; ARS devuelve monto sin conversión.
 
-- [ ] **T-14** Tests `exchangeRateService` (mock fetch, fallback, fallo total, cache TTL)
+- [ ] **T-15** Tests `exchangeRate.test.js` (mock fetch, fallback, fallo total, cache TTL)
   - **RF:** RF-4, RNF-6
-  - **Depende de:** T-12, T-13
-  - **Hecho cuando:** `pnpm test` en `/back` pasa casos: DolarAPI ok, fallback Bluelytics, ambas caídas, cache hit/expired.
+  - **Depende de:** T-13
+  - **Hecho cuando:** `pnpm test` en `/back` pasa: DolarAPI ok, fallback Bluelytics, ambas caídas, cache hit/expired con `vi.useFakeTimers`.
+
+- [ ] **T-16** Tests `currencyConversion.test.js` (redondeo y suma agregada)
+  - **RF:** RF-4, RNF-3, RNF-6
+  - **Depende de:** T-14
+  - **Hecho cuando:** casos de plan §4.2 pasan: ARS sin conversión, USD redondeado, suma mixta ARS+USD.
 
 ---
 
 ## Entrega 1 — Bloque D: Agregados del flujo mensual (conversión ARS)
 
-- [ ] **T-15** Integrar conversión en `getBalance` y `getMovementTotalAndQuantity`
+- [ ] **T-17** Integrar conversión en `getBalance` y `getMovementTotalAndQuantity`
   - **RF:** RF-4, RF-5, RF-6
-  - **Depende de:** T-13, T-14
-  - **Hecho cuando:** totales y % cambio del mes usan ARS convertido; fallo API devuelve aviso sin total convertido.
+  - **Depende de:** T-14, T-15
+  - **Hecho cuando:** totales y % cambio del mes usan ARS convertido; `conversionStatus: "unavailable"` sin total convertido si APIs caen (DT-13).
 
-- [ ] **T-16** Integrar conversión en `getMonthlyStats` y `getExpensesByCategory`
+- [ ] **T-18** Integrar conversión en `getMonthlyStats` y `getExpensesByCategory`
   - **RF:** RF-4, RF-6
-  - **Depende de:** T-13
-  - **Hecho cuando:** estadísticas mensuales y gastos por categoría expresan montos en ARS convertido.
+  - **Depende de:** T-14
+  - **Hecho cuando:** estadísticas mensuales y gastos por categoría expresan montos en ARS convertido con misma ventana de cotización.
 
-- [ ] **T-17** Integrar conversión en consumo de presupuestos
+- [ ] **T-19** Integrar conversión en consumo de presupuestos (`services/budgets.js`)
   - **RF:** RF-4, RF-7
-  - **Depende de:** T-13
-  - **Hecho cuando:** comparación tope ARS vs egresos convertidos; sin % consumo si falla API.
+  - **Depende de:** T-14
+  - **Hecho cuando:** comparación tope ARS vs egresos convertidos; sin % consumo si falla conversión total.
 
-- [ ] **T-18** Integrar conversión en widgets últimos ingresos/egresos (si agregan montos)
+- [ ] **T-20** Integrar conversión en widgets últimos ingresos/egresos (si agregan montos)
   - **RF:** RF-6
-  - **Depende de:** T-13
+  - **Depende de:** T-14
   - **Hecho cuando:** montos mostrados en ARS convertido o aviso si API caída.
 
-- [ ] **T-19** Refactor `getTotalAmountForMonth` → histórico por moneda (RF-6b)
+- [ ] **T-21** Tests `movements.aggregates.test.js` (balance, stats, presupuestos con mock de tasas)
+  - **RF:** RF-6, RF-7, RNF-6
+  - **Depende de:** T-17, T-18, T-19
+  - **Hecho cuando:** tests verifican totales convertidos y degradación graceful ante fallo de APIs.
+
+- [ ] **T-22** Refactor histórico anual → totales por moneda (RF-6b, sin `exchangeRateService`)
   - **RF:** RF-6b
   - **Depende de:** T-02
-  - **Hecho cuando:** respuesta mensual incluye totales separados ARS/USD/EUR; no invoca `exchangeRateService`.
+  - **Hecho cuando:** respuesta mensual incluye `{ ARS, USD, EUR }` por mes; mes sin movimientos = 0 por moneda.
 
-- [ ] **T-20** Tests histórico anual por moneda
+- [ ] **T-23** Tests `movements.history.test.js` (histórico por moneda)
   - **RF:** RF-6b, RNF-6
-  - **Depende de:** T-19
-  - **Hecho cuando:** test verifica mes con USD+ARS devuelve dos totales sin ARS unificado; mes vacío = 0 por moneda.
+  - **Depende de:** T-22
+  - **Hecho cuando:** test verifica mes con USD+ARS devuelve totales separados; no invoca `exchangeRateService`.
 
 ---
 
 ## Entrega 1 — Bloque E: UI reportes y documentación
 
-- [ ] **T-21** Dashboard y balance: mostrar totales ARS + aviso fallo conversión
+- [ ] **T-24** Dashboard y balance: totales ARS + aviso fallo conversión
   - **RF:** RF-5, RF-6, HU-3
-  - **Depende de:** T-15
-  - **Hecho cuando:** dashboard refleja API convertida; mensaje en español si APIs caídas.
+  - **Depende de:** T-17
+  - **Hecho cuando:** dashboard refleja API convertida; mensaje en español si APIs caídas; sin total parcial.
 
-- [ ] **T-22** UI histórico anual multi-moneda (gráfico/tabla)
+- [ ] **T-25** UI histórico anual multi-moneda (gráfico/tabla por moneda)
   - **RF:** RF-6b, HU-3b
-  - **Depende de:** T-19
+  - **Depende de:** T-22
   - **Hecho cuando:** pantalla muestra series o columnas por moneda; sin total ARS único.
 
-- [ ] **T-23** Listados de movimientos: mostrar moneda original por ítem
+- [ ] **T-26** Listados de movimientos: mostrar moneda original por ítem
   - **RF:** RF-1, RF-6
   - **Depende de:** T-09
   - **Hecho cuando:** cada fila muestra monto + código moneda; sin subtotal convertido en paginación.
 
-- [ ] **T-24** Actualizar `movements.md` — moneda `IMPLEMENTADO`
-  - **RF:** RF-1
-  - **Depende de:** T-06
-  - **Hecho cuando:** atributo `currencyCode` y validaciones marcados `IMPLEMENTADO`; tenancy JWT vigente.
+- [ ] **T-27** Actualizar `movements.md` — moneda y monto > 0 `IMPLEMENTADO`
+  - **RF:** RF-1, RF-2
+  - **Depende de:** T-06, T-05
+  - **Hecho cuando:** `currencyCode` y validación monto > 0 marcados `IMPLEMENTADO`; tenancy JWT vigente.
 
-- [ ] **T-25** Actualizar `back/API_DOCUMENTATION.md` (moneda + histórico RF-6b)
-  - **RF:** RF-1, RNF-9 (principio 2)
-  - **Depende de:** T-04, T-19
-  - **Hecho cuando:** endpoints documentados referencian `movements.md`; formato JSON incluye `currencyCode`.
+- [ ] **T-28** Actualizar `back/API_DOCUMENTATION.md` (moneda + histórico RF-6b)
+  - **RF:** RF-1, RNF-5 (principio 2)
+  - **Depende de:** T-04, T-22
+  - **Hecho cuando:** endpoints documentados referencian `movements.md`; JSON incluye `currencyCode` y formato histórico por moneda.
 
-- [ ] **T-26** Verificar criterios de finalización Entrega 1 y cerrar issue #1
+- [ ] **T-29** Verificar criterios de finalización Entrega 1 y cerrar issue #1
   - **RF:** RF-1–RF-8, RF-14
-  - **Depende de:** T-05–T-25
-  - **Hecho cuando:** checklist de `spec.md` §Entrega 1 cumplido; `pnpm test` verde; issue #1 cerrada.
+  - **Depende de:** T-05–T-28
+  - **Hecho cuando:** checklist `spec.md` §Entrega 1 cumplido; `pnpm test` verde; issue #1 cerrada.
 
 ---
 
 ## Entrega 2 — Bloque F: Esquema y catálogo de wallets
 
-- [ ] **T-27** Migración `WalletPresets` + seeder (8 sugerencias)
+- [ ] **T-30** Migración `WalletPresets` + seeder (8 sugerencias)
   - **RF:** RF-11, RNF-2
-  - **Depende de:** T-26
+  - **Depende de:** T-29
   - **Hecho cuando:** tabla y seeder con Takenos, Ripio, Lemon, Binance, Mercado Pago, Efectivo, Brubank, Ualá.
 
-- [ ] **T-28** Migraciones `UserWallet`, `WalletTransaction`, vínculo opcional con `Movement`
-  - **RF:** RF-9, RF-10, RNF-2
-  - **Depende de:** T-27
-  - **Hecho cuando:** tablas creadas con `idUser`, saldos por moneda, `linkedMovementId` nullable; migraciones reversibles.
+- [ ] **T-31** Migración `UserWallets` + `WalletInitialBalances`
+  - **RF:** RF-9, RNF-2
+  - **Depende de:** T-30
+  - **Hecho cuando:** tablas con `idUser`, nombre único por usuario, saldo inicial por moneda; migración reversible.
 
-- [ ] **T-29** Migración preferencia usuario `showSavingsTotalOnDashboard` (default `false`)
+- [ ] **T-32** Migración `WalletTransactions` (`linkedMovementId`, `transferGroupId`)
+  - **RF:** RF-9, RF-10, RF-12, RNF-2
+  - **Depende de:** T-31
+  - **Hecho cuando:** tabla con `type` deposit/withdrawal, `currencyCode`, vínculos nullable; `idUser` en cada fila.
+
+- [ ] **T-33** Migración `showSavingsTotalOnDashboard` en `Users` (default `false`)
   - **RF:** RF-13, RNF-2
-  - **Depende de:** T-28
-  - **Hecho cuando:** campo persistente por usuario; default desactivado en registros nuevos.
+  - **Depende de:** T-31
+  - **Hecho cuando:** columna BOOLEAN NOT NULL DEFAULT false; registros existentes quedan desactivados.
 
-- [ ] **T-30** Endpoint `GET /v1/wallet-presets`
+- [ ] **T-34** Endpoint `GET /v1/wallet-presets`
   - **RF:** RF-11
-  - **Depende de:** T-27
+  - **Depende de:** T-30
   - **Hecho cuando:** lista sugerencias compartidas; autenticado.
 
 ---
 
 ## Entrega 2 — Bloque G: Servicio de ahorros (back)
 
-- [ ] **T-31** `savingsService` — crear/listar/renombrar/eliminar wallet
+- [ ] **T-35** `services/savings.js` — CRUD wallet (crear, listar, renombrar, eliminar)
   - **RF:** RF-9, RF-11, RF-14
-  - **Depende de:** T-28
-  - **Hecho cuando:** CRUD respeta nombres únicos por usuario; rechaza delete con saldo ≠ 0; tenancy por JWT.
-
-- [ ] **T-32** `savingsService` — depósito y retiro multi-moneda + saldo
-  - **RF:** RF-9, RF-2
   - **Depende de:** T-31
+  - **Hecho cuando:** nombres únicos por usuario; rechaza delete con saldo ≠ 0; tenancy por JWT.
+
+- [ ] **T-36** `savingsService` — depósito y retiro; saldo derivado (DT-4)
+  - **RF:** RF-9, RF-2
+  - **Depende de:** T-35, T-32
   - **Hecho cuando:** saldo = inicial + depósitos − retiros por moneda; rechaza monto ≤ 0 y retiro > saldo.
 
-- [ ] **T-33** Vinculación opcional depósito/retiro ↔ movimiento mensual
+- [ ] **T-37** Vinculación opcional depósito/retiro ↔ movimiento mensual
   - **RF:** RF-10
-  - **Depende de:** T-32, T-06
+  - **Depende de:** T-36, T-06
   - **Hecho cuando:** opción crea movimiento vinculado con categoría obligatoria; declinar solo afecta wallet.
 
-- [ ] **T-34** Cascada editar/eliminar movimientos vinculados (monto/moneda con advertencia)
-  - **RF:** RF-10, RF-3 (excepción vinculados)
-  - **Depende de:** T-33
-  - **Hecho cuando:** editar monto/moneda en un lado propaga al pareado tras confirmación; eliminar cascada en ambos.
+- [ ] **T-38** `helpers/linkedMovementSync.js` — cascada monto/moneda/delete
+  - **RF:** RF-10
+  - **Depende de:** T-37
+  - **Hecho cuando:** editar monto/moneda propaga al pareado tras confirmación; eliminar cascada; campos no monetarios no propagan.
 
-- [ ] **T-35** Transferencia atómica entre wallets + vinculación opcional (egreso + ingreso)
+- [ ] **T-39** Transferencia atómica (`sequelize.transaction`) + vínculo opcional egreso+ingreso
   - **RF:** RF-12, RF-10
-  - **Depende de:** T-32, T-33
-  - **Hecho cuando:** transferencia misma moneda es atómica; rechaza origen=destino y cross-moneda; vinculación opcional crea egreso+ingreso.
+  - **Depende de:** T-36, T-37
+  - **Hecho cuando:** misma moneda atómica con `transferGroupId`; rechaza origen=destino y cross-moneda; rollback si falla vínculo mensual (DT-5, DT-7).
 
-- [ ] **T-36** Tests `savingsService` (saldo, vínculo, cascada, transferencia, tenancy)
-  - **RF:** RF-9, RF-10, RF-12, RF-14, RNF-6
-  - **Depende de:** T-35
-  - **Hecho cuando:** `pnpm test` cubre casos límite de spec §Ahorros; usuario B no accede wallet de A.
+- [ ] **T-40** Endpoint PATCH preferencia `showSavingsTotalOnDashboard`
+  - **RF:** RF-13, RF-14
+  - **Depende de:** T-33
+  - **Hecho cuando:** usuario autenticado persiste preferencia; solo modifica su propia fila.
+
+- [ ] **T-41** Tests `savings.test.js` (saldo, nombres duplicados, delete con saldo)
+  - **RF:** RF-9, RF-11, RNF-6
+  - **Depende de:** T-36
+  - **Hecho cuando:** casos de plan §4.3 saldo pasan; nombre duplicado rechazado.
+
+- [ ] **T-42** Tests `linkedMovementSync.test.js` y `savings.transfer.test.js`
+  - **RF:** RF-10, RF-12, RNF-6
+  - **Depende de:** T-38, T-39
+  - **Hecho cuando:** cascada edit/delete y transferencia atómica (ok, insuficiente, rollback, cross-moneda) pasan.
+
+- [ ] **T-43** Tests `tenancy.savings.test.js` y `userPreferences.test.js`
+  - **RF:** RF-14, RF-13, RNF-6
+  - **Depende de:** T-35, T-40
+  - **Hecho cuando:** usuario B no accede wallet de A; preferencia default false y PATCH persiste.
 
 ---
 
 ## Entrega 2 — Bloque H: UI ahorros y dashboard
 
-- [ ] **T-37** Tipos TS: `Wallet`, `WalletTransaction`, `WalletPreset`, preferencia dashboard
-  - **RF:** RF-9, RF-11, RF-13, RNF-6 (principio 6)
-  - **Depende de:** T-28
-  - **Hecho cuando:** archivos en `front/src/types/` exportados desde barrel; compilan.
+- [ ] **T-44** Tipos TS: `wallet.ts`, `userPreferences.ts` + barrel
+  - **RF:** RF-9, RF-11, RF-13, RNF-5
+  - **Depende de:** T-31
+  - **Hecho cuando:** `UserWallet`, `WalletTransaction`, `WalletPreset`, preferencia dashboard exportados; compilan.
 
-- [ ] **T-38** Página `Savings.tsx` — listado y detalle de wallets
+- [ ] **T-45** Cliente `front/src/services/savings.js`
+  - **RF:** RF-9, RF-12
+  - **Depende de:** T-35, T-44
+  - **Hecho cuando:** funciones HTTP para wallets, transacciones y transferencias; sin lógica de negocio.
+
+- [ ] **T-46** Página `Savings.tsx` — listado y detalle de wallets
   - **RF:** RF-9, RF-11, HU-6, HU-7
-  - **Depende de:** T-31, T-37
+  - **Depende de:** T-45
   - **Hecho cuando:** usuario crea wallet (sugerida o custom), ve saldos por moneda e historial.
 
-- [ ] **T-39** Formularios depósito/retiro con opción vincular flujo mensual
+- [ ] **T-47** Formularios depósito/retiro con opción vincular flujo mensual
   - **RF:** RF-10, HU-8
-  - **Depende de:** T-33, T-38
-  - **Hecho cuando:** UI ofrece checkbox vincular; exige categoría si acepta; botón deshabilitado tras envío.
+  - **Depende de:** T-37, T-46
+  - **Hecho cuando:** checkbox vincular; categoría obligatoria si acepta; botón deshabilitado tras primer envío.
 
-- [ ] **T-40** UI transferencia entre wallets (misma moneda + vinculación opcional)
+- [ ] **T-48** UI transferencia entre wallets (misma moneda + vinculación opcional)
   - **RF:** RF-12, HU-9
-  - **Depende de:** T-35, T-38
-  - **Hecho cuando:** flujo único confirma retiro+depósito; opción vincular genera egreso+ingreso.
+  - **Depende de:** T-39, T-46
+  - **Hecho cuando:** flujo único confirma retiro+depósito; vincular genera egreso+ingreso mensuales.
 
-- [ ] **T-41** Preferencia dashboard — toggle total ahorrado persistente
+- [ ] **T-49** Hook `useDashboardPreferences` + toggle total ahorrado
   - **RF:** RF-13, HU-10
-  - **Depende de:** T-29, T-32
-  - **Hecho cuando:** default oculto; activar muestra total ARS (o 0 sin wallets); desactivar oculta bloque; persiste entre sesiones.
+  - **Depende de:** T-40, T-36
+  - **Hecho cuando:** default oculto; activar muestra total ARS (o 0 sin wallets); persiste entre sesiones.
 
-- [ ] **T-42** Total convertido en detalle de wallet (usa RF-4)
+- [ ] **T-50** Total convertido ARS en detalle de wallet
   - **RF:** RF-9, RF-4
-  - **Depende de:** T-32, T-13
-  - **Hecho cuando:** vista wallet muestra total ARS cuando cotización disponible; aviso si falla.
+  - **Depende de:** T-36, T-14
+  - **Hecho cuando:** vista wallet muestra `totalConvertedArs` cuando cotización disponible; aviso si falla.
 
 ---
 
 ## Entrega 2 — Bloque I: Documentación y cierre
 
-- [ ] **T-43** Crear `savings.md` (dominio ahorros) en spec 002 o 001
+- [ ] **T-51** Crear `specs/002-finance-tracking-multimoney/savings.md`
   - **RF:** RF-9–RF-12
-  - **Depende de:** T-35
+  - **Depende de:** T-39
   - **Hecho cuando:** entidad, operaciones, vínculos y transferencias documentados con estados `IMPLEMENTADO`.
 
-- [ ] **T-44** Actualizar `back/API_DOCUMENTATION.md` — endpoints savings y preferencia
+- [ ] **T-52** Actualizar `back/API_DOCUMENTATION.md` — endpoints savings y preferencia
   - **RF:** RF-9–RF-13 (principio 2)
-  - **Depende de:** T-35, T-41
+  - **Depende de:** T-39, T-40
   - **Hecho cuando:** rutas wallets/transfers/preferences documentadas; referencia a `savings.md`.
 
-- [ ] **T-45** Verificar criterios de finalización Entrega 2 y cerrar issue #3
+- [ ] **T-53** Verificar criterios de finalización Entrega 2 y cerrar issue #3
   - **RF:** RF-9–RF-14
-  - **Depende de:** T-27–T-44
-  - **Hecho cuando:** checklist §Entrega 2 cumplido; `pnpm test` verde; issue #3 cerrada.
+  - **Depende de:** T-30–T-52
+  - **Hecho cuando:** checklist `spec.md` §Entrega 2 cumplido; `pnpm test` verde; issue #3 cerrada.
 
-- [ ] **T-46** Verificar criterios de finalización Fase 1 completa
+- [ ] **T-54** Verificar criterios de finalización Fase 1 completa
   - **RF:** RF-1–RF-14, RNF-1–RNF-9
-  - **Depende de:** T-26, T-45
-  - **Hecho cuando:** ambas entregas completas; sin regresiones en tests Fase 0; spec 002 lista para archivo/post-mortem.
+  - **Depende de:** T-29, T-53
+  - **Hecho cuando:** ambas entregas completas; sin regresiones Fase 0; matriz RF del plan §6 cubierta.
 
 ---
 
@@ -288,48 +328,51 @@ T-00 (Fase 0)
   ├─► Entrega 1
   │     T-01→T-02→T-03→T-04
   │     T-05 (paralelo tras T-00)
-  │     T-06→T-07 ─┐
+  │     T-06→T-07
   │     T-08→T-09→T-10
-  │     T-11→T-12→T-13→T-14
-  │     T-15..T-18 (tras T-13)
-  │     T-19→T-20 (paralelo a C tras T-02)
-  │     T-21..T-25 → T-26
+  │     T-11→T-12→T-13→T-14→T-15→T-16
+  │     T-17..T-20 (tras T-14) → T-21
+  │     T-22→T-23 (paralelo a C tras T-02)
+  │     T-24..T-28 → T-29
   │
-  └─► Entrega 2 (tras T-26)
-        T-27→T-28→T-29
-        T-30 (tras T-27)
-        T-31→T-32→T-33→T-34→T-35→T-36
-        T-37 (tras T-28) → T-38→T-39→T-40
-        T-41 (tras T-29, T-32)
-        T-42 (tras T-32, T-13)
-        T-43→T-44 → T-45 → T-46
+  └─► Entrega 2 (tras T-29)
+        T-30→T-31→T-32, T-33
+        T-34 (tras T-30)
+        T-35→T-36→T-37→T-38→T-39
+        T-40 (tras T-33)
+        T-41..T-43 (tests tras servicios)
+        T-44 (tras T-31) → T-45→T-46→T-47→T-48
+        T-49 (tras T-40, T-36)
+        T-50 (tras T-36, T-14)
+        T-51→T-52 → T-53 → T-54
 ```
 
-**Paralelizable:** T-05 con Bloque A; T-11 con Bloque B (tras T-00); T-19 con Bloque C (tras T-02); T-37 con Bloque G (tras T-28).
+**Paralelizable:** T-05 y T-11 con Bloque A; T-22 con Bloque C (tras T-02); T-44 con Bloque G (tras T-31); T-40 con Bloque G (tras T-33).
 
 ---
 
-## Cobertura RF — Fase 1
+## Cobertura RF / RNF — Fase 1
 
-| RF | Tareas |
+| ID | Tareas |
 |----|--------|
-| RF-1 | T-02, T-03, T-06–T-10, T-23, T-24 |
-| RF-2 | T-05, T-32 |
-| RF-3 | T-10, T-34 |
-| RF-4 | T-11–T-18, T-21, T-42 |
-| RF-5 | T-13, T-15, T-21 |
-| RF-6 | T-15–T-18, T-21, T-23 |
-| RF-6b | T-19, T-20, T-22 |
-| RF-7 | T-17, T-21 |
-| RF-8 | T-01, T-03, T-04 |
-| RF-9 | T-28, T-31, T-32, T-37, T-38, T-42 |
-| RF-10 | T-28, T-33, T-34, T-39 |
-| RF-11 | T-27, T-30, T-31, T-38 |
-| RF-12 | T-35, T-40 |
-| RF-13 | T-29, T-41 |
-| RF-14 | T-06, T-31, T-36 |
-| RNF-2 | T-01, T-02, T-27, T-28, T-29 |
-| RNF-3 | T-13 |
-| RNF-6 | T-07, T-14, T-20, T-36 |
-| RNF-8 | T-12 |
-| RNF-9 | T-11, T-25 |
+| RF-1 | T-02, T-03, T-06–T-10, T-26, T-27 |
+| RF-2 | T-05, T-36 |
+| RF-3 | T-10, T-38 |
+| RF-4 | T-11–T-20, T-24, T-50 |
+| RF-5 | T-14, T-17, T-24 |
+| RF-6 | T-17–T-20, T-24, T-26 |
+| RF-6b | T-22, T-23, T-25 |
+| RF-7 | T-19, T-21, T-24 |
+| RF-8 | T-01, T-03, T-04, T-09 |
+| RF-9 | T-31, T-32, T-35, T-36, T-44, T-46, T-50 |
+| RF-10 | T-32, T-37, T-38, T-39, T-47 |
+| RF-11 | T-30, T-34, T-35, T-41, T-46 |
+| RF-12 | T-39, T-42, T-48 |
+| RF-13 | T-33, T-40, T-43, T-49 |
+| RF-14 | T-06, T-35, T-40, T-43 |
+| RNF-2 | T-01, T-02, T-30, T-31, T-32, T-33 |
+| RNF-3 | T-14, T-16 |
+| RNF-5 | T-08, T-27, T-28, T-44, T-51, T-52 |
+| RNF-6 | T-07, T-15, T-16, T-21, T-23, T-41–T-43 |
+| RNF-8 | T-13 |
+| RNF-9 | T-12 |
