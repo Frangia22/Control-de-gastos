@@ -8,6 +8,7 @@ const budgetsService = require('./budgets')
 const currenciesService = require('./currencies')
 const projectionsService = require('./projections')
 const notificationsService = require('./notifications')
+const walletPresetsService = require('./walletPresets')
 module.exports = {
   userService,
   movementsService,
@@ -19,5 +20,6 @@ module.exports = {
   currenciesService,
   projectionsService,
   notificationsService,
+  walletPresetsService,
   pushService: require('./push') // Export pushService
 }

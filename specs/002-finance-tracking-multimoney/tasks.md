@@ -181,27 +181,27 @@
 
 ## Entrega 2 — Bloque F: Esquema y catálogo de wallets
 
-- [ ] **T-30** Migración `WalletPresets` + seeder (8 sugerencias)
+- [x] **T-30** Migración `WalletPresets` + seeder (8 sugerencias)
   - **RF:** RF-11, RNF-2
   - **Depende de:** T-29
   - **Hecho cuando:** tabla y seeder con Takenos, Ripio, Lemon, Binance, Mercado Pago, Efectivo, Brubank, Ualá.
 
-- [ ] **T-31** Migración `UserWallets` + `WalletInitialBalances`
+- [x] **T-31** Migración `UserWallets` + `WalletInitialBalances`
   - **RF:** RF-9, RNF-2
   - **Depende de:** T-30
   - **Hecho cuando:** tablas con `idUser`, nombre único por usuario, saldo inicial por moneda; migración reversible.
 
-- [ ] **T-32** Migración `WalletTransactions` (`linkedMovementId`, `transferGroupId`)
+- [x] **T-32** Migración `WalletTransactions` (`linkedMovementId`, `transferGroupId`)
   - **RF:** RF-9, RF-10, RF-12, RNF-2
   - **Depende de:** T-31
   - **Hecho cuando:** tabla con `type` deposit/withdrawal, `currencyCode`, vínculos nullable; `idUser` en cada fila.
 
-- [ ] **T-33** Migración `showSavingsTotalOnDashboard` en `Users` (default `false`)
+- [x] **T-33** Migración `showSavingsTotalOnDashboard` en `Users` (default `false`)
   - **RF:** RF-13, RNF-2
   - **Depende de:** T-31
   - **Hecho cuando:** columna BOOLEAN NOT NULL DEFAULT false; registros existentes quedan desactivados.
 
-- [ ] **T-34** Endpoint `GET /v1/wallet-presets`
+- [x] **T-34** Endpoint `GET /v1/wallet-presets`
   - **RF:** RF-11
   - **Depende de:** T-30
   - **Hecho cuando:** lista sugerencias compartidas; autenticado.

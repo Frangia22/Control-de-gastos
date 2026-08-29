@@ -8,6 +8,7 @@ const budgetsController = require('./budgets')
 const currenciesController = require('./currencies')
 const projectionsController = require('./projections')
 const notificationsController = require('./notifications')
+const walletPresetsController = require('./walletPresets')
 module.exports = {
   userController,
   movementsController,
@@ -19,5 +20,6 @@ module.exports = {
   currenciesController,
   projectionsController,
   notificationsController,
+  walletPresetsController,
   pushController: require('./push') // Export pushController
 }

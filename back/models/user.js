@@ -17,6 +17,12 @@ module.exports = (sequelize, DataTypes) => {
       this.hasMany(models.Movement, {
         foreignKey: 'idUser'
       })
+      this.hasMany(models.UserWallet, {
+        foreignKey: 'idUser'
+      })
+      this.hasMany(models.WalletTransaction, {
+        foreignKey: 'idUser'
+      })
     }
   }
   User.init({
@@ -26,7 +32,8 @@ module.exports = (sequelize, DataTypes) => {
     email: DataTypes.STRING,
     password: DataTypes.STRING,
     status: DataTypes.BOOLEAN,
-    idRol: DataTypes.INTEGER
+    idRol: DataTypes.INTEGER,
+    showSavingsTotalOnDashboard: DataTypes.BOOLEAN
   }, {
     sequelize,
     modelName: 'User'
