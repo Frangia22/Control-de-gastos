@@ -27,7 +27,7 @@ const headersExpense = [
   { key: 'status', name: 'Estado' }
 ]
 export default function Dashboard () {
-  const { lastIncome, lastExpense, incomeTotal, expenseTotal, balance, movementsHistory, incomePercentage, expensePercentage, balancePercentage } = useLastMovements()
+  const { lastIncome, lastExpense, incomeTotal, expenseTotal, balance, movementsHistory, incomePercentage, expensePercentage, balancePercentage, conversionWarning } = useLastMovements()
   const { monthlyStats } = useMonthlyStats()
   const [visible, setVisible] = useState(false)
   const [amount, setAmount] = useState(0)
@@ -60,25 +60,22 @@ export default function Dashboard () {
     // Verificar si el clic se realizó en el área opaca del modal
     (event.target.classList.contains('fixed')) ? setVisible(false) : setVisible(false)
   }
-  const ingresos = []
-  const egresos = []
-  movementsHistory.map((movement) =>
-    ingresos.push(movement.Ingresos)
-  )
-  movementsHistory.map((movement) =>
-    egresos.push(movement.Egresos)
-  )
-  const series =
-    [
-      {
-        name: 'Ingresos',
-        data: ingresos
-      },
-      {
-        name: 'Egresos',
-        data: egresos
-      }
-    ]
+  const ingresosArs = []
+  const egresosArs = []
+  const ingresosUsd = []
+  const egresosUsd = []
+  movementsHistory.forEach((movement) => {
+    ingresosArs.push(movement.byCurrency?.ARS?.income || 0)
+    egresosArs.push(movement.byCurrency?.ARS?.expense || 0)
+    ingresosUsd.push(movement.byCurrency?.USD?.income || 0)
+    egresosUsd.push(movement.byCurrency?.USD?.expense || 0)
+  })
+  const series = [
+    { name: 'Ingresos ARS', data: ingresosArs },
+    { name: 'Egresos ARS', data: egresosArs },
+    { name: 'Ingresos USD', data: ingresosUsd },
+    { name: 'Egresos USD', data: egresosUsd }
+  ]
   const options = {
     chart: {
       type: 'bar',
@@ -91,7 +88,7 @@ export default function Dashboard () {
       }
     },
     title: {
-      text: 'Historial de ingresos y egresos',
+      text: 'Historial por moneda (sin total ARS unificado)',
       align: 'center',
       floating: false,
       style: {
@@ -106,9 +103,9 @@ export default function Dashboard () {
     dataLabels: {
       enabled: false
     },
-    colors: ['#21c45d', '#dc2828'],
+    colors: ['#21c45d', '#dc2828', '#3b82f6', '#f59e0b'],
     fill: {
-      colors: ['#21c45d', '#dc2828']
+      colors: ['#21c45d', '#dc2828', '#3b82f6', '#f59e0b']
     },
     xaxis: {
       categories: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
@@ -125,6 +122,11 @@ export default function Dashboard () {
   return (
     <main className='flex flex-col w-full lg:ml-[48px] lg:w-[calc(100vw-64px)]'>
       <section className='flex flex-col md:flex-row items-center gap-4 lg:gap-8 justify-between md:items-stretch lg:h-full lg:w-auto mx-4 lg:my-2 flex-wrap'>
+        {conversionWarning && (
+          <p className='w-full rounded-md bg-amber-500/20 px-4 py-2 text-sm text-amber-900 dark:text-amber-100'>
+            {conversionWarning}
+          </p>
+        )}
         <Card title='Ingresos' icon={<IncomesIcon classIcon='bg-green-400/75 dark:bg-green-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={incomeTotal} percentage={incomePercentage} />
         <Card title='Egresos' icon={<ExpensesIcon classIcon='bg-red-400/75 dark:bg-red-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={expenseTotal} percentage={expensePercentage} />
         <Card title='Balance' icon={<BalanceIcon classIcon='bg-blue-400/75 dark:bg-blue-500/90 rounded-xl lg:rounded-md p-1 w-14 h-14' />} amount={balance} percentage={balancePercentage} />

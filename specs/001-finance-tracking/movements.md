@@ -18,8 +18,7 @@ Un **movimiento** representa un registro financiero de ingreso o egreso de un us
 | Propietario | Cada movimiento pertenece a un único usuario (`idUser`) |
 | Aislamiento | Un usuario solo puede consultar y modificar sus propios movimientos |
 | Autenticación | `idUser` se obtiene del JWT (`req.user.idUser`); el query `?user=` ya no determina el filtro |
-| Moneda (vigente) | Implícita: todos los montos se tratan como ARS |
-| Moneda (prevista) | Ver sección [Contrato previsto — moneda](#contrato-previsto--moneda-fase-1) |
+| Moneda (vigente) | `currencyCode` en catálogo compartido ARS/USD/EUR — ver [Moneda multi-moneda](#moneda-multi-moneda-implementado) |
 
 ## Tipos de movimiento
 
@@ -45,6 +44,7 @@ Un **movimiento** representa un registro financiero de ingreso o egreso de un us
 | `status` | boolean | no | Estado del movimiento |
 | `reference` | string | no | Referencia externa (3–120 caracteres si se envía) |
 | `notes` | string | no | Notas adicionales (3–120 caracteres si se envía) |
+| `currencyCode` | string(3) | sí | Código de moneda del catálogo compartido (ARS, USD, EUR); default ARS |
 
 ### Relaciones
 
@@ -57,14 +57,29 @@ Un **movimiento** representa un registro financiero de ingreso o egreso de un us
 
 | Campo | Regla | Mensaje de error (es) |
 |-------|-------|----------------------|
-| `amount` | Requerido; debe ser numérico; longitud mínima 3 caracteres | "El monto no puede estar vacío." / "El monto debe ser un número." / "El monto debe ser mayor a 3 caracteres" |
+| `amount` | Requerido; numérico; mayor a cero | "El monto no puede estar vacío." / "El monto debe ser un número." / "El monto debe ser mayor a cero." |
 | `detail` | Requerido; 3–120 caracteres | "El detalle no puede estar vacío." / longitud |
 | `date` | Requerido | "Fecha no puede estar vacío." |
 | `idWayToPay` | Requerido | "Metodo de pago no puede estar vacío." |
 | `reference` | Opcional; si se envía, 3–120 caracteres | "La referencia debe tener entre 3 y 120 caracteres" |
 | `notes` | Opcional; si se envía, 3–120 caracteres | "Las notas deben tener entre 3 y 120 caracteres" |
 
-> **Nota:** la validación de monto cero o negativo no está implementada hoy; queda como `PREVISTO` en Fase 1 (ver [phase-1-design.md](./phase-1-design.md), RF-6).
+> **Nota:** la validación de monto cero o negativo está `IMPLEMENTADO` (spec 002 RF-2).
+
+## Moneda multi-moneda `IMPLEMENTADO`
+
+| Aspecto | Regla |
+|---------|-------|
+| Campo | `currencyCode` — FK al catálogo compartido (ARS, USD, EUR) |
+| Almacenamiento | Monto en moneda original; no se normaliza al registrar |
+| Migración histórica | Movimientos sin moneda → ARS implícito |
+| Default al crear | ARS preseleccionado |
+| Validación | Solo códigos del catálogo; rechazo con mensaje en español |
+| Consulta individual / listados | Monto en moneda original |
+| Agregados flujo mensual | Conversión a ARS con cotización blue cacheada 15 min |
+| Histórico anual | Totales por moneda por mes (RF-6b); sin total ARS unificado |
+
+## Contrato previsto — moneda (Fase 1) `IMPLEMENTADO`
 
 ## Operaciones `IMPLEMENTADO`
 
@@ -150,11 +165,8 @@ Al implementar Fase 1, actualizar el estado de esta sección y de los atributos 
 
 | Caso | Comportamiento vigente (`IMPLEMENTADO`) | Previsto Fase 1 (`PREVISTO`) |
 |------|----------------------------------------|------------------------------|
-| Monto cero o negativo | No validado explícitamente | Rechazar con mensaje en español |
-| Movimiento sin categoría | Permitido | Sin cambio |
-| Usuario consulta movimiento ajeno | `403 Forbidden` en get/update; listados y agregados filtran por `idUser` del JWT | Sin cambio |
-| Eliminar varios movimientos | IDs separados por coma en `DELETE /:id` | Sin cambio |
-| Totales con múltiples monedas | No aplica (solo ARS implícito) | Ver tabla de verdad en phase-1-design.md |
+| Monto cero o negativo | Rechazar con mensaje en español | `IMPLEMENTADO` |
+| Totales con múltiples monedas | Conversión ARS en agregados; histórico por moneda | `IMPLEMENTADO` |
 
 ## Fuera de alcance de este documento
 
@@ -166,5 +178,5 @@ Al implementar Fase 1, actualizar el estado de esta sección y de los atributos 
 
 - [ ] Atributos y operaciones coinciden con el código vigente marcado `IMPLEMENTADO`
 - [ ] `back/API_DOCUMENTATION.md` referencia este documento como fuente de verdad
-- [ ] Sección de moneda marcada `PREVISTO` hasta implementar Fase 1
+- [x] Sección de moneda marcada `IMPLEMENTADO` (Entrega 1 spec 002)
 - [ ] Tests de referencia cubren al menos un cálculo derivado (ej. `savingsPercentage`)

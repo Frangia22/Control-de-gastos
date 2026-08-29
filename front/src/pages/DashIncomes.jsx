@@ -14,10 +14,13 @@ import { ListMovements } from '../components/ListMovements'
 import { IncomesIcon } from '../partials/Icons'
 import { AuthContext } from '../context/useAuth'
 import { useCategories } from '../hooks/useCategories'
+import { useCurrencySelector } from '../hooks/useCurrencySelector'
+import { CurrencySelector, CurrencyChangeConfirm } from '../components/CurrencySelector'
 const headersIncome = [
   { key: 'detail', name: 'Detalles' },
   { key: 'date', name: 'Fecha' },
   { key: 'amount', name: 'Monto' },
+  { key: 'currencyCode', name: 'Moneda' },
   { key: 'WayToPay.name', name: 'Forma de pago' }
 ]
 export default function DashIncomes () {
@@ -40,6 +43,15 @@ export default function DashIncomes () {
   const [message, setMessage] = useState('')
   const [typeForm, setTypeForm] = useState({ edit: false, id: '' })
   const { refreshQuantityAndAmountTotal, quantityTotal, amountTotal, payments, loadingCard } = useMovementsTotalAndQuantity(1)
+  const {
+    currencies,
+    currencyCode,
+    setCurrencyCode,
+    resetCurrency,
+    showCurrencyConfirm,
+    confirmCurrencyChange,
+    cancelCurrencyChange
+  } = useCurrencySelector()
 
   // Set default waytopay when payments are loaded
   if (payments.length > 0 && waytopay === '') {
@@ -114,9 +126,9 @@ export default function DashIncomes () {
     // Buscar el registro a editar por su ID
     getDataById(id)
       .then((res) => {
-        const { amount, WayToPay, date, detail, reference, Category } = res
-        // Precargar los valores del registro en los campos del modal
+        const { amount, WayToPay, date, detail, reference, Category, currencyCode: loadedCurrency } = res
         setAmount(amount)
+        resetCurrency(loadedCurrency || 'ARS')
         setDetail(detail)
         setDate(date.slice(0, 10))
         setWaytopay(WayToPay.id)
@@ -152,6 +164,7 @@ export default function DashIncomes () {
     setWaytopay(payments.length > 0 ? payments[0].id : '')
     setReference('')
     setCategory('')
+    resetCurrency('ARS')
     setShowMoreOptions(false)
   }
   const clickCloseModal = () => {
@@ -173,7 +186,8 @@ export default function DashIncomes () {
         idUser: window.localStorage.getItem('idUser'),
         idMovementType: 1,
         idCategory: category,
-        status: null
+        status: null,
+        currencyCode
       }
       if (typeForm.edit === false) {
         createData(data)
@@ -241,6 +255,11 @@ export default function DashIncomes () {
           <div className='md:w-1/2 mx-auto mt-4 mb-[80px] md:mb-0'>
             <form className='py-0.5 md:py-2' onSubmit={handleSubmit}>
               <InputText type='number' label='Monto' placeholder='1000' error={errors.amount} onChange={handleAmountChange} value={amount} inputId='amount' />
+              <CurrencySelector
+                currencies={currencies}
+                value={currencyCode}
+                onChange={(event) => setCurrencyCode(event.target.value)}
+              />
               <Dropdown options={incomeCategories} error={errors.category} value={category} onChange={handleCategoryChange} name='category' optionLabel='Categoría' />
               <InputText label='Detalles' placeholder='Sueldo' error={errors.detail} inputId='detail' value={detail} onChange={handleDetailChange} />
               <Calendar label='Fecha' value={date} error={errors.date} onChange={handleDateChange} name='date' placeholder='21-02-2024' />
@@ -257,6 +276,11 @@ export default function DashIncomes () {
             </form>
           </div>
         </Modal>
+        <CurrencyChangeConfirm
+          visible={showCurrencyConfirm}
+          onConfirm={confirmCurrencyChange}
+          onCancel={cancelCurrencyChange}
+        />
       </section>
       <section className='hidden lg:flex lg:flex-row justify-around w-full'>
         <Table title='Ingresos' width='w-3/4' actions={user.permissions.includes('updateMovement') ?? true} onChange={handleRowsChange} onSearchChange={handleSearch} searchValue={search} onDelete={handleDelete} onEdit={handleEdit} value={rows} headers={headersIncome} dataRow={dataRow} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} loading={loading} />

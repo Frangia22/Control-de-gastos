@@ -5,10 +5,27 @@ const { validateMovementData } = require('../helpers/validations')
 const { getMonth, getDate, getPreviousMonth } = require('../utils/getMonth')
 const { getAuthenticatedUserId } = require('../helpers/tenant')
 const { assertMovementOwnership } = require('../helpers/movementOwnership')
+const { resolveCurrencyCode } = require('../helpers/currencyValidation')
+const { convertMovementsAggregate } = require('../helpers/conversionContext')
+const { aggregateByCurrency, sumMovementsByTypeInArs } = require('../helpers/movementAggregates')
+const { convertAmountToArs } = require('../helpers/currencyConversion')
+const { getRatesForConversion } = require('../helpers/conversionContext')
 const {
   calculateSavingsPercentage,
   calculatePercentageChange
 } = require('../helpers/movementCalculations')
+
+const fetchMovementsInRange = async (userId, startDate, endDate, extraWhere = {}) => {
+  return Movement.findAll({
+    attributes: ['amount', 'currencyCode', 'idMovementType', 'date', 'idCategory', 'detail'],
+    where: {
+      idUser: userId,
+      date: { [Op.between]: [startDate, endDate] },
+      ...extraWhere
+    },
+    raw: true
+  })
+}
 
 const getAllMovements = async (req, res) => {
   try {
@@ -19,7 +36,7 @@ const getAllMovements = async (req, res) => {
     const condition2 = type ? { [Op.and]: [{ idMovementType: { [Op.eq]: `${type}` } }, { idUser: { [Op.eq]: userId } }] } : { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: userId } }] }
     const movements = await Movement.findAndCountAll(
       {
-        attributes: ['id', 'date', 'detail', 'amount', 'status', 'reference'],
+        attributes: ['id', 'date', 'detail', 'amount', 'currencyCode', 'status', 'reference'],
         include: [
           {
             model: User,
@@ -55,7 +72,7 @@ const getAllMovements = async (req, res) => {
 const getOneMovement = async (id, userId) => {
   try {
     const movement = await Movement.findByPk(id, {
-      attributes: ['id', 'date', 'detail', 'amount', 'status', 'reference', 'notes', 'idUser'],
+      attributes: ['id', 'date', 'detail', 'amount', 'currencyCode', 'status', 'reference', 'notes', 'idUser'],
       include: [
         {
           model: User,
@@ -82,44 +99,35 @@ const getMovementTotalAndQuantity = async (req, res) => {
   try {
     const { type } = req.query
     const userId = getAuthenticatedUserId(req)
-    const condition = type ? { [Op.and]: [{ idMovementType: { [Op.eq]: `${type}` } }, { idUser: { [Op.eq]: userId } }] } : { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: userId } }] }
-
-    // Current Month
+    const movementType = type ? Number(type) : 1
     const { startOfMonth, endOfMonth } = getMonth()
-    const conditionDate = { date: { [Op.between]: [startOfMonth, endOfMonth] } }
-
-    const result = await Movement.findAll({
-      attributes: [
-        [Sequelize.fn('COUNT', '*'), 'quantityTotal'],
-        [Sequelize.fn('SUM', Sequelize.col('amount')), 'amountTotal']
-      ],
-      where: {
-        [Op.and]: [condition, conditionDate]
-      }
-    })
-    const { quantityTotal, amountTotal } = result[0].dataValues
-
-    // Previous Month
     const { startOfPreviousMonth, endOfPreviousMonth } = getPreviousMonth()
-    const conditionDatePrevious = { date: { [Op.between]: [startOfPreviousMonth, endOfPreviousMonth] } }
 
-    const resultPrevious = await Movement.findAll({
-      attributes: [
-        [Sequelize.fn('SUM', Sequelize.col('amount')), 'amountTotal']
-      ],
-      where: {
-        [Op.and]: [condition, conditionDatePrevious]
+    const [currentMovements, previousMovements] = await Promise.all([
+      fetchMovementsInRange(userId, startOfMonth, endOfMonth, { idMovementType: movementType }),
+      fetchMovementsInRange(userId, startOfPreviousMonth, endOfPreviousMonth, { idMovementType: movementType })
+    ])
+
+    const ratesResult = await getRatesForConversion()
+    if (!ratesResult.ok) {
+      return {
+        conversionStatus: 'unavailable',
+        conversionMessage: 'No se pudieron calcular los totales convertidos.',
+        quantityTotal: currentMovements.length,
+        amountTotal: null,
+        percentageChange: null
       }
-    })
-    const amountTotalPrevious = resultPrevious[0].dataValues.amountTotal || 0
+    }
 
-    const currentAmount = Number(amountTotal) || 0
-    const previousAmount = Number(amountTotalPrevious)
+    const amountTotal = sumMovementsByTypeInArs(currentMovements, ratesResult.rates, movementType)
+    const previousAmount = sumMovementsByTypeInArs(previousMovements, ratesResult.rates, movementType)
 
     return {
-      quantityTotal: quantityTotal || 0,
-      amountTotal: amountTotal || 0,
-      percentageChange: calculatePercentageChange(currentAmount, previousAmount)
+      conversionStatus: 'ok',
+      quantityTotal: currentMovements.length,
+      amountTotal,
+      percentageChange: calculatePercentageChange(amountTotal, previousAmount),
+      exchangeRates: ratesResult.exchangeRates
     }
   } catch (error) {
     throw new Error(error)
@@ -130,7 +138,7 @@ const getLastIncome = async (req, res) => {
   const userId = getAuthenticatedUserId(req)
   const condition = { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: userId } }] }
   const lastIncome = await Movement.findAll({
-    attributes: ['id', 'date', 'detail', 'amount'],
+    attributes: ['id', 'date', 'detail', 'amount', 'currencyCode'],
     include: [
       {
         model: WayToPay,
@@ -153,7 +161,7 @@ const getLastExpense = async (req, res) => {
   const userId = getAuthenticatedUserId(req)
   const condition = { [Op.and]: [{ idMovementType: { [Op.eq]: 2 } }, { idUser: { [Op.eq]: userId } }] }
   const lastExpense = await Movement.findAll({
-    attributes: ['id', 'date', 'detail', 'amount', 'status'],
+    attributes: ['id', 'date', 'detail', 'amount', 'currencyCode', 'status'],
     include: [
       {
         model: WayToPay,
@@ -175,43 +183,38 @@ const getLastExpense = async (req, res) => {
 const getBalance = async (req, res) => {
   const userId = getAuthenticatedUserId(req)
   const { startOfMonth, endOfMonth } = getMonth()
-  const conditionDate = { date: { [Op.between]: [startOfMonth, endOfMonth] } }
-
   const { startOfPreviousMonth, endOfPreviousMonth } = getPreviousMonth()
-  const conditionDatePrevious = { date: { [Op.between]: [startOfPreviousMonth, endOfPreviousMonth] } }
 
   try {
-    // Current Month
-    const incomeAmountTotal = await Movement.sum('amount', {
-      where: {
-        [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: userId } }, conditionDate]
-      }
-    })
-    const expenseAmountTotal = await Movement.sum('amount', {
-      where: {
-        [Op.and]: [{ idMovementType: { [Op.eq]: 2 } }, { idUser: { [Op.eq]: userId } }, conditionDate]
-      }
-    })
-    const balance = (incomeAmountTotal || 0) - (expenseAmountTotal || 0)
+    const [currentMovements, previousMovements] = await Promise.all([
+      fetchMovementsInRange(userId, startOfMonth, endOfMonth),
+      fetchMovementsInRange(userId, startOfPreviousMonth, endOfPreviousMonth)
+    ])
 
-    // Previous Month
-    const incomeAmountTotalPrevious = await Movement.sum('amount', {
-      where: {
-        [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: userId } }, conditionDatePrevious]
+    const currentAggregate = await convertMovementsAggregate(currentMovements)
+    if (currentAggregate.conversionStatus === 'unavailable') {
+      return {
+        conversionStatus: 'unavailable',
+        conversionMessage: currentAggregate.conversionMessage,
+        balance: null,
+        income: null,
+        expense: null,
+        percentageChange: null
       }
-    })
-    const expenseAmountTotalPrevious = await Movement.sum('amount', {
-      where: {
-        [Op.and]: [{ idMovementType: { [Op.eq]: 2 } }, { idUser: { [Op.eq]: userId } }, conditionDatePrevious]
-      }
-    })
-    const balancePrevious = (incomeAmountTotalPrevious || 0) - (expenseAmountTotalPrevious || 0)
+    }
+
+    const ratesResult = await getRatesForConversion()
+    const previousIncome = sumMovementsByTypeInArs(previousMovements, ratesResult.rates, 1)
+    const previousExpense = sumMovementsByTypeInArs(previousMovements, ratesResult.rates, 2)
+    const balancePrevious = previousIncome - previousExpense
 
     return {
-      balance,
-      income: incomeAmountTotal || 0,
-      expense: expenseAmountTotal || 0,
-      percentageChange: calculatePercentageChange(balance, balancePrevious, { useAbsDenominator: true })
+      conversionStatus: 'ok',
+      balance: currentAggregate.balance,
+      income: currentAggregate.income,
+      expense: currentAggregate.expense,
+      percentageChange: calculatePercentageChange(currentAggregate.balance, balancePrevious, { useAbsDenominator: true }),
+      exchangeRates: currentAggregate.exchangeRates
     }
   } catch (error) {
     throw new Error(error)
@@ -226,55 +229,14 @@ const getTotalAmountForMonth = async (req, res) => {
       'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
     ]
     const historyAmountMovements = []
-    // Para cada mes del año, calcula el total de ingresos y gastos
     for (let month = 0; month < 12; month++) {
       const { startOfDayMonth, endOfDayMonth } = getDate(month + 1)
-      // Calcula el total de ingresos para el mes y año específicos
-      const incomeAmountTotal = await Movement.sum('amount', {
-        where: {
-          [Op.and]: [{
-            idMovementType: {
-              [Op.eq]: 1
-            }
-          }, {
-            idUser: {
-              [Op.eq]: userId
-            }
-          }],
-          date: {
-            [Op.between]: [
-              startOfDayMonth, // Primer día del mes
-              endOfDayMonth // Último día del mes
-            ]
-          }
-        }
-      })
-      // Calcula el total de gastos para el mes y año específicos
-      const expenseAmountTotal = await Movement.sum('amount', {
-        where: {
-          [Op.and]: [{
-            idMovementType: {
-              [Op.eq]: 2
-            }
-          }, {
-            idUser: {
-              [Op.eq]: userId
-            }
-          }],
-          date: {
-            [Op.between]: [
-              startOfDayMonth,
-              endOfDayMonth
-            ]
-          }
-        }
-      })
-      // Agrega los resultados al array de resultados
+      const monthMovements = await fetchMovementsInRange(userId, startOfDayMonth, endOfDayMonth)
+      const byCurrency = aggregateByCurrency(monthMovements)
       historyAmountMovements.push({
         Mes: months[month],
         year: new Date().getFullYear(),
-        Ingresos: incomeAmountTotal || 0,
-        Egresos: expenseAmountTotal || 0
+        byCurrency
       })
     }
     return historyAmountMovements
@@ -284,15 +246,16 @@ const getTotalAmountForMonth = async (req, res) => {
 }
 const createMovement = async (movementData) => {
   const errors = await validateMovementData(movementData)
-  console.log(errors)
   if (Object.keys(errors).length > 0) {
     throw new Error(JSON.stringify(errors))
   }
+  const currencyCode = resolveCurrencyCode(movementData.currencyCode)
   try {
     const movement = await Movement.create({
       date: movementData.date,
       detail: movementData.detail,
       amount: movementData.amount,
+      currencyCode,
       idUser: movementData.idUser,
       idMovementType: movementData.idMovementType,
       idWayToPay: movementData.idWayToPay,
@@ -311,7 +274,11 @@ const updatedMovement = async (id, bodyData, userId) => {
     const findMovementExist = await Movement.findByPk(id)
     if (findMovementExist == null) return false
     assertMovementOwnership(findMovementExist, userId)
-    const movementUpdated = await Movement.update(bodyData, {
+    const updatePayload = { ...bodyData }
+    if (updatePayload.currencyCode !== undefined) {
+      updatePayload.currencyCode = resolveCurrencyCode(updatePayload.currencyCode)
+    }
+    const movementUpdated = await Movement.update(updatePayload, {
       where: {
         id,
         idUser: userId
@@ -342,40 +309,59 @@ const getExpensesByCategory = async (req, res) => {
   const { month, year } = req.query
   const userId = getAuthenticatedUserId(req)
   try {
-    let conditionDate = {}
+    let startDate
+    let endDate
     if (month && year) {
-      // Adjust year if needed, getDate uses current year by default but we might want to be specific
-      // For now, assuming getDate handles the month correctly for the current year or we need to pass year to it if modified.
-      // Looking at utils/getMonth.js would be good, but let's assume standard behavior or construct dates manually if needed.
-      // Actually, let's construct dates manually to be safe and support year.
-      const startDate = new Date(year, month - 1, 1)
-      const endDate = new Date(year, month, 0, 23, 59, 59, 999)
-      conditionDate = { date: { [Op.between]: [startDate, endDate] } }
+      startDate = new Date(year, month - 1, 1)
+      endDate = new Date(year, month, 0, 23, 59, 59, 999)
+    } else {
+      const { startOfMonth, endOfMonth } = getMonth()
+      startDate = startOfMonth
+      endDate = endOfMonth
     }
 
-    const expensesByCategory = await Movement.findAll({
-      attributes: [
-        [Sequelize.col('Category.name'), 'category'],
-        [Sequelize.fn('SUM', Sequelize.col('amount')), 'amount']
-      ],
-      include: [
-        {
-          model: Category,
-          attributes: []
-        }
-      ],
+    const movements = await Movement.findAll({
+      attributes: ['amount', 'currencyCode'],
+      include: [{ model: Category, attributes: ['name'] }],
       where: {
-        [Op.and]: [
-          { idMovementType: 2 }, // Expenses
-          { idUser: userId },
-          conditionDate
-        ]
+        idMovementType: 2,
+        idUser: userId,
+        date: { [Op.between]: [startDate, endDate] }
       },
-      group: ['Category.name'],
-      raw: true
+      raw: true,
+      nest: true
     })
 
-    return expensesByCategory
+    const ratesResult = await getRatesForConversion()
+    if (!ratesResult.ok) {
+      return {
+        conversionStatus: 'unavailable',
+        conversionMessage: 'No se pudieron calcular los totales convertidos.',
+        data: []
+      }
+    }
+
+    const totalsByCategory = {}
+    movements.forEach((movement) => {
+      const category = movement.Category?.name || 'Sin categoría'
+      const amountArs = convertAmountToArs(
+        movement.amount,
+        movement.currencyCode || 'ARS',
+        ratesResult.rates
+      )
+      totalsByCategory[category] = (totalsByCategory[category] || 0) + amountArs
+    })
+
+    const data = Object.entries(totalsByCategory).map(([category, amount]) => ({
+      category,
+      amount
+    }))
+
+    return {
+      conversionStatus: 'ok',
+      data,
+      exchangeRates: ratesResult.exchangeRates
+    }
   } catch (error) {
     throw new Error(error)
   }
@@ -384,108 +370,72 @@ const getExpensesByCategory = async (req, res) => {
 const getMonthlyStats = async (req, res) => {
   const userId = getAuthenticatedUserId(req)
   const { startOfMonth, endOfMonth } = getMonth()
-  const conditionDate = { date: { [Op.between]: [startOfMonth, endOfMonth] } }
 
   try {
-    // 1. Categoría con más gasto
-    const topCategory = await Movement.findAll({
-      attributes: [
-        [Sequelize.col('Category.name'), 'categoryName'],
-        [Sequelize.fn('SUM', Sequelize.col('amount')), 'totalAmount']
-      ],
-      include: [
-        {
-          model: Category,
-          attributes: []
-        }
-      ],
+    const movements = await Movement.findAll({
+      attributes: ['amount', 'currencyCode', 'idMovementType', 'date'],
+      include: [{ model: Category, attributes: ['name'] }],
       where: {
-        [Op.and]: [
-          { idMovementType: 2 }, // Expenses
-          { idUser: userId },
-          conditionDate
-        ]
+        idUser: userId,
+        date: { [Op.between]: [startOfMonth, endOfMonth] }
       },
-      group: ['Category.id', 'Category.name'],
-      order: [[Sequelize.fn('SUM', Sequelize.col('amount')), 'DESC']],
-      limit: 1,
-      raw: true
+      raw: true,
+      nest: true
     })
 
-    // 2. Día más gastador
-    const topDay = await Movement.findAll({
-      attributes: [
-        'date',
-        [Sequelize.fn('SUM', Sequelize.col('amount')), 'totalAmount']
-      ],
-      where: {
-        [Op.and]: [
-          { idMovementType: 2 }, // Expenses
-          { idUser: userId },
-          conditionDate
-        ]
-      },
-      group: ['date'],
-      order: [[Sequelize.fn('SUM', Sequelize.col('amount')), 'DESC']],
-      limit: 1,
-      raw: true
-    })
-
-    // 3. Porcentaje de ahorro
-    const incomeTotal = await Movement.sum('amount', {
-      where: {
-        [Op.and]: [
-          { idMovementType: 1 }, // Income
-          { idUser: userId },
-          conditionDate
-        ]
+    const ratesResult = await getRatesForConversion()
+    if (!ratesResult.ok) {
+      return {
+        conversionStatus: 'unavailable',
+        conversionMessage: 'No se pudieron calcular los totales convertidos.'
       }
+    }
+
+    const expenses = movements.filter((movement) => movement.idMovementType === 2)
+    const incomes = movements.filter((movement) => movement.idMovementType === 1)
+    const income = sumMovementsByTypeInArs(movements, ratesResult.rates, 1)
+    const expense = sumMovementsByTypeInArs(movements, ratesResult.rates, 2)
+
+    const categoryTotals = {}
+    expenses.forEach((movement) => {
+      const categoryName = movement.Category?.name || 'Sin categoría'
+      const amountArs = convertAmountToArs(
+        movement.amount,
+        movement.currencyCode || 'ARS',
+        ratesResult.rates
+      )
+      categoryTotals[categoryName] = (categoryTotals[categoryName] || 0) + amountArs
     })
 
-    const expenseTotal = await Movement.sum('amount', {
-      where: {
-        [Op.and]: [
-          { idMovementType: 2 }, // Expenses
-          { idUser: userId },
-          conditionDate
-        ]
-      }
+    const dayTotals = {}
+    expenses.forEach((movement) => {
+      const dayKey = new Date(movement.date).toISOString().split('T')[0]
+      const amountArs = convertAmountToArs(
+        movement.amount,
+        movement.currencyCode || 'ARS',
+        ratesResult.rates
+      )
+      dayTotals[dayKey] = (dayTotals[dayKey] || 0) + amountArs
     })
 
-    const income = incomeTotal || 0
-    const expense = expenseTotal || 0
-    const savingsPercentage = calculateSavingsPercentage(income, expense)
+    const categoryRanking = Object.entries(categoryTotals)
+      .map(([categoryName, totalAmount]) => ({ categoryName, totalAmount }))
+      .sort((a, b) => b.totalAmount - a.totalAmount)
+      .slice(0, 5)
 
-    // 4. Ranking de categorías (Top 5)
-    const categoryRanking = await Movement.findAll({
-      attributes: [
-        [Sequelize.col('Category.name'), 'categoryName'],
-        [Sequelize.fn('SUM', Sequelize.col('amount')), 'totalAmount']
-      ],
-      include: [
-        {
-          model: Category,
-          attributes: []
-        }
-      ],
-      where: {
-        [Op.and]: [
-          { idMovementType: 2 }, // Expenses
-          { idUser: userId },
-          conditionDate
-        ]
-      },
-      group: ['Category.id', 'Category.name'],
-      order: [[Sequelize.fn('SUM', Sequelize.col('amount')), 'DESC']],
-      limit: 5,
-      raw: true
-    })
+    const topCategory = categoryRanking[0] || { categoryName: 'N/A', totalAmount: 0 }
+    const topDayEntry = Object.entries(dayTotals).sort((a, b) => b[1] - a[1])[0]
+    const topDay = topDayEntry
+      ? { date: topDayEntry[0], totalAmount: topDayEntry[1] }
+      : { date: null, totalAmount: 0 }
 
     return {
-      topCategory: topCategory[0] || { categoryName: 'N/A', totalAmount: 0 },
-      topDay: topDay[0] || { date: null, totalAmount: 0 },
-      savingsPercentage,
-      categoryRanking: categoryRanking || []
+      conversionStatus: 'ok',
+      topCategory,
+      topDay,
+      savingsPercentage: calculateSavingsPercentage(income, expense),
+      categoryRanking,
+      exchangeRates: ratesResult.exchangeRates
     }
   } catch (error) {
     throw new Error(error)

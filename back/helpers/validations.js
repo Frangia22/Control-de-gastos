@@ -6,6 +6,8 @@ const validateMovementData = async (field) => {
     errors.amount = 'El monto no puede estar vacío.'
   } else if (!validateIsNumber(field.amount)) {
     errors.amount = 'El monto debe ser un número.'
+  } else if (Number(field.amount) <= 0) {
+    errors.amount = 'El monto debe ser mayor a cero.'
   } else if (!validateMinLength(field.amount, minLength)) {
     errors.amount = `El monto debe ser mayor a ${minLength} caracteres`
   }

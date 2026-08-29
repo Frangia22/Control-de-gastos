@@ -16,22 +16,22 @@
 
 ## Entrega 1 — Bloque A: Esquema y catálogo de monedas
 
-- [ ] **T-01** Migración tabla `Currencies` + seeder ARS/USD/EUR
+- [x] **T-01** Migración tabla `Currencies` + seeder ARS/USD/EUR
   - **RF:** RF-8, RNF-2
   - **Depende de:** T-00
   - **Hecho cuando:** migración `up`/`down` reversible existe; seeder inserta 3 monedas; `pnpm sequelize db:migrate` termina sin error en entorno local.
 
-- [ ] **T-02** Migración `currencyCode` FK en `Movements` + backfill ARS en históricos
+- [x] **T-02** Migración `currencyCode` FK en `Movements` + backfill ARS en históricos
   - **RF:** RF-1, RNF-2, RNF-7
   - **Depende de:** T-01
   - **Hecho cuando:** columna `currencyCode` NOT NULL con default `ARS`; registros existentes quedan con `ARS`; migración reversible.
 
-- [ ] **T-03** Modelo Sequelize `Currency` y asociación en `Movement`
+- [x] **T-03** Modelo Sequelize `Currency` y asociación en `Movement`
   - **RF:** RF-1, RF-8
   - **Depende de:** T-02
   - **Hecho cuando:** `Movement` expone `currencyCode`; modelo `Currency` consultable desde `services/currencies.js`.
 
-- [ ] **T-04** `services/currencies.js` + endpoint `GET /v1/currencies`
+- [x] **T-04** `services/currencies.js` + endpoint `GET /v1/currencies`
   - **RF:** RF-8, RF-14
   - **Depende de:** T-03
   - **Hecho cuando:** respuesta JSON lista ARS, USD, EUR; requiere autenticación; controller delgado sin lógica de negocio.
@@ -40,32 +40,32 @@
 
 ## Entrega 1 — Bloque B: Movimientos con moneda
 
-- [ ] **T-05** Validar monto > 0 en `helpers/validations.js`
+- [x] **T-05** Validar monto > 0 en `helpers/validations.js`
   - **RF:** RF-2
   - **Depende de:** T-00
   - **Hecho cuando:** monto `0` o negativo devuelve error en español; test en `validations.movement.test.js` pasa.
 
-- [ ] **T-06** Persistir `currencyCode` en create/update de movimientos
+- [x] **T-06** Persistir `currencyCode` en create/update de movimientos
   - **RF:** RF-1, RF-14
   - **Depende de:** T-02, T-03
   - **Hecho cuando:** POST/PUT aceptan `currencyCode` del catálogo; rechazan códigos inválidos; `idUser` desde JWT.
 
-- [ ] **T-07** Tests create/update movimiento con moneda
+- [x] **T-07** Tests create/update movimiento con moneda
   - **RF:** RF-1, RNF-6
   - **Depende de:** T-06
   - **Hecho cuando:** tests cubren ARS/USD/EUR válidos y código inválido rechazado.
 
-- [ ] **T-08** Crear `front/src/types/currency.ts` y actualizar `movement.ts`
+- [x] **T-08** Crear `front/src/types/currency.ts` y actualizar `movement.ts`
   - **RF:** RF-1, RNF-5
   - **Depende de:** T-02
   - **Hecho cuando:** `CurrencyCode` exportado; `Movement.currencyCode` obligatorio; barrel `types/index.ts` actualizado; compila.
 
-- [ ] **T-09** Cliente `front/src/services/currencies.js` + hook selector
+- [x] **T-09** Cliente `front/src/services/currencies.js` + hook selector
   - **RF:** RF-1, RF-8
   - **Depende de:** T-04, T-08
   - **Hecho cuando:** hook carga catálogo; formulario abre con ARS preseleccionado; envía `currencyCode` al API.
 
-- [ ] **T-10** Diálogo confirmación al editar moneda (movimiento no vinculado)
+- [x] **T-10** Diálogo confirmación al editar moneda (movimiento no vinculado)
   - **RF:** RF-3
   - **Depende de:** T-09
   - **Hecho cuando:** cambiar moneda muestra advertencia en español; cancelar no persiste; confirmar guarda misma cifra numérica.
@@ -74,32 +74,32 @@
 
 ## Entrega 1 — Bloque C: Servicio de cotización
 
-- [ ] **T-11** Spike manual: verificar cotización EUR blue en DolarAPI y Bluelytics
+- [x] **T-11** Spike manual: verificar cotización EUR blue en DolarAPI y Bluelytics
   - **RF:** RF-4
   - **Depende de:** T-00
   - **Hecho cuando:** resultado documentado en comentario del servicio o nota en PR; si EUR no disponible, decisión de fallback registrada antes de implementar.
 
-- [ ] **T-12** Implementar `services/exchangeRate.js` (DolarAPI → Bluelytics, `fetch` nativo)
+- [x] **T-12** Implementar `services/exchangeRate.js` (DolarAPI → Bluelytics, `fetch` nativo)
   - **RF:** RF-4, RNF-9
   - **Depende de:** T-11
   - **Hecho cuando:** servicio obtiene cotización blue USD→ARS y EUR→ARS; sin llamadas desde controllers; sin dependencia npm nueva (DT-9).
 
-- [ ] **T-13** Cache global TTL 15 minutos en `exchangeRateService`
+- [x] **T-13** Cache global TTL 15 minutos en `exchangeRateService`
   - **RF:** RF-4, RNF-8
   - **Depende de:** T-12
   - **Hecho cuando:** segunda llamada dentro de 15 min no invoca API externa; expiración refresca en siguiente consulta; misma ventana para todos los usuarios.
 
-- [ ] **T-14** Helper `helpers/currencyConversion.js` — `convertAmountToArs` + redondeo 2 decimales
+- [x] **T-14** Helper `helpers/currencyConversion.js` — `convertAmountToArs` + redondeo 2 decimales
   - **RF:** RF-4, RF-5, RNF-3
   - **Depende de:** T-12
   - **Hecho cuando:** función pura redondea por movimiento antes de devolver; ARS devuelve monto sin conversión.
 
-- [ ] **T-15** Tests `exchangeRate.test.js` (mock fetch, fallback, fallo total, cache TTL)
+- [x] **T-15** Tests `exchangeRate.test.js` (mock fetch, fallback, fallo total, cache TTL)
   - **RF:** RF-4, RNF-6
   - **Depende de:** T-13
   - **Hecho cuando:** `pnpm test` en `/back` pasa: DolarAPI ok, fallback Bluelytics, ambas caídas, cache hit/expired con `vi.useFakeTimers`.
 
-- [ ] **T-16** Tests `currencyConversion.test.js` (redondeo y suma agregada)
+- [x] **T-16** Tests `currencyConversion.test.js` (redondeo y suma agregada)
   - **RF:** RF-4, RNF-3, RNF-6
   - **Depende de:** T-14
   - **Hecho cuando:** casos de plan §4.2 pasan: ARS sin conversión, USD redondeado, suma mixta ARS+USD.
@@ -108,22 +108,22 @@
 
 ## Entrega 1 — Bloque D: Agregados del flujo mensual (conversión ARS)
 
-- [ ] **T-17** Integrar conversión en `getBalance` y `getMovementTotalAndQuantity`
+- [x] **T-17** Integrar conversión en `getBalance` y `getMovementTotalAndQuantity`
   - **RF:** RF-4, RF-5, RF-6
   - **Depende de:** T-14, T-15
   - **Hecho cuando:** totales y % cambio del mes usan ARS convertido; `conversionStatus: "unavailable"` sin total convertido si APIs caen (DT-13).
 
-- [ ] **T-18** Integrar conversión en `getMonthlyStats` y `getExpensesByCategory`
+- [x] **T-18** Integrar conversión en `getMonthlyStats` y `getExpensesByCategory`
   - **RF:** RF-4, RF-6
   - **Depende de:** T-14
   - **Hecho cuando:** estadísticas mensuales y gastos por categoría expresan montos en ARS convertido con misma ventana de cotización.
 
-- [ ] **T-19** Integrar conversión en consumo de presupuestos (`services/budgets.js`)
+- [x] **T-19** Integrar conversión en consumo de presupuestos (`services/budgets.js`)
   - **RF:** RF-4, RF-7
   - **Depende de:** T-14
   - **Hecho cuando:** comparación tope ARS vs egresos convertidos; sin % consumo si falla conversión total.
 
-- [ ] **T-20** Integrar conversión en widgets últimos ingresos/egresos (si agregan montos)
+- [x] **T-20** Integrar conversión en widgets últimos ingresos/egresos (si agregan montos)
   - **RF:** RF-6
   - **Depende de:** T-14
   - **Hecho cuando:** montos mostrados en ARS convertido o aviso si API caída.
@@ -133,7 +133,7 @@
   - **Depende de:** T-17, T-18, T-19
   - **Hecho cuando:** tests verifican totales convertidos y degradación graceful ante fallo de APIs.
 
-- [ ] **T-22** Refactor histórico anual → totales por moneda (RF-6b, sin `exchangeRateService`)
+- [x] **T-22** Refactor histórico anual → totales por moneda (RF-6b, sin `exchangeRateService`)
   - **RF:** RF-6b
   - **Depende de:** T-02
   - **Hecho cuando:** respuesta mensual incluye `{ ARS, USD, EUR }` por mes; mes sin movimientos = 0 por moneda.
@@ -147,22 +147,22 @@
 
 ## Entrega 1 — Bloque E: UI reportes y documentación
 
-- [ ] **T-24** Dashboard y balance: totales ARS + aviso fallo conversión
+- [x] **T-24** Dashboard y balance: totales ARS + aviso fallo conversión
   - **RF:** RF-5, RF-6, HU-3
   - **Depende de:** T-17
   - **Hecho cuando:** dashboard refleja API convertida; mensaje en español si APIs caídas; sin total parcial.
 
-- [ ] **T-25** UI histórico anual multi-moneda (gráfico/tabla por moneda)
+- [x] **T-25** UI histórico anual multi-moneda (gráfico/tabla por moneda)
   - **RF:** RF-6b, HU-3b
   - **Depende de:** T-22
   - **Hecho cuando:** pantalla muestra series o columnas por moneda; sin total ARS único.
 
-- [ ] **T-26** Listados de movimientos: mostrar moneda original por ítem
+- [x] **T-26** Listados de movimientos: mostrar moneda original por ítem
   - **RF:** RF-1, RF-6
   - **Depende de:** T-09
   - **Hecho cuando:** cada fila muestra monto + código moneda; sin subtotal convertido en paginación.
 
-- [ ] **T-27** Actualizar `movements.md` — moneda y monto > 0 `IMPLEMENTADO`
+- [x] **T-27** Actualizar `movements.md` — moneda y monto > 0 `IMPLEMENTADO`
   - **RF:** RF-1, RF-2
   - **Depende de:** T-06, T-05
   - **Hecho cuando:** `currencyCode` y validación monto > 0 marcados `IMPLEMENTADO`; tenancy JWT vigente.

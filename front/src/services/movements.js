@@ -19,10 +19,6 @@ export const getMovementsTotalAndQuantity = (type) => {
     }
   })
     .then((response) => response.json())
-    .then((data) => {
-      const { quantityTotal, amountTotal } = data
-      return { quantityTotal, amountTotal }
-    })
 }
 export const getLastIncome = () => {
   return fetch(`${API_URL}movements/last-income?user=${window.localStorage.getItem('idUser')}`, {

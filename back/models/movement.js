@@ -23,6 +23,10 @@ module.exports = (sequelize, DataTypes) => {
       this.belongsTo(models.Category, {
         foreignKey: 'idCategory'
       })
+      this.belongsTo(models.Currency, {
+        foreignKey: 'currencyCode',
+        targetKey: 'code'
+      })
     }
   }
   Movement.init({
@@ -30,6 +34,7 @@ module.exports = (sequelize, DataTypes) => {
     idUser: DataTypes.INTEGER,
     detail: DataTypes.STRING,
     amount: DataTypes.FLOAT,
+    currencyCode: DataTypes.STRING,
     idMovementType: DataTypes.INTEGER,
     idWayToPay: DataTypes.INTEGER,
     idCategory: DataTypes.INTEGER,

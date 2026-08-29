@@ -1,6 +1,8 @@
 const { Budget, Movement, Category } = require('../models')
 const { Op } = require('sequelize')
 const moment = require('moment')
+const { getRatesForConversion } = require('../helpers/conversionContext')
+const { convertAmountToArs } = require('../helpers/currencyConversion')
 
 const createBudget = async (budgetData) => {
   try {
@@ -60,26 +62,54 @@ const getBudgetsStatus = async (req) => {
       where: { idUser },
       include: [{ model: Category }]
     })
-    const budgetsStatus = await Promise.all(budgets.map(async (budget) => {
-      const totalSpent = await Movement.sum('amount', {
-        where: {
-          idUser,
-          idCategory: budget.idCategory,
-          date: {
-            [Op.between]: [startOfMonth, endOfMonth]
-          }
-        }
-      }) || 0
+
+    const ratesResult = await getRatesForConversion()
+    if (!ratesResult.ok) {
+      return {
+        conversionStatus: 'unavailable',
+        conversionMessage: 'No se pudieron calcular los totales convertidos.',
+        budgets: budgets.map((budget) => ({
+          ...budget.toJSON(),
+          spent: null,
+          percentage: null,
+          remaining: null
+        }))
+      }
+    }
+
+    const expenses = await Movement.findAll({
+      attributes: ['amount', 'currencyCode', 'idCategory'],
+      where: {
+        idUser,
+        idMovementType: 2,
+        date: { [Op.between]: [startOfMonth, endOfMonth] }
+      },
+      raw: true
+    })
+
+    const budgetsStatus = budgets.map((budget) => {
+      const categoryExpenses = expenses.filter((expense) => expense.idCategory === budget.idCategory)
+      const totalSpent = categoryExpenses.reduce((total, expense) => {
+        return total + convertAmountToArs(
+          expense.amount,
+          expense.currencyCode || 'ARS',
+          ratesResult.rates
+        )
+      }, 0)
 
       return {
         ...budget.toJSON(),
         spent: totalSpent,
-        percentage: (totalSpent / budget.amount) * 100,
+        percentage: budget.amount > 0 ? (totalSpent / budget.amount) * 100 : null,
         remaining: budget.amount - totalSpent
       }
-    }))
+    })
 
-    return budgetsStatus
+    return {
+      conversionStatus: 'ok',
+      budgets: budgetsStatus,
+      exchangeRates: ratesResult.exchangeRates
+    }
   } catch (error) {
     console.error('Error in getBudgetsStatus:', error)
     throw error

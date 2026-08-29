@@ -17,7 +17,7 @@ export default function Budgets () {
         getBudgetsStatus()
       ])
       setCategories(cats)
-      setBudgetsStatus(stats)
+      setBudgetsStatus(Array.isArray(stats) ? stats : (stats.budgets || []))
     } catch (error) {
       console.error('Error fetching data:', error)
     } finally {

@@ -22,4 +22,14 @@ describe('validateMovementData', () => {
     const errors = await validateMovementData({ ...baseMovement, idWayToPay: '' })
     expect(errors.idWayToPay).toBe('Metodo de pago no puede estar vacío.')
   })
+
+  it('rechaza amount cero con mensaje en español', async () => {
+    const errors = await validateMovementData({ ...baseMovement, amount: '0' })
+    expect(errors.amount).toBe('El monto debe ser mayor a cero.')
+  })
+
+  it('rechaza amount negativo con mensaje en español', async () => {
+    const errors = await validateMovementData({ ...baseMovement, amount: '-100' })
+    expect(errors.amount).toBe('El monto debe ser mayor a cero.')
+  })
 })

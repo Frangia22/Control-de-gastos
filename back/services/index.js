@@ -5,6 +5,7 @@ const wayToPaymentService = require('./wayToPay')
 const roleService = require('./rols')
 const categoriesService = require('./categories')
 const budgetsService = require('./budgets')
+const currenciesService = require('./currencies')
 const projectionsService = require('./projections')
 const notificationsService = require('./notifications')
 module.exports = {
@@ -15,6 +16,7 @@ module.exports = {
   wayToPaymentService,
   categoriesService,
   budgetsService,
+  currenciesService,
   projectionsService,
   notificationsService,
   pushService: require('./push') // Export pushService

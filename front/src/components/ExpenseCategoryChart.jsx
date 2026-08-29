@@ -1,8 +1,9 @@
 import ReactApexChart from 'react-apexcharts'
 
 export function ExpenseCategoryChart ({ data }) {
-  const series = data.map(item => Number(item.amount))
-  const labels = data.map(item => item.category)
+  const chartData = Array.isArray(data) ? data : (data?.data || [])
+  const series = chartData.map(item => Number(item.amount))
+  const labels = chartData.map(item => item.category)
 
   const options = {
     chart: {
@@ -59,8 +60,8 @@ export function ExpenseCategoryChart ({ data }) {
   }
 
   return (
-    <article className={`w-full lg:w-[40%] p-2 bg-white dark:bg-[#1e293b] rounded-lg shadow-md my-4 ${data.length > 0 ? '' : 'h-[calc(100%-32px)]'}`}>
-      {data.length > 0
+    <article className={`w-full lg:w-[40%] p-2 bg-white dark:bg-[#1e293b] rounded-lg shadow-md my-4 ${chartData.length > 0 ? '' : 'h-[calc(100%-32px)]'}`}>
+      {chartData.length > 0
         ? (
           <ReactApexChart
             options={options}
