@@ -5,6 +5,7 @@ const sample: Movement = {
   date: '2026-01-01',
   detail: 'Smoke test',
   amount: 100,
+  currencyCode: 'ARS',
   idUser: 1,
   idMovementType: 1,
   idWayToPay: 1

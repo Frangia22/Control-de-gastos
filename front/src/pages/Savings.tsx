@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+// Componentes legacy en .jsx sin declaraciones de tipos (RF-4: convivencia incremental).
+// @ts-nocheck
+import { useEffect, useState, type FormEvent } from 'react'
 import { Button } from '../components/ButtonsTable'
 import { Calendar, Dropdown, InputText } from '../components/Input'
 import { Modal } from '../components/Modal'
@@ -9,10 +11,23 @@ import { useCurrencySelector } from '../hooks/useCurrencySelector'
 import { CurrencySelector } from '../components/CurrencySelector'
 import { getAllPayments } from '../services/wayToPay'
 import { SavingsIcon } from '../partials/Icons'
+import type {
+  Category,
+  Currency,
+  CurrencyCode,
+  WalletBalance,
+  WalletTransactionType,
+  CreateWalletPayload,
+  WalletTransactionPayload,
+  WalletTransferPayload
+} from '../types'
+
+type PaymentOption = { id: number; name: string }
+type PopupState = { success: boolean; error: boolean }
 
 const buttonStyle = 'rounded-lg bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold my-2 py-1.5 px-3'
 
-const formatBalances = (balances = []) => {
+const formatBalances = (balances: WalletBalance[] = []) => {
   return balances
     .filter((entry) => Number(entry.amount) !== 0)
     .map((entry) => `${entry.currencyCode} ${Number(entry.amount).toLocaleString('es-AR')}`)
@@ -35,22 +50,27 @@ export default function Savings () {
     transferBetweenWallets
   } = useSavings()
 
-  const { categories } = useCategories()
-  const { currencies, currencyCode, setCurrencyCodeDirect, resetCurrency } = useCurrencySelector()
-  const [payments, setPayments] = useState([])
+  const { categories } = useCategories() as { categories: Category[] }
+  const { currencies, currencyCode, setCurrencyCodeDirect, resetCurrency } = useCurrencySelector() as {
+    currencies: Currency[]
+    currencyCode: CurrencyCode
+    setCurrencyCodeDirect: (code: CurrencyCode) => void
+    resetCurrency: (code?: CurrencyCode) => void
+  }
+  const [payments, setPayments] = useState<PaymentOption[]>([])
 
   const [showCreate, setShowCreate] = useState(false)
   const [showTransaction, setShowTransaction] = useState(false)
   const [showTransfer, setShowTransfer] = useState(false)
-  const [transactionType, setTransactionType] = useState('deposit')
+  const [transactionType, setTransactionType] = useState<WalletTransactionType>('deposit')
   const [submitting, setSubmitting] = useState(false)
-  const [show, setShow] = useState({ success: false, error: false })
+  const [show, setShow] = useState<PopupState>({ success: false, error: false })
   const [message, setMessage] = useState('')
 
   const [walletName, setWalletName] = useState('')
   const [selectedPreset, setSelectedPreset] = useState('')
   const [initialAmount, setInitialAmount] = useState('')
-  const [initialCurrency, setInitialCurrency] = useState('ARS')
+  const [initialCurrency, setInitialCurrency] = useState<CurrencyCode>('ARS')
 
   const [amount, setAmount] = useState('')
   const [date, setDate] = useState(new Date().toISOString().split('T')[0])
@@ -77,7 +97,7 @@ export default function Savings () {
   const incomeCategories = categories.filter((cat) => cat.type === 'income')
   const expenseCategories = categories.filter((cat) => cat.type === 'expense')
 
-  const notify = (success, text) => {
+  const notify = (success: boolean, text: string) => {
     setMessage(text)
     setShow({ success, error: !success })
   }
@@ -92,13 +112,14 @@ export default function Savings () {
     setSubmitting(false)
   }
 
-  const handleCreateWallet = async (event) => {
+  const handleCreateWallet = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (submitting) return
     setSubmitting(true)
     try {
-      const payload = {
-        name: walletName.trim() || presets.find((p) => String(p.id) === selectedPreset)?.name,
+      const presetName = presets.find((p) => String(p.id) === selectedPreset)?.name
+      const payload: CreateWalletPayload = {
+        name: walletName.trim() || presetName || '',
         idWalletPreset: selectedPreset ? Number(selectedPreset) : null,
         initialBalances: initialAmount
           ? [{ currencyCode: initialCurrency, amount: Number(initialAmount) }]
@@ -113,17 +134,17 @@ export default function Savings () {
       await refreshWallets()
       notify(true, 'Wallet creada correctamente.')
     } catch (err) {
-      notify(false, err.message)
+      notify(false, err instanceof Error ? err.message : 'Error al crear la wallet.')
       setSubmitting(false)
     }
   }
 
-  const handleTransaction = async (event) => {
+  const handleTransaction = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (submitting || !selectedWallet) return
     setSubmitting(true)
     try {
-      const payload = {
+      const payload: WalletTransactionPayload = {
         type: transactionType,
         amount: Number(amount),
         currencyCode,
@@ -141,17 +162,17 @@ export default function Savings () {
       await refreshWallets()
       notify(true, 'Movimiento registrado.')
     } catch (err) {
-      notify(false, err.message)
+      notify(false, err instanceof Error ? err.message : 'Error al registrar el movimiento.')
       setSubmitting(false)
     }
   }
 
-  const handleTransfer = async (event) => {
+  const handleTransfer = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (submitting) return
     setSubmitting(true)
     try {
-      await transferBetweenWallets({
+      const payload: WalletTransferPayload = {
         fromWalletId: Number(fromWalletId),
         toWalletId: Number(toWalletId),
         amount: Number(amount),
@@ -162,7 +183,8 @@ export default function Savings () {
         idCategoryExpense: linkMonthlyFlow ? Number(categoryExpense) : undefined,
         idCategoryIncome: linkMonthlyFlow ? Number(categoryIncome) : undefined,
         idWayToPay: linkMonthlyFlow ? Number(wayToPay) : undefined
-      })
+      }
+      await transferBetweenWallets(payload)
       setShowTransfer(false)
       resetTransactionForm()
       setFromWalletId('')
@@ -171,7 +193,7 @@ export default function Savings () {
       if (selectedWallet) await openWallet(selectedWallet.id)
       notify(true, 'Transferencia realizada.')
     } catch (err) {
-      notify(false, err.message)
+      notify(false, err instanceof Error ? err.message : 'Error al transferir.')
       setSubmitting(false)
     }
   }
@@ -186,12 +208,12 @@ export default function Savings () {
       await refreshWallets()
       notify(true, 'Wallet eliminada.')
     } catch (err) {
-      notify(false, err.message)
+      notify(false, err instanceof Error ? err.message : 'Error al eliminar la wallet.')
       setSubmitting(false)
     }
   }
 
-  const openTransactionModal = (type) => {
+  const openTransactionModal = (type: WalletTransactionType) => {
     resetTransactionForm()
     setTransactionType(type)
     setShowTransaction(true)
@@ -312,7 +334,7 @@ export default function Savings () {
           />
           <InputText label='Nombre' inputId='wallet-name' value={walletName} onChange={(e) => setWalletName(e.target.value)} />
           <InputText label='Saldo inicial (opcional)' inputId='initial-amount' type='number' value={initialAmount} onChange={(e) => setInitialAmount(e.target.value)} />
-          <Dropdown optionLabel='Moneda inicial' name='initial-currency' value={initialCurrency} onChange={(e) => setInitialCurrency(e.target.value)} options={currencies.map((c) => ({ id: c.code, name: c.code }))} />
+          <Dropdown optionLabel='Moneda inicial' name='initial-currency' value={initialCurrency} onChange={(e) => setInitialCurrency(e.target.value as CurrencyCode)} options={currencies.map((c) => ({ id: c.code, name: c.code }))} />
           <Button type='submit' title={submitting ? 'Guardando...' : 'Crear wallet'} buttonStyle={buttonStyle} disabled={submitting} />
         </form>
       </Modal>
@@ -320,7 +342,7 @@ export default function Savings () {
       <Modal header={transactionType === 'deposit' ? 'Registrar depósito' : 'Registrar retiro'} onClick={() => setShowTransaction(false)} className={showTransaction ? 'fixed z-40 inset-0 overflow-y-auto bg-slate-950/50' : 'hidden'}>
         <form onSubmit={handleTransaction} className='md:w-1/2 mx-auto mt-4 mb-20 md:mb-4'>
           <InputText label='Monto' inputId='tx-amount' type='number' value={amount} onChange={(e) => setAmount(e.target.value)} />
-          <CurrencySelector currencies={currencies} value={currencyCode} onChange={(e) => setCurrencyCodeDirect(e.target.value)} />
+          <CurrencySelector currencies={currencies} value={currencyCode} onChange={(e) => setCurrencyCodeDirect(e.target.value as CurrencyCode)} />
           <Calendar label='Fecha' name='tx-date' value={date} onChange={(e) => setDate(e.target.value)} />
           <InputText label='Notas' inputId='tx-notes' value={notes} onChange={(e) => setNotes(e.target.value)} />
           <label className='flex items-center gap-2 text-sm text-slate-800 dark:text-slate-100 mb-4'>
@@ -348,7 +370,7 @@ export default function Savings () {
           <Dropdown optionLabel='Wallet origen' name='from' value={fromWalletId} onChange={(e) => setFromWalletId(e.target.value)} options={wallets.map((w) => ({ id: w.id, name: w.name }))} />
           <Dropdown optionLabel='Wallet destino' name='to' value={toWalletId} onChange={(e) => setToWalletId(e.target.value)} options={wallets.map((w) => ({ id: w.id, name: w.name }))} />
           <InputText label='Monto' inputId='transfer-amount' type='number' value={amount} onChange={(e) => setAmount(e.target.value)} />
-          <CurrencySelector currencies={currencies} value={currencyCode} onChange={(e) => setCurrencyCodeDirect(e.target.value)} />
+          <CurrencySelector currencies={currencies} value={currencyCode} onChange={(e) => setCurrencyCodeDirect(e.target.value as CurrencyCode)} />
           <Calendar label='Fecha' name='transfer-date' value={date} onChange={(e) => setDate(e.target.value)} />
           <label className='flex items-center gap-2 text-sm text-slate-800 dark:text-slate-100 mb-4'>
             <input type='checkbox' checked={linkMonthlyFlow} onChange={(e) => setLinkMonthlyFlow(e.target.checked)} />

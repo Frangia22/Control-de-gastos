@@ -9,11 +9,18 @@ import {
   transferBetweenWallets,
   getWalletPresets
 } from '../services/savings'
+import type {
+  CreateWalletPayload,
+  UserWallet,
+  WalletPreset,
+  WalletTransactionPayload,
+  WalletTransferPayload
+} from '../types'
 
 export function useSavings () {
-  const [wallets, setWallets] = useState([])
-  const [presets, setPresets] = useState([])
-  const [selectedWallet, setSelectedWallet] = useState(null)
+  const [wallets, setWallets] = useState<UserWallet[]>([])
+  const [presets, setPresets] = useState<WalletPreset[]>([])
+  const [selectedWallet, setSelectedWallet] = useState<UserWallet | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -24,7 +31,7 @@ export function useSavings () {
       const data = await getWallets()
       setWallets(Array.isArray(data) ? data : [])
     } catch (err) {
-      setError(err.message)
+      setError(err instanceof Error ? err.message : 'Error al cargar wallets.')
       setWallets([])
     } finally {
       setLoading(false)
@@ -40,14 +47,14 @@ export function useSavings () {
     }
   }, [])
 
-  const openWallet = useCallback(async (walletId) => {
+  const openWallet = useCallback(async (walletId: number) => {
     setLoading(true)
     setError('')
     try {
       const wallet = await getWalletById(walletId)
       setSelectedWallet(wallet)
     } catch (err) {
-      setError(err.message)
+      setError(err instanceof Error ? err.message : 'Error al abrir la wallet.')
     } finally {
       setLoading(false)
     }
@@ -71,10 +78,11 @@ export function useSavings () {
     refreshWallets,
     openWallet,
     closeWallet,
-    createWallet,
+    createWallet: (payload: CreateWalletPayload) => createWallet(payload),
     renameWallet,
     deleteWallet,
-    registerWalletTransaction,
-    transferBetweenWallets
+    registerWalletTransaction: (walletId: number, payload: WalletTransactionPayload) =>
+      registerWalletTransaction(walletId, payload),
+    transferBetweenWallets: (payload: WalletTransferPayload) => transferBetweenWallets(payload)
   }
 }

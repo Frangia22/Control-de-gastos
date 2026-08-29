@@ -1,5 +1,4 @@
 const crypto = require('crypto')
-const { Op } = require('sequelize')
 const {
   UserWallet,
   WalletInitialBalance,
@@ -7,6 +6,7 @@ const {
   Movement,
   sequelize
 } = require('../models')
+const { ensureUniqueWalletName } = require('../helpers/walletNaming')
 const { getAuthenticatedUserId } = require('../helpers/tenant')
 const {
   computeWalletBalances,
@@ -97,17 +97,6 @@ const formatWalletResponse = async (walletContext, includeTransactions = false) 
   }
 
   return response
-}
-
-const ensureUniqueWalletName = async (idUser, name, excludeWalletId = null, transaction) => {
-  const where = { idUser, name }
-  if (excludeWalletId) {
-    where.id = { [Op.ne]: excludeWalletId }
-  }
-  const existing = await UserWallet.findOne({ where, transaction })
-  if (existing) {
-    throw createHttpError('Ya existe una wallet con ese nombre en tu cuenta.', 400)
-  }
 }
 
 const createLinkedMovement = async ({
