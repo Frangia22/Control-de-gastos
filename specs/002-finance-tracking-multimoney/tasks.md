@@ -210,47 +210,47 @@
 
 ## Entrega 2 — Bloque G: Servicio de ahorros (back)
 
-- [ ] **T-35** `services/savings.js` — CRUD wallet (crear, listar, renombrar, eliminar)
+- [x] **T-35** `services/savings.js` — CRUD wallet (crear, listar, renombrar, eliminar)
   - **RF:** RF-9, RF-11, RF-14
   - **Depende de:** T-31
   - **Hecho cuando:** nombres únicos por usuario; rechaza delete con saldo ≠ 0; tenancy por JWT.
 
-- [ ] **T-36** `savingsService` — depósito y retiro; saldo derivado (DT-4)
+- [x] **T-36** `savingsService` — depósito y retiro; saldo derivado (DT-4)
   - **RF:** RF-9, RF-2
   - **Depende de:** T-35, T-32
   - **Hecho cuando:** saldo = inicial + depósitos − retiros por moneda; rechaza monto ≤ 0 y retiro > saldo.
 
-- [ ] **T-37** Vinculación opcional depósito/retiro ↔ movimiento mensual
+- [x] **T-37** Vinculación opcional depósito/retiro ↔ movimiento mensual
   - **RF:** RF-10
   - **Depende de:** T-36, T-06
   - **Hecho cuando:** opción crea movimiento vinculado con categoría obligatoria; declinar solo afecta wallet.
 
-- [ ] **T-38** `helpers/linkedMovementSync.js` — cascada monto/moneda/delete
+- [x] **T-38** `helpers/linkedMovementSync.js` — cascada monto/moneda/delete
   - **RF:** RF-10
   - **Depende de:** T-37
   - **Hecho cuando:** editar monto/moneda propaga al pareado tras confirmación; eliminar cascada; campos no monetarios no propagan.
 
-- [ ] **T-39** Transferencia atómica (`sequelize.transaction`) + vínculo opcional egreso+ingreso
+- [x] **T-39** Transferencia atómica (`sequelize.transaction`) + vínculo opcional egreso+ingreso
   - **RF:** RF-12, RF-10
   - **Depende de:** T-36, T-37
   - **Hecho cuando:** misma moneda atómica con `transferGroupId`; rechaza origen=destino y cross-moneda; rollback si falla vínculo mensual (DT-5, DT-7).
 
-- [ ] **T-40** Endpoint PATCH preferencia `showSavingsTotalOnDashboard`
+- [x] **T-40** Endpoint PATCH preferencia `showSavingsTotalOnDashboard`
   - **RF:** RF-13, RF-14
   - **Depende de:** T-33
   - **Hecho cuando:** usuario autenticado persiste preferencia; solo modifica su propia fila.
 
-- [ ] **T-41** Tests `savings.test.js` (saldo, nombres duplicados, delete con saldo)
+- [x] **T-41** Tests `savings.test.js` (saldo, nombres duplicados, delete con saldo)
   - **RF:** RF-9, RF-11, RNF-6
   - **Depende de:** T-36
   - **Hecho cuando:** casos de plan §4.3 saldo pasan; nombre duplicado rechazado.
 
-- [ ] **T-42** Tests `linkedMovementSync.test.js` y `savings.transfer.test.js`
+- [x] **T-42** Tests `linkedMovementSync.test.js` y `savings.transfer.test.js`
   - **RF:** RF-10, RF-12, RNF-6
   - **Depende de:** T-38, T-39
   - **Hecho cuando:** cascada edit/delete y transferencia atómica (ok, insuficiente, rollback, cross-moneda) pasan.
 
-- [ ] **T-43** Tests `tenancy.savings.test.js` y `userPreferences.test.js`
+- [x] **T-43** Tests `tenancy.savings.test.js` y `userPreferences.test.js`
   - **RF:** RF-14, RF-13, RNF-6
   - **Depende de:** T-35, T-40
   - **Hecho cuando:** usuario B no accede wallet de A; preferencia default false y PATCH persiste.

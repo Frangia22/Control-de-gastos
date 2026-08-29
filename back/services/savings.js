@@ -1,0 +1,503 @@
+const crypto = require('crypto')
+const { Op } = require('sequelize')
+const {
+  UserWallet,
+  WalletInitialBalance,
+  WalletTransaction,
+  Movement,
+  sequelize
+} = require('../models')
+const { getAuthenticatedUserId } = require('../helpers/tenant')
+const {
+  computeWalletBalances,
+  getBalanceForCurrency,
+  isWalletEmpty,
+  assertSufficientBalance
+} = require('../helpers/walletBalances')
+const {
+  validatePositiveAmount,
+  validateWalletName,
+  validateTransactionType,
+  validateCurrencyCode,
+  validateLinkMonthlyFlow
+} = require('../helpers/savingsValidation')
+const {
+  cascadeDeleteWalletTransaction,
+  propagateMonetaryUpdateFromWalletTransaction
+} = require('../helpers/linkedMovementSync')
+const { convertAmountToArs } = require('../helpers/currencyConversion')
+const { getRatesForConversion } = require('../helpers/conversionContext')
+const { SUPPORTED_CODES } = require('../helpers/currencyValidation')
+
+const createHttpError = (message, statusCode) => {
+  const error = new Error(message)
+  error.statusCode = statusCode
+  return error
+}
+
+const loadWalletRecord = async (walletId, idUser, transaction) => {
+  const wallet = await UserWallet.findOne({
+    where: { id: walletId, idUser },
+    transaction
+  })
+  if (!wallet) {
+    throw createHttpError('Wallet no encontrada.', 404)
+  }
+  return wallet
+}
+
+const loadWalletBalances = async (walletId, idUser, transaction) => {
+  const wallet = await loadWalletRecord(walletId, idUser, transaction)
+  const initialBalances = await WalletInitialBalance.findAll({
+    where: { idUserWallet: walletId },
+    transaction
+  })
+  const transactions = await WalletTransaction.findAll({
+    where: { idUserWallet: walletId, idUser },
+    order: [['date', 'DESC'], ['id', 'DESC']],
+    transaction
+  })
+  return {
+    wallet,
+    initialBalances,
+    transactions,
+    balances: computeWalletBalances(initialBalances, transactions)
+  }
+}
+
+const formatWalletResponse = async (walletContext, includeTransactions = false) => {
+  const { wallet, balances, transactions } = walletContext
+  const ratesResult = await getRatesForConversion()
+  let totalConvertedArs = null
+  let conversionAvailable = false
+
+  if (ratesResult.ok) {
+    conversionAvailable = true
+    totalConvertedArs = Number(SUPPORTED_CODES.reduce((total, code) => {
+      return total + convertAmountToArs(balances[code] || 0, code, ratesResult.rates)
+    }, 0).toFixed(2))
+  }
+
+  const response = {
+    id: wallet.id,
+    idUser: wallet.idUser,
+    name: wallet.name,
+    idWalletPreset: wallet.idWalletPreset,
+    balances: SUPPORTED_CODES.map((currencyCode) => ({
+      currencyCode,
+      amount: balances[currencyCode] || 0
+    })),
+    totalConvertedArs,
+    conversionAvailable,
+    createdAt: wallet.createdAt
+  }
+
+  if (includeTransactions) {
+    response.transactions = transactions
+  }
+
+  return response
+}
+
+const ensureUniqueWalletName = async (idUser, name, excludeWalletId = null, transaction) => {
+  const where = { idUser, name }
+  if (excludeWalletId) {
+    where.id = { [Op.ne]: excludeWalletId }
+  }
+  const existing = await UserWallet.findOne({ where, transaction })
+  if (existing) {
+    throw createHttpError('Ya existe una wallet con ese nombre en tu cuenta.', 400)
+  }
+}
+
+const createLinkedMovement = async ({
+  idUser,
+  walletTransactionType,
+  amount,
+  currencyCode,
+  idCategory,
+  idWayToPay,
+  detail,
+  date,
+  transaction
+}) => {
+  const idMovementType = walletTransactionType === 'deposit' ? 2 : 1
+  return Movement.create({
+    idUser,
+    amount,
+    currencyCode,
+    idMovementType,
+    idCategory,
+    idWayToPay,
+    detail,
+    date,
+    status: true
+  }, { transaction })
+}
+
+const listWallets = async (req) => {
+  const idUser = getAuthenticatedUserId(req)
+  const wallets = await UserWallet.findAll({
+    where: { idUser },
+    order: [['name', 'ASC']]
+  })
+
+  return Promise.all(wallets.map(async (wallet) => {
+    const context = await loadWalletBalances(wallet.id, idUser)
+    return formatWalletResponse(context)
+  }))
+}
+
+const getWalletById = async (req, walletId) => {
+  const idUser = getAuthenticatedUserId(req)
+  const context = await loadWalletBalances(walletId, idUser)
+  return formatWalletResponse(context, true)
+}
+
+const createWallet = async (req, payload) => {
+  const idUser = getAuthenticatedUserId(req)
+  const name = validateWalletName(payload.name)
+  const initialBalances = Array.isArray(payload.initialBalances) ? payload.initialBalances : []
+
+  return sequelize.transaction(async (transaction) => {
+    await ensureUniqueWalletName(idUser, name, null, transaction)
+
+    const wallet = await UserWallet.create({
+      idUser,
+      name,
+      idWalletPreset: payload.idWalletPreset || null
+    }, { transaction })
+
+    for (const entry of initialBalances) {
+      const amount = validatePositiveAmount(entry.amount, 'saldo inicial')
+      const currencyCode = validateCurrencyCode(entry.currencyCode)
+      await WalletInitialBalance.create({
+        idUserWallet: wallet.id,
+        currencyCode,
+        amount
+      }, { transaction })
+    }
+
+    const context = await loadWalletBalances(wallet.id, idUser, transaction)
+    return formatWalletResponse(context)
+  })
+}
+
+const renameWallet = async (req, walletId, payload) => {
+  const idUser = getAuthenticatedUserId(req)
+  const name = validateWalletName(payload.name)
+
+  return sequelize.transaction(async (transaction) => {
+    const wallet = await loadWalletRecord(walletId, idUser, transaction)
+    await ensureUniqueWalletName(idUser, name, wallet.id, transaction)
+    await wallet.update({ name }, { transaction })
+    const context = await loadWalletBalances(wallet.id, idUser, transaction)
+    return formatWalletResponse(context)
+  })
+}
+
+const deleteWallet = async (req, walletId) => {
+  const idUser = getAuthenticatedUserId(req)
+
+  return sequelize.transaction(async (transaction) => {
+    const context = await loadWalletBalances(walletId, idUser, transaction)
+    if (!isWalletEmpty(context.balances)) {
+      throw createHttpError('No se puede eliminar una wallet con saldo. Vaciala antes de eliminarla.', 400)
+    }
+
+    const linkedTransactions = context.transactions.filter((tx) => tx.linkedMovementId)
+    for (const walletTransaction of linkedTransactions) {
+      await cascadeDeleteWalletTransaction(walletTransaction, transaction)
+    }
+
+    await WalletInitialBalance.destroy({
+      where: { idUserWallet: walletId },
+      transaction
+    })
+    await WalletTransaction.destroy({
+      where: { idUserWallet: walletId, idUser },
+      transaction
+    })
+    await context.wallet.destroy({ transaction })
+    return { message: 'Wallet eliminada correctamente.' }
+  })
+}
+
+const registerTransaction = async (req, walletId, payload) => {
+  const idUser = getAuthenticatedUserId(req)
+  const type = validateTransactionType(payload.type)
+  const amount = validatePositiveAmount(payload.amount)
+  const currencyCode = validateCurrencyCode(payload.currencyCode)
+  const date = payload.date ? new Date(payload.date) : new Date()
+  validateLinkMonthlyFlow(payload)
+
+  return sequelize.transaction(async (transaction) => {
+    const context = await loadWalletBalances(walletId, idUser, transaction)
+
+    if (type === 'withdrawal') {
+      assertSufficientBalance(context.balances, currencyCode, amount)
+    }
+
+    let linkedMovementId = null
+    if (payload.linkMonthlyFlow) {
+      const movement = await createLinkedMovement({
+        idUser,
+        walletTransactionType: type,
+        amount,
+        currencyCode,
+        idCategory: payload.idCategory,
+        idWayToPay: payload.idWayToPay,
+        detail: payload.detail || `Ahorro - ${type === 'deposit' ? 'depósito' : 'retiro'} ${context.wallet.name}`,
+        date,
+        transaction
+      })
+      linkedMovementId = movement.id
+    }
+
+    const walletTransaction = await WalletTransaction.create({
+      idUser,
+      idUserWallet: walletId,
+      type,
+      amount,
+      currencyCode,
+      date,
+      linkedMovementId,
+      notes: payload.notes || null
+    }, { transaction })
+
+    const updatedContext = await loadWalletBalances(walletId, idUser, transaction)
+    return {
+      transaction: walletTransaction,
+      wallet: await formatWalletResponse(updatedContext)
+    }
+  })
+}
+
+const updateWalletTransaction = async (req, transactionId, payload) => {
+  const idUser = getAuthenticatedUserId(req)
+
+  return sequelize.transaction(async (transaction) => {
+    const walletTransaction = await WalletTransaction.findOne({
+      where: { id: transactionId, idUser },
+      transaction
+    })
+    if (!walletTransaction) {
+      throw createHttpError('Movimiento de ahorro no encontrado.', 404)
+    }
+
+    const updates = {}
+    if (payload.amount !== undefined) {
+      updates.amount = validatePositiveAmount(payload.amount)
+    }
+    if (payload.currencyCode !== undefined) {
+      updates.currencyCode = validateCurrencyCode(payload.currencyCode)
+    }
+    if (payload.date !== undefined) updates.date = new Date(payload.date)
+    if (payload.notes !== undefined) updates.notes = payload.notes
+
+    const nextAmount = updates.amount ?? walletTransaction.amount
+    const nextCurrency = updates.currencyCode ?? walletTransaction.currencyCode
+
+    if (walletTransaction.type === 'withdrawal') {
+      const context = await loadWalletBalances(walletTransaction.idUserWallet, idUser, transaction)
+      const currentBalance = getBalanceForCurrency(context.balances, nextCurrency)
+      const adjustedBalance = currentBalance + Number(walletTransaction.amount)
+      if (nextAmount > adjustedBalance) {
+        throw createHttpError(`Saldo insuficiente en ${nextCurrency}. Disponible: ${adjustedBalance}.`, 400)
+      }
+    }
+
+    await walletTransaction.update(updates, { transaction })
+
+    if (payload.syncLinkedMovement && walletTransaction.linkedMovementId) {
+      await propagateMonetaryUpdateFromWalletTransaction(walletTransaction, {
+        amount: nextAmount,
+        currencyCode: nextCurrency
+      }, transaction)
+    }
+
+    const context = await loadWalletBalances(walletTransaction.idUserWallet, idUser, transaction)
+    return {
+      transaction: walletTransaction,
+      wallet: await formatWalletResponse(context)
+    }
+  })
+}
+
+const deleteWalletTransaction = async (req, transactionId) => {
+  const idUser = getAuthenticatedUserId(req)
+
+  return sequelize.transaction(async (transaction) => {
+    const walletTransaction = await WalletTransaction.findOne({
+      where: { id: transactionId, idUser },
+      transaction
+    })
+    if (!walletTransaction) {
+      throw createHttpError('Movimiento de ahorro no encontrado.', 404)
+    }
+
+    const walletId = walletTransaction.idUserWallet
+    await cascadeDeleteWalletTransaction(walletTransaction, transaction)
+
+    const context = await loadWalletBalances(walletId, idUser, transaction)
+    return {
+      message: 'Movimiento de ahorro eliminado.',
+      wallet: await formatWalletResponse(context)
+    }
+  })
+}
+
+const transferBetweenWallets = async (req, payload) => {
+  const idUser = getAuthenticatedUserId(req)
+  const fromWalletId = Number(payload.fromWalletId)
+  const toWalletId = Number(payload.toWalletId)
+  const amount = validatePositiveAmount(payload.amount)
+  const currencyCode = validateCurrencyCode(payload.currencyCode)
+  const date = payload.date ? new Date(payload.date) : new Date()
+  validateLinkMonthlyFlow({
+    linkMonthlyFlow: payload.linkMonthlyFlow,
+    idCategory: payload.idCategoryExpense || payload.idCategory,
+    idWayToPay: payload.idWayToPay
+  })
+
+  if (fromWalletId === toWalletId) {
+    throw createHttpError('No se puede transferir a la misma wallet.', 400)
+  }
+
+  return sequelize.transaction(async (transaction) => {
+    const fromContext = await loadWalletBalances(fromWalletId, idUser, transaction)
+    const toContext = await loadWalletBalances(toWalletId, idUser, transaction)
+    assertSufficientBalance(fromContext.balances, currencyCode, amount)
+
+    const transferGroupId = crypto.randomUUID()
+    let linkedMovementIds = []
+
+    if (payload.linkMonthlyFlow) {
+      const expenseCategory = payload.idCategoryExpense || payload.idCategory
+      const incomeCategory = payload.idCategoryIncome || payload.idCategory
+      if (!incomeCategory) {
+        throw createHttpError('La categoría de ingreso es obligatoria para vincular la transferencia.', 400)
+      }
+
+      const expenseMovement = await createLinkedMovement({
+        idUser,
+        walletTransactionType: 'withdrawal',
+        amount,
+        currencyCode,
+        idCategory: expenseCategory,
+        idWayToPay: payload.idWayToPay,
+        detail: payload.detailExpense || `Transferencia desde ${fromContext.wallet.name}`,
+        date,
+        transaction
+      })
+      const incomeMovement = await createLinkedMovement({
+        idUser,
+        walletTransactionType: 'deposit',
+        amount,
+        currencyCode,
+        idCategory: incomeCategory,
+        idWayToPay: payload.idWayToPay,
+        detail: payload.detailIncome || `Transferencia hacia ${toContext.wallet.name}`,
+        date,
+        transaction
+      })
+      linkedMovementIds = [expenseMovement.id, incomeMovement.id]
+
+      await WalletTransaction.create({
+        idUser,
+        idUserWallet: fromWalletId,
+        type: 'withdrawal',
+        amount,
+        currencyCode,
+        date,
+        linkedMovementId: expenseMovement.id,
+        transferGroupId,
+        notes: payload.notes || null
+      }, { transaction })
+
+      await WalletTransaction.create({
+        idUser,
+        idUserWallet: toWalletId,
+        type: 'deposit',
+        amount,
+        currencyCode,
+        date,
+        linkedMovementId: incomeMovement.id,
+        transferGroupId,
+        notes: payload.notes || null
+      }, { transaction })
+    } else {
+      await WalletTransaction.create({
+        idUser,
+        idUserWallet: fromWalletId,
+        type: 'withdrawal',
+        amount,
+        currencyCode,
+        date,
+        transferGroupId,
+        notes: payload.notes || null
+      }, { transaction })
+
+      await WalletTransaction.create({
+        idUser,
+        idUserWallet: toWalletId,
+        type: 'deposit',
+        amount,
+        currencyCode,
+        date,
+        transferGroupId,
+        notes: payload.notes || null
+      }, { transaction })
+    }
+
+    const updatedFrom = await loadWalletBalances(fromWalletId, idUser, transaction)
+    const updatedTo = await loadWalletBalances(toWalletId, idUser, transaction)
+
+    return {
+      transferGroupId,
+      linkedMovementIds,
+      monthlyFlowLinked: Boolean(payload.linkMonthlyFlow),
+      fromWallet: await formatWalletResponse(updatedFrom),
+      toWallet: await formatWalletResponse(updatedTo)
+    }
+  })
+}
+
+const getSavingsTotal = async (req) => {
+  const idUser = getAuthenticatedUserId(req)
+  const wallets = await listWallets(req)
+  const ratesResult = await getRatesForConversion()
+
+  if (!ratesResult.ok) {
+    return {
+      conversionStatus: 'unavailable',
+      conversionMessage: 'No se pudieron calcular los totales convertidos.',
+      savingsTotalArs: null
+    }
+  }
+
+  const savingsTotalArs = Number(wallets.reduce((total, wallet) => {
+    return total + (wallet.totalConvertedArs || 0)
+  }, 0).toFixed(2))
+
+  return {
+    conversionStatus: 'ok',
+    savingsTotalArs,
+    walletsCount: wallets.length
+  }
+}
+
+module.exports = {
+  listWallets,
+  getWalletById,
+  createWallet,
+  renameWallet,
+  deleteWallet,
+  registerTransaction,
+  updateWalletTransaction,
+  deleteWalletTransaction,
+  transferBetweenWallets,
+  getSavingsTotal,
+  loadWalletBalances,
+  computeWalletBalances
+}
