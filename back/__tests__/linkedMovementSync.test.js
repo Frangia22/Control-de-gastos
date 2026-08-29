@@ -36,6 +36,8 @@ describe('linkedMovementSync', () => {
       { amount: 200, currencyCode: 'USD' },
       expect.objectContaining({ where: { id: 55, idUser: 7 } })
     )
+    expect(updateSpy.mock.calls[0][0]).not.toHaveProperty('detail')
+    expect(updateSpy.mock.calls[0][0]).not.toHaveProperty('notes')
   })
 
   it('elimina en cascada el movimiento mensual y la transacción de ahorro', async () => {

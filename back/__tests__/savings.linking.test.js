@@ -74,4 +74,26 @@ describe('savings linking (RF-10)', () => {
       expect.any(Object)
     )
   })
+
+  it('sin vinculación no crea movimiento mensual', async () => {
+    vi.spyOn(sequelize, 'transaction').mockImplementation(async (fn) => fn({}))
+    vi.spyOn(UserWallet, 'findOne').mockResolvedValue({ id: 1, idUser: 7, name: 'Ripio' })
+    vi.spyOn(WalletInitialBalance, 'findAll').mockResolvedValue([])
+    vi.spyOn(WalletTransaction, 'findAll').mockResolvedValue([])
+    const movementCreate = vi.spyOn(Movement, 'create')
+    vi.spyOn(WalletTransaction, 'create').mockResolvedValue({ id: 22, linkedMovementId: null })
+
+    await registerTransaction(mockReq, 1, {
+      type: 'deposit',
+      amount: 75,
+      currencyCode: 'ARS',
+      linkMonthlyFlow: false
+    })
+
+    expect(movementCreate).not.toHaveBeenCalled()
+    expect(WalletTransaction.create).toHaveBeenCalledWith(
+      expect.objectContaining({ linkedMovementId: null }),
+      expect.any(Object)
+    )
+  })
 })
