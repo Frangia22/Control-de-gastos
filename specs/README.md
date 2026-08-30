@@ -4,13 +4,14 @@ Convenciones para escribir, mantener y verificar especificaciones en este proyec
 
 ## Spec activa
 
-La **spec activa** es la carpeta numerada más reciente en `specs/` que no haya sido reemplazada por otra. Hoy:
+La **spec activa para implementación de producto (Fase 3 — UI/UX)** es `specs/004-finance-tracking-ui-ux/`. Las specs **001–003** siguen vigentes como referencia de dominio, API y MCP.
 
 | Spec | Estado | Alcance |
 |------|--------|---------|
-| `specs/003-finance-tracking-mcp/` | **ACTIVA** | Fase 2 — integración MCP con asistentes de IA |
-| `specs/002-finance-tracking-multimoney/` | `FASE 1 COMPLETA` | Multi-moneda y ahorros (referencia); no destino de nuevos RF de Fase 2 |
-| `specs/001-finance-tracking/` | `FASE 0 COMPLETA` | Fundación (referencia); no destino de nuevos RF de producto |
+| `specs/004-finance-tracking-ui-ux/` | **ACTIVA** | Fase 3 — UI, UX y accesibilidad |
+| `specs/003-finance-tracking-mcp/` | `FASE 2 COMPLETA` | MCP y Conexiones IA (dominio/API); referencia; no destino de nuevos RF de Fase 3 |
+| `specs/002-finance-tracking-multimoney/` | `FASE 1 COMPLETA` | Multi-moneda y ahorros (referencia) |
+| `specs/001-finance-tracking/` | `FASE 0 COMPLETA` | Fundación (referencia) |
 
 Cuando una nueva spec reemplace a la activa, se crea `specs/00N-nombre/` y se marca la anterior como `SUPERSEDED` en su `spec.md`.
 
@@ -34,6 +35,7 @@ Todo requisito funcional debe marcarse con uno de estos estados:
 | Estado | Significado | Verificable en Fase 0 |
 |--------|-------------|------------------------|
 | `ENTREGABLE FASE 0` | Debe implementarse o documentarse para cerrar la fase actual | Sí |
+| `ENTREGABLE OLEADA 3.x` | Debe implementarse para cerrar la oleada indicada (specs multi-oleada, p. ej. 004) | Sí |
 | `IMPLEMENTADO` | Comportamiento vigente en código; la spec lo describe | Sí |
 | `PREVISTO` | Diseño acordado; no exige implementación hasta su fase | Solo como documentado |
 | `DEPRECATED` | Reemplazado; se mantiene por trazabilidad histórica | No aplica |
@@ -99,3 +101,4 @@ Ver sección [Conformidad constitucional](./002-finance-tracking-multimoney/spec
 | #1 Multi-moneda | [spec 002](./002-finance-tracking-multimoney/spec.md) Entrega 1 |
 | #3 Ahorros | [spec 002](./002-finance-tracking-multimoney/spec.md) Entrega 2 |
 | #2 Integración MCP | [spec 003](./003-finance-tracking-mcp/spec.md) Fase 2 |
+| #8 UI/UX/A11y | [spec 004](./004-finance-tracking-ui-ux/spec.md) Fase 3 |
