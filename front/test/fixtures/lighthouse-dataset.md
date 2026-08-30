@@ -40,3 +40,11 @@ Usar este perfil para mediciones de Lighthouse mobile en `/dashboard` (cierre ol
 | LCP | 2.1 s | Sí |
 | Entorno | `pnpm preview` local, build producción | — |
 | Notas | Medición con dataset sintético equivalente; lazy load del gráfico de categorías activo | — |
+
+## Registro regresión 3.3 (2026-08-30)
+
+| Métrica | Valor | Cumple |
+|---------|-------|--------|
+| Performance | 85 | Sí |
+| LCP | 2.2 s | Sí |
+| Notas | Sin regresión relevante tras Savings/Budgets/Account; chunk Dashboard separado |

@@ -373,56 +373,56 @@
 
 ### Bloque L — Savings
 
-- [ ] **T-62** Crear `components/savings/WalletCard.tsx` y `SavingsEmpty.tsx`
+- [x] **T-62** Crear `components/savings/WalletCard.tsx` y `SavingsEmpty.tsx`
   - **RF:** RF-6, RF-9
   - **Depende de:** T-17, T-19
   - **Hecho cuando:** saldos multi-moneda legibles en mobile; empty con CTA crear wallet.
 
-- [ ] **T-63** Rediseñar `pages/Savings.tsx` con tokens y componentes savings
+- [x] **T-63** Rediseñar `pages/Savings.tsx` con tokens y componentes savings
   - **RF:** RF-6, RNF-6
   - **Depende de:** T-62
   - **Hecho cuando:** depósitos/retiros/transferencias con flujo existente; solo presentación mejorada.
 
 ### Bloque M — Budgets
 
-- [ ] **T-64** Crear `components/budgets/BudgetProgressBar.tsx` (progreso + texto, no solo color)
+- [x] **T-64** Crear `components/budgets/BudgetProgressBar.tsx` (progreso + texto, no solo color)
   - **RF:** RF-7, RF-10
   - **Depende de:** T-17
   - **Hecho cuando:** muestra monto usado / límite en texto; `aria-valuenow` o equivalente.
 
-- [ ] **T-65** Rediseñar `pages/Budgets.tsx` con barra y empty state
+- [x] **T-65** Rediseñar `pages/Budgets.tsx` con barra y empty state
   - **RF:** RF-7, RF-9
   - **Depende de:** T-64, T-19
   - **Hecho cuando:** sin presupuestos → guía crear primero; progreso visual claro por categoría.
 
 ### Bloque N — Cuenta y tema
 
-- [ ] **T-66** Crear `components/account/ThemePreferenceField.tsx` (claro / oscuro / sistema)
+- [x] **T-66** Crear `components/account/ThemePreferenceField.tsx` (claro / oscuro / sistema)
   - **RF:** RF-8, RF-1, HU-6
   - **Depende de:** T-13, T-08
   - **Hecho cuando:** cambio persiste en `ft:{idUser}:themePreference`; shell actualiza al guardar.
 
-- [ ] **T-67** Migrar `pages/Account.jsx` → `pages/Account.tsx` (perfil + prefs dashboard + tema)
+- [x] **T-67** Migrar `pages/Account.jsx` → `pages/Account.tsx` (perfil + prefs dashboard + tema)
   - **RF:** RF-8, RF-9, RNF-6
   - **Depende de:** T-66, T-18
   - **Hecho cuando:** formulario accesible por teclado; feedback éxito/error en español; `showSavingsTotalOnDashboard` operativo.
 
-- [ ] **T-68** Tests `pages/Savings.test.tsx`, `Budgets.test.tsx`, `Account.test.tsx` + axe
+- [x] **T-68** Tests `pages/Savings.test.tsx`, `Budgets.test.tsx`, `Account.test.tsx` + axe
   - **RF:** RF-6, RF-7, RF-8, RF-10, RNF-7
   - **Depende de:** T-63, T-65, T-67
   - **Hecho cuando:** theme toggle testeado; axe 0 critical/serious en las tres páginas.
 
-- [ ] **T-69** Checklist manual A11y ítems 6–8 (tema, gráfico, presupuesto)
+- [x] **T-69** Checklist manual A11y ítems 6–8 (tema, gráfico, presupuesto)
   - **RF:** RF-7, RF-8, RF-10
   - **Depende de:** T-67, T-65, T-35
   - **Hecho cuando:** ítems 6–8 de `a11y-checklist.md` pass documentados.
 
-- [ ] **T-70** Regresión Lighthouse Dashboard (cierre 3.3)
+- [x] **T-70** Regresión Lighthouse Dashboard (cierre 3.3)
   - **RF:** RNF-2
   - **Depende de:** T-63, T-65, T-67, T-47
   - **Hecho cuando:** misma medición que T-50; Performance ≥ 80 y LCP < 2.5 s sin regresión.
 
-- [ ] **T-71** Regresión `pnpm test` back + front y cierre Fase 3
+- [x] **T-71** Regresión `pnpm test` back + front y cierre Fase 3
   - **RF:** RF-6, RF-7, RF-8, RF-9, RF-10, RNF-1, RNF-7
   - **Depende de:** T-68, T-69, T-70
   - **Hecho cuando:** criterios spec cierre Fase 3 ítems 12–14 cumplidos; issue #8 cerrable con evidencia.
