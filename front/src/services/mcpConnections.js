@@ -55,7 +55,6 @@ export const getMcpSetup = async () => {
 }
 
 export const buildOAuthAuthorizeUrl = (clientId, accessToken) => {
-  const base = API_URL.replace(/\/$/, '')
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: 'http://localhost:8787/callback',
@@ -65,5 +64,5 @@ export const buildOAuthAuthorizeUrl = (clientId, accessToken) => {
   if (accessToken) {
     params.set('access_token', accessToken)
   }
-  return `${base}mcp/oauth/authorize?${params.toString()}`
+  return `${API_URL}mcp/oauth/authorize?${params.toString()}`
 }
