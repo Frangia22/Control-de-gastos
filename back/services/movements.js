@@ -262,7 +262,8 @@ const createMovement = async (movementData) => {
       reference: movementData.reference,
       notes: movementData.notes,
       idCategory: movementData.idCategory,
-      status: movementData.status
+      status: movementData.status,
+      sourceChannel: movementData.sourceChannel || 'web'
     })
     return movement
   } catch (error) {

@@ -251,7 +251,8 @@ const registerTransaction = async (req, walletId, payload) => {
       currencyCode,
       date,
       linkedMovementId,
-      notes: payload.notes || null
+      notes: payload.notes || null,
+      sourceChannel: payload.sourceChannel || 'web'
     }, { transaction })
 
     const updatedContext = await loadWalletBalances(walletId, idUser, transaction)
