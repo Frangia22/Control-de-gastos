@@ -2,6 +2,7 @@ import { useContext, useMemo, useState, type FormEvent } from 'react'
 import { useMcpConnections } from '../hooks/useMcpConnections'
 import { buildOAuthAuthorizeUrl } from '../services/mcpConnections'
 import { AuthContext } from '../context/useAuth'
+import { formatPatSuffix } from '../utils/mcpConnectionDisplay'
 import type { McpConnectionItem } from '../hooks/useMcpConnections'
 
 type WizardTab = 'oauth' | 'pat'
@@ -68,8 +69,14 @@ export default function AiConnections () {
 
   const connectionLabel = (item: McpConnectionItem) => {
     if (item.connectionType === 'oauth') return item.clientLabel
-    return `${item.label} (${item.tokenPrefix}…)`
+    return `${item.label} (…${formatPatSuffix(item.tokenPrefix)})`
   }
+
+  const faqItems = [
+    { symptom: '401 en MCP', cause: 'Token inválido o revocado', fix: 'Generá un token nuevo o reconectá con OAuth desde esta pantalla.' },
+    { symptom: 'Consent sin avanzar', cause: 'Sesión web expirada', fix: 'Cerrá sesión, volvé a iniciar sesión y repetí Conectar.' },
+    { symptom: 'Cursor no encuentra el servidor', cause: 'URL incorrecta en mcp.json', fix: `Usá ${setup?.mcpUrl || 'la URL de setup'} exactamente como aparece en el ejemplo.` }
+  ]
 
   return (
     <section className='mx-4 md:mx-auto max-w-3xl py-8'>
@@ -142,7 +149,7 @@ export default function AiConnections () {
                 onChange={(event) => setPatLabel(event.target.value)}
                 placeholder='Ej: Notebook Cursor'
                 className='flex-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 text-sm'
-                maxLength={128}
+                maxLength={64}
               />
               <button
                 type='submit'
@@ -168,6 +175,45 @@ export default function AiConnections () {
 
         {actionError && <p className='mt-3 text-sm text-red-600' role='alert'>{actionError}</p>}
       </div>
+
+      <section className='mb-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/30 p-4 md:p-6' aria-labelledby='test-connection-heading'>
+        <h2 id='test-connection-heading' className='text-lg font-semibold text-slate-900 dark:text-slate-50'>
+          Probar conexión
+        </h2>
+        <p className='mt-2 text-sm text-slate-600 dark:text-slate-300'>
+          Una vez conectado tu cliente de IA, pedile en el chat algo como:
+        </p>
+        <ul className='mt-3 list-disc pl-5 text-sm text-slate-700 dark:text-slate-200 space-y-1'>
+          <li><strong>«Listá mis últimos movimientos»</strong> — usa la tool <code className='text-xs'>listMovements</code></li>
+          <li><strong>«¿Cuánto gasté este mes?»</strong> — usa <code className='text-xs'>getMonthlySummary</code></li>
+          <li><strong>«¿Cuánto tengo ahorrado?»</strong> — usa <code className='text-xs'>getSavingsTotal</code></li>
+        </ul>
+        <p className='mt-3 text-sm text-slate-600 dark:text-slate-300'>
+          Si la respuesta llega con datos de tu cuenta, la conexión MCP está funcionando.
+        </p>
+
+        <h3 className='mt-6 text-sm font-semibold text-slate-800 dark:text-slate-100'>Errores frecuentes</h3>
+        <div className='mt-2 overflow-x-auto'>
+          <table className='min-w-full text-left text-xs md:text-sm'>
+            <thead>
+              <tr className='border-b border-slate-200 dark:border-slate-700'>
+                <th className='py-2 pr-4 font-medium'>Síntoma</th>
+                <th className='py-2 pr-4 font-medium'>Causa</th>
+                <th className='py-2 font-medium'>Qué hacer</th>
+              </tr>
+            </thead>
+            <tbody>
+              {faqItems.map((item) => (
+                <tr key={item.symptom} className='border-b border-slate-100 dark:border-slate-800'>
+                  <td className='py-2 pr-4'>{item.symptom}</td>
+                  <td className='py-2 pr-4'>{item.cause}</td>
+                  <td className='py-2'>{item.fix}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {loading && <p className='text-slate-600 dark:text-slate-300'>Cargando conexiones...</p>}
       {error && <p className='text-red-600' role='alert'>{error}</p>}

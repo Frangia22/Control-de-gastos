@@ -40,6 +40,12 @@ describe('mcpPersonalAccessTokens', () => {
     await expect(createPersonalAccessToken(7, 'Sexto')).rejects.toThrow(/5/)
   })
 
+  it('rechaza etiqueta mayor a 64 caracteres', async () => {
+    vi.spyOn(McpPersonalAccessToken, 'count').mockResolvedValue(0)
+
+    await expect(createPersonalAccessToken(7, 'x'.repeat(65))).rejects.toThrow(/64/)
+  })
+
   it('valida PAT activo y rechaza revocado', async () => {
     vi.spyOn(McpPersonalAccessToken, 'findOne')
       .mockResolvedValueOnce({

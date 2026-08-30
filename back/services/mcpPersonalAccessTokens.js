@@ -3,6 +3,7 @@ const { McpPersonalAccessToken } = require('../models')
 const { hashToken } = require('./mcpOAuth')
 
 const MAX_ACTIVE_PATS = 5
+const MAX_LABEL_LENGTH = 64
 const PAT_PREFIX = 'ft_pat_'
 
 function generatePatSecret () {
@@ -22,6 +23,14 @@ async function countActiveTokens (idUser) {
 }
 
 async function createPersonalAccessToken (idUser, label) {
+  const trimmedLabel = label?.trim()
+  if (!trimmedLabel) {
+    throw createHttpError('La etiqueta es obligatoria.', 400)
+  }
+  if (trimmedLabel.length > MAX_LABEL_LENGTH) {
+    throw createHttpError(`La etiqueta no puede superar ${MAX_LABEL_LENGTH} caracteres.`, 400)
+  }
+
   const activeCount = await countActiveTokens(idUser)
   if (activeCount >= MAX_ACTIVE_PATS) {
     throw createHttpError(
@@ -34,7 +43,7 @@ async function createPersonalAccessToken (idUser, label) {
   const tokenPrefix = token.slice(0, 16)
   const record = await McpPersonalAccessToken.create({
     idUser,
-    label,
+    label: trimmedLabel,
     tokenHash: hashToken(token),
     tokenPrefix
   })
@@ -93,6 +102,7 @@ async function validatePersonalAccessToken (token) {
 
 module.exports = {
   MAX_ACTIVE_PATS,
+  MAX_LABEL_LENGTH,
   createPersonalAccessToken,
   listPersonalAccessTokens,
   revokePersonalAccessToken,

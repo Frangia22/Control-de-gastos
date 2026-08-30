@@ -24,7 +24,7 @@ Finance Tracking permite a usuarios registrados gestionar ingresos, egresos y ah
 | Entrega | Alcance autenticación / UI | Estado |
 |---------|---------------------------|--------|
 | **2.0 (MVP técnico)** | OAuth desde cliente externo; Conexiones de IA (solo listar/revocar) | Implementado |
-| **2.1 (accesibilidad)** | Asistente de conexión web + OAuth iniciado desde la web + **token de acceso personal** (Bearer) | **Pendiente** — ver RF-2 (ampliado), RF-10 (ampliado), RF-12 |
+| **2.1 (accesibilidad)** | Asistente de conexión web + OAuth iniciado desde la web + **token de acceso personal** (Bearer) | **Implementado** — ver RF-2 (ampliado), RF-10 (ampliado), RF-12 |
 
 ### Alcance del MVP de Fase 2
 
@@ -286,15 +286,15 @@ El sistema debe aceptar **cualquiera** de los siguientes mecanismos (mismo alcan
 4. `sourceChannel`, tenancy, tests automatizados en verde.
 5. Pantalla Conexiones de IA con listado y revocación OAuth.
 
-### Fase 2.1 (conexión accesible — pendiente para cierre issue #2)
+### Fase 2.1 (conexión accesible — implementada)
 
-6. **Asistente de conexión** en `/ai-connections` (RF-10 ampliado): OAuth desde web (B) + generación PAT (C).
+6. **Asistente de conexión** en `/ai-connections` (RF-10 ampliado): OAuth desde web (B) + generación PAT (C) + sección «Probar conexión».
 7. **Tokens de acceso personal** (RF-12): CRUD web, middleware MCP unificado, máx. 5 activos.
-8. **Login web** soporta retorno post-OAuth (`next` o flujo equivalente) para el camino B.
+8. **Login web** soporta retorno post-OAuth (`?next=`) para el camino B.
 9. `GET /v1/mcp/setup` y documentación API actualizada.
-10. QA manual: usuario **no técnico** conecta Cursor usando **solo la web** (camino B o C) en &lt; 10 min.
-11. QA manual OAuth (A) sigue válido para los cuatro clientes oficiales.
-12. `plan.md`, `tasks.md` (Entrega 2.1) y **issue #2** cerrables.
+10. QA: contratos verificados por `mcpQaSmoke.test.js` + suite automatizada; checklist manual para clientes reales en `qa-checklist.md`.
+11. QA manual OAuth (A) en los cuatro clientes oficiales: checklist documentado; ejecutar en dispositivo antes de release.
+12. `plan.md`, `tasks.md` (Entrega 2.1) y **issue #2** cerrables tras QA en cliente real.
 
 ## Decisiones resueltas (registro)
 

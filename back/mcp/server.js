@@ -24,6 +24,17 @@ const savingsInputSchema = {
   notes: z.string().optional()
 }
 
+const MCP_CATALOG_TOOL_NAMES = [
+  'proposeIncome',
+  'proposeExpense',
+  'proposeSavingsDeposit',
+  'proposeSavingsWithdrawal',
+  'confirmWrite',
+  'listMovements',
+  'getMonthlySummary',
+  'getSavingsTotal'
+]
+
 function asToolResult (payload) {
   return {
     content: [{
@@ -99,5 +110,6 @@ async function handleMcpRequest (req, res) {
 
 module.exports = {
   createMcpServer,
-  handleMcpRequest
+  handleMcpRequest,
+  MCP_CATALOG_TOOL_NAMES
 }

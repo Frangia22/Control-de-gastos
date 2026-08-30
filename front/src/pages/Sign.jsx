@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthContext } from '../context/useAuth'
 import { validateEmail, validatePassword, validateRequired } from '../helpers/validations'
 import { signIn, signUp } from '../services/auth'
+import { buildPostLoginRedirect } from '../utils/authRedirect'
 import { Popups } from '../components/Popups'
 import {
   EnvelopeIcon,
@@ -132,20 +133,7 @@ export function Sign ({ title, to }) {
     const nextUrl = searchParams.get('next')
 
     const redirectAfterLogin = (authToken) => {
-      if (!nextUrl) {
-        navigate('/dashboard')
-        return
-      }
-
-      const decoded = decodeURIComponent(nextUrl)
-      if (decoded.startsWith('http://') || decoded.startsWith('https://')) {
-        const url = new URL(decoded)
-        url.searchParams.set('access_token', authToken)
-        window.location.href = url.toString()
-        return
-      }
-
-      navigate(decoded)
+      buildPostLoginRedirect(nextUrl, authToken, navigate)
     }
 
     if (isLogin) {
