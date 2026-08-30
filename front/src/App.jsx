@@ -16,7 +16,7 @@ import { SkeletonDashboard } from './components/skeletons/SkeletonDashboard'
 import { Home } from './pages/Home'
 const Account = lazy(() => import('./pages/Account'))
 const Expenses = lazy(() => import('./pages/Expenses'))
-const DashIncomes = lazy(() => import('./pages/DashIncomes'))
+const Income = lazy(() => import('./pages/Income'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Budgets = lazy(() => import('./pages/Budgets'))
 const Savings = lazy(() => import('./pages/Savings'))
@@ -34,7 +34,7 @@ export function App () {
             <Route path='/forgot-password' Component={() => <SkeletonSign><ForgotPassword title='Reestablecer contraseña' /></SkeletonSign>} />
             <Route path='/reset-password/:token' Component={() => <SkeletonSign><ForgotPassword title='Nueva contraseña' /></SkeletonSign>} />
             <Route path='/account' element={<Suspense fallback={<section className='grid place-content-center justify-items-center mx-4 md:mx-auto mb-0 w-full'><SkeletonAccount /></section>}><ProtectedRoute><Account /></ProtectedRoute></Suspense>} />
-            <Route path='/income' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute permission='viewMovements'><DashIncomes /></ProtectedRoute></Suspense>} />
+            <Route path='/income' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute permission='viewMovements'><Income /></ProtectedRoute></Suspense>} />
             <Route path='/expense' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute permission='viewMovements'><Expenses /></ProtectedRoute></Suspense>} />
             <Route path='/budgets' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute permission='viewMovements'><Budgets /></ProtectedRoute></Suspense>} />
             <Route path='/savings' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute><Savings /></ProtectedRoute></Suspense>} />

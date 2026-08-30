@@ -1,0 +1,170 @@
+import type { ReactNode } from 'react'
+import { ButtonsTable } from '../ButtonsTable'
+import { Button as LegacyButton } from '../ButtonsTable'
+import { Table } from '../Table'
+import { ModalView } from '../Modal'
+import { Card } from '../ui/Card'
+import { EmptyState } from '../ui/EmptyState'
+import { LoadingSkeleton } from '../ui/LoadingSkeleton'
+import { MovementFilters } from './MovementFilters'
+import type { MovementHeader } from './movementConfig'
+
+interface MovementListProps {
+  title: string
+  headers: MovementHeader[]
+  dataRow: Array<Record<string, unknown>>
+  loading: boolean
+  searchValue: string
+  onSearchChange: (event: React.ChangeEvent<HTMLInputElement>) => void
+  rows: number
+  onRowsChange: (event: React.ChangeEvent<HTMLSelectElement>) => void
+  totalPages: number
+  currentPage: number
+  onPageChange: (page: number) => void
+  canEdit: boolean
+  onEdit: (id: number) => void
+  onDelete: (id: number) => void
+  mobileIcon: ReactNode
+  iconBgClass: string
+  showStatusInDetail: boolean
+  detailVisible: boolean
+  detailAmount: string | number
+  detailLabel: string
+  detailDate: string
+  detailWayToPay: string
+  detailStatus?: string
+  onViewDetail: (item: Record<string, unknown>) => void
+  onCloseDetail: () => void
+  onDetailBackdropClick: (event: React.MouseEvent) => void
+  onDetailEdit?: () => void
+  onDetailDelete?: () => void
+}
+
+export function MovementList ({
+  title,
+  headers,
+  dataRow,
+  loading,
+  searchValue,
+  onSearchChange,
+  rows,
+  onRowsChange,
+  totalPages,
+  currentPage,
+  onPageChange,
+  canEdit,
+  onEdit,
+  onDelete,
+  mobileIcon,
+  iconBgClass,
+  showStatusInDetail,
+  detailVisible,
+  detailAmount,
+  detailLabel,
+  detailDate,
+  detailWayToPay,
+  detailStatus,
+  onViewDetail,
+  onCloseDetail,
+  onDetailBackdropClick,
+  onDetailEdit,
+  onDetailDelete
+}: MovementListProps) {
+  if (loading) {
+    return <LoadingSkeleton lines={6} className='my-4' />
+  }
+
+  if (!loading && dataRow.length === 0) {
+    return (
+      <EmptyState
+        title={`No hay ${title.toLowerCase()} registrados`}
+        description='Usá el botón de arriba para agregar el primero.'
+      />
+    )
+  }
+
+  return (
+    <>
+      <div className='hidden lg:block'>
+        <Card className='overflow-x-auto p-4'>
+          <h2 className='mb-4 text-center text-lg font-semibold text-ft-text dark:text-ft-text-dark'>{title}</h2>
+          <Table
+            title=''
+            width='w-full'
+            actions={canEdit}
+            onChange={onRowsChange}
+            onSearchChange={onSearchChange}
+            searchValue={searchValue}
+            onDelete={onDelete}
+            onEdit={onEdit}
+            value={rows}
+            headers={headers}
+            dataRow={dataRow}
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={onPageChange}
+            loading={loading}
+          />
+        </Card>
+      </div>
+
+      <div className='lg:hidden'>
+        <Card className='p-3'>
+          <h2 className='mb-3 text-center text-lg font-semibold text-ft-text dark:text-ft-text-dark'>{title}</h2>
+          <MovementFilters
+            searchValue={searchValue}
+            onSearchChange={onSearchChange}
+            rows={rows}
+            onRowsChange={onRowsChange}
+            showRowsSelector={false}
+          />
+          <ul className='divide-y divide-ft-border dark:divide-ft-border-dark'>
+            {dataRow.map((item) => (
+              <li key={String(item.id)}>
+                <button
+                  type='button'
+                  className='flex min-h-touch w-full items-center gap-3 py-3 text-left'
+                  onClick={() => onViewDetail(item)}
+                >
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-ft-lg ${iconBgClass}`}>
+                    {mobileIcon}
+                  </span>
+                  <span className='min-w-0 flex-1'>
+                    <span className='block truncate font-medium text-ft-text dark:text-ft-text-dark'>{String(item.detail ?? '')}</span>
+                    <span className='text-xs text-ft-text-muted dark:text-ft-text-muted-dark'>{String(item.date ?? '').slice(0, 10)}</span>
+                  </span>
+                  <span className='shrink-0 text-sm font-semibold text-ft-text dark:text-ft-text-dark'>
+                    $ {String(item.amount ?? '')}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <ModalView
+          header='Operación'
+          onClose={onCloseDetail}
+          onClick={onDetailBackdropClick}
+          className={detailVisible ? 'fixed inset-0 z-40 w-full overflow-y-auto bg-slate-950/50' : 'hidden'}
+        >
+          <div className='flex flex-col gap-2 text-ft-text dark:text-ft-text-dark'>
+            <p>Monto: <strong>$ {detailAmount}</strong></p>
+            <p>Detalle: <strong>{detailLabel}</strong></p>
+            <p>Fecha: <strong>{detailDate.slice(0, 10)}</strong></p>
+            <p>Forma de pago: <strong>{detailWayToPay}</strong></p>
+            {showStatusInDetail && detailStatus && (
+              <p className='flex items-center gap-2'>Estado: <ButtonsTable value={detailStatus} /></p>
+            )}
+            {canEdit && onDetailEdit && onDetailDelete && (
+              <div className='mt-4 flex gap-3'>
+                <LegacyButton title='Editar' onClick={onDetailEdit} buttonStyle='rounded-ft-lg bg-ft-primary px-4 py-2 text-white' />
+                <LegacyButton title='Eliminar' onClick={onDetailDelete} buttonStyle='rounded-ft-lg bg-ft-danger px-4 py-2 text-white' />
+              </div>
+            )}
+          </div>
+        </ModalView>
+      </div>
+    </>
+  )
+}
