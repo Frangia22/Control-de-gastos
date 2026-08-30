@@ -30,7 +30,12 @@ module.exports = (sequelize, DataTypes) => {
     date: DataTypes.DATE,
     linkedMovementId: DataTypes.INTEGER,
     transferGroupId: DataTypes.STRING,
-    notes: DataTypes.STRING
+    notes: DataTypes.STRING,
+    sourceChannel: {
+      type: DataTypes.ENUM('web', 'mcp'),
+      allowNull: false,
+      defaultValue: 'web'
+    }
   }, {
     sequelize,
     modelName: 'WalletTransaction'

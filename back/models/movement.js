@@ -40,7 +40,12 @@ module.exports = (sequelize, DataTypes) => {
     idCategory: DataTypes.INTEGER,
     status: DataTypes.BOOLEAN,
     reference: DataTypes.STRING,
-    notes: DataTypes.STRING
+    notes: DataTypes.STRING,
+    sourceChannel: {
+      type: DataTypes.ENUM('web', 'mcp'),
+      allowNull: false,
+      defaultValue: 'web'
+    }
   }, {
     sequelize,
     modelName: 'Movement'
