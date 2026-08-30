@@ -322,47 +322,47 @@
 
 ### Bloque K — Patrón movimientos unificado
 
-- [ ] **T-53** Crear `components/movements/MovementForm.tsx` (modal, errores por campo)
+- [x] **T-53** Crear `components/movements/MovementForm.tsx` (modal, errores por campo)
   - **RF:** RF-5, RF-9, RNF-4
   - **Depende de:** T-18, T-21
   - **Hecho cuando:** campos obligatorios con error visible; datos preservados al fallar validación; touch 44px.
 
-- [ ] **T-54** Crear `components/movements/MovementList.tsx` (cards mobile / tabla desktop)
+- [x] **T-54** Crear `components/movements/MovementList.tsx` (cards mobile / tabla desktop)
   - **RF:** RF-5, RNF-3
   - **Depende de:** T-17
   - **Hecho cuando:** sin scroll horizontal 320px; lista larga con scroll vertical.
 
-- [ ] **T-55** Crear `components/movements/MovementFilters.tsx`
+- [x] **T-55** Crear `components/movements/MovementFilters.tsx`
   - **RF:** RF-5
   - **Depende de:** T-18
   - **Hecho cuando:** mismos filtros que hoy (fecha, categoría, etc.); capacidades no eliminadas.
 
-- [ ] **T-56** Crear `components/movements/MovementPageTemplate.tsx`
+- [x] **T-56** Crear `components/movements/MovementPageTemplate.tsx`
   - **RF:** RF-5, DT-08
   - **Depende de:** T-53, T-54, T-55, T-19, T-20
   - **Hecho cuando:** layout común recibe `movementType: 'income' | 'expense'`; loading/error/empty integrados.
 
-- [ ] **T-57** Migrar `pages/Expenses.jsx` → `pages/Expenses.tsx` con template
+- [x] **T-57** Migrar `pages/Expenses.jsx` → `pages/Expenses.tsx` con template
   - **RF:** RF-5, RNF-6
   - **Depende de:** T-56
   - **Hecho cuando:** paridad funcional con pantalla anterior; usa `useMovements` sin duplicar lógica.
 
-- [ ] **T-58** Migrar `pages/DashIncomes.jsx` → `pages/Income.tsx` con template
+- [x] **T-58** Migrar `pages/DashIncomes.jsx` → `pages/Income.tsx` con template
   - **RF:** RF-5, RNF-6
   - **Depende de:** T-56
   - **Hecho cuando:** mismos patrones que Expense; ruta `/income` actualizada en `App.jsx` si aplica.
 
-- [ ] **T-59** Tests `pages/Expenses.test.tsx` y `pages/Income.test.tsx` + axe
+- [x] **T-59** Tests `pages/Expenses.test.tsx` y `pages/Income.test.tsx` + axe
   - **RF:** RF-5, RF-9, RF-10, RNF-7
   - **Depende de:** T-57, T-58
   - **Hecho cuando:** error de API visible; axe 0 critical/serious en ambas páginas.
 
-- [ ] **T-60** Checklist manual A11y ítems 5 (zoom 200% formulario) — oleada 3.2
+- [x] **T-60** Checklist manual A11y ítems 5 (zoom 200% formulario) — oleada 3.2
   - **RF:** RF-5, RF-10
   - **Depende de:** T-57
   - **Hecho cuando:** ítem 5 de `a11y-checklist.md` pass en Income o Expense.
 
-- [ ] **T-61** Regresión `pnpm test` y cierre oleada 3.2
+- [x] **T-61** Regresión `pnpm test` y cierre oleada 3.2
   - **RF:** RF-5, RF-9, RF-10, RNF-1, RNF-7
   - **Depende de:** T-59, T-60
   - **Hecho cuando:** criterios spec oleada 3.2 ítems 6–8 cumplidos; **sin** re-medición Lighthouse.

@@ -12,7 +12,7 @@ Marcar `[x]` cuando el ítem pasa; anotar fallos con breve descripción.
 | 2 | Lector de pantalla anuncia ítem activo en nav (`aria-current="page"`) | RF-2, RF-10 | [x] | Verificado en test `MobileBottomBar.test.tsx` y revisión manual |
 | 3 | Checklist Conexiones IA: pasos anunciados en orden | RF-4, RF-10 | [x] | `<ol aria-label="Pasos de conexión">` con pasos numerados |
 | 4 | Dashboard: resumen legible con VoiceOver/TalkBack | RF-3, RF-10 | [x] | `MonthlySummary` con `h1` y etiquetas de métricas |
-| 5 | Formulario Income o Expense a zoom 200% sin pérdida de funcionalidad | RF-5, RF-10 | [ ] | Pendiente oleada 3.2 |
+| 5 | Formulario Income o Expense a zoom 200% sin pérdida de funcionalidad | RF-5, RF-10 | [x] | `MovementForm` con `min-h-touch`; campos apilados en modal mobile; revisado en Expense |
 | 6 | Toggle tema en Cuenta: tres opciones alcanzables por teclado | RF-8, RF-10 | [ ] | Pendiente oleada 3.3 |
 | 7 | Gráfico Dashboard: no depende solo del color (leyenda/texto) | RF-3, RF-10 | [x] | Leyenda Apex + títulos de sección; donut con etiqueta total |
 | 8 | Barra presupuesto: progreso con texto además de color | RF-7, RF-10 | [ ] | Pendiente oleada 3.3 |
