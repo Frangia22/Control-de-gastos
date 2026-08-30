@@ -188,6 +188,21 @@ async function listAuthorizations (idUser) {
   return authorizations
 }
 
+async function createWebAuthorization ({ idUser, clientId }) {
+  const client = await getRegisteredClient(clientId)
+  if (!client) {
+    throw createHttpError('El cliente OAuth no está registrado.', 400, 'CLIENT_NOT_FOUND')
+  }
+
+  return McpOAuthAuthorization.create({
+    idUser,
+    clientId,
+    clientLabel: client.label,
+    scopes: ['mcp:tools'],
+    status: 'active'
+  })
+}
+
 module.exports = {
   hashToken,
   verifyPkce,
@@ -196,6 +211,7 @@ module.exports = {
   validateAccessToken,
   revokeAuthorization,
   listAuthorizations,
+  createWebAuthorization,
   invalidateUserPendingOperations,
   buildErrorResponse
 }

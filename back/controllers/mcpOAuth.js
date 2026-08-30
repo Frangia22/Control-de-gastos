@@ -1,10 +1,23 @@
 const {
   createAuthorizationCode,
+  createWebAuthorization,
   exchangeCodeForTokens,
   revokeAuthorization,
   listAuthorizations
 } = require('../services/mcpOAuth')
 const { getMcpMessage } = require('../helpers/mcpMessages')
+
+function getFrontBaseUrl () {
+  const cors = process.env.CORS || 'http://localhost:5173'
+  return cors.split(/\s+/).find(Boolean) || 'http://localhost:5173'
+}
+
+function buildSuccessRedirect (clientId, status) {
+  const url = new URL(`${getFrontBaseUrl()}/ai-connections/success`)
+  url.searchParams.set('client', clientId)
+  url.searchParams.set('status', status)
+  return url.toString()
+}
 
 const renderConsentPage = ({ clientLabel, approveUrl, denyUrl }) => `<!DOCTYPE html>
 <html lang="es">
@@ -35,15 +48,29 @@ const renderConsentPage = ({ clientLabel, approveUrl, denyUrl }) => `<!DOCTYPE h
 
 const authorize = async (req, res) => {
   try {
-    const { client_id: clientId, redirect_uri: redirectUri, code_challenge: codeChallenge, state } = req.query
+    const {
+      client_id: clientId,
+      redirect_uri: redirectUri,
+      code_challenge: codeChallenge,
+      state,
+      source
+    } = req.query
+    const isWebFlow = source === 'web'
 
     if (!req.user?.idUser) {
-      const frontBase = (process.env.CORS || '').split(' ').find(Boolean) || 'http://localhost:5173'
       const returnUrl = encodeURIComponent(`${req.protocol}://${req.get('host')}${req.originalUrl}`)
-      return res.redirect(`${frontBase}/sign-in?next=${returnUrl}`)
+      return res.redirect(`${getFrontBaseUrl()}/sign-in?next=${returnUrl}`)
     }
 
     if (req.query.approved === 'true') {
+      if (isWebFlow) {
+        await createWebAuthorization({
+          idUser: req.user.idUser,
+          clientId
+        })
+        return res.redirect(buildSuccessRedirect(clientId, 'connected'))
+      }
+
       const { code } = await createAuthorizationCode({
         idUser: req.user.idUser,
         clientId,
@@ -57,6 +84,10 @@ const authorize = async (req, res) => {
     }
 
     if (req.query.approved === 'false') {
+      if (isWebFlow) {
+        return res.redirect(buildSuccessRedirect(clientId, 'denied'))
+      }
+
       const redirect = new URL(redirectUri)
       redirect.searchParams.set('error', 'access_denied')
       redirect.searchParams.set('error_description', getMcpMessage('OAUTH_DENIED'))
@@ -136,5 +167,7 @@ module.exports = {
   authorize,
   token,
   listConnections,
-  revokeConnection
+  revokeConnection,
+  getFrontBaseUrl,
+  buildSuccessRedirect
 }

@@ -57,4 +57,5 @@ models.sequelize.authenticate()
   })
 
 app.use('/v1', v1Router)
+app.use('/.well-known', require('./v1/routes/oauthMetadata'))
 module.exports = app

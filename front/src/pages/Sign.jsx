@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthContext } from '../context/useAuth'
 import { validateEmail, validatePassword, validateRequired } from '../helpers/validations'
 import { signIn, signUp } from '../services/auth'
@@ -82,6 +82,7 @@ const DarkPassword = ({ value, onChange, error }) => {
 
 export function Sign ({ title, to }) {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { login, token, verifyExpirationToken } = useContext(AuthContext)
 
   const [email, setEmail] = useState('')
@@ -128,6 +129,24 @@ export function Sign ({ title, to }) {
 
     setLoading(true)
     const user = { email, password }
+    const nextUrl = searchParams.get('next')
+
+    const redirectAfterLogin = (authToken) => {
+      if (!nextUrl) {
+        navigate('/dashboard')
+        return
+      }
+
+      const decoded = decodeURIComponent(nextUrl)
+      if (decoded.startsWith('http://') || decoded.startsWith('https://')) {
+        const url = new URL(decoded)
+        url.searchParams.set('access_token', authToken)
+        window.location.href = url.toString()
+        return
+      }
+
+      navigate(decoded)
+    }
 
     if (isLogin) {
       signIn(user)
@@ -135,7 +154,7 @@ export function Sign ({ title, to }) {
           if (res && res.token) {
             const { idUser, username, rol, permissions } = res.decodedToken
             login({ idUser, username, rol, permissions, token: res.token })
-            navigate('/dashboard')
+            redirectAfterLogin(res.token)
           } else {
             setShow({ error: true, success: false })
             setMessage(`Error al ingresar, ${res.error}`)
