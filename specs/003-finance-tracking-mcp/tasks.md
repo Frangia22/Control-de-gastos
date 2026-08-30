@@ -375,6 +375,114 @@
 | L Front conexiones | T-39–T-43 | ✅ |
 | M Tenancy/mensajes | T-44–T-45 | ✅ |
 | N Docs/cierre | T-46–T-48 | ✅ |
-| O QA manual | T-49–T-51 | ✅ |
+| O QA manual | T-49–T-51 | ✅ (2.0; re-QA tras 2.1) |
+| **P PAT backend** | **T-52–T-57** | ✅ |
+| **Q OAuth web + login** | **T-58–T-61** | ✅ |
+| **R Front asistente** | **T-62–T-66** | ✅ |
+| **S Cierre 2.1** | **T-67** | ✅ |
 
-**Total:** 52 tareas (T-00 + T-01…T-51)
+**Total:** 68 tareas (T-00…T-67)
+
+---
+
+## Entrega 2.1 — Conexión accesible (T-52…T-67)
+
+> Decisiones cerradas: PAT **sin expiración** (revocación manual); éxito OAuth en **`/ai-connections/success`** (front).
+
+### Bloque P — PAT backend (RF-12)
+
+- [x] **T-52** Migración `McpPersonalAccessTokens` (`idUser`, `label`, `tokenHash`, `tokenPrefix`, `revokedAt`)
+  - **RF:** RF-12, RNF-2
+  - **Depende de:** T-08 (2.0)
+  - **Hecho cuando:** migración reversible; índice `idUser`; sin columna `expiresAt`.
+
+- [x] **T-53** Modelo + `services/mcpPersonalAccessTokens.js` (crear, listar, revocar, validar)
+  - **RF:** RF-12, RNF-1
+  - **Depende de:** T-52
+  - **Hecho cuando:** secreto `ft_pat_*` mostrado solo en create; hash persistido; máx. 5 activos por usuario.
+
+- [x] **T-54** Extender `helpers/mcpAuth.js` — aceptar Bearer OAuth **o** PAT
+  - **RF:** RF-2, RF-12, RF-1
+  - **Depende de:** T-53
+  - **Hecho cuando:** PAT revocado → 401 ES; `req.mcpUser.idUser` resuelto en ambos casos.
+
+- [x] **T-55** Rutas `POST/GET/DELETE /v1/mcp/personal-access-tokens` (JWT web)
+  - **RF:** RF-12, RF-10
+  - **Depende de:** T-53
+  - **Hecho cuando:** controller delgado; DELETE → 204; POST rechaza 6.º token activo.
+
+- [x] **T-56** `GET /v1/mcp/setup` — URLs públicas + ejemplos por cliente QA
+  - **RF:** RF-10
+  - **Depende de:** T-00
+  - **Hecho cuando:** respuesta JSON con `mcpUrl`, `oauthDiscoveryUrl`, `clients[]` con snippets copiables.
+
+- [x] **T-57** Tests `mcpPersonalAccessTokens.test.js` + ampliar `mcpAuth.test.js`
+  - **RF:** RF-12, RNF-6
+  - **Depende de:** T-54, T-55
+  - **Hecho cuando:** `pnpm test mcpPersonal` y auth PAT pasan.
+
+### Bloque Q — OAuth web + login (RF-2 B)
+
+- [x] **T-58** Backend: redirect post-consent a `FRONT_URL/ai-connections/success?client=&status=connected`
+  - **RF:** RF-2, RF-10
+  - **Depende de:** T-13 (2.0)
+  - **Hecho cuando:** tras approve OAuth iniciado desde web, redirect apunta al front (no solo al `redirect_uri` del cliente cuando `source=web`).
+
+- [x] **T-59** Front: soporte `?next=` en Sign-in / `useAuth` post-login
+  - **RF:** RF-2 B, RF-10
+  - **Depende de:** T-00
+  - **Hecho cuando:** login con `?next=/v1/mcp/oauth/authorize?...` redirige a authorize con sesión activa.
+
+- [x] **T-60** Endpoint o query `source=web` en authorize para distinguir camino B
+  - **RF:** RF-2 B
+  - **Depende de:** T-58
+  - **Hecho cuando:** authorize con `source=web` usa redirect éxito front tras approve.
+
+- [x] **T-61** Tests integración authorize web → success URL
+  - **RF:** RF-2, RNF-6
+  - **Depende de:** T-58, T-60
+  - **Hecho cuando:** test verifica URL de redirect al front tras approve simulado.
+
+### Bloque R — Front asistente (RF-10, RF-12)
+
+- [x] **T-62** `types/mcpPersonalAccessToken.ts` + ampliar `mcpConnections.js`
+  - **RF:** RF-10, RF-12
+  - **Depende de:** T-55, T-56
+  - **Hecho cuando:** tipos exportados; `createPat`, `listPats`, `revokePat`, `getMcpSetup` compilan.
+
+- [x] **T-63** Ampliar `useMcpConnections` — lista unificada OAuth + PAT; crear PAT
+  - **RF:** RF-10, RF-12
+  - **Depende de:** T-62
+  - **Hecho cuando:** tests cubren crear PAT y lista combinada.
+
+- [x] **T-64** `AiConnections.tsx` — asistente (tabs «Conectar con OAuth» / «Token de acceso»)
+  - **RF:** RF-10, HU-1, HU-9
+  - **Depende de:** T-63, T-56
+  - **Hecho cuando:** wizard en español; botón Conectar abre OAuth; generar token muestra secreto una vez + ejemplo `mcp.json`.
+
+- [x] **T-65** `AiConnectionSuccess.tsx` + ruta `/ai-connections/success`
+  - **RF:** RF-10, RF-2 B
+  - **Depende de:** T-58
+  - **Hecho cuando:** página responsive confirma conexión y muestra pasos finales por cliente.
+
+- [x] **T-66** Actualizar `API_DOCUMENTATION.md` — PAT, setup, success flow
+  - **RF:** RF-10, RF-12
+  - **Depende de:** T-55, T-56, T-58
+  - **Hecho cuando:** endpoints 2.1 documentados con ejemplos.
+
+### Bloque S — Cierre 2.1
+
+- [x] **T-67** QA manual usuario básico: conectar Cursor vía **token** o **OAuth web** en &lt; 10 min
+  - **RF:** RF-2, RF-10, RF-12, criterios finalización 2.1
+  - **Depende de:** T-64, T-65, T-57
+  - **Hecho cuando:** checklist `qa-checklist.md` caminos B y C pasan; issue #2 cerrable.
+
+---
+
+## Mapa RF → tareas (Entrega 2.1)
+
+| RF | Tareas 2.1 |
+|----|------------|
+| RF-2 | T-54, T-58–T-61, T-67 |
+| RF-10 | T-56, T-58–T-59, T-62–T-66, T-67 |
+| RF-12 | T-52–T-57, T-62–T-64, T-66–T-67 |

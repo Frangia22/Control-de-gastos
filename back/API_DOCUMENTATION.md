@@ -616,15 +616,6 @@ Base URL: `/v1`
 
 ---
 
-## MCP Transport (`/v1/mcp`) — Spec 003
-
-- **URL**: `/`
-- **Methods**: `POST`, `GET` (Streamable HTTP)
-- **Auth**: `Authorization: Bearer <mcp_access_token>`
-- **Tools**: `proposeIncome`, `proposeExpense`, `proposeSavingsDeposit`, `proposeSavingsWithdrawal`, `confirmWrite`, `listMovements`, `getMonthlySummary`, `getSavingsTotal`
-
----
-
 ## MCP Connections (`/v1/mcp/connections`) — Spec 003
 
 ### List
@@ -640,6 +631,83 @@ Base URL: `/v1`
 - **Method**: `DELETE`
 - **Auth**: JWT web
 - **Response**: `204 No Content`
+
+---
+
+## MCP Personal Access Tokens (`/v1/mcp/personal-access-tokens`) — Spec 003 Entrega 2.1
+
+### Create
+
+- **URL**: `/`
+- **Method**: `POST`
+- **Auth**: JWT web
+- **Body**: `{ "label": "Notebook Cursor" }`
+- **Response** `201`:
+  ```json
+  {
+    "id": 3,
+    "label": "Notebook Cursor",
+    "tokenPrefix": "ft_pat_a1b2c3d4",
+    "createdAt": "2026-08-29T22:00:00.000Z",
+    "token": "ft_pat_<secreto_completo_solo_aqui>"
+  }
+  ```
+- **Errors**: `409` si el usuario ya tiene 5 tokens activos.
+
+### List
+
+- **URL**: `/`
+- **Method**: `GET`
+- **Auth**: JWT web
+- **Response**: `[{ id, label, tokenPrefix, createdAt }]` (sin secreto).
+
+### Revoke
+
+- **URL**: `/:tokenId`
+- **Method**: `DELETE`
+- **Auth**: JWT web
+- **Response**: `204 No Content`
+
+---
+
+## MCP Setup (`/v1/mcp/setup`) — Spec 003 Entrega 2.1
+
+- **URL**: `/`
+- **Method**: `GET`
+- **Auth**: JWT web
+- **Response**:
+  ```json
+  {
+    "mcpUrl": "http://localhost:4001/v1/mcp",
+    "oauthDiscoveryUrl": "http://localhost:4001/.well-known/oauth-authorization-server",
+    "clients": [
+      {
+        "clientId": "cursor-desktop",
+        "label": "Cursor",
+        "mcpJsonOAuth": { "mcpServers": { "finance-tracking": { "url": "...", "auth": { "CLIENT_ID": "cursor-desktop", "scopes": ["mcp:tools"] } } } },
+        "mcpJsonPat": { "mcpServers": { "finance-tracking": { "url": "...", "headers": { "Authorization": "Bearer ft_pat_<tu_token>" } } } }
+      }
+    ]
+  }
+  ```
+
+---
+
+## OAuth web flow (camino B) — Spec 003 Entrega 2.1
+
+1. Front abre `GET /v1/mcp/oauth/authorize?client_id=...&source=web&access_token=<JWT>` (o usuario inicia sesión vía `?next=`).
+2. Tras consent **approve**, redirect a `FRONT_URL/ai-connections/success?client=<client_id>&status=connected`.
+3. Tras **deny**, redirect con `status=denied`.
+4. El flujo clásico OAuth (`source` ausente) sigue redirigiendo al `redirect_uri` del cliente con `code`.
+
+---
+
+## MCP Transport (`/v1/mcp`) — Spec 003
+
+- **URL**: `/`
+- **Methods**: `POST`, `GET` (Streamable HTTP)
+- **Auth**: `Authorization: Bearer <mcp_access_token>` **o** `Bearer ft_pat_<token>`
+- **Tools**: `proposeIncome`, `proposeExpense`, `proposeSavingsDeposit`, `proposeSavingsWithdrawal`, `confirmWrite`, `listMovements`, `getMonthlySummary`, `getSavingsTotal`
 
 ---
 

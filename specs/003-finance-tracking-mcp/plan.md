@@ -9,9 +9,11 @@
 
 Describir **cómo** implementar la Fase 2 (issue #2) sobre el monorepo existente: servidor MCP, OAuth independiente del JWT web, flujo `propose*` + `confirmWrite`, trazabilidad `sourceChannel`, pantalla Conexiones de IA y tests — cubriendo **RF-1 a RF-11** y **RNF-1 a RNF-6**.
 
-**Alcance:** migraciones nuevas, servicios MCP/OAuth/pendientes, adaptación de servicios Fase 1, transporte MCP sobre Express, UI `.tsx`, tests automatizados y actualización de `back/API_DOCUMENTATION.md`.
+**Alcance 2.0:** migraciones, OAuth, MCP, Conexiones básicas — **implementado**.
 
-**Fuera de alcance:** chat in-app, API keys, edición/eliminación vía MCP, filtros avanzados en movimientos, soporte oficial fuera de los cuatro clientes QA.
+**Alcance 2.1 (Entrega conexión accesible):** PAT (Bearer), OAuth iniciado desde web, asistente de conexión en front, página `/ai-connections/success`, `GET /v1/mcp/setup`, login con `?next=`. Cubre **RF-2 (ampliado), RF-10 (ampliado), RF-12**.
+
+**Fuera de alcance 2.1:** expiración automática de PAT; chat in-app; edición MCP vía tools.
 
 ---
 
@@ -676,3 +678,119 @@ OAuth se implementa con módulos Node estándar (`crypto`, `url`) + Sequelize, *
 7. Transporte MCP + registro 8 tools RF-1.
 8. Front `AiConnections` RF-10.
 9. API doc + QA manual 4 clientes.
+
+---
+
+## 10. Entrega 2.1 — Conexión accesible (plan técnico)
+
+> **Spec:** RF-2 (B/C), RF-10 ampliado, RF-12 · **Decisiones:** PAT sin expiración; éxito OAuth en front `/ai-connections/success`.
+
+### 10.1 Módulos nuevos / extendidos
+
+```
+back/
+├── migrations/
+│   └── create-mcp-personal-access-tokens.js   # ★ PAT
+├── models/
+│   └── mcpPersonalAccessToken.js
+├── services/
+│   ├── mcpPersonalAccessTokens.js           # ★ crear/listar/revocar/validar (máx. 5)
+│   └── mcpSetup.js                            # ★ URLs + ejemplos por cliente
+├── helpers/
+│   └── mcpAuth.js                             # extender: OAuth token OR PAT
+├── controllers/
+│   └── mcpPersonalAccessTokens.js
+├── v1/routes/
+│   ├── mcpPersonalAccessTokens.js
+│   └── mcpSetup.js
+front/src/
+├── types/
+│   └── mcpPersonalAccessToken.ts
+├── services/
+│   └── mcpConnections.js                    # extender: PAT + setup + oauth URL
+├── hooks/
+│   └── useMcpConnections.ts                 # extender: wizard state, create PAT
+├── pages/
+│   ├── AiConnections.tsx                    # ★ asistente (tabs OAuth / Token)
+│   └── AiConnectionSuccess.tsx                # ★ /ai-connections/success
+└── pages/Sign.jsx o useAuth                   # ★ soporte ?next= post-login
+```
+
+### 10.2 Modelo `McpPersonalAccessToken`
+
+```json
+{
+  "mcpPersonalAccessToken": {
+    "id": 3,
+    "idUser": 7,
+    "label": "Notebook Cursor",
+    "tokenPrefix": "ft_pat_a1b2",
+    "tokenHash": "<sha256>",
+    "revokedAt": null,
+    "createdAt": "2026-08-29T22:00:00.000Z"
+  }
+}
+```
+
+- Secreto emitido una vez: `ft_pat_<random>` (prefijo visible en lista).
+- Sin `expiresAt` en 2.1.
+
+### 10.3 Flujo OAuth web (camino B)
+
+```
+/ai-connections → usuario elige «Cursor» → Conectar
+  → window.open(/v1/mcp/oauth/authorize?...&approved=false) con JWT en query access_token
+  → consent backend → redirect cliente OAuth
+  → redirect front /ai-connections/success?client=cursor-desktop&status=connected
+```
+
+Alternativa: authorize redirige directo a `FRONT_URL/ai-connections/success` tras approve (query `code` solo para cliente; web success es informativa).
+
+### 10.4 Flujo PAT (camino C)
+
+```
+POST /v1/mcp/personal-access-tokens { label }
+  → { token, label, prefix } (token completo solo aquí)
+  → UI muestra mcp.json ejemplo con headers.Authorization
+  → Cliente MCP usa Bearer en /v1/mcp
+```
+
+### 10.5 `GET /v1/mcp/setup` (JWT web)
+
+```json
+{
+  "mcpUrl": "https://api.example.com/v1/mcp",
+  "oauthDiscoveryUrl": "https://api.example.com/.well-known/oauth-authorization-server",
+  "clients": [
+    { "clientId": "cursor-desktop", "label": "Cursor", "mcpJsonOAuth": { "...": "..." }, "mcpJsonPat": { "...": "..." } }
+  ]
+}
+```
+
+### 10.6 Decisiones técnicas 2.1
+
+| ID | Decisión |
+|----|----------|
+| DT-11 | PAT en tabla propia; mismo middleware `mcpAuth` resuelve OAuth **o** PAT |
+| DT-12 | Máx. 5 PAT activos por usuario; contador en servicio |
+| DT-13 | Éxito OAuth: ruta front `/ai-connections/success` con query `client`, `status` |
+| DT-14 | Login front: leer `?next=` y redirigir tras sign-in exitoso |
+| DT-15 | PAT sin TTL; revocación manual única vía DELETE |
+
+### 10.7 Tests 2.1
+
+| Suite | Casos |
+|-------|-------|
+| `mcpPersonalAccessTokens.test.js` | crear, máx. 5, revocar, hash no expuesto, Bearer válido |
+| `mcpAuth.test.js` | PAT válido/revocado; OAuth sigue funcionando |
+| `useMcpConnections.test.ts` | crear PAT, lista unificada OAuth+PAT |
+| `mcpSetup.test.js` | setup devuelve URLs y clientes |
+
+### 10.8 Mapa RF 2.1 → módulos
+
+| RF | Módulos |
+|----|---------|
+| RF-2 B | `AiConnections` wizard, `mcpOAuth` authorize, `AiConnectionSuccess` |
+| RF-2 C | `mcpPersonalAccessTokens`, `mcpAuth` |
+| RF-10 | `AiConnections.tsx`, `useMcpConnections`, `mcpSetup` |
+| RF-12 | migración + servicio + rutas PAT |

@@ -13,23 +13,33 @@ Finance Tracking permite a usuarios registrados gestionar ingresos, egresos y ah
 
 **Por qué ahora:** muchos usuarios ya centralizan tareas cotidianas en asistentes de IA. Registrar un gasto o pedir un resumen del mes desde el chat reduce fricción frente a abrir la app, copiar datos y navegar formularios. La Fase 1 cerró el modelo de dominio (monedas, ahorros, conversión); la Fase 2 extiende el **canal de acceso** manteniendo las mismas reglas de negocio, aislamiento por usuario y mensajes en español.
 
-**Principio rector:** el servidor MCP es un **canal de acceso alternativo** a capacidades ya definidas en Fase 0–1. No altera reglas financieras salvo extensiones de **trazabilidad** (`sourceChannel`) y las salvaguardas propias del canal IA (OAuth, flujo en dos pasos, límites del MVP).
+**Principio rector:** el servidor MCP es un **canal de acceso alternativo** a capacidades ya definidas en Fase 0–1. No altera reglas financieras salvo extensiones de **trazabilidad** (`sourceChannel`) y las salvaguardas propias del canal IA (autenticación MCP, flujo en dos pasos, límites del MVP).
 
 **Clientes de IA:** ChatGPT, Claude Desktop, Cursor y OpenCode son los clientes con **soporte oficial en QA** del MVP. Otros clientes compatibles con MCP (p. ej. Gemini) se consideran **best effort**.
+
+### Entrega 2.1 — Conexión accesible (ampliación de producto)
+
+> **Motivación:** QA local y feedback de uso muestran que el flujo OAuth **solo desde el cliente externo** es demasiado complejo para usuarios básicos (config `mcp.json`, discovery OAuth, sesión web desincronizada). La Entrega 2.1 **no cambia** reglas financieras ni tools; **sí** amplía RF-2 y RF-10 para ofrecer caminos de conexión más simples desde la web.
+
+| Entrega | Alcance autenticación / UI | Estado |
+|---------|---------------------------|--------|
+| **2.0 (MVP técnico)** | OAuth desde cliente externo; Conexiones de IA (solo listar/revocar) | Implementado |
+| **2.1 (accesibilidad)** | Asistente de conexión web + OAuth iniciado desde la web + **token de acceso personal** (Bearer) | **Pendiente** — ver RF-2 (ampliado), RF-10 (ampliado), RF-12 |
 
 ### Alcance del MVP de Fase 2
 
 | Incluido | Excluido del MVP (ver [Fuera de alcance](#fuera-de-alcance)) |
 |----------|----------------------------------------------------------------|
 | Conexión desde clientes externos de IA vía MCP | Chat integrado dentro de la app web |
-| Autenticación OAuth (tokens MCP separados del JWT web) | Tokens personales / claves API copiables |
+| Autenticación MCP: OAuth **y/o** token de acceso personal (Bearer) | Acceso anónimo al servidor MCP |
+| **Entrega 2.1:** asistente de conexión en web + OAuth iniciado desde la web | Gestión avanzada de permisos OAuth (scopes granulares) |
 | Escritura en **dos pasos**: `propose*` + `confirmWrite` | Persistencia directa sin `confirmWrite` |
 | Registrar ingresos y egresos (categoría **obligatoria** vía MCP) | Editar o eliminar movimientos vía MCP |
 | Registrar depósitos y retiros en wallets **existentes** | Crear wallets, transferencias, vinculación al flujo mensual vía MCP |
 | Consultar **últimos 20 movimientos del flujo mensual** | Consulta de transacciones de ahorro; filtros por fecha/tipo/categoría |
 | Resumen del **mes calendario en curso (UTC)** en ARS | Resumen de meses distintos al calendario en curso |
 | Total ahorrado **bajo demanda** | Total ahorrado en resumen por defecto |
-| Pantalla web **Conexiones de IA** (revocar OAuth) | Gestión avanzada de permisos OAuth |
+| Pantalla web **Conexiones de IA** (gestión + asistente de conexión) | — |
 
 ### Catálogo de herramientas MCP (MVP)
 
@@ -50,40 +60,56 @@ Los nombres técnicos son referencia de contrato; el detalle de parámetros y re
 
 | Rol | Descripción |
 |-----|-------------|
-| **Usuario registrado** | Persona con cuenta en Finance Tracking. Conecta un cliente de IA externo vía OAuth, consulta datos de **su** cuenta y confirma escrituras invocando `confirmWrite`. Revoca accesos desde la pantalla Conexiones de IA. |
+| **Usuario registrado** | Persona con cuenta en Finance Tracking. Conecta un cliente de IA externo vía **asistente web**, **OAuth** o **token de acceso personal**; consulta datos de **su** cuenta y confirma escrituras con `confirmWrite`. Revoca accesos desde **Conexiones de IA**. |
 | **Mantenedor** | Despliega y opera el servidor MCP y el flujo OAuth. No accede a datos financieros de usuarios finales salvo mecanismos de soporte existentes. |
 
 ### Aislamiento, herencia y autenticación
 
 - Toda operación vía MCP se ejecuta en el contexto de **un único usuario autenticado** (RF-17 spec 001 / RF-14 spec 002).
 - Monedas, montos, conversión ARS y reglas de wallets se heredan de la spec 002.
-- **JWT (app web)** y **tokens OAuth (MCP)** son mecanismos **independientes**: una sesión web activa no autoriza MCP ni viceversa.
+- **JWT (app web)**, **tokens OAuth (MCP)** y **tokens de acceso personal (MCP)** son mecanismos **independientes** entre sí: una sesión web activa no autoriza MCP por sí sola, salvo que el usuario use el asistente web para emitir credenciales MCP.
 - Los depósitos y retiros vía MCP **no** crean movimientos en el flujo mensual ni permiten vinculación (restricción de **canal**, no de dominio Fase 1).
 
 ## Historias de usuario
 
-- **HU-1:** Como usuario, quiero conectar un cliente de IA compatible a mi cuenta mediante OAuth, para no copiar claves y revocar el acceso cuando quiera.
+- **HU-1:** Como usuario, quiero **conectar** un cliente de IA desde la app web con pasos claros (sin editar JSON a mano si puedo evitarlo), para usar el asistente sin ser técnico.
+- **HU-1b:** Como usuario avanzado, quiero conectar vía OAuth desde el cliente externo o pegar un token Bearer en la configuración, si mi herramienta lo requiere.
 - **HU-2:** Como usuario, quiero pedirle a mi asistente que registre un ingreso o egreso en lenguaje natural, para cargar movimientos sin abrir la app.
 - **HU-3:** Como usuario, quiero ver un resumen de la operación y confirmarla con `confirmWrite`, para evitar que el asistente guarde datos incorrectos.
 - **HU-4:** Como usuario, quiero registrar un depósito o retiro en una wallet existente, para actualizar ahorros desde el chat.
 - **HU-5:** Como usuario, quiero consultar mis últimos movimientos del flujo mensual, para verificar cargas recientes.
 - **HU-6:** Como usuario, quiero pedir un resumen del mes en curso (UTC) en ARS, para entender mi situación sin abrir el dashboard.
 - **HU-7:** Como usuario, quiero pedir aparte el total ahorrado, sin mezclarlo con el resumen mensual por defecto.
-- **HU-8:** Como usuario, quiero ver y revocar conexiones de IA activas desde la app web, para controlar qué clientes acceden a mi cuenta.
+- **HU-8:** Como usuario, quiero ver, **crear** y revocar conexiones de IA desde la app web, para controlar qué clientes acceden a mi cuenta.
+- **HU-9:** Como usuario básico, quiero **generar un token de acceso** desde la web, copiarlo una vez y pegarlo en mi cliente de IA, sin entender OAuth ni archivos de configuración complejos.
 
 ## Requisitos funcionales
 
 **RF-1 — Servidor MCP para clientes externos** `ENTREGABLE FASE 2`
 - **Criterio EARS:** Cuando un cliente de IA compatible con MCP se conecte, el sistema debe exponer las herramientas del [catálogo MVP](#catálogo-de-herramientas-mcp-mvp).
-- **Criterio EARS:** Cuando un usuario invoque herramientas sin token OAuth MCP válido, el sistema debe rechazar la operación e indicar que debe completar el flujo OAuth.
+- **Criterio EARS:** Cuando un usuario invoque herramientas sin credencial MCP válida (`Authorization: Bearer` de OAuth **o** token de acceso personal), el sistema debe rechazar la operación e indicar en español cómo conectarse desde **Conexiones de IA**.
 - **Criterio EARS:** El sistema **no** debe ofrecer chat o asistente integrado en la web como sustituto del canal MCP.
 
-**RF-2 — Autenticación OAuth** `ENTREGABLE FASE 2`
-- **Criterio EARS:** Cuando un usuario inicie conexión desde un cliente externo, el sistema debe guiarlo por OAuth (redirección, consentimiento explícito, retorno al cliente) tras autenticarse en Finance Tracking.
-- **Criterio EARS:** Cuando el usuario otorgue consentimiento, el sistema debe emitir credenciales **MCP propias** asociadas únicamente a su cuenta.
+**RF-2 — Autenticación MCP** `ENTREGABLE FASE 2` · **ampliado Entrega 2.1**
+
+El sistema debe aceptar **cualquiera** de los siguientes mecanismos (mismo alcance `mcp:tools`, mismo tenancy):
+
+| Mecanismo | Perfil de usuario | Criterio |
+|-----------|-------------------|----------|
+| **A — OAuth desde cliente externo** | Avanzado | Flujo Authorization Code + PKCE existente; discovery en `/.well-known/oauth-authorization-server`. |
+| **B — OAuth iniciado desde la web** | **Recomendado (básico)** | Usuario ya autenticado en la web elige cliente → «Conectar» abre consent OAuth en la misma sesión → página de éxito con instrucciones. |
+| **C — Token de acceso personal (Bearer)** | **Alternativa simple** | Usuario genera token en la web; lo pega en `headers.Authorization` del cliente MCP; revocable al instante. |
+
+- **Criterio EARS (A):** Cuando un usuario inicie conexión desde un cliente externo, el sistema debe guiarlo por OAuth (redirección, consentimiento explícito, retorno al cliente) tras autenticarse en Finance Tracking.
+- **Criterio EARS (B):** Cuando un usuario autenticado en la web use **Conectar con [cliente]** en el asistente de conexión, el sistema debe abrir el flujo OAuth **sin exigir** que el usuario edite `mcp.json` ni conozca URLs de authorize/token.
+- **Criterio EARS (B):** Tras autorizar desde la web, el sistema debe redirigir a la página de éxito en el front (`/ai-connections/success`) con estado del cliente conectado y pasos finales copiables.
+- **Criterio EARS (C):** Cuando el usuario genere un token de acceso personal, el sistema debe mostrar el secreto **una sola vez**, persistir solo su hash, y permitir revocación desde Conexiones de IA.
+- **Criterio EARS:** Cuando el usuario otorgue consentimiento (A o B) o cree un token (C), el sistema debe emitir credenciales **MCP propias** asociadas únicamente a su cuenta.
 - **Criterio EARS:** Cuando el usuario deniegue consentimiento o falle la autenticación, el sistema debe informar en español y no exponer herramientas ni datos.
-- **Criterio EARS:** Cuando el usuario revoque una autorización, el sistema debe invalidar de inmediato los tokens MCP asociados y descartar cualquier operación pendiente de confirmación ligada a esa sesión.
-- **Criterio EARS:** El sistema **no** debe usar tokens personales copiables como mecanismo principal de autenticación MCP en el MVP.
+- **Criterio EARS:** Cuando el usuario revoque una autorización OAuth **o** un token personal, el sistema debe invalidar de inmediato el acceso MCP asociado y descartar operaciones pendientes de confirmación del usuario.
+- **Criterio EARS:** El JWT de sesión web **no** sustituye al Bearer MCP en llamadas directas al endpoint `/v1/mcp` (salvo emisión explícita de credencial MCP vía B o C).
+
+> **Nota de producto (Entrega 2.1):** se revoca la decisión MVP «sin tokens personales copiables como mecanismo principal». Los tokens personales son **alternativa complementaria**, no reemplazo obligatorio de OAuth; la UI debe **recomendar B** y ofrecer **C** como «modo simple».
 
 **RF-3 — Registro de ingresos y egresos vía MCP** `ENTREGABLE FASE 2`
 - **Criterio EARS:** Cuando un usuario solicite registrar un ingreso o egreso, el asistente debe invocar `proposeIncome` o `proposeExpense` con: monto positivo, moneda (ARS/USD/EUR; **ARS por defecto** si no se indica), **categoría obligatoria**, **forma de pago obligatoria**, fecha opcional y detalle opcional.
@@ -96,7 +122,7 @@ Los nombres técnicos son referencia de contrato; el detalle de parámetros y re
 - **Criterio EARS:** Toda operación pendiente debe **expirar a los 15 minutos** desde su creación; al expirar, `confirmWrite` debe rechazar con mensaje en español indicando que debe generarse una nueva propuesta.
 - **Criterio EARS:** En el MVP, cada usuario puede tener **como máximo una operación pendiente activa**; al crear una nueva propuesta, la pendiente anterior debe invalidarse automáticamente.
 - **Criterio EARS:** La **única** forma de persistir una escritura vía MCP es invocar **`confirmWrite`** con un `pendingOperationId` válido y no expirado; el servidor **no** debe interpretar texto libre del chat como confirmación.
-- **Criterio EARS:** Cuando `confirmWrite` reciba un `pendingOperationId` válido, el sistema debe persistir **exactamente** los datos congelados en esa operación pendiente, revalidando saldo (retiros), existencia de entidades y vigencia del token OAuth.
+- **Criterio EARS:** Cuando `confirmWrite` reciba un `pendingOperationId` válido, el sistema debe persistir **exactamente** los datos congelados en esa operación pendiente, revalidando saldo (retiros), existencia de entidades y vigencia de la credencial MCP (OAuth o token personal).
 - **Criterio EARS:** Si la revalidación en `confirmWrite` falla (p. ej. saldo insuficiente, token expirado, entidad eliminada), el sistema debe rechazar **sin** persistir e indicar que debe generarse una nueva propuesta.
 - **Criterio EARS:** Cuando `confirmWrite` se invoque más de una vez con el mismo `pendingOperationId` ya consumido, el sistema debe responder **éxito idempotente** sin crear registros duplicados.
 - **Criterio EARS:** Las herramientas de solo lectura no requieren `confirmWrite`.
@@ -136,10 +162,37 @@ Los nombres técnicos son referencia de contrato; el detalle de parámetros y re
 - **Criterio EARS:** Si la conversión no está disponible, debe informar en español y no mostrar total parcial.
 - **Criterio EARS:** `getSavingsTotal` no debe mezclarse automáticamente con `getMonthlySummary`.
 
-**RF-10 — Gestión de conexiones de IA en la app web** `ENTREGABLE FASE 2`
-- **Criterio EARS:** Cuando un usuario autenticado en la web acceda a **Conexiones de IA**, el sistema debe listar las autorizaciones OAuth MCP activas de su cuenta (cliente o etiqueta, fecha de conexión).
-- **Criterio EARS:** Cuando el usuario revoque una conexión desde esa pantalla, el sistema debe invalidar los tokens asociados de inmediato (coherente con RF-2).
-- **Criterio EARS:** La pantalla es **gestión de acceso**, no un chat; cumple principio 6 (nueva UI en `.tsx` con tipos en `front/src/types/`).
+**RF-10 — Conexiones de IA en la app web** `ENTREGABLE FASE 2` · **ampliado Entrega 2.1**
+
+- **Criterio EARS:** Cuando un usuario autenticado acceda a **Conexiones de IA**, el sistema debe listar **todas** las credenciales MCP activas de su cuenta: autorizaciones OAuth (cliente/etiqueta, fecha) **y** tokens de acceso personal (etiqueta, fecha, últimos 4 caracteres del prefijo).
+- **Criterio EARS:** Cuando el usuario revoque cualquier ítem desde esa pantalla, el sistema debe invalidar el acceso de inmediato (coherente con RF-2).
+- **Criterio EARS:** La pantalla debe incluir un **asistente de conexión** (wizard o secciones guiadas) en español, responsive y accesible (principio 6: `.tsx` + `front/src/types/`).
+
+#### Asistente de conexión (Entrega 2.1 — obligatorio)
+
+- **Criterio EARS:** El asistente debe ofrecer al menos **dos caminos** visibles: **«Conectar con OAuth»** (recomendado) y **«Usar token de acceso»** (modo simple).
+- **Criterio EARS:** En el camino OAuth, el usuario elige cliente (Cursor, ChatGPT, Claude Desktop, OpenCode) y pulsa **Conectar**; el sistema abre el consent **con sesión web ya activa** (sin depender de `?next=` roto en el login).
+- **Criterio EARS:** Tras OAuth exitoso, el asistente muestra **éxito** + pasos finales en el cliente (p. ej. «Volvé a Cursor y activá el servidor MCP») + bloque copiable de configuración cuando aplique.
+- **Criterio EARS:** En el camino token, el usuario ingresa una **etiqueta** (p. ej. «Notebook Cursor»), genera el token, lo copia **una vez** y ve un ejemplo de `mcp.json` con `headers.Authorization: Bearer <token>`.
+- **Criterio EARS:** El asistente debe incluir sección **«Probar conexión»** con texto guía (p. ej. pedir `listMovements` en el chat) y enlace a soporte/FAQ de errores frecuentes.
+- **Criterio EARS:** El asistente **no** almacena ni vuelve a mostrar secretos completos tras la creación; solo revocación y metadatos.
+
+**HU-8 (ampliada):** Como usuario, quiero conectar y gestionar mis clientes de IA desde un solo lugar, sin ser experto en OAuth ni en archivos de configuración.
+
+**RF-12 — Token de acceso personal (PAT)** `ENTREGABLE 2.1`
+- **Criterio EARS:** Cuando un usuario autenticado en la web cree un token, el sistema debe generar un secreto opaco, almacenar solo su hash, asociarlo a `idUser` y devolver el valor **una sola vez** en la respuesta.
+- **Criterio EARS:** Cada token debe tener **etiqueta** obligatoria (máx. 64 caracteres) definida por el usuario para identificarlo en la lista.
+- **Criterio EARS:** El sistema debe permitir como máximo **5 tokens personales activos** por usuario; al intentar crear un sexto, debe rechazar con mensaje en español sugiriendo revocar uno existente.
+- **Criterio EARS:** Un Bearer PAT válido debe autorizar las mismas tools MCP que un access token OAuth (mismo middleware de tenancy).
+- **Criterio EARS:** La revocación de un PAT debe ser inmediata y visible en Conexiones de IA.
+- **Criterio EARS (seguridad):** Los PAT **no** deben usarse en URLs, logs ni mensajes al modelo; solo header `Authorization: Bearer`.
+- **Criterio EARS (opcional MVP 2.1):** ~~fecha de expiración configurable~~ **Descartado en 2.1:** los PAT no expiran; solo revocación manual desde Conexiones de IA.
+
+**API (referencia Entrega 2.1):**
+- `POST /v1/mcp/personal-access-tokens` — crear (JWT web) → `{ token, label, prefix, createdAt }` (token completo solo aquí).
+- `GET /v1/mcp/personal-access-tokens` — listar metadatos (sin secreto).
+- `DELETE /v1/mcp/personal-access-tokens/:id` — revocar.
+- `GET /v1/mcp/setup` — URLs públicas + `client_id` + ejemplos por cliente (para el asistente UI).
 
 **RF-11 — Trazabilidad de canal (`sourceChannel`)** `ENTREGABLE FASE 2`
 - **Criterio EARS:** Toda escritura vía `confirmWrite` debe persistir `sourceChannel: mcp` en **Movement** (ingresos/egresos) y **WalletTransaction** (depósitos/retiros).
@@ -150,8 +203,9 @@ Los nombres técnicos son referencia de contrato; el detalle de parámetros y re
 
 **RNF-1 — Seguridad**
 - Transporte cifrado entre cliente de IA y Finance Tracking.
-- Tokens OAuth y secretos no deben aparecer en logs ni en payloads destinados al modelo.
-- Alcance OAuth mínimo necesario para las tools del MVP.
+- Tokens OAuth, PAT y secretos no deben aparecer en logs ni en payloads destinados al modelo.
+- Alcance mínimo necesario para las tools del MVP (`mcp:tools`).
+- PAT: mostrar secreto completo solo en creación; hash en BD; revocación inmediata.
 
 **RNF-2 — Trazabilidad**
 - `sourceChannel` obligatorio en Movement y WalletTransaction (RF-11).
@@ -192,7 +246,9 @@ Los nombres técnicos son referencia de contrato; el detalle de parámetros y re
 | Más de 20 movimientos mensuales | 20 más recientes + aviso |
 | Resumen mes UTC vs percepción local del usuario | Respuesta indica uso de UTC (RF-7) |
 | Cotización no disponible | Sin totales ARS en resumen o ahorros |
-| Revocación OAuth con pendiente activa | Pendiente descartada; `confirmWrite` falla |
+| Revocación OAuth o PAT con pendiente activa | Pendiente descartada; `confirmWrite` falla |
+| PAT revocado o expirado | 401 en MCP; mensaje para generar nuevo token en la web |
+| Usuario pierde token PAT (no lo copió) | Debe revocar y crear uno nuevo; no hay recuperación del secreto |
 | Error de persistencia tras `confirmWrite` válido | Reintento idempotente si ya persistió; si no, error claro |
 | `getSavingsTotal` sin wallets | 0 ARS si conversión OK |
 | Usuario pide resumen y ahorros en un mensaje | Dos tools independientes; el asistente compone la respuesta |
@@ -201,8 +257,9 @@ Los nombres técnicos son referencia de contrato; el detalle de parámetros y re
 
 ### Canal y autenticación
 - Chat o asistente de IA embebido en la web.
-- API keys copiables como auth principal.
+- Tokens compartidos entre usuarios o credenciales globales de sistema.
 - Acceso anónimo al servidor MCP.
+- Registro dinámico de clientes OAuth por usuarios finales.
 
 ### Operaciones vía MCP (MVP)
 - Editar o eliminar registros existentes.
@@ -221,27 +278,33 @@ Los nombres técnicos son referencia de contrato; el detalle de parámetros y re
 
 ## Criterios de finalización
 
-La Fase 2 se considera completa cuando:
+### Fase 2.0 (MVP técnico — base implementada)
 
-1. OAuth MCP operativo; tokens independientes del JWT web.
-2. Catálogo de tools MVP implementado y documentado.
-3. Escrituras **solo** vía `propose*` + `confirmWrite`; TTL 15 min; una pendiente por usuario; idempotencia verificada.
-4. Ingresos/egresos exigen categoría y forma de pago; ahorros sin vinculación mensual.
-5. `listMovements` limitado a flujo mensual (20, fecha/`id` DESC).
-6. `getMonthlySummary` (UTC) y `getSavingsTotal` bajo demanda cumplen RF-7 y RF-9.
-7. Pantalla **Conexiones de IA** permite revocar accesos (RF-10).
-8. `sourceChannel` en Movement y WalletTransaction vía migración (RF-11).
-9. Tenancy y mensajes en español verificados.
-10. Tests automatizados del servidor MCP en verde.
-11. QA manual exitoso en ChatGPT, Claude Desktop, Cursor y OpenCode.
-12. `plan.md`, API doc y **issue #2** cerrables.
+1. Servidor MCP y catálogo de tools operativos.
+2. OAuth MCP (mecanismo A) con discovery `/.well-known/oauth-authorization-server`.
+3. Escrituras solo vía `propose*` + `confirmWrite`; TTL 15 min; idempotencia.
+4. `sourceChannel`, tenancy, tests automatizados en verde.
+5. Pantalla Conexiones de IA con listado y revocación OAuth.
+
+### Fase 2.1 (conexión accesible — pendiente para cierre issue #2)
+
+6. **Asistente de conexión** en `/ai-connections` (RF-10 ampliado): OAuth desde web (B) + generación PAT (C).
+7. **Tokens de acceso personal** (RF-12): CRUD web, middleware MCP unificado, máx. 5 activos.
+8. **Login web** soporta retorno post-OAuth (`next` o flujo equivalente) para el camino B.
+9. `GET /v1/mcp/setup` y documentación API actualizada.
+10. QA manual: usuario **no técnico** conecta Cursor usando **solo la web** (camino B o C) en &lt; 10 min.
+11. QA manual OAuth (A) sigue válido para los cuatro clientes oficiales.
+12. `plan.md`, `tasks.md` (Entrega 2.1) y **issue #2** cerrables.
 
 ## Decisiones resueltas (registro)
 
 | Tema | Decisión | Fuente |
 |------|----------|--------|
 | Canal | Clientes externos MCP; sin chat in-app | QA r1 — 1A |
-| Auth | OAuth en cliente de IA | QA r1 — 2B |
+| Auth (2.0) | OAuth desde cliente externo | QA r1 — 2B |
+| **Auth (2.1)** | **Tres caminos: OAuth cliente (A), OAuth web (B recomendado), PAT Bearer (C simple)** | **Feedback QA local + UX básica** |
+| **UI conexión (2.1)** | **Asistente web en Conexiones de IA; no solo listado/revocar** | **Feedback QA local** |
+| **PAT (2.1)** | **Máx. 5 por usuario; hash; revocable; Bearer en header** | **Feedback UX** |
 | Tools MVP | Escritura + lectura (incl. total ahorrado bajo demanda) | QA r1 — 3B |
 | Ahorros MCP | Depósito/retiro en wallet existente; sin vínculo ni transferencias | QA r1 — 4A |
 | Escrituras | Resumen + confirmación obligatoria | QA r1 — 5B |
@@ -262,9 +325,14 @@ La Fase 2 se considera completa cuando:
 | JWT vs OAuth | Sesiones independientes | QA r3 |
 | `getSavingsTotal` | Ignora preferencia dashboard; 0 ARS sin wallets | QA r3 |
 
+| **PAT expiración (2.1)** | **Sin expiración; solo revocación manual** | Decisión producto 2026-08-29 |
+| **OAuth éxito (2.1)** | **Página front `/ai-connections/success` (`.tsx`)** | Decisión producto 2026-08-29 |
+
 ## Dudas abiertas
 
-_Diferidas resueltas en este [plan.md](./plan.md): proveedor OAuth (implementación propia Authorization Code + PKCE), scopes (`mcp:tools`), tokens opacos hasheados en MySQL, servidor MCP montado en Express con `@modelcontextprotocol/sdk`, contratos JSON por tool en §2.3._
+_Ninguna bloqueante para Entrega 2.1. Ver [plan.md](./plan.md) §10 y [tasks.md](./tasks.md) Bloques P–S._
+
+_Diferidas resueltas en [plan.md](./plan.md) (2.0): proveedor OAuth, scopes, tokens hasheados, SDK MCP, contratos JSON._
 
 ## Documentos de esta spec
 
@@ -272,7 +340,7 @@ _Diferidas resueltas en este [plan.md](./plan.md): proveedor OAuth (implementaci
 |-----------|--------|-----------|
 | `spec.md` (este archivo) | `ACTIVA` | Requisitos Fase 2 — MCP |
 | `plan.md` | `ACTIVA` | Plan técnico Fase 2 — MCP, OAuth, datos, tests |
-| `tasks.md` | `ACTIVA` | Tareas de implementación Fase 2 (52 ítems) |
+| `tasks.md` | `ACTIVA` | Tareas 2.0 (T-00…T-51) + Entrega 2.1 (T-52…T-67) |
 
 ## Conformidad constitucional
 
