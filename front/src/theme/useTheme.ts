@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ThemePreference, ResolvedTheme } from '../types/theme'
 import {
   getStoredUserId,
@@ -7,12 +7,20 @@ import {
 } from '../storage/uiPreferences'
 import { resolveTheme } from './resolveTheme'
 
+export interface ThemeContextValue {
+  preference: ThemePreference
+  resolvedTheme: ResolvedTheme
+  setThemePreference: (next: ThemePreference) => void
+}
+
+export const ThemeContext = createContext<ThemeContextValue | null>(null)
+
 function getSystemPrefersDark (): boolean {
   if (typeof window === 'undefined') return false
   return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
-export function useTheme () {
+export function useThemeState (): ThemeContextValue {
   const userId = getStoredUserId()
   const [preference, setPreferenceState] = useState<ThemePreference>(() =>
     userId ? getThemePreference(userId) : 'system'
@@ -44,4 +52,10 @@ export function useTheme () {
   }, [])
 
   return { preference, resolvedTheme, setThemePreference }
+}
+
+export function useTheme (): ThemeContextValue {
+  const context = useContext(ThemeContext)
+  if (context) return context
+  return useThemeState()
 }

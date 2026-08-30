@@ -1,10 +1,14 @@
-// Componentes legacy en .jsx sin declaraciones de tipos (RF-4: convivencia incremental).
-// @ts-nocheck
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button } from '../components/ButtonsTable'
 import { Calendar, Dropdown, InputText } from '../components/Input'
 import { Modal } from '../components/Modal'
 import { Popups } from '../components/Popups'
+import { SavingsEmpty } from '../components/savings/SavingsEmpty'
+import { WalletCard } from '../components/savings/WalletCard'
+import { Button as UiButton } from '../components/ui/Button'
+import { Card } from '../components/ui/Card'
+import { ErrorState } from '../components/ui/ErrorState'
+import { LoadingSkeleton } from '../components/ui/LoadingSkeleton'
 import { useSavings } from '../hooks/useSavings'
 import { useCategories } from '../hooks/useCategories'
 import { useCurrencySelector } from '../hooks/useCurrencySelector'
@@ -15,7 +19,6 @@ import type {
   Category,
   Currency,
   CurrencyCode,
-  WalletBalance,
   WalletTransactionType,
   CreateWalletPayload,
   WalletTransactionPayload,
@@ -24,15 +27,6 @@ import type {
 
 type PaymentOption = { id: number; name: string }
 type PopupState = { success: boolean; error: boolean }
-
-const buttonStyle = 'rounded-lg bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold my-2 py-1.5 px-3'
-
-const formatBalances = (balances: WalletBalance[] = []) => {
-  return balances
-    .filter((entry) => Number(entry.amount) !== 0)
-    .map((entry) => `${entry.currencyCode} ${Number(entry.amount).toLocaleString('es-AR')}`)
-    .join(' · ') || 'Sin saldo'
-}
 
 export default function Savings () {
   const {
@@ -220,182 +214,178 @@ export default function Savings () {
   }
 
   if (loading && wallets.length === 0 && !selectedWallet) {
-    return <main className='p-4 text-slate-50'>Cargando ahorros...</main>
+    return (
+      <div className='mx-auto max-w-6xl p-4'>
+        <LoadingSkeleton lines={6} />
+      </div>
+    )
   }
 
   return (
-    <main className='flex flex-col w-full lg:ml-[48px] lg:w-[calc(100vw-64px)] p-4 pb-24'>
-      <header className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6'>
+    <div className='mx-auto max-w-6xl space-y-6 p-4 pb-24 lg:pb-6'>
+      <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
         <div className='flex items-center gap-3'>
-          <SavingsIcon classIcon='w-8 h-8' />
-          <h1 className='text-2xl font-bold text-slate-50'>Ahorros</h1>
+          <SavingsIcon classIcon='h-8 w-8' />
+          <h1 className='text-2xl font-bold text-ft-text dark:text-ft-text-dark'>Ahorros</h1>
         </div>
         <div className='flex flex-wrap gap-2'>
-          <Button type='button' title='Nueva wallet' buttonStyle={buttonStyle} onClick={() => setShowCreate(true)} />
-          <Button type='button' title='Transferir' buttonStyle={buttonStyle} onClick={() => { resetTransactionForm(); setShowTransfer(true) }} />
+          <UiButton type='button' onClick={() => setShowCreate(true)}>Nueva wallet</UiButton>
+          <UiButton type='button' variant='secondary' onClick={() => { resetTransactionForm(); setShowTransfer(true) }}>
+            Transferir
+          </UiButton>
           {selectedWallet && (
-            <Button type='button' title='Volver al listado' buttonStyle={buttonStyle} onClick={closeWallet} />
+            <UiButton type='button' variant='ghost' onClick={closeWallet}>Volver al listado</UiButton>
           )}
         </div>
-      </header>
+      </div>
 
-      {error && (
-        <p className='mb-4 rounded-md bg-red-500/20 px-4 py-2 text-sm text-red-100'>{error}</p>
-      )}
+      {error && <ErrorState message={error} onRetry={refreshWallets} />}
 
       {!selectedWallet && (
-        <section className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4'>
+        <section className='grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'>
           {wallets.map((wallet) => (
-            <button
-              key={wallet.id}
-              type='button'
-              onClick={() => openWallet(wallet.id)}
-              className='text-left rounded-xl bg-slate-800 border border-slate-700 p-4 hover:border-violet-500 transition-colors'
-            >
-              <h2 className='text-lg font-semibold text-slate-100'>{wallet.name}</h2>
-              <p className='text-sm text-slate-400 mt-2'>{formatBalances(wallet.balances)}</p>
-              {wallet.conversionAvailable && wallet.totalConvertedArs != null && (
-                <p className='text-sm text-green-400 mt-2'>
-                  Total ≈ $ {wallet.totalConvertedArs.toLocaleString('es-AR')} ARS
-                </p>
-              )}
-            </button>
+            <WalletCard key={wallet.id} wallet={wallet} onSelect={openWallet} />
           ))}
-          {wallets.length === 0 && (
-            <p className='text-slate-400 col-span-full'>Todavía no tenés wallets. Creá la primera.</p>
-          )}
+          {wallets.length === 0 && <div className='col-span-full'><SavingsEmpty onCreateWallet={() => setShowCreate(true)} /></div>}
         </section>
       )}
 
       {selectedWallet && (
         <section className='space-y-6'>
-          <article className='rounded-xl bg-slate-800 border border-slate-700 p-5'>
-            <h2 className='text-xl font-bold text-slate-100'>{selectedWallet.name}</h2>
-            <div className='grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4'>
+          <Card className='p-5'>
+            <h2 className='text-xl font-bold text-ft-text dark:text-ft-text-dark'>{selectedWallet.name}</h2>
+            <div className='mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3'>
               {selectedWallet.balances?.map((entry) => (
-                <div key={entry.currencyCode} className='rounded-lg bg-slate-900/60 p-3'>
-                  <p className='text-xs text-slate-400'>{entry.currencyCode}</p>
-                  <p className='text-lg font-semibold text-slate-100'>
+                <div key={entry.currencyCode} className='rounded-ft-lg bg-ft-surface-muted p-3 dark:bg-ft-surface-muted-dark'>
+                  <p className='text-xs text-ft-text-muted dark:text-ft-text-muted-dark'>{entry.currencyCode}</p>
+                  <p className='text-lg font-semibold text-ft-text dark:text-ft-text-dark'>
                     {Number(entry.amount).toLocaleString('es-AR')}
                   </p>
                 </div>
               ))}
             </div>
-            {selectedWallet.conversionAvailable && selectedWallet.totalConvertedArs != null ? (
-              <p className='mt-4 text-green-400 font-medium'>
-                Total convertido: $ {selectedWallet.totalConvertedArs.toLocaleString('es-AR')} ARS
-              </p>
-            ) : (
-              <p className='mt-4 text-amber-300 text-sm'>
-                No se pudo calcular el total convertido a ARS en este momento.
-              </p>
-            )}
-            <div className='flex flex-wrap gap-2 mt-5'>
-              <Button type='button' title='Depósito' buttonStyle={buttonStyle} onClick={() => openTransactionModal('deposit')} />
-              <Button type='button' title='Retiro' buttonStyle={buttonStyle} onClick={() => openTransactionModal('withdrawal')} />
-              <Button type='button' title='Eliminar wallet' buttonStyle='rounded-lg bg-red-500/90 border-red-600/95 text-slate-900 hover:font-bold my-2 py-1.5 px-3' onClick={handleDeleteWallet} disabled={submitting} />
+            {selectedWallet.conversionAvailable && selectedWallet.totalConvertedArs != null
+              ? (
+                <p className='mt-4 font-medium text-ft-success dark:text-ft-success-dark'>
+                  Total convertido: $ {selectedWallet.totalConvertedArs.toLocaleString('es-AR')} ARS
+                </p>
+                )
+              : (
+                <p className='mt-4 text-sm text-ft-warning dark:text-ft-warning-dark'>
+                  No se pudo calcular el total convertido a ARS en este momento.
+                </p>
+                )}
+            <div className='mt-5 flex flex-wrap gap-2'>
+              <UiButton type='button' onClick={() => openTransactionModal('deposit')}>Depósito</UiButton>
+              <UiButton type='button' variant='secondary' onClick={() => openTransactionModal('withdrawal')}>Retiro</UiButton>
+              <UiButton type='button' variant='ghost' onClick={handleDeleteWallet} disabled={submitting}>Eliminar wallet</UiButton>
             </div>
-          </article>
+          </Card>
 
-          <article className='rounded-xl bg-slate-800 border border-slate-700 p-5'>
-            <h3 className='text-lg font-semibold text-slate-100 mb-4'>Historial</h3>
+          <Card className='p-5'>
+            <h3 className='mb-4 text-lg font-semibold text-ft-text dark:text-ft-text-dark'>Historial</h3>
             <div className='space-y-2'>
               {(selectedWallet.transactions || []).map((tx) => (
-                <div key={tx.id} className='flex justify-between items-center border-b border-slate-700 py-2 text-sm'>
+                <div key={tx.id} className='flex items-center justify-between border-b border-ft-border py-2 text-sm dark:border-ft-border-dark'>
                   <div>
-                    <p className='text-slate-200 capitalize'>{tx.type === 'deposit' ? 'Depósito' : 'Retiro'}</p>
-                    <p className='text-slate-500'>{String(tx.date).slice(0, 10)}</p>
+                    <p className='text-ft-text dark:text-ft-text-dark'>{tx.type === 'deposit' ? 'Depósito' : 'Retiro'}</p>
+                    <p className='text-ft-text-muted dark:text-ft-text-muted-dark'>{String(tx.date).slice(0, 10)}</p>
                   </div>
-                  <p className={tx.type === 'deposit' ? 'text-green-400 font-medium' : 'text-red-400 font-medium'}>
+                  <p className={tx.type === 'deposit' ? 'font-medium text-ft-success dark:text-ft-success-dark' : 'font-medium text-ft-danger dark:text-ft-danger-dark'}>
                     {tx.type === 'deposit' ? '+' : '-'}{tx.currencyCode} {Number(tx.amount).toLocaleString('es-AR')}
                   </p>
                 </div>
               ))}
               {(selectedWallet.transactions || []).length === 0 && (
-                <p className='text-slate-400'>Sin movimientos todavía.</p>
+                <p className='text-ft-text-muted dark:text-ft-text-muted-dark'>Sin movimientos todavía.</p>
               )}
             </div>
-          </article>
+          </Card>
         </section>
       )}
 
-      <Modal header='Nueva wallet' onClick={() => setShowCreate(false)} className={showCreate ? 'fixed z-40 inset-0 overflow-y-auto bg-slate-950/50' : 'hidden'}>
-        <form onSubmit={handleCreateWallet} className='md:w-1/2 mx-auto mt-4 mb-20 md:mb-4'>
-          <Dropdown
-            optionLabel='Sugerencia (opcional)'
-            name='preset'
-            value={selectedPreset}
-            onChange={(e) => {
-              setSelectedPreset(e.target.value)
-              const preset = presets.find((p) => String(p.id) === e.target.value)
-              if (preset) setWalletName(preset.name)
-            }}
-            options={[{ id: '', name: 'Personalizado' }, ...presets]}
-          />
-          <InputText label='Nombre' inputId='wallet-name' value={walletName} onChange={(e) => setWalletName(e.target.value)} />
-          <InputText label='Saldo inicial (opcional)' inputId='initial-amount' type='number' value={initialAmount} onChange={(e) => setInitialAmount(e.target.value)} />
-          <Dropdown optionLabel='Moneda inicial' name='initial-currency' value={initialCurrency} onChange={(e) => setInitialCurrency(e.target.value as CurrencyCode)} options={currencies.map((c) => ({ id: c.code, name: c.code }))} />
-          <Button type='submit' title={submitting ? 'Guardando...' : 'Crear wallet'} buttonStyle={buttonStyle} disabled={submitting} />
-        </form>
-      </Modal>
+      {showCreate && (
+        <Modal header='Nueva wallet' onClick={() => setShowCreate(false)} className='fixed inset-0 z-40 overflow-y-auto bg-slate-950/50'>
+          <form onSubmit={handleCreateWallet} className='mx-auto mb-20 mt-4 md:mb-4 md:w-1/2'>
+            <Dropdown
+              optionLabel='Sugerencia (opcional)'
+              name='preset'
+              value={selectedPreset}
+              onChange={(e) => {
+                setSelectedPreset(e.target.value)
+                const preset = presets.find((p) => String(p.id) === e.target.value)
+                if (preset) setWalletName(preset.name)
+              }}
+              options={[{ id: '', name: 'Personalizado' }, ...presets]}
+            />
+            <InputText label='Nombre' inputId='wallet-name' value={walletName} onChange={(e) => setWalletName(e.target.value)} />
+            <InputText label='Saldo inicial (opcional)' inputId='initial-amount' type='number' value={initialAmount} onChange={(e) => setInitialAmount(e.target.value)} />
+            <Dropdown optionLabel='Moneda inicial' name='initial-currency' value={initialCurrency} onChange={(e) => setInitialCurrency(e.target.value as CurrencyCode)} options={currencies.map((c) => ({ id: c.code, name: c.code }))} />
+            <Button type='submit' title={submitting ? 'Guardando...' : 'Crear wallet'} buttonStyle='rounded-ft-lg bg-ft-primary px-4 py-2 text-white' disabled={submitting} />
+          </form>
+        </Modal>
+      )}
 
-      <Modal header={transactionType === 'deposit' ? 'Registrar depósito' : 'Registrar retiro'} onClick={() => setShowTransaction(false)} className={showTransaction ? 'fixed z-40 inset-0 overflow-y-auto bg-slate-950/50' : 'hidden'}>
-        <form onSubmit={handleTransaction} className='md:w-1/2 mx-auto mt-4 mb-20 md:mb-4'>
-          <InputText label='Monto' inputId='tx-amount' type='number' value={amount} onChange={(e) => setAmount(e.target.value)} />
-          <CurrencySelector currencies={currencies} value={currencyCode} onChange={(e) => setCurrencyCodeDirect(e.target.value as CurrencyCode)} />
-          <Calendar label='Fecha' name='tx-date' value={date} onChange={(e) => setDate(e.target.value)} />
-          <InputText label='Notas' inputId='tx-notes' value={notes} onChange={(e) => setNotes(e.target.value)} />
-          <label className='flex items-center gap-2 text-sm text-slate-800 dark:text-slate-100 mb-4'>
-            <input type='checkbox' checked={linkMonthlyFlow} onChange={(e) => setLinkMonthlyFlow(e.target.checked)} />
-            Vincular con flujo mensual
-          </label>
-          {linkMonthlyFlow && (
-            <>
-              <Dropdown
-                optionLabel='Categoría'
-                name='category'
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                options={transactionType === 'deposit' ? expenseCategories : incomeCategories}
-              />
-              <Dropdown optionLabel='Forma de pago' name='waytopay' value={wayToPay} onChange={(e) => setWayToPay(e.target.value)} options={payments} />
-            </>
-          )}
-          <Button type='submit' title={submitting ? 'Guardando...' : 'Confirmar'} buttonStyle={buttonStyle} disabled={submitting} />
-        </form>
-      </Modal>
+      {showTransaction && (
+        <Modal header={transactionType === 'deposit' ? 'Registrar depósito' : 'Registrar retiro'} onClick={() => setShowTransaction(false)} className='fixed inset-0 z-40 overflow-y-auto bg-slate-950/50'>
+          <form onSubmit={handleTransaction} className='mx-auto mb-20 mt-4 md:mb-4 md:w-1/2'>
+            <InputText label='Monto' inputId='tx-amount' type='number' value={amount} onChange={(e) => setAmount(e.target.value)} />
+            <CurrencySelector currencies={currencies} value={currencyCode} onChange={(e) => setCurrencyCodeDirect(e.target.value as CurrencyCode)} />
+            <Calendar label='Fecha' name='tx-date' value={date} onChange={(e) => setDate(e.target.value)} />
+            <InputText label='Notas' inputId='tx-notes' value={notes} onChange={(e) => setNotes(e.target.value)} />
+            <label className='mb-4 flex min-h-touch items-center gap-2 text-sm text-ft-text dark:text-ft-text-dark'>
+              <input type='checkbox' checked={linkMonthlyFlow} onChange={(e) => setLinkMonthlyFlow(e.target.checked)} />
+              Vincular con flujo mensual
+            </label>
+            {linkMonthlyFlow && (
+              <>
+                <Dropdown
+                  optionLabel='Categoría'
+                  name='category'
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  options={transactionType === 'deposit' ? expenseCategories : incomeCategories}
+                />
+                <Dropdown optionLabel='Forma de pago' name='waytopay' value={wayToPay} onChange={(e) => setWayToPay(e.target.value)} options={payments} />
+              </>
+            )}
+            <Button type='submit' title={submitting ? 'Guardando...' : 'Confirmar'} buttonStyle='rounded-ft-lg bg-ft-primary px-4 py-2 text-white' disabled={submitting} />
+          </form>
+        </Modal>
+      )}
 
-      <Modal header='Transferir entre wallets' onClick={() => setShowTransfer(false)} className={showTransfer ? 'fixed z-40 inset-0 overflow-y-auto bg-slate-950/50' : 'hidden'}>
-        <form onSubmit={handleTransfer} className='md:w-1/2 mx-auto mt-4 mb-20 md:mb-4'>
-          <Dropdown optionLabel='Wallet origen' name='from' value={fromWalletId} onChange={(e) => setFromWalletId(e.target.value)} options={wallets.map((w) => ({ id: w.id, name: w.name }))} />
-          <Dropdown optionLabel='Wallet destino' name='to' value={toWalletId} onChange={(e) => setToWalletId(e.target.value)} options={wallets.map((w) => ({ id: w.id, name: w.name }))} />
-          <InputText label='Monto' inputId='transfer-amount' type='number' value={amount} onChange={(e) => setAmount(e.target.value)} />
-          <CurrencySelector currencies={currencies} value={currencyCode} onChange={(e) => setCurrencyCodeDirect(e.target.value as CurrencyCode)} />
-          <Calendar label='Fecha' name='transfer-date' value={date} onChange={(e) => setDate(e.target.value)} />
-          <label className='flex items-center gap-2 text-sm text-slate-800 dark:text-slate-100 mb-4'>
-            <input type='checkbox' checked={linkMonthlyFlow} onChange={(e) => setLinkMonthlyFlow(e.target.checked)} />
-            Vincular egreso + ingreso mensual
-          </label>
-          {linkMonthlyFlow && (
-            <>
-              <Dropdown optionLabel='Categoría egreso' name='cat-expense' value={categoryExpense} onChange={(e) => setCategoryExpense(e.target.value)} options={expenseCategories} />
-              <Dropdown optionLabel='Categoría ingreso' name='cat-income' value={categoryIncome} onChange={(e) => setCategoryIncome(e.target.value)} options={incomeCategories} />
-              <Dropdown optionLabel='Forma de pago' name='waytopay-transfer' value={wayToPay} onChange={(e) => setWayToPay(e.target.value)} options={payments} />
-            </>
-          )}
-          <Button type='submit' title={submitting ? 'Transfiriendo...' : 'Confirmar transferencia'} buttonStyle={buttonStyle} disabled={submitting} />
-        </form>
-      </Modal>
+      {showTransfer && (
+        <Modal header='Transferir entre wallets' onClick={() => setShowTransfer(false)} className='fixed inset-0 z-40 overflow-y-auto bg-slate-950/50'>
+          <form onSubmit={handleTransfer} className='mx-auto mb-20 mt-4 md:mb-4 md:w-1/2'>
+            <Dropdown optionLabel='Wallet origen' name='from' value={fromWalletId} onChange={(e) => setFromWalletId(e.target.value)} options={wallets.map((w) => ({ id: w.id, name: w.name }))} />
+            <Dropdown optionLabel='Wallet destino' name='to' value={toWalletId} onChange={(e) => setToWalletId(e.target.value)} options={wallets.map((w) => ({ id: w.id, name: w.name }))} />
+            <InputText label='Monto' inputId='transfer-amount' type='number' value={amount} onChange={(e) => setAmount(e.target.value)} />
+            <CurrencySelector currencies={currencies} value={currencyCode} onChange={(e) => setCurrencyCodeDirect(e.target.value as CurrencyCode)} />
+            <Calendar label='Fecha' name='transfer-date' value={date} onChange={(e) => setDate(e.target.value)} />
+            <label className='mb-4 flex min-h-touch items-center gap-2 text-sm text-ft-text dark:text-ft-text-dark'>
+              <input type='checkbox' checked={linkMonthlyFlow} onChange={(e) => setLinkMonthlyFlow(e.target.checked)} />
+              Vincular egreso + ingreso mensual
+            </label>
+            {linkMonthlyFlow && (
+              <>
+                <Dropdown optionLabel='Categoría egreso' name='cat-expense' value={categoryExpense} onChange={(e) => setCategoryExpense(e.target.value)} options={expenseCategories} />
+                <Dropdown optionLabel='Categoría ingreso' name='cat-income' value={categoryIncome} onChange={(e) => setCategoryIncome(e.target.value)} options={incomeCategories} />
+                <Dropdown optionLabel='Forma de pago' name='waytopay-transfer' value={wayToPay} onChange={(e) => setWayToPay(e.target.value)} options={payments} />
+              </>
+            )}
+            <Button type='submit' title={submitting ? 'Transfiriendo...' : 'Confirmar transferencia'} buttonStyle='rounded-ft-lg bg-ft-primary px-4 py-2 text-white' disabled={submitting} />
+          </form>
+        </Modal>
+      )}
 
       {(show.success || show.error) && (
         <Popups
           showMessage={show.success || show.error}
           message={message}
-          className={show.error ? 'bg-red-500/70 text-slate-950 dark:text-slate-50' : 'bg-green-500/70 text-slate-950 dark:text-slate-50'}
+          className={show.error ? 'bg-ft-danger/80 text-ft-text-dark' : 'bg-ft-success/80 text-ft-text-dark'}
           onClick={() => setShow({ success: false, error: false })}
         />
       )}
-      <div className='h-4 lg:hidden' />
-    </main>
+    </div>
   )
 }

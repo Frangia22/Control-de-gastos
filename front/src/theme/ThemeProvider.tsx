@@ -1,14 +1,18 @@
 import { type ReactNode, useEffect } from 'react'
-import { useTheme } from './useTheme'
+import { ThemeContext, useThemeState } from './useTheme'
 
 export function ThemeProvider ({ children }: { children: ReactNode }) {
-  const { resolvedTheme } = useTheme()
+  const theme = useThemeState()
 
   useEffect(() => {
     const root = document.documentElement
-    root.classList.toggle('dark', resolvedTheme === 'dark')
-    root.dataset.theme = resolvedTheme
-  }, [resolvedTheme])
+    root.classList.toggle('dark', theme.resolvedTheme === 'dark')
+    root.dataset.theme = theme.resolvedTheme
+  }, [theme.resolvedTheme])
 
-  return <>{children}</>
+  return (
+    <ThemeContext.Provider value={theme}>
+      {children}
+    </ThemeContext.Provider>
+  )
 }
