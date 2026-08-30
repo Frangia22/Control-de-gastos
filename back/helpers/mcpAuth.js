@@ -1,4 +1,5 @@
-const { validateAccessToken } = require('../services/mcpOAuth')
+const mcpOAuth = require('../services/mcpOAuth')
+const patService = require('../services/mcpPersonalAccessTokens')
 const { getMcpMessage } = require('./mcpMessages')
 
 async function mcpAuthMiddleware (req, res, next) {
@@ -11,7 +12,10 @@ async function mcpAuthMiddleware (req, res, next) {
   }
 
   const token = header.slice('Bearer '.length).trim()
-  const context = await validateAccessToken(token)
+  let context = await mcpOAuth.validateAccessToken(token)
+  if (!context && token.startsWith('ft_pat_')) {
+    context = await patService.validatePersonalAccessToken(token)
+  }
   if (!context) {
     return res.status(401).json({
       error: 'TOKEN_INVALID',
