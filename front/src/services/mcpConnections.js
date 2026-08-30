@@ -1,10 +1,3 @@
-import type {
-  McpConnection,
-  McpPersonalAccessToken,
-  McpPersonalAccessTokenCreated,
-  McpSetupResponse
-} from '../types'
-
 const API_URL = import.meta.env.VITE_API_URL
 
 const authHeaders = () => ({
@@ -21,12 +14,12 @@ const handleResponse = async (response) => {
   return data
 }
 
-export const listConnections = async (): Promise<McpConnection[]> => {
+export const listConnections = async () => {
   const response = await fetch(`${API_URL}mcp/connections`, { headers: authHeaders() })
   return handleResponse(response)
 }
 
-export const revokeConnection = async (authorizationId: number) => {
+export const revokeConnection = async (authorizationId) => {
   const response = await fetch(`${API_URL}mcp/connections/${authorizationId}`, {
     method: 'DELETE',
     headers: authHeaders()
@@ -34,12 +27,12 @@ export const revokeConnection = async (authorizationId: number) => {
   return handleResponse(response)
 }
 
-export const listPersonalAccessTokens = async (): Promise<McpPersonalAccessToken[]> => {
+export const listPersonalAccessTokens = async () => {
   const response = await fetch(`${API_URL}mcp/personal-access-tokens`, { headers: authHeaders() })
   return handleResponse(response)
 }
 
-export const createPersonalAccessToken = async (label: string): Promise<McpPersonalAccessTokenCreated> => {
+export const createPersonalAccessToken = async (label) => {
   const response = await fetch(`${API_URL}mcp/personal-access-tokens`, {
     method: 'POST',
     headers: authHeaders(),
@@ -48,7 +41,7 @@ export const createPersonalAccessToken = async (label: string): Promise<McpPerso
   return handleResponse(response)
 }
 
-export const revokePersonalAccessToken = async (tokenId: number) => {
+export const revokePersonalAccessToken = async (tokenId) => {
   const response = await fetch(`${API_URL}mcp/personal-access-tokens/${tokenId}`, {
     method: 'DELETE',
     headers: authHeaders()
@@ -56,12 +49,12 @@ export const revokePersonalAccessToken = async (tokenId: number) => {
   return handleResponse(response)
 }
 
-export const getMcpSetup = async (): Promise<McpSetupResponse> => {
+export const getMcpSetup = async () => {
   const response = await fetch(`${API_URL}mcp/setup`, { headers: authHeaders() })
   return handleResponse(response)
 }
 
-export const buildOAuthAuthorizeUrl = (clientId: string, accessToken?: string | null) => {
+export const buildOAuthAuthorizeUrl = (clientId, accessToken) => {
   const base = API_URL.replace(/\/$/, '')
   const params = new URLSearchParams({
     client_id: clientId,
