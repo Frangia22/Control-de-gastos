@@ -22,3 +22,15 @@ export type {
   McpSetupClient,
   McpSetupResponse
 } from './mcpPersonalAccessToken'
+export type { ThemePreference, ResolvedTheme } from './theme'
+export type { UiPreferences } from './uiPreferences'
+export type { NavItemConfig, NavigationConfig, NavIconName } from './navigation'
+export type { EmptyStateProps, EmptyStateAction } from './emptyState'
+export type {
+  DashboardViewModel,
+  DashboardSummary,
+  DashboardMovementItem,
+  DashboardCategorySlice,
+  DashboardEmptyState,
+  DashboardPeriod
+} from './dashboard'

@@ -8,7 +8,7 @@
 
 ## Pre-requisitos
 
-- [ ] **T-00** Verificar baseline antes de Fase 3
+- [x] **T-00** Verificar baseline antes de Fase 3
   - **RF:** RNF-1, RNF-7
   - **Hecho cuando:** `cd back && pnpm test` y `cd front && pnpm test` pasan en verde; Fases 0–2 operativas.
 
@@ -18,88 +18,88 @@
 
 ### Bloque A — Dependencias y tipos
 
-- [ ] **T-01** Instalar `vitest-axe` y configurar en `front` (setup de tests)
+- [x] **T-01** Instalar `vitest-axe` y configurar en `front` (setup de tests)
   - **RF:** RF-10, RNF-6
   - **Depende de:** T-00
   - **Hecho cuando:** `pnpm add -D vitest-axe` en `front/`; `test/setup.ts` importa matchers axe; un test smoke `expect(true).toBe(true)` pasa con `pnpm test`.
 
-- [ ] **T-02** Crear tipos `theme.ts`, `uiPreferences.ts`, `navigation.ts`, `emptyState.ts` en `front/src/types/`
+- [x] **T-02** Crear tipos `theme.ts`, `uiPreferences.ts`, `navigation.ts`, `emptyState.ts` en `front/src/types/`
   - **RF:** RF-1, RF-2, RF-4, RF-8, RF-9, RNF-6
   - **Depende de:** T-01
   - **Hecho cuando:** interfaces exportadas y re-exportadas en `types/index.ts`; TypeScript compila sin error en `front/`.
 
-- [ ] **T-03** Crear `types/dashboard.ts` con `DashboardViewModel` y tipos de resumen/movimientos
+- [x] **T-03** Crear `types/dashboard.ts` con `DashboardViewModel` y tipos de resumen/movimientos
   - **RF:** RF-3, RNF-6
   - **Depende de:** T-02
   - **Hecho cuando:** contrato alineado con plan §2.6; sin lógica de negocio en el archivo de tipos.
 
 ### Bloque B — Design tokens
 
-- [ ] **T-04** Crear `design-system/tokens.json` según plan §2.3
+- [x] **T-04** Crear `design-system/tokens.json` según plan §2.3
   - **RF:** RF-1
   - **Depende de:** T-02
   - **Hecho cuando:** JSON válido con `schemaVersion`, colores light/dark, `touchTargetMinPx: 44`, paletas de chart.
 
-- [ ] **T-05** Crear `design-system/tokens.ts` (import JSON + tipos exportados)
+- [x] **T-05** Crear `design-system/tokens.ts` (import JSON + tipos exportados)
   - **RF:** RF-1, RNF-6
   - **Depende de:** T-04
   - **Hecho cuando:** `import tokens from './tokens.json'` tipado; export único consumible por Tailwind y componentes.
 
-- [ ] **T-06** Extender `tailwind.config.js`: `darkMode: 'class'` + `theme.extend` desde tokens
+- [x] **T-06** Extender `tailwind.config.js`: `darkMode: 'class'` + `theme.extend` desde tokens
   - **RF:** RF-1, DT-02, DT-04
   - **Depende de:** T-05
   - **Hecho cuando:** clases utilitarias de color/radio del design system disponibles; build `pnpm build` sin error.
 
-- [ ] **T-07** Crear `design-system/motion.css` con reglas `prefers-reduced-motion`
+- [x] **T-07** Crear `design-system/motion.css` con reglas `prefers-reduced-motion`
   - **RF:** RF-1
   - **Depende de:** T-06
   - **Hecho cuando:** animaciones no esenciales deshabilitadas o reducidas con `reduce`; importado en `main.jsx`.
 
 ### Bloque C — Storage multi-tenant y sesión
 
-- [ ] **T-08** Implementar `storage/uiPreferences.ts` (claves `ft:{idUser}:*`)
+- [x] **T-08** Implementar `storage/uiPreferences.ts` (claves `ft:{idUser}:*`)
   - **RF:** RF-4, RF-8, DT-01
   - **Depende de:** T-02
   - **Hecho cuando:** `getThemePreference`, `setThemePreference`, `getOnboardingDismissed`, `setOnboardingDismissed` namespaced por `idUser`.
 
-- [ ] **T-09** Tests `storage/uiPreferences.test.ts` (aislamiento entre tenants)
+- [x] **T-09** Tests `storage/uiPreferences.test.ts` (aislamiento entre tenants)
   - **RF:** RF-4, RF-8, RF-10, RNF-7
   - **Depende de:** T-08
   - **Hecho cuando:** usuario 42 y 99 no comparten valores; `pnpm test uiPreferences` pasa.
 
-- [ ] **T-10** Crear `storage/clearSessionStorage.ts` (borra solo claves de sesión)
+- [x] **T-10** Crear `storage/clearSessionStorage.ts` (borra solo claves de sesión)
   - **RF:** RF-4, RF-8, DT-06
   - **Depende de:** T-08
   - **Hecho cuando:** función elimina `token`, `username`, `rol`, `permissions`, `idUser`; **no** toca `ft:{idUser}:*`.
 
-- [ ] **T-11** Reemplazar `localStorage.clear()` por `clearSessionStorage()` en `Sign.jsx`
+- [x] **T-11** Reemplazar `localStorage.clear()` por `clearSessionStorage()` en `Sign.jsx`
   - **RF:** RF-4, RF-8
   - **Depende de:** T-10
   - **Hecho cuando:** login con token inválido no borra `ft:{idUser}:aiConnections.onboardingDismissed` ni tema.
 
-- [ ] **T-12** Aplicar logout selectivo en `context/useAuth.jsx` (expiración token)
+- [x] **T-12** Aplicar logout selectivo en `context/useAuth.jsx` (expiración token)
   - **RF:** RF-4, RF-8
   - **Depende de:** T-10
   - **Hecho cuando:** `verifyExpirationToken` usa `clearSessionStorage`; prefs UI persisten tras logout.
 
 ### Bloque D — Motor de tema
 
-- [ ] **T-13** Implementar `theme/useTheme.ts` (resolver `light` / `dark` / `system`)
+- [x] **T-13** Implementar `theme/useTheme.ts` (resolver `light` / `dark` / `system`)
   - **RF:** RF-1, RF-8, DT-02
   - **Depende de:** T-08
   - **Hecho cuando:** hook devuelve `resolvedTheme` y escucha `prefers-color-scheme` cuando preference es `system`.
 
-- [ ] **T-14** Tests `theme/useTheme.test.ts`
+- [x] **T-14** Tests `theme/useTheme.test.ts`
   - **RF:** RF-1, RF-10, RNF-7
   - **Depende de:** T-13
   - **Hecho cuando:** casos `light`, `dark`, `system` cubiertos; suite pasa.
 
-- [ ] **T-15** Implementar `theme/ThemeProvider.tsx` (aplica `dark` en `<html>`)
+- [x] **T-15** Implementar `theme/ThemeProvider.tsx` (aplica `dark` en `<html>`)
   - **RF:** RF-1, RF-8
   - **Depende de:** T-13, T-06
   - **Hecho cuando:** árbol autenticado recibe tema coherente; default `system` sin preferencia guardada.
 
-- [ ] **T-16** Montar `ThemeProvider` en `main.jsx` o `App.jsx`
+- [x] **T-16** Montar `ThemeProvider` en `main.jsx` o `App.jsx`
   - **RF:** RF-1
   - **Depende de:** T-15
   - **Hecho cuando:** app arranca sin error; toggle manual aún no visible (llega en 3.3).

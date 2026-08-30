@@ -1,5 +1,6 @@
 import { createContext, useEffect, useState } from 'react'
 import { verifyToken } from '../services/auth.js'
+import { clearSessionStorage } from '../storage/clearSessionStorage'
 
 export const AuthContext = createContext()
 export function AuthProvider ({ children }) {
@@ -26,7 +27,7 @@ export function AuthProvider ({ children }) {
     if (isValidToken.error === 'Token expirado') {
       setUser({ username: null, rol: null, permissions: null })
       setToken(null)
-      window.localStorage.clear()
+      clearSessionStorage()
     }
   }
   const login = (userData) => {

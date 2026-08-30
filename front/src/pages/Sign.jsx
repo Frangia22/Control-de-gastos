@@ -4,6 +4,7 @@ import { AuthContext } from '../context/useAuth'
 import { validateEmail, validatePassword, validateRequired } from '../helpers/validations'
 import { signIn, signUp } from '../services/auth'
 import { buildPostLoginRedirect } from '../utils/authRedirect'
+import { clearSessionStorage } from '../storage/clearSessionStorage'
 import { Popups } from '../components/Popups'
 import {
   EnvelopeIcon,
@@ -95,8 +96,8 @@ export function Sign ({ title, to }) {
 
   const isLogin = title === 'Log in'
 
-  if (!token || !verifyExpirationToken(token)) {
-    window.localStorage.clear()
+  if (!token) {
+    clearSessionStorage()
   }
 
   const handleChangeEmail = (event) => {
