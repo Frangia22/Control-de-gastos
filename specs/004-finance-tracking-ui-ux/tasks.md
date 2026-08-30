@@ -110,27 +110,27 @@
 
 ### Bloque E — Componentes base
 
-- [ ] **T-17** Crear `components/ui/Card.tsx` con tokens de superficie y borde
+- [x] **T-17** Crear `components/ui/Card.tsx` con tokens de superficie y borde
   - **RF:** RF-1
   - **Depende de:** T-06
   - **Hecho cuando:** variantes light/dark legibles; sin colores hardcode fuera de tokens.
 
-- [ ] **T-18** Crear `components/ui/Button.tsx` (mín. 44×44px táctil)
+- [x] **T-18** Crear `components/ui/Button.tsx` (mín. 44×44px táctil)
   - **RF:** RF-1, RF-5, RNF-3
   - **Depende de:** T-17
   - **Hecho cuando:** `min-h-[44px] min-w-[44px]` en variantes icon; foco visible definido.
 
-- [ ] **T-19** Crear `components/ui/EmptyState.tsx` y `ErrorState.tsx`
+- [x] **T-19** Crear `components/ui/EmptyState.tsx` y `ErrorState.tsx`
   - **RF:** RF-9, RNF-4
   - **Depende de:** T-18
   - **Hecho cuando:** props `title`, `description`, `action` / `onRetry`; textos en español por defecto en stories de uso.
 
-- [ ] **T-20** Crear `components/ui/LoadingSkeleton.tsx`
+- [x] **T-20** Crear `components/ui/LoadingSkeleton.tsx`
   - **RF:** RF-9
   - **Depende de:** T-17
   - **Hecho cuando:** skeleton reutilizable; respeta `prefers-reduced-motion` (sin pulse largo).
 
-- [ ] **T-21** Crear `components/ui/Tabs.tsx` con roles ARIA (`tablist`, `tab`, `tabpanel`)
+- [x] **T-21** Crear `components/ui/Tabs.tsx` con roles ARIA (`tablist`, `tab`, `tabpanel`)
   - **RF:** RF-4, RF-10
   - **Depende de:** T-18
   - **Hecho cuando:** navegación por teclado (←/→ o Tab); `aria-selected` en tab activo.
@@ -141,54 +141,54 @@
 
 ### Bloque F — Configuración de nav
 
-- [ ] **T-22** Crear `config/navigation.ts` con ítems del plan §2.4
+- [x] **T-22** Crear `config/navigation.ts` con ítems del plan §2.4
   - **RF:** RF-2
   - **Depende de:** T-02
   - **Hecho cuando:** 7 ítems `bottomBar: true` + Users/Config solo `Admin`; tipado `NavItem`.
 
-- [ ] **T-23** Implementar `hooks/useNavigation.ts` (filtro rol + ruta activa)
+- [x] **T-23** Implementar `hooks/useNavigation.ts` (filtro rol + ruta activa)
   - **RF:** RF-2
   - **Depende de:** T-22
   - **Hecho cuando:** usuario estándar no ve Users/Config; Admin sí; `isActive(path)` correcto.
 
-- [ ] **T-24** Tests `hooks/useNavigation.test.ts`
+- [x] **T-24** Tests `hooks/useNavigation.test.ts`
   - **RF:** RF-2, RF-10, RNF-7
   - **Depende de:** T-23
   - **Hecho cuando:** casos rol `Admin` vs usuario; bottom bar devuelve 7 ítems para estándar.
 
 ### Bloque G — Shell
 
-- [ ] **T-25** Crear `components/shell/NavItem.tsx` (`aria-current="page"`, label accesible)
+- [x] **T-25** Crear `components/shell/NavItem.tsx` (`aria-current="page"`, label accesible)
   - **RF:** RF-2, RF-10
   - **Depende de:** T-23
   - **Hecho cuando:** link con nombre accesible; estado activo visible y en ARIA.
 
-- [ ] **T-26** Migrar `partials/Sidebar.jsx` → `components/shell/Sidebar.tsx`
+- [x] **T-26** Migrar `partials/Sidebar.jsx` → `components/shell/Sidebar.tsx`
   - **RF:** RF-1, RF-2, RNF-6
   - **Depende de:** T-25, T-17
   - **Hecho cuando:** sidebar usa `useNavigation`; tokens aplicados; visible solo `lg:`.
 
-- [ ] **T-27** Migrar `partials/MobileBottomBar.jsx` → `components/shell/MobileBottomBar.tsx`
+- [x] **T-27** Migrar `partials/MobileBottomBar.jsx` → `components/shell/MobileBottomBar.tsx`
   - **RF:** RF-2, RNF-3, DT-09
   - **Depende de:** T-25
   - **Hecho cuando:** 7 ítems en ≤768px; sin scroll horizontal a 320px; `aria-label` en icon-only.
 
-- [ ] **T-28** Migrar `partials/MobileTopBar.jsx` → `components/shell/MobileTopBar.tsx`
+- [x] **T-28** Migrar `partials/MobileTopBar.jsx` → `components/shell/MobileTopBar.tsx`
   - **RF:** RF-1, RF-2
   - **Depende de:** T-17
   - **Hecho cuando:** header mobile con safe-area; coherente con shell.
 
-- [ ] **T-29** Crear `components/shell/AppShell.tsx` e integrar en `Layout`
+- [x] **T-29** Crear `components/shell/AppShell.tsx` e integrar en `Layout`
   - **RF:** RF-1, RF-2, RF-9
   - **Depende de:** T-26, T-27, T-28
   - **Hecho cuando:** rutas autenticadas usan shell nuevo; nav global no bloquea durante carga de página.
 
-- [ ] **T-30** Unificar estilo `partials/Icons.tsx` con tokens (sin librería nueva)
+- [x] **T-30** Unificar estilo `partials/Icons.tsx` con tokens (sin librería nueva)
   - **RF:** RF-1
   - **Depende de:** T-06
   - **Hecho cuando:** stroke/fill coherentes en light/dark; sin nuevos paquetes de iconos.
 
-- [ ] **T-31** Tests `components/shell/MobileBottomBar.test.tsx`
+- [x] **T-31** Tests `components/shell/MobileBottomBar.test.tsx`
   - **RF:** RF-2, RF-10, RNF-7
   - **Depende de:** T-27
   - **Hecho cuando:** 7 links renderizados; `aria-current` en ruta activa; axe 0 serious en componente.
@@ -199,47 +199,47 @@
 
 ### Bloque H — Vista y componentes Dashboard
 
-- [ ] **T-32** Crear helper `utils/mapDashboardViewModel.ts` (API → `DashboardViewModel`)
+- [x] **T-32** Crear helper `utils/mapDashboardViewModel.ts` (API → `DashboardViewModel`)
   - **RF:** RF-3, RNF-1
   - **Depende de:** T-03
   - **Hecho cuando:** mapeo puro sin recalcular montos; `isEmpty` y `emptyState` derivados correctamente.
 
-- [ ] **T-33** Crear `components/dashboard/MonthlySummary.tsx`
+- [x] **T-33** Crear `components/dashboard/MonthlySummary.tsx`
   - **RF:** RF-3
   - **Depende de:** T-17, T-32
   - **Hecho cuando:** ingresos, egresos, balance escaneables; delta % visible si existe.
 
-- [ ] **T-34** Crear `components/dashboard/RecentMovements.tsx`
+- [x] **T-34** Crear `components/dashboard/RecentMovements.tsx`
   - **RF:** RF-3
   - **Depende de:** T-17
   - **Hecho cuando:** listas ingresos/egresos recientes; responsive sin tabla ancha en mobile.
 
-- [ ] **T-35** Theming `components/dashboard/ExpenseCategoryChart.tsx` (paleta tokens)
+- [x] **T-35** Theming `components/dashboard/ExpenseCategoryChart.tsx` (paleta tokens)
   - **RF:** RF-3, DT-07
   - **Depende de:** T-05, T-15
   - **Hecho cuando:** gráfico legible en light y dark; leyenda o etiquetas no solo color.
 
-- [ ] **T-36** Crear `components/dashboard/DashboardEmpty.tsx`
+- [x] **T-36** Crear `components/dashboard/DashboardEmpty.tsx`
   - **RF:** RF-3, RF-9
   - **Depende de:** T-19
   - **Hecho cuando:** CTA «Registrar gasto» → `/expense` cuando no hay datos del mes.
 
-- [ ] **T-37** Migrar `pages/Dashboard.jsx` → `pages/Dashboard.tsx`
+- [x] **T-37** Migrar `pages/Dashboard.jsx` → `pages/Dashboard.tsx`
   - **RF:** RF-3, RNF-6
   - **Depende de:** T-33, T-34, T-35, T-36
   - **Hecho cuando:** layout rediseñado; mismas fuentes de datos (`useLastMovements`, etc.); sin scroll horizontal 320px.
 
-- [ ] **T-38** Estados carga/error en Dashboard (`LoadingSkeleton`, `ErrorState`)
+- [x] **T-38** Estados carga/error en Dashboard (`LoadingSkeleton`, `ErrorState`)
   - **RF:** RF-9
   - **Depende de:** T-37, T-19, T-20
   - **Hecho cuando:** loading muestra skeleton; fallo API muestra mensaje ES + reintentar.
 
-- [ ] **T-39** Lazy load del gráfico de categorías en Dashboard
+- [x] **T-39** Lazy load del gráfico de categorías en Dashboard
   - **RF:** RF-3, RNF-2
   - **Depende de:** T-35
   - **Hecho cuando:** chart cargado bajo demanda (`React.lazy` o dynamic import); LCP no bloqueado por Apex/Recharts en first paint.
 
-- [ ] **T-40** Tests `pages/Dashboard.test.tsx` (empty + summary + axe)
+- [x] **T-40** Tests `pages/Dashboard.test.tsx` (empty + summary + axe)
   - **RF:** RF-3, RF-9, RF-10, RNF-7
   - **Depende de:** T-37, T-01
   - **Hecho cuando:** empty state y summary renderizan; axe 0 critical/serious en test.
@@ -250,32 +250,32 @@
 
 ### Bloque I — Onboarding y páginas MCP
 
-- [ ] **T-41** Implementar `hooks/useAiConnectionsOnboarding.ts`
+- [x] **T-41** Implementar `hooks/useAiConnectionsOnboarding.ts`
   - **RF:** RF-4, DT-05
   - **Depende de:** T-08
   - **Hecho cuando:** checklist visible si no dismissed; `dismiss()` persiste; `showAgain()` resetea.
 
-- [ ] **T-42** Tests `hooks/useAiConnectionsOnboarding.test.ts`
+- [x] **T-42** Tests `hooks/useAiConnectionsOnboarding.test.ts`
   - **RF:** RF-4, RNF-7
   - **Depende de:** T-41
   - **Hecho cuando:** dismiss/show again y persistencia por `idUser` verificados.
 
-- [ ] **T-43** Crear `components/ai-connections/OnboardingChecklist.tsx` (inline, 3 pasos)
+- [x] **T-43** Crear `components/ai-connections/OnboardingChecklist.tsx` (inline, 3 pasos)
   - **RF:** RF-4, RF-9, RNF-4
   - **Depende de:** T-41, T-17
   - **Hecho cuando:** pasos numerados visibles; botón descartar; enlace «Ver guía de nuevo» cuando dismissed.
 
-- [ ] **T-44** Integrar checklist y `Tabs` en `pages/AiConnections.tsx`
+- [x] **T-44** Integrar checklist y `Tabs` en `pages/AiConnections.tsx`
   - **RF:** RF-4, RF-10
   - **Depende de:** T-43, T-21
   - **Hecho cuando:** checklist arriba de tabs OAuth/PAT; comportamiento Fase 2 intacto (revocar, PAT, etc.).
 
-- [ ] **T-45** Alinear visual `pages/AiConnectionSuccess.tsx` con Conexiones IA
+- [x] **T-45** Alinear visual `pages/AiConnectionSuccess.tsx` con Conexiones IA
   - **RF:** RF-4, RF-1
   - **Depende de:** T-17
   - **Hecho cuando:** misma familia tipográfica/colores; CTAs accesibles; estados connected/denied en español.
 
-- [ ] **T-46** Extender `pages/AiConnections.test.tsx` (checklist + axe)
+- [x] **T-46** Extender `pages/AiConnections.test.tsx` (checklist + axe)
   - **RF:** RF-4, RF-10, RNF-7
   - **Depende de:** T-44, T-01
   - **Hecho cuando:** tests existentes en verde; axe 0 critical/serious; checklist dismiss cubierto.
@@ -286,32 +286,32 @@
 
 ### Bloque J — Verificación y entrega 3.1
 
-- [ ] **T-47** Crear `test/fixtures/lighthouse-dataset.md` (dataset referencia RNF-2)
+- [x] **T-47** Crear `test/fixtures/lighthouse-dataset.md` (dataset referencia RNF-2)
   - **RF:** RNF-2, DT-10
   - **Depende de:** T-00
   - **Hecho cuando:** documento describe usuario con ≥20 movimientos, 3 categorías, 1 wallet, prefs dashboard off.
 
-- [ ] **T-48** Crear `specs/004-finance-tracking-ui-ux/a11y-checklist.md` (plantilla 10 ítems)
+- [x] **T-48** Crear `specs/004-finance-tracking-ui-ux/a11y-checklist.md` (plantilla 10 ítems)
   - **RF:** RF-10
   - **Depende de:** T-29, T-37, T-44
   - **Hecho cuando:** checklist copiable con casillas; referencia plan §4.3.
 
-- [ ] **T-49** Ejecutar checklist manual A11y oleada 3.1 y registrar resultados
+- [x] **T-49** Ejecutar checklist manual A11y oleada 3.1 y registrar resultados
   - **RF:** RF-10
   - **Depende de:** T-48
   - **Hecho cuando:** ítems 1–4 y 9–10 de plan §4.3 marcados pass/fail con notas en `a11y-checklist.md`.
 
-- [ ] **T-50** Medición Lighthouse mobile en Dashboard (cierre 3.1)
+- [x] **T-50** Medición Lighthouse mobile en Dashboard (cierre 3.1)
   - **RF:** RNF-2
   - **Depende de:** T-37, T-39, T-47
   - **Hecho cuando:** `pnpm build && pnpm preview`; Performance ≥ 80 y LCP < 2.5 s documentados con captura o log.
 
-- [ ] **T-51** Regresión completa `pnpm test` back + front
+- [x] **T-51** Regresión completa `pnpm test` back + front
   - **RF:** RNF-1, RNF-7
   - **Depende de:** T-40, T-46, T-31, T-09, T-14
   - **Hecho cuando:** ambas suites en verde; sin fallos en tests MCP existentes.
 
-- [ ] **T-52** Cierre oleada 3.1 (criterios spec § Oleada 3.1)
+- [x] **T-52** Cierre oleada 3.1 (criterios spec § Oleada 3.1)
   - **RF:** RF-1, RF-2, RF-3, RF-4, RF-9, RF-10, RNF-2
   - **Depende de:** T-49, T-50, T-51
   - **Hecho cuando:** checklist spec 3.1 ítems 1–5 cumplidos; shell navegable a todas las rutas autenticadas.
