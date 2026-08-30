@@ -8,7 +8,8 @@ La **spec activa** es la carpeta numerada más reciente en `specs/` que no haya 
 
 | Spec | Estado | Alcance |
 |------|--------|---------|
-| `specs/002-finance-tracking-multimoney/` | **ACTIVA** | Fase 1 — multi-moneda y ahorros (Entrega 1 y 2) |
+| `specs/003-finance-tracking-mcp/` | **ACTIVA** | Fase 2 — integración MCP con asistentes de IA |
+| `specs/002-finance-tracking-multimoney/` | `FASE 1 COMPLETA` | Multi-moneda y ahorros (referencia); no destino de nuevos RF de Fase 2 |
 | `specs/001-finance-tracking/` | `FASE 0 COMPLETA` | Fundación (referencia); no destino de nuevos RF de producto |
 
 Cuando una nueva spec reemplace a la activa, se crea `specs/00N-nombre/` y se marca la anterior como `SUPERSEDED` en su `spec.md`.
@@ -97,3 +98,4 @@ Ver sección [Conformidad constitucional](./002-finance-tracking-multimoney/spec
 | #7 Decisiones dominio | [phase-1-design.md](./001-finance-tracking/phase-1-design.md) (histórico) → [spec 002](./002-finance-tracking-multimoney/spec.md) |
 | #1 Multi-moneda | [spec 002](./002-finance-tracking-multimoney/spec.md) Entrega 1 |
 | #3 Ahorros | [spec 002](./002-finance-tracking-multimoney/spec.md) Entrega 2 |
+| #2 Integración MCP | [spec 003](./003-finance-tracking-mcp/spec.md) Fase 2 |
