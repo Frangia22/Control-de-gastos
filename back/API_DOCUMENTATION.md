@@ -594,3 +594,55 @@ Base URL: `/v1`
 - **URL**: `/vapid-public-key`
 - **Method**: `GET`
 - **Description**: Returns the VAPID public key.
+
+---
+
+## MCP OAuth (`/v1/mcp/oauth`) — Spec 003
+
+### Authorize (consent)
+
+- **URL**: `/authorize`
+- **Method**: `GET`
+- **Query**: `client_id`, `redirect_uri`, `code_challenge`, `state` (opcional)
+- **Auth**: JWT web (header `Authorization` o query `access_token`) tras login
+- **Response**: HTML consent en español; redirect con `code` o `error=access_denied`
+
+### Token
+
+- **URL**: `/token`
+- **Method**: `POST`
+- **Body**: `grant_type=authorization_code`, `code`, `code_verifier`, `client_id`
+- **Response**: `{ access_token, refresh_token, token_type, expires_in }`
+
+---
+
+## MCP Transport (`/v1/mcp`) — Spec 003
+
+- **URL**: `/`
+- **Methods**: `POST`, `GET` (Streamable HTTP)
+- **Auth**: `Authorization: Bearer <mcp_access_token>`
+- **Tools**: `proposeIncome`, `proposeExpense`, `proposeSavingsDeposit`, `proposeSavingsWithdrawal`, `confirmWrite`, `listMovements`, `getMonthlySummary`, `getSavingsTotal`
+
+---
+
+## MCP Connections (`/v1/mcp/connections`) — Spec 003
+
+### List
+
+- **URL**: `/`
+- **Method**: `GET`
+- **Auth**: JWT web
+- **Response**: `[{ id, clientId, clientLabel, createdAt, status }]`
+
+### Revoke
+
+- **URL**: `/:authorizationId`
+- **Method**: `DELETE`
+- **Auth**: JWT web
+- **Response**: `204 No Content`
+
+---
+
+## `sourceChannel` (Spec 003)
+
+Campos en `Movement` y `WalletTransaction`: `web` (default) | `mcp`. Escrituras vía `confirmWrite` persisten `mcp`.

@@ -15,3 +15,4 @@ export type {
   CreateWalletPayload
 } from './wallet'
 export type { DashboardPreferences } from './userPreferences'
+export type { McpConnection, McpConnectionStatus } from './mcpConnection'

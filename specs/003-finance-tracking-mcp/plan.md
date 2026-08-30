@@ -1,7 +1,7 @@
 # Plan técnico — Spec 003 Fase 2 (Integración MCP con asistentes de IA)
 
 > **Estado:** `ACTIVA`
-> **Spec:** [spec.md](./spec.md) · **Tareas:** _tasks.md (pendiente)_
+> **Spec:** [spec.md](./spec.md) · **Tareas:** [tasks.md](./tasks.md)
 > **Constitución:** [docs/constitution.md](../../docs/constitution.md)
 > **Fundación:** [spec 002 plan](../002-finance-tracking-multimoney/plan.md) · [spec 002](../002-finance-tracking-multimoney/spec.md)
 
