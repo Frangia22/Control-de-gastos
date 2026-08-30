@@ -67,48 +67,74 @@ export function useLastMovements () {
   const [balancePercentage, setBalancePercentage] = useState(0)
   const [conversionWarning, setConversionWarning] = useState('')
   const [movementsHistory, setMovementsHistory] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   const refreshDataDash = () => {
-    getLastIncome().then(setLastIncome)
-    getLastExpense().then(setLastExpense)
-    getMovementsTotalAndQuantity(1).then((data) => {
-      if (data.conversionStatus === 'unavailable') {
-        setIncomeTotal(null)
-        setIncomePercentage(null)
-        setConversionWarning(data.conversionMessage || 'No se pudieron calcular los totales convertidos.')
-      } else {
-        setIncomeTotal(data.amountTotal)
-        setIncomePercentage(data.percentageChange)
-      }
-    })
-    getMovementsTotalAndQuantity(2).then((data) => {
-      if (data.conversionStatus === 'unavailable') {
-        setExpenseTotal(null)
-        setExpensePercentage(null)
-        setConversionWarning(data.conversionMessage || 'No se pudieron calcular los totales convertidos.')
-      } else {
-        setExpenseTotal(data.amountTotal)
-        setExpensePercentage(data.percentageChange)
-      }
-    })
-    getBalance().then((data) => {
-      if (data.conversionStatus === 'unavailable') {
-        setBalance(null)
-        setBalancePercentage(null)
-        setConversionWarning(data.conversionMessage || 'No se pudieron calcular los totales convertidos.')
-      } else {
-        setBalance(data.balance)
-        setBalancePercentage(data.percentageChange)
-      }
-    })
-    getHistoryMovements().then(setMovementsHistory)
+    setLoading(true)
+    setError('')
+    return Promise.all([
+      getLastIncome().then(setLastIncome),
+      getLastExpense().then(setLastExpense),
+      getMovementsTotalAndQuantity(1).then((data) => {
+        if (data.conversionStatus === 'unavailable') {
+          setIncomeTotal(null)
+          setIncomePercentage(null)
+          setConversionWarning(data.conversionMessage || 'No se pudieron calcular los totales convertidos.')
+        } else {
+          setIncomeTotal(data.amountTotal)
+          setIncomePercentage(data.percentageChange)
+        }
+      }),
+      getMovementsTotalAndQuantity(2).then((data) => {
+        if (data.conversionStatus === 'unavailable') {
+          setExpenseTotal(null)
+          setExpensePercentage(null)
+          setConversionWarning(data.conversionMessage || 'No se pudieron calcular los totales convertidos.')
+        } else {
+          setExpenseTotal(data.amountTotal)
+          setExpensePercentage(data.percentageChange)
+        }
+      }),
+      getBalance().then((data) => {
+        if (data.conversionStatus === 'unavailable') {
+          setBalance(null)
+          setBalancePercentage(null)
+          setConversionWarning(data.conversionMessage || 'No se pudieron calcular los totales convertidos.')
+        } else {
+          setBalance(data.balance)
+          setBalancePercentage(data.percentageChange)
+        }
+      }),
+      getHistoryMovements().then(setMovementsHistory)
+    ])
+      .catch(() => {
+        setError('No se pudo cargar el resumen del dashboard.')
+      })
+      .finally(() => {
+        setLoading(false)
+      })
   }
 
   useEffect(() => {
     refreshDataDash()
   }, [])
 
-  return { lastIncome, lastExpense, incomeTotal, expenseTotal, balance, movementsHistory, incomePercentage, expensePercentage, balancePercentage, conversionWarning }
+  return {
+    lastIncome,
+    lastExpense,
+    incomeTotal,
+    expenseTotal,
+    balance,
+    movementsHistory,
+    incomePercentage,
+    expensePercentage,
+    balancePercentage,
+    conversionWarning,
+    loading,
+    error,
+    refreshDataDash
+  }
 }
 
 export function useMonthlyStats () {

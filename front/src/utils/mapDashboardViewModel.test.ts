@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest'
+import { mapDashboardViewModel } from './mapDashboardViewModel'
+
+describe('mapDashboardViewModel', () => {
+  it('marca isEmpty cuando no hay movimientos ni totales', () => {
+    const vm = mapDashboardViewModel({
+      tenantId: 42,
+      incomeTotal: 0,
+      expenseTotal: 0,
+      balance: 0,
+      incomePercentage: 0,
+      expensePercentage: 0,
+      lastIncome: [],
+      lastExpense: [],
+      expensesByCategory: []
+    })
+    expect(vm.isEmpty).toBe(true)
+    expect(vm.emptyState?.primaryAction.path).toBe('/expense')
+  })
+
+  it('mapea movimientos recientes', () => {
+    const vm = mapDashboardViewModel({
+      tenantId: 1,
+      incomeTotal: 100,
+      expenseTotal: 50,
+      balance: 50,
+      incomePercentage: 10,
+      expensePercentage: -5,
+      lastIncome: [{ id: 1, detail: 'Sueldo', date: '2026-08-01', amount: 100, 'WayToPay.name': 'Efectivo' }],
+      lastExpense: [],
+      expensesByCategory: [{ category: 'Comida', amount: 50 }]
+    })
+    expect(vm.isEmpty).toBe(false)
+    expect(vm.recentMovements.incomes[0].detail).toBe('Sueldo')
+    expect(vm.expensesByCategory[0].percent).toBe(100)
+  })
+})
