@@ -16,3 +16,9 @@ export type {
 } from './wallet'
 export type { DashboardPreferences } from './userPreferences'
 export type { McpConnection, McpConnectionStatus } from './mcpConnection'
+export type {
+  McpPersonalAccessToken,
+  McpPersonalAccessTokenCreated,
+  McpSetupClient,
+  McpSetupResponse
+} from './mcpPersonalAccessToken'
