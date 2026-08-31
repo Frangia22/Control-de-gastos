@@ -25,19 +25,25 @@ interface CategoryWithBudget {
 export default function Budgets () {
   const [categories, setCategories] = useState<CategoryWithBudget[]>([])
   const [budgetsStatus, setBudgetsStatus] = useState<Array<Record<string, unknown>>>([])
+  const [conversionWarning, setConversionWarning] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   const fetchData = async () => {
     setLoading(true)
     setError('')
+    setConversionWarning('')
     try {
       const [cats, stats] = await Promise.all([
         getAllCategories(),
         getBudgetsStatus()
       ])
       setCategories(cats)
-      setBudgetsStatus(Array.isArray(stats) ? stats : (stats.budgets || []))
+      const budgets = Array.isArray(stats) ? stats : (stats?.budgets || [])
+      setBudgetsStatus(budgets)
+      if (stats?.conversionStatus === 'unavailable') {
+        setConversionWarning(stats.conversionMessage || 'No se pudieron calcular los gastos convertidos.')
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudieron cargar los presupuestos.')
     } finally {
@@ -50,11 +56,17 @@ export default function Budgets () {
   }, [])
 
   const handleSaveBudget = async (categoryId: number, amount: string, budgetId?: number) => {
+    const parsedAmount = parseFloat(amount)
+    if (!amount || Number.isNaN(parsedAmount) || parsedAmount <= 0) {
+      setError('Ingresá un límite mensual válido mayor a 0.')
+      return
+    }
+    setError('')
     try {
       if (budgetId) {
-        await updateBudget(budgetId, { amount: parseFloat(amount) })
+        await updateBudget(budgetId, { amount: parsedAmount })
       } else {
-        await createBudget({ idCategory: categoryId, amount: parseFloat(amount) })
+        await createBudget({ idCategory: categoryId, amount: parsedAmount })
       }
       await fetchData()
     } catch (err) {
@@ -82,6 +94,12 @@ export default function Budgets () {
   return (
     <div className='mx-auto max-w-6xl space-y-4 p-4 pb-24 lg:pb-6'>
       <h1 className='text-2xl font-bold text-ft-text dark:text-ft-text-dark'>Presupuestos mensuales</h1>
+
+      {conversionWarning && (
+        <p className='rounded-ft-lg bg-ft-warning/20 px-3 py-2 text-sm text-ft-text dark:text-ft-text-dark' role='status'>
+          {conversionWarning}
+        </p>
+      )}
 
       {error && <ErrorState message={error} onRetry={fetchData} />}
 
@@ -116,12 +134,13 @@ function BudgetCard ({
   onSave: (categoryId: number, amount: string, budgetId?: number) => void
 }) {
   const [amount, setAmount] = useState(category.budget ? String(category.budget.amount) : '')
-  const [isEditing, setIsEditing] = useState(!category.budget)
+  const [isEditing, setIsEditing] = useState(false)
 
   const spent = category.budget?.spent ?? 0
   const limit = category.budget?.amount ?? 0
-  const remaining = category.budget?.remaining ?? 0
+  const remaining = category.budget?.remaining ?? (limit - spent)
   const isOverBudget = remaining < 0
+  const hasProgressData = category.budget && category.budget.spent != null
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
@@ -140,7 +159,7 @@ function BudgetCard ({
         )}
       </div>
 
-      {category.budget && !isEditing
+      {category.budget && !isEditing && hasProgressData
         ? (
           <>
             <BudgetProgressBar spent={spent} limit={limit} label={category.name} />
@@ -151,11 +170,9 @@ function BudgetCard ({
           )
         : (
           <form onSubmit={handleSubmit} className='space-y-3'>
-            <label className='block text-sm font-medium text-ft-text dark:text-ft-text-dark' htmlFor={`budget-${category.id}`}>
-              Límite mensual
-            </label>
             <InputText
               type='number'
+              label='Límite mensual'
               inputId={`budget-${category.id}`}
               value={amount}
               onChange={(event) => setAmount(event.target.value)}

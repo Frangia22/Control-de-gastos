@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { ButtonsTable } from '../ButtonsTable'
-import { Button as LegacyButton } from '../ButtonsTable'
+import { Button } from '../ui/Button'
 import { Table } from '../Table'
 import { ModalView } from '../Modal'
 import { Card } from '../ui/Card'
@@ -158,8 +158,8 @@ export function MovementList ({
             )}
             {canEdit && onDetailEdit && onDetailDelete && (
               <div className='mt-4 flex gap-3'>
-                <LegacyButton title='Editar' onClick={onDetailEdit} buttonStyle='rounded-ft-lg bg-ft-primary px-4 py-2 text-white' />
-                <LegacyButton title='Eliminar' onClick={onDetailDelete} buttonStyle='rounded-ft-lg bg-ft-danger px-4 py-2 text-white' />
+                <Button type='button' onClick={onDetailEdit}>Editar</Button>
+                <Button type='button' variant='destructive' onClick={onDetailDelete}>Eliminar</Button>
               </div>
             )}
           </div>

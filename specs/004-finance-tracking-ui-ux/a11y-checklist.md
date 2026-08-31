@@ -17,7 +17,9 @@ Marcar `[x]` cuando el ítem pasa; anotar fallos con breve descripción.
 | 7 | Gráfico Dashboard: no depende solo del color (leyenda/texto) | RF-3, RF-10 | [x] | Leyenda Apex + títulos de sección; donut con etiqueta total |
 | 8 | Barra presupuesto: progreso con texto además de color | RF-7, RF-10 | [x] | `BudgetProgressBar` con `aria-valuenow` y texto gastado/límite |
 | 9 | `prefers-reduced-motion`: sin bounce en nav | RF-1 | [x] | `motion.css` desactiva animaciones no esenciales |
-| 10 | Contraste manual en texto muted sobre surface (light + dark) | RF-1, RF-10 | [x] | Tokens `ft-text-muted` sobre `ft-surface` revisados en shell y dashboard |
+| 10 | Contraste manual en texto muted sobre surface (light + dark) | RF-1, RF-10 | [ ] | Ver RF-11 + `visual-qa-checklist.md` para botones |
+
+> **Nota:** el contraste de **botones** y la **consistencia de espaciado** no se cubren aquí; ver oleada **3.5** y [visual-qa-checklist.md](./visual-qa-checklist.md) (RF-11).
 
 ## Registro
 

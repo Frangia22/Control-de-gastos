@@ -20,7 +20,11 @@ export function Tabs ({ items, defaultTabId, ariaLabel }: TabsProps) {
 
   return (
     <div>
-      <div role='tablist' aria-label={ariaLabel} className='flex flex-wrap gap-2 border-b border-ft-border dark:border-ft-border-dark'>
+      <div
+        role='tablist'
+        aria-label={ariaLabel}
+        className='flex flex-wrap gap-2 rounded-ft-lg bg-ft-surface-muted p-1 dark:bg-ft-surface-muted-dark'
+      >
         {items.map((item) => {
           const selected = item.id === activeItem?.id
           return (
@@ -32,7 +36,11 @@ export function Tabs ({ items, defaultTabId, ariaLabel }: TabsProps) {
               aria-selected={selected}
               aria-controls={`${baseId}-panel-${item.id}`}
               tabIndex={selected ? 0 : -1}
-              className={`min-h-touch rounded-t-ft-lg px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-ft-primary ${selected ? 'border-b-2 border-ft-primary text-ft-primary dark:border-ft-primary-dark dark:text-ft-primary-dark' : 'text-ft-text-muted dark:text-ft-text-muted-dark'}`}
+              className={`min-h-touch flex-1 rounded-ft-md px-4 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-primary sm:flex-none ${
+                selected
+                  ? 'bg-ft-primary text-white shadow-sm dark:bg-teal-700 dark:text-white'
+                  : 'text-ft-text-muted hover:text-ft-text dark:text-ft-text-muted-dark dark:hover:text-ft-text-dark'
+              }`}
               onClick={() => setActiveId(item.id)}
             >
               {item.label}

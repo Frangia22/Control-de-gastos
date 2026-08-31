@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { getDataUserByPk, getUsersAndRol, updateDataUser, updateStatusUser } from '../services/users'
 // const userId = window.localStorage.getItem('idUser')
 export const useUser = () => {
@@ -10,16 +10,17 @@ export const useUser = () => {
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
 
-  const dataUser = async () => {
+  const dataUser = useCallback(async () => {
     try {
       setLoading(true)
       const user = await getDataUserByPk()
       setUserData(user)
-      setLoading(false)
     } catch (error) {
       setError(error.message)
+    } finally {
+      setLoading(false)
     }
-  }
+  }, [])
   const updateUser = async (data) => {
     try {
       const res = await updateDataUser(data)
@@ -55,9 +56,10 @@ export const useUser = () => {
       setTotalItems(totalItems)
       setTotalPages(totalPages)
       setCurrentPage(currentPage)
-      setLoading(false)
     } catch (error) {
       setError(error.message)
+    } finally {
+      setLoading(false)
     }
   }
   useEffect(() => {

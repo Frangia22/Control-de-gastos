@@ -295,8 +295,9 @@ export function useMovementPage (movementType: MovementType) {
     }
   }
 
-  const canCreate = user?.permissions?.includes('createMovement')
-  const canEdit = user?.permissions?.includes('updateMovement')
+  const permissions = String(user?.permissions ?? '')
+  const canCreate = permissions.includes('createMovement')
+  const canEdit = permissions.includes('updateMovement')
 
   return {
     config,

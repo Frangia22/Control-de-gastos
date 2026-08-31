@@ -422,10 +422,42 @@
   - **Depende de:** T-63, T-65, T-67, T-47
   - **Hecho cuando:** misma medición que T-50; Performance ≥ 80 y LCP < 2.5 s sin regresión.
 
-- [x] **T-71** Regresión `pnpm test` back + front y cierre Fase 3
+- [x] **T-71** Regresión `pnpm test` back + front (pre-3.5)
   - **RF:** RF-6, RF-7, RF-8, RF-9, RF-10, RNF-1, RNF-7
   - **Depende de:** T-68, T-69, T-70
-  - **Hecho cuando:** criterios spec cierre Fase 3 ítems 12–14 cumplidos; issue #8 cerrable con evidencia.
+  - **Hecho cuando:** tests en verde; **cierre Fase 3 pendiente oleada 3.5 (RF-11)**.
+
+---
+
+## Oleada 3.5 — QA visual: contraste y espaciado *(bloqueante cierre Fase 3)*
+
+> Remediación de inconsistencias detectadas en revisión manual (Conexiones IA, Dashboard, componentes legacy). Ver [visual-qa-checklist.md](./visual-qa-checklist.md).
+
+- [x] **T-74** Ejecutar inventario de botones y medición de contraste (light + dark) en pantallas 3.1–3.3
+  - **RF:** RF-11
+  - **Depende de:** T-71
+  - **Hecho cuando:** tabla «Inventario de botones» en `visual-qa-checklist.md` completa con ratios anotados.
+  - **Nota:** causa raíz Pico.css documentada; inventario actualizado en checklist.
+
+- [x] **T-75** Migrar botones legacy en Conexiones IA (`OAuth`, `Token`, `Descartar`, tabs) a `ui/Button`
+  - **RF:** RF-4, RF-11
+  - **Depende de:** T-74
+  - **Hecho cuando:** ítems 1–6 del checklist Conexiones IA en `[x]`; contraste ≥ AA medido.
+
+- [x] **T-76** Normalizar espaciado y botones en Dashboard (tablas, notificaciones, cards legacy)
+  - **RF:** RF-3, RF-11
+  - **Depende de:** T-74
+  - **Hecho cuando:** ítems 7–12 del checklist Dashboard en `[x]`; sin scroll-x en 375px.
+
+- [x] **T-77** Auditar Income, Expense, Savings, Budgets, Cuenta (contraste + espaciado)
+  - **RF:** RF-5–RF-8, RF-11
+  - **Depende de:** T-74
+  - **Hecho cuando:** ítems 13–18 del checklist en `[x]`.
+
+- [ ] **T-78** Cierre oleada 3.5: checklist visual ≥ 90 %, regresión tests + axe, actualizar evidencia issue #8
+  - **RF:** RF-11, RF-10, RNF-7
+  - **Depende de:** T-75, T-76, T-77
+  - **Hecho cuando:** criterios spec cierre Fase 3 ítems 20–23 cumplidos; verificación manual 375px + capturas light/dark.
 
 ---
 
@@ -458,7 +490,8 @@
 | **RF-7** | T-64–T-65, T-68–T-69 |
 | **RF-8** | T-08–T-12, T-13, T-66–T-67, T-68 |
 | **RF-9** | T-19–T-20, T-29, T-36–T-38, T-43, T-53–T-56, T-62, T-65, T-67 |
-| **RF-10** | T-01, T-09, T-14, T-21, T-24–T-25, T-31, T-40, T-46, T-48–T-49, T-59–T-61, T-64, T-68–T-69 |
+| **RF-10** | T-01, T-09, T-14, T-21, T-24–T-25, T-31, T-40, T-46, T-48–T-49, T-59–T-61, T-64, T-68–T-69, T-78 |
+| **RF-11** | T-74–T-78 |
 | **RNF-1** | T-00, T-32, T-51, T-61, T-71 |
 | **RNF-2** | T-39, T-47, T-50, T-70 |
 | **RNF-3** | T-18, T-27, T-54 |

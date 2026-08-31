@@ -1,11 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Button } from '../components/ButtonsTable'
+import { Button } from '../components/ui/Button'
 import { Calendar, Dropdown, InputText } from '../components/Input'
 import { Modal } from '../components/Modal'
 import { Popups } from '../components/Popups'
 import { SavingsEmpty } from '../components/savings/SavingsEmpty'
 import { WalletCard } from '../components/savings/WalletCard'
-import { Button as UiButton } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { ErrorState } from '../components/ui/ErrorState'
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton'
@@ -226,15 +225,15 @@ export default function Savings () {
       <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
         <div className='flex items-center gap-3'>
           <SavingsIcon classIcon='h-8 w-8' />
-          <h1 className='text-2xl font-bold text-ft-text dark:text-ft-text-dark'>Ahorros</h1>
+          <h1 className='text-2xl font-bold text-ft-text dark:text-ft-text-dark mb-0'>Ahorros</h1>
         </div>
         <div className='flex flex-wrap gap-2'>
-          <UiButton type='button' onClick={() => setShowCreate(true)}>Nueva wallet</UiButton>
-          <UiButton type='button' variant='secondary' onClick={() => { resetTransactionForm(); setShowTransfer(true) }}>
+          <Button type='button' onClick={() => setShowCreate(true)}>Nueva wallet</Button>
+          <Button type='button' variant='secondary' onClick={() => { resetTransactionForm(); setShowTransfer(true) }}>
             Transferir
-          </UiButton>
+          </Button>
           {selectedWallet && (
-            <UiButton type='button' variant='ghost' onClick={closeWallet}>Volver al listado</UiButton>
+            <Button type='button' variant='ghost' onClick={closeWallet}>Volver al listado</Button>
           )}
         </div>
       </div>
@@ -276,9 +275,9 @@ export default function Savings () {
                 </p>
                 )}
             <div className='mt-5 flex flex-wrap gap-2'>
-              <UiButton type='button' onClick={() => openTransactionModal('deposit')}>Depósito</UiButton>
-              <UiButton type='button' variant='secondary' onClick={() => openTransactionModal('withdrawal')}>Retiro</UiButton>
-              <UiButton type='button' variant='ghost' onClick={handleDeleteWallet} disabled={submitting}>Eliminar wallet</UiButton>
+              <Button type='button' onClick={() => openTransactionModal('deposit')}>Depósito</Button>
+              <Button type='button' variant='secondary' onClick={() => openTransactionModal('withdrawal')}>Retiro</Button>
+              <Button type='button' variant='ghost' onClick={handleDeleteWallet} disabled={submitting}>Eliminar wallet</Button>
             </div>
           </Card>
 
@@ -321,7 +320,7 @@ export default function Savings () {
             <InputText label='Nombre' inputId='wallet-name' value={walletName} onChange={(e) => setWalletName(e.target.value)} />
             <InputText label='Saldo inicial (opcional)' inputId='initial-amount' type='number' value={initialAmount} onChange={(e) => setInitialAmount(e.target.value)} />
             <Dropdown optionLabel='Moneda inicial' name='initial-currency' value={initialCurrency} onChange={(e) => setInitialCurrency(e.target.value as CurrencyCode)} options={currencies.map((c) => ({ id: c.code, name: c.code }))} />
-            <Button type='submit' title={submitting ? 'Guardando...' : 'Crear wallet'} buttonStyle='rounded-ft-lg bg-ft-primary px-4 py-2 text-white' disabled={submitting} />
+            <Button type='submit' disabled={submitting}>{submitting ? 'Guardando...' : 'Crear wallet'}</Button>
           </form>
         </Modal>
       )}
@@ -349,7 +348,7 @@ export default function Savings () {
                 <Dropdown optionLabel='Forma de pago' name='waytopay' value={wayToPay} onChange={(e) => setWayToPay(e.target.value)} options={payments} />
               </>
             )}
-            <Button type='submit' title={submitting ? 'Guardando...' : 'Confirmar'} buttonStyle='rounded-ft-lg bg-ft-primary px-4 py-2 text-white' disabled={submitting} />
+            <Button type='submit' disabled={submitting}>{submitting ? 'Guardando...' : 'Confirmar'}</Button>
           </form>
         </Modal>
       )}
@@ -373,7 +372,7 @@ export default function Savings () {
                 <Dropdown optionLabel='Forma de pago' name='waytopay-transfer' value={wayToPay} onChange={(e) => setWayToPay(e.target.value)} options={payments} />
               </>
             )}
-            <Button type='submit' title={submitting ? 'Transfiriendo...' : 'Confirmar transferencia'} buttonStyle='rounded-ft-lg bg-ft-primary px-4 py-2 text-white' disabled={submitting} />
+            <Button type='submit' disabled={submitting}>{submitting ? 'Transfiriendo...' : 'Confirmar transferencia'}</Button>
           </form>
         </Modal>
       )}

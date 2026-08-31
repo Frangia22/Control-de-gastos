@@ -1,0 +1,19 @@
+/**
+ * Pico.css aplica estilos globales a todos los <button> (width:100%, --primary, etc.).
+ * Dentro de la app autenticada, Tailwind y components/ui/Button definen la presentación (RF-11).
+ */
+.ft-app :where(button, [role='tab']) {
+  width: auto;
+  display: inline-flex;
+  margin-bottom: 0;
+  appearance: none;
+  box-shadow: none;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  --background-color: transparent !important;
+  --border-color: transparent !important;
+  --color: inherit !important;
+}

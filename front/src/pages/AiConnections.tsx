@@ -88,24 +88,26 @@ export default function AiConnections () {
       id: 'oauth',
       label: 'Conectar con OAuth',
       panel: (
-        <div className='space-y-4'>
+        <div className='space-y-5'>
           <p className='text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
             Autorizá el cliente desde el navegador. Al finalizar verás una página de confirmación.
           </p>
-          <label className='block text-sm font-medium text-ft-text dark:text-ft-text-dark' htmlFor='client-select'>
-            Cliente
-          </label>
-          <select
-            id='client-select'
-            className='w-full rounded-ft-lg border border-ft-border bg-ft-surface px-3 py-2 text-sm dark:border-ft-border-dark dark:bg-ft-surface-dark'
-            value={selectedClientId}
-            onChange={(event) => setSelectedClientId(event.target.value)}
-          >
-            {(setup?.clients || []).map((client) => (
-              <option key={client.clientId} value={client.clientId}>{client.label}</option>
-            ))}
-          </select>
-          <Button type='button' onClick={handleConnectOAuth}>
+          <div className='space-y-2'>
+            <label className='block text-sm font-semibold text-ft-text dark:text-ft-text-dark' htmlFor='client-select'>
+              Cliente
+            </label>
+            <select
+              id='client-select'
+              className='min-h-touch w-full rounded-ft-lg border border-ft-border bg-ft-surface px-3 py-2 text-sm shadow-sm dark:border-ft-border-dark dark:bg-ft-surface-dark'
+              value={selectedClientId}
+              onChange={(event) => setSelectedClientId(event.target.value)}
+            >
+              {(setup?.clients || []).map((client) => (
+                <option key={client.clientId} value={client.clientId}>{client.label}</option>
+              ))}
+            </select>
+          </div>
+          <Button type='button' className='w-full sm:w-auto' onClick={handleConnectOAuth}>
             Conectar {selectedClient?.label || 'cliente'}
           </Button>
         </div>
@@ -119,18 +121,24 @@ export default function AiConnections () {
           <p className='text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
             Ideal para Cursor local. El token no expira; podés revocarlo cuando quieras. Máximo 5 tokens activos.
           </p>
-          <form onSubmit={handleCreatePat} className='flex flex-col gap-3 sm:flex-row'>
-            <input
-              type='text'
-              value={patLabel}
-              onChange={(event) => setPatLabel(event.target.value)}
-              placeholder='Ej: Notebook Cursor'
-              className='min-h-touch flex-1 rounded-ft-lg border border-ft-border bg-ft-surface px-3 py-2 text-sm dark:border-ft-border-dark dark:bg-ft-surface-dark'
-              maxLength={64}
-            />
-            <Button type='submit' disabled={creatingPat}>
+          <form onSubmit={handleCreatePat} className='space-y-2'>
+            <label className='block text-sm font-semibold text-ft-text dark:text-ft-text-dark' htmlFor='pat-label'>
+              Nombre del token
+            </label>
+            <div className='flex flex-col gap-3 sm:flex-row'>
+              <input
+                id='pat-label'
+                type='text'
+                value={patLabel}
+                onChange={(event) => setPatLabel(event.target.value)}
+                placeholder='Ej: Notebook Cursor'
+                className='min-h-touch flex-1 rounded-ft-lg border border-ft-border bg-ft-surface px-3 py-2 text-sm shadow-sm dark:border-ft-border-dark dark:bg-ft-surface-dark'
+                maxLength={64}
+              />
+              <Button type='submit' className='w-full sm:w-auto' disabled={creatingPat}>
               {creatingPat ? 'Generando…' : 'Generar token'}
-            </Button>
+              </Button>
+            </div>
           </form>
 
           {createdPat && (
@@ -149,10 +157,11 @@ export default function AiConnections () {
   ]
 
   return (
-    <section className='mx-auto max-w-3xl px-4 py-8'>
-      <header className='mb-6'>
-        <h1 className='text-2xl font-semibold text-ft-text dark:text-ft-text-dark'>Conexiones de IA</h1>
-        <p className='mt-2 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
+    <section className='mx-auto w-full max-w-4xl space-y-6 pb-8'>
+      <header>
+        <p className='text-sm font-medium text-ft-primary dark:text-ft-primary-dark'>Integraciones</p>
+        <h1 className='mt-1 text-2xl font-bold tracking-tight text-ft-text dark:text-ft-text-dark sm:text-3xl'>Conexiones de IA</h1>
+        <p className='mt-2 max-w-2xl text-sm leading-6 text-ft-text-muted dark:text-ft-text-muted-dark'>
           Conectá tu asistente en pocos pasos. Elegí OAuth desde la web o un token de acceso personal para clientes locales como Cursor.
         </p>
       </header>
@@ -165,12 +174,16 @@ export default function AiConnections () {
         onShowAgain={showAgain}
       />
 
-      <Card className='mb-8 p-4 md:p-6'>
+      <Card className='p-5 md:p-6'>
+        <div className='mb-5'>
+          <h2 className='text-lg font-semibold text-ft-text dark:text-ft-text-dark'>Elegí cómo conectar tu asistente</h2>
+          <p className='mt-1 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>Podés autorizar desde el navegador o generar un token para un cliente local.</p>
+        </div>
         <Tabs items={tabItems} defaultTabId='oauth' ariaLabel='Método de conexión' />
         {actionError && <p className='mt-3 text-sm text-ft-danger dark:text-ft-danger-dark' role='alert'>{actionError}</p>}
       </Card>
 
-      <Card className='mb-8 p-4 md:p-6' aria-labelledby='test-connection-heading'>
+      <Card className='p-5 md:p-6' aria-labelledby='test-connection-heading'>
         <h2 id='test-connection-heading' className='text-lg font-semibold text-ft-text dark:text-ft-text-dark'>
           Probar conexión
         </h2>
@@ -187,21 +200,21 @@ export default function AiConnections () {
         </p>
 
         <h3 className='mt-6 text-sm font-semibold text-ft-text dark:text-ft-text-dark'>Errores frecuentes</h3>
-        <div className='mt-2 overflow-x-auto'>
-          <table className='min-w-full text-left text-xs md:text-sm'>
-            <thead>
-              <tr className='border-b border-ft-border dark:border-ft-border-dark'>
-                <th className='py-2 pr-4 font-medium'>Síntoma</th>
-                <th className='py-2 pr-4 font-medium'>Causa</th>
-                <th className='py-2 font-medium'>Qué hacer</th>
+        <div className='mt-3 overflow-x-auto rounded-ft-lg border border-ft-border dark:border-ft-border-dark'>
+          <table className='min-w-full text-left text-sm'>
+            <thead className='bg-ft-surface-muted dark:bg-ft-surface-muted-dark'>
+              <tr>
+                <th className='px-4 py-3 font-semibold text-ft-text dark:text-ft-text-dark'>Síntoma</th>
+                <th className='px-4 py-3 font-semibold text-ft-text dark:text-ft-text-dark'>Causa</th>
+                <th className='px-4 py-3 font-semibold text-ft-text dark:text-ft-text-dark'>Qué hacer</th>
               </tr>
             </thead>
             <tbody>
               {faqItems.map((item) => (
-                <tr key={item.symptom} className='border-b border-ft-border/60 dark:border-ft-border-dark/60'>
-                  <td className='py-2 pr-4'>{item.symptom}</td>
-                  <td className='py-2 pr-4'>{item.cause}</td>
-                  <td className='py-2'>{item.fix}</td>
+                <tr key={item.symptom} className='border-t border-ft-border dark:border-ft-border-dark'>
+                  <td className='whitespace-nowrap px-4 py-3 font-medium text-ft-text dark:text-ft-text-dark'>{item.symptom}</td>
+                  <td className='px-4 py-3 text-ft-text-muted dark:text-ft-text-muted-dark'>{item.cause}</td>
+                  <td className='min-w-64 px-4 py-3 text-ft-text dark:text-ft-text-dark'>{item.fix}</td>
                 </tr>
               ))}
             </tbody>
@@ -237,7 +250,7 @@ export default function AiConnections () {
                   <td className='px-4 py-3'>{connection.connectionType === 'oauth' ? 'OAuth' : 'Token'}</td>
                   <td className='px-4 py-3'>{new Date(connection.createdAt).toLocaleString('es-AR')}</td>
                   <td className='px-4 py-3'>
-                    <Button variant='secondary' className='!border-ft-danger/40 !text-ft-danger dark:!text-ft-danger-dark' onClick={() => handleRevoke(connection)}>
+                    <Button variant='destructive' onClick={() => handleRevoke(connection)}>
                       Revocar
                     </Button>
                   </td>

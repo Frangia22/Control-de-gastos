@@ -16,16 +16,16 @@ export function Table ({ title, headers, dataRow, width, actions = false, action
   }
   return (
     <Suspense fallback={<SkeletonTable width={width} headers={headers} actions={actions} />}>
-      <div className={`${width} lg:mx-4 bg-slate-50 dark:bg-slate-800 p-2 rounded-xl`}>
-        <h1 className='m-0 p-1 text-xl text-center'>{title}</h1>
+      <div className={`${width} max-w-full overflow-x-auto rounded-ft-xl border border-ft-border bg-ft-surface p-3 dark:border-ft-border-dark dark:bg-ft-surface-dark`}>
+        <h2 className='m-0 p-1 text-center text-lg font-semibold text-ft-text dark:text-ft-text-dark'>{title}</h2>
         {actions && <Filters onChange={onChange} value={value} onSearchChange={onSearchChange} searchValue={searchValue} />}
-        <table className='w-full min-w-max table-auto bg-slate-50 dark:bg-slate-900/70 rounded'>
-          <thead className='bg-slate-200 dark:bg-slate-900 rounded'>
+        <table className='w-full min-w-max table-auto text-sm'>
+          <thead className='bg-ft-surface-muted dark:bg-ft-surface-muted-dark'>
             <tr>
               {headers.map(item =>
-                <th key={item.key} className='text-slate-950 dark:text-slate-100 font-medium text-sm'>{item.name}</th>
+                <th key={item.key} className='px-3 py-2 text-left text-xs font-medium text-ft-text dark:text-ft-text-dark'>{item.name}</th>
               )}
-              {actions && <th className='text-slate-950 dark:text-slate-100 font-medium text-sm'>Acciones</th>}
+              {actions && <th className='px-3 py-2 text-left text-xs font-medium text-ft-text dark:text-ft-text-dark'>Acciones</th>}
             </tr>
           </thead>
           <tbody>
@@ -33,9 +33,9 @@ export function Table ({ title, headers, dataRow, width, actions = false, action
               ? <tr><th className='text-center' colSpan={5} rowSpan={5}><SkeletonTd actions headers={headers} /></th></tr>
               : dataRow && dataRow.length > 0
                 ? dataRow.map((row) =>
-                  <tr className='odd:bg-slate-200/5 even:bg-slate-200 dark:odd:bg-slate-900/5 dark:even:bg-slate-900' key={row.id}>
+                  <tr className='border-t border-ft-border odd:bg-ft-surface-muted/50 dark:border-ft-border-dark dark:odd:bg-ft-surface-muted-dark/50' key={row.id}>
                     {headers.map(header =>
-                      <td className='text-xs text-slate-950 dark:text-slate-100' key={header.key}>
+                      <td className='px-3 py-2 text-xs text-ft-text dark:text-ft-text-dark' key={header.key}>
                         {header.key === 'amount'
                           ? `$ ${row[header.key]}`
                           : header.key === 'date'

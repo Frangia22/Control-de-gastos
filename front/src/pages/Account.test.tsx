@@ -1,13 +1,13 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, fireEvent, cleanup } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { axe } from 'vitest-axe'
 import { MemoryRouter } from 'react-router-dom'
 import Account from './Account'
 import { ThemeContext } from '../theme/useTheme'
 
-vi.mock('../hooks/useUser', () => ({
-  useUser: vi.fn()
+vi.mock('../hooks/useAccountProfile', () => ({
+  useAccountProfile: vi.fn()
 }))
 
 vi.mock('../hooks/useDashboardPreferences', () => ({
@@ -18,7 +18,7 @@ vi.mock('../services/users', () => ({
   updateDataUser: vi.fn()
 }))
 
-import { useUser } from '../hooks/useUser'
+import { useAccountProfile } from '../hooks/useAccountProfile'
 import { useDashboardPreferences } from '../hooks/useDashboardPreferences'
 
 const themeValue = {
@@ -38,17 +38,22 @@ function renderPage () {
 }
 
 describe('Account page', () => {
+  afterEach(() => {
+    cleanup()
+  })
+
   beforeEach(() => {
     themeValue.setThemePreference.mockClear()
-    vi.mocked(useUser).mockReturnValue({
-      dataUser: vi.fn(),
+    vi.mocked(useAccountProfile).mockReturnValue({
       userData: {
         firstname: 'Fran',
         lastname: 'Test',
         username: 'fran',
         email: 'fran@test.com'
       },
-      loading: false
+      loading: false,
+      error: '',
+      reload: vi.fn()
     })
     vi.mocked(useDashboardPreferences).mockReturnValue({
       showSavingsTotal: false,
@@ -60,19 +65,32 @@ describe('Account page', () => {
     })
   })
 
-  it('permite cambiar preferencia de tema', () => {
+  it('permite cambiar preferencia de tema', async () => {
     renderPage()
+    expect(await screen.findByLabelText('Oscuro')).toBeInTheDocument()
     fireEvent.click(screen.getByLabelText('Oscuro'))
     expect(themeValue.setThemePreference).toHaveBeenCalledWith('dark')
   })
 
-  it('muestra preferencia de dashboard', () => {
+  it('muestra preferencia de dashboard', async () => {
     renderPage()
-    expect(screen.getByRole('checkbox', { name: /Mostrar total ahorrado en el dashboard/i })).toBeInTheDocument()
+    expect(await screen.findByRole('checkbox', { name: /Mostrar total ahorrado en el dashboard/i })).toBeInTheDocument()
+  })
+
+  it('muestra error de carga del perfil', async () => {
+    vi.mocked(useAccountProfile).mockReturnValue({
+      userData: null,
+      loading: false,
+      error: 'No hay sesión activa.',
+      reload: vi.fn()
+    })
+    renderPage()
+    expect(await screen.findByRole('alert')).toHaveTextContent('No hay sesión activa.')
   })
 
   it('no tiene violaciones axe serious o critical', async () => {
     const { container } = renderPage()
+    await screen.findByDisplayValue('Fran')
     const results = await axe(container)
     expect(results).toHaveNoViolations()
   })

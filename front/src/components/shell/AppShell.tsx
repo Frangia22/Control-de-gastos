@@ -9,7 +9,7 @@ interface AppShellProps {
 
 export function AppShell ({ children }: AppShellProps) {
   return (
-    <div className='flex min-h-screen bg-ft-surface-muted text-ft-text dark:bg-ft-surface-muted-dark dark:text-ft-text-dark'>
+    <div className='ft-app flex min-h-screen bg-ft-surface-muted text-ft-text dark:bg-ft-surface-muted-dark dark:text-ft-text-dark'>
       <Sidebar />
       <div className='flex min-h-screen flex-1 flex-col lg:pl-16'>
         <MobileTopBar />

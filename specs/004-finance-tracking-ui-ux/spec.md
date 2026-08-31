@@ -35,9 +35,10 @@ Finance Tracking ofrece hoy un conjunto funcional completo: flujo mensual multi-
 | **3.1** | **Shell global** (sidebar, bottom bar, layout) + **contenido** Dashboard, Conexiones IA (`/ai-connections`, `/ai-connections/success`) + infraestructura de tema | Primera impresión profesional; conectar MCP en pocos pasos |
 | **3.2** | Income + Expense | Flujos de alta frecuencia unificados y mobile-first |
 | **3.3** | Savings + Budgets + Cuenta | Cierre de cobertura autenticada restante |
-| **3.4** *(opcional)* | Home público + auth (sign-in, sign-up, forgot password) | Coherencia visual total; solo si sobra tiempo tras 3.3 |
+| **3.5** | **QA visual:** contraste medido en botones + normalización de espaciado en pantallas 3.1–3.3 | Remediación de inconsistencias legacy vs tokens; **bloqueante** para cierre real de Fase 3 |
+| **3.4** *(opcional)* | Home público + auth (sign-in, sign-up, forgot password) | Coherencia visual total; solo si sobra tiempo tras 3.5 |
 
-Cada oleada tiene RFs propios y criterios de finalización parciales. La **Fase 3 completa** se cierra al cumplir la oleada 3.3. La oleada **3.4 es opcional** y no bloquea el cierre de Fase 3 ni el issue #8.
+Cada oleada tiene RFs propios y criterios de finalización parciales. La **Fase 3 completa** se cierra al cumplir las oleadas **3.1, 3.2, 3.3 y 3.5**. La oleada **3.4 es opcional** y no bloquea el cierre de Fase 3 ni el issue #8.
 
 ### Convivencia shell vs contenido (oleadas)
 
@@ -71,6 +72,7 @@ El **Dashboard oleada 3.1** define los **design tokens** (tipografía, espaciado
 - **HU-5:** Como usuario, quiero ver **estados vacíos y errores** con mensajes claros y una acción sugerida, para saber qué hacer cuando algo falla o no hay datos.
 - **HU-6:** Como usuario, quiero elegir **tema claro, oscuro o seguir el sistema** desde mi cuenta, y que la app respete **movimiento reducido** del sistema, para una experiencia cómoda y predecible.
 - **HU-7:** Como usuario, quiero gestionar **ahorros, presupuestos y mi cuenta** con la misma calidad visual que el resto de la app, para confiar en el producto de punta a punta.
+- **HU-8:** Como usuario, quiero que **botones, espacios y jerarquía visual** sean consistentes en toda la app, para no dudar qué es clickeable ni sentir que cada pantalla fue diseñada por separado.
 
 ## Requisitos funcionales
 
@@ -132,7 +134,14 @@ El **Dashboard oleada 3.1** define los **design tokens** (tipografía, espaciado
 **RF-10 — Accesibilidad WCAG 2.1 AA** `ENTREGABLE POR OLEADA`
 - **Criterio EARS:** Cuando se entregue una oleada, las pantallas incluidas deben cumplir **WCAG 2.1 nivel AA** en contraste de texto, foco visible, labels en formularios y navegación por teclado en flujos principales.
 - **Criterio EARS:** Cuando un componente interactivo custom (tabs, modales, menús) se use en el alcance, debe exponer **roles y estados ARIA** adecuados para lectores de pantalla.
-- **Criterio EARS (verificación mínima):** **axe-core en CI** sobre rutas/componentes del alcance con **0 violaciones `critical` o `serious`**; más **checklist manual** documentado (teclado, foco, contraste en componentes custom, zoom 200% en un formulario principal). axe **no sustituye** auditoría AA completa; el checklist cubre el gap.
+- **Criterio EARS (verificación mínima):** **axe-core en CI** sobre rutas/componentes del alcance con **0 violaciones `critical` o `serious`**; más **checklist manual** documentado (teclado, foco, zoom 200% en un formulario principal). axe **no sustituye** auditoría AA completa; el checklist cubre el gap. **Contraste de botones y espaciado** se verifican en **RF-11** y `visual-qa-checklist.md` (medición en browser obligatoria).
+
+**RF-11 — Consistencia visual medible (contraste y espaciado)** `ENTREGABLE OLEADA 3.5`
+- **Criterio EARS:** Cuando se cierre la oleada 3.5, **cada pantalla** entregada en 3.1–3.3 debe tener **todos los botones de acción** con contraste de texto/fondo **≥ 4.5:1** (texto normal) o **≥ 3:1** (texto grande) en **tema claro y oscuro**, medido con herramienta documentada (no estimación por código).
+- **Criterio EARS:** Cuando una pantalla presente más de un botón de acción principal, el sistema debe usar **como máximo dos variantes visuales** documentadas (`primary` y `secondary` de `components/ui/Button`, u otra variante registrada en `plan.md`); estilos ad-hoc legacy (`ButtonsTable`, colores inline) deben **migrarse o eliminarse** del alcance 3.1–3.3.
+- **Criterio EARS:** Cuando se dispongan secciones apiladas (cards, formularios, tablas) en una misma vista, el espaciado vertical y horizontal entre bloques debe usar **únicamente la escala de tokens** (`spacing.2`–`spacing.8`); valores arbitrarios (`my-[20px]`, `gap-[10px]`) se aceptan solo en código legacy pendiente de migración, **documentado** en `visual-qa-checklist.md` con fecha de remediación.
+- **Criterio EARS (verificación mínima):** checklist `visual-qa-checklist.md` ejecutado con **≥ 90 %** de ítems en `[x]` y evidencia (captura + ratio o nota de herramienta); ítems fallidos abren tarea de remediación antes del cierre de Fase 3.
+- **Criterio EARS:** En viewport **375px**, ninguna pantalla 3.1–3.3 debe mostrar **scroll horizontal** en el flujo principal (tablas anchas dentro de contenedor con `overflow-x-auto` permitido).
 
 ## Requisitos no funcionales
 
@@ -185,6 +194,9 @@ Rediseño sustancial obligatorio en `.tsx`: `Layout`, `Sidebar`, `MobileBottomBa
 | Rol Admin | Users/Config visibles en nav si permisos vigentes |
 | Lista muy larga de movimientos en móvil | Scroll vertical; tabla responsive o cards, sin tabla ancha fija |
 | Contraste insuficiente en color de «alerta» presupuesto | Indicador accesible además del color (icono, texto, patrón) |
+| Botones legacy con contraste &lt; AA en dark (OAuth, Token, Notificaciones) | Migrar a `ui/Button` o corregir pares foreground/background; registrar en `visual-qa-checklist.md` |
+| Misma pantalla con 3+ estilos de CTA distintos | Reducir a variantes `primary`/`secondary` documentadas (RF-11) |
+| Espaciado mixto tokens + valores arbitrarios en una vista | Normalizar a escala `spacing.*`; documentar excepciones legacy |
 
 ## Fuera de alcance
 
@@ -224,15 +236,21 @@ Rediseño sustancial obligatorio en `.tsx`: `Layout`, `Sidebar`, `MobileBottomBa
 10. Cobertura de **contenido** autenticado definido en esta spec (shell desde 3.1).
 11. Criterios 4–5 repetidos para alcance 3.3; **regresión RNF-2** Lighthouse en Dashboard.
 
+### Oleada 3.5 *(bloqueante cierre Fase 3)*
+16. RF-11 cumplido en **todas** las pantallas 3.1–3.3.
+17. `visual-qa-checklist.md` ejecutado con evidencia; fallos conocidos remediados o con tarea abierta.
+18. Inventario de botones: ≥ 90 % acciones vía `ui/Button` o variante documentada.
+19. Criterios 4–5 (tests + axe) repetidos tras remediación visual.
+
 ### Oleada 3.4 *(opcional)*
 - Home público y pantallas de auth alineadas con RF-1 (tipografía, tema, dark mode).
 - No bloquea cierre de Fase 3 ni issue #8.
 
 ### Cierre Fase 3
-12. Las oleadas **3.1, 3.2 y 3.3** cumplidas.
-13. RNF-2 verificado en Dashboard al cierre **3.1** y regresión en **3.3** (Lighthouse Performance ≥ 80, LCP < 2.5 s mobile).
-14. Issue **#8** cerrable con evidencia del alcance 3.1–3.3 (capturas mobile/desktop, reporte axe + checklist A11y manual, nota de oleadas). Home/auth quedan para 3.4 opcional.
-15. `plan.md` y `tasks.md` de esta spec completados.
+20. Las oleadas **3.1, 3.2, 3.3 y 3.5** cumplidas.
+21. RNF-2 verificado en Dashboard al cierre **3.1** y regresión en **3.3** (Lighthouse Performance ≥ 80, LCP < 2.5 s mobile).
+22. Issue **#8** cerrable con evidencia del alcance 3.1–3.3 + **3.5** (capturas mobile/desktop light+dark, reporte axe + checklists A11y y visual). Home/auth quedan para 3.4 opcional.
+23. `plan.md`, `tasks.md`, `visual-qa-checklist.md` de esta spec completados.
 
 ## Relación con trabajo diferido (MCP / infra)
 
@@ -262,6 +280,7 @@ La siguiente línea de trabajo **no forma parte de la Fase 3** y debe especifica
 | Dark mode | **Toggle** claro/oscuro/sistema en Cuenta (3.3); infra en shell desde 3.1; default seguir sistema | QA usuario 2026-08-29 |
 | Iconografía | Sin librerías nuevas; `@heroicons/react` + `partials/Icons.jsx` unificados | QA usuario 2026-08-29 |
 | Verificación A11y | axe-core en CI (0 critical/serious) + checklist manual | QA usuario 2026-08-29 |
+| Verificación visual | RF-11 + `visual-qa-checklist.md` (contraste botones medido + espaciado) | QA usuario 2026-08-30 |
 | Convivencia oleadas | Shell coherente desde 3.1; contenido legacy tolerado hasta su oleada | QA usuario 2026-08-29 |
 | Tipado | `.jsx` → `.tsx` al rediseñar sustancialmente en la misma oleada | QA usuario 2026-08-29 |
 
@@ -272,6 +291,8 @@ La siguiente línea de trabajo **no forma parte de la Fase 3** y debe especifica
 | `spec.md` (este archivo) | `ACTIVA` | Requisitos Fase 3 — UI/UX/A11y |
 | `plan.md` | `ACTIVA` | Plan técnico, diseño, oleadas, tests |
 | `tasks.md` | `ACTIVA` | Tareas de implementación |
+| `a11y-checklist.md` | `ACTIVA` | Checklist manual A11y (teclado, ARIA, axe gap) |
+| `visual-qa-checklist.md` | `ACTIVA` | Checklist QA visual: contraste botones + espaciado (RF-11) |
 
 ## Conformidad constitucional
 

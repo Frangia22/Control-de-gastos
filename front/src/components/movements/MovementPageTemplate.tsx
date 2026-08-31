@@ -78,7 +78,7 @@ export function MovementPageTemplate ({ movementType }: MovementPageTemplateProp
   const mobileIcon = movementType === 'income' ? <IncomesIcon /> : <ExpensesIcon />
 
   return (
-    <div className='mx-auto w-full max-w-6xl space-y-4 pb-24 lg:pb-6'>
+    <div className='mx-auto w-full max-w-6xl space-y-4 overflow-x-hidden pb-24 lg:pb-6'>
       <section className='grid grid-cols-1 gap-4 md:grid-cols-2'>
         <SummaryCard loading={loadingCard} title={config.totalAmountLabel} amount={amountTotal} />
         <SummaryCard loading={loadingCard} title={config.totalQuantityLabel} quanty={quantityTotal} />

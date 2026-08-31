@@ -39,13 +39,11 @@ export function Card ({ title, icon, amount, quanty, loading, percentage }) {
   }
 
   return (
-    <article
-      className='w-full flex-1 my-2 hover:animate-background rounded-xl bg-gradient-to-r from-green-300 via-blue-500 to-purple-600 p-0.5 shadow-xl transition hover:bg-[length:400%_400%] hover:shadow-sm hover:[animation-duration:_4s]'
-    >
+    <article className='my-2 w-full flex-1 !p-4 rounded-xl border border-ft-border bg-ft-surface shadow-sm dark:border-ft-border-dark dark:bg-ft-surface-dark'>
       {loading
         ? <SkeletonCard />
         : (
-          <div className='relative rounded-[10px] bg-white dark:bg-slate-800 p-6 lg:p-6 h-full flex flex-col justify-between'>
+          <div className='relative flex h-full flex-col justify-between rounded-[10px] p-6 lg:p-6'>
             <div className='flex justify-between items-start mb-4'>
               <div>
                 <span className='text-base text-gray-900 dark:text-slate-100 font-medium'>{title}</span>

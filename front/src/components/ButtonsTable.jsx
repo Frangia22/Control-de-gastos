@@ -1,52 +1,43 @@
+const statusStyles = {
+  Pagado: 'bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100',
+  Pendiente: 'bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100',
+  'No pagado': 'bg-red-100 text-red-900 dark:bg-red-900 dark:text-red-100',
+  Activo: 'bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100',
+  Desactivado: 'bg-red-100 text-red-900 dark:bg-red-900 dark:text-red-100'
+}
+
+function StatusPill ({ label }) {
+  const style = statusStyles[label] ?? 'bg-ft-surface-muted text-ft-text dark:bg-ft-surface-muted-dark dark:text-ft-text-dark'
+  return (
+    <span className={`inline-flex max-w-full items-center rounded-md px-2 py-0.5 text-xs font-semibold uppercase ${style}`}>
+      {label}
+    </span>
+  )
+}
+
 export function ButtonsTable ({ value }) {
   switch (value) {
     case 'Pagado':
-      return (
-        <div className='w-max'>
-          <div className='relative grid items-center font-bold uppercase whitespace-nowrap select-none bg-green-300/50 text-green-900 dark:bg-green-200/85 dark:text-green-600 py-0.5 px-2 text-xs rounded-md'>
-            <span className=''>{value}</span>
-          </div>
-        </div>
-      )
     case 'Pendiente':
-      return (
-        <div className='w-max'>
-          <div className='relative grid items-center font-bold uppercase whitespace-nowrap select-none bg-yellow-300/50 text-yellow-900 dark:bg-yellow-200/85 dark:text-yellow-600 py-0.5 px-2 text-xs rounded-md'>
-            <span className=''>{value}</span>
-          </div>
-        </div>
-      )
     case 'No pagado':
-      return (
-        <div className='w-max'>
-          <div className='relative grid items-center font-bold uppercase whitespace-nowrap select-none bg-red-300/50 text-red-900 dark:bg-red-200/85 dark:text-red-600 py-0.5 px-2 text-xs rounded-md'>
-            <span className=''>{value}</span>
-          </div>
-        </div>
-      )
+      return <StatusPill label={value} />
     case 0:
-      return (
-        <div className='w-max'>
-          <div className='relative grid items-center font-bold uppercase whitespace-nowrap select-none bg-red-300/50 text-red-900 dark:bg-red-200/85 dark:text-red-600 py-0.5 px-2 text-xs rounded-md'>
-            <span className=''>{value === 0 && 'Desactivado'}</span>
-          </div>
-        </div>
-      )
+      return <StatusPill label='Desactivado' />
     case 1:
-      return (
-        <div className='w-max'>
-          <div className='relative grid items-center font-bold uppercase whitespace-nowrap select-none bg-green-300/50 text-green-900 dark:bg-green-200/85 dark:text-green-600 py-0.5 px-2 text-xs rounded-md'>
-            {value === 1 && <span className=''>Activo</span>}
-          </div>
-        </div>
-      )
+      return <StatusPill label='Activo' />
     default:
-      return ''
+      return null
   }
 }
-export function Button ({ title, buttonStyle, iconButton, onClick, type, disabled }) {
+
+export function Button ({ title, buttonStyle, iconButton, onClick, type = 'button', disabled }) {
   return (
-    <button type={type} disabled={disabled} onClick={onClick} className={`text-center text-base ${buttonStyle}`}>
+    <button
+      type={type}
+      disabled={disabled}
+      onClick={onClick}
+      className={`inline-flex min-h-touch items-center justify-center gap-2 text-center text-sm ${buttonStyle ?? ''}`}
+    >
       {iconButton}
       {title}
     </button>

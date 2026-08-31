@@ -7,8 +7,8 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { ErrorState } from '../components/ui/ErrorState'
 import { validateRequired } from '../helpers/validations'
+import { useAccountProfile } from '../hooks/useAccountProfile'
 import { useDashboardPreferences } from '../hooks/useDashboardPreferences'
-import { useUser } from '../hooks/useUser'
 import { updateDataUser } from '../services/users'
 
 interface FormErrors {
@@ -26,7 +26,7 @@ const emptyErrors = (): FormErrors => ({
 })
 
 export default function Account () {
-  const { dataUser, userData, loading } = useUser()
+  const { userData, loading, error: profileError, reload } = useAccountProfile()
   const {
     showSavingsTotal,
     savingsTotalArs,
@@ -43,17 +43,15 @@ export default function Account () {
   const [show, setShow] = useState({ error: false, success: false })
   const [errors, setErrors] = useState<FormErrors>(emptyErrors())
   const [saveError, setSaveError] = useState('')
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
-    if (Object.keys(userData).length > 0) {
-      setFirstname(userData.firstname || '')
-      setLastname(userData.lastname || '')
-      setUsername(userData.username || '')
-      setEmail(userData.email || '')
-    } else {
-      dataUser()
-    }
-  }, [userData, dataUser])
+    if (!userData) return
+    setFirstname(userData.firstname || '')
+    setLastname(userData.lastname || '')
+    setUsername(userData.username || '')
+    setEmail(userData.email || '')
+  }, [userData])
 
   const handleChangeFirstname = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value
@@ -87,85 +85,98 @@ export default function Account () {
       Object.values(errors).every((error) => error === '')
   }
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
     setSaveError('')
-    if (isFormValid()) {
-      updateDataUser({ firstname, lastname, username, email })
-        .then((res) => {
-          if (res) {
-            dataUser()
-            setShow({ error: false, success: true })
-            setMessage('Perfil actualizado correctamente.')
-          }
-        })
-        .catch((error: Error) => {
-          setSaveError(`Error al actualizar el perfil: ${error.message}`)
-          setShow({ error: true, success: false })
-          setMessage(`Error al actualizar el perfil: ${error.message}`)
-        })
-    } else {
+    if (!isFormValid()) {
       setErrors({
         firstname: validateRequired(firstname, 'Nombre'),
         lastname: validateRequired(lastname, 'Apellido'),
         username: validateRequired(username, 'Nombre de usuario'),
         email: validateRequired(email, 'Email')
       })
+      return
     }
+
+    setSaving(true)
+    try {
+      await updateDataUser({ firstname, lastname, username, email })
+      await reload()
+      setShow({ error: false, success: true })
+      setMessage('Perfil actualizado correctamente.')
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'No se pudo actualizar el perfil.'
+      setSaveError(errorMessage)
+      setShow({ error: true, success: false })
+      setMessage(errorMessage)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className='mx-auto grid w-full max-w-2xl place-items-center px-4 pb-24 lg:pb-6'>
+        <SkeletonAccount />
+      </div>
+    )
   }
 
   return (
     <div className='mx-auto grid w-full max-w-2xl place-items-center px-4 pb-24 lg:pb-6'>
-      {loading
-        ? <SkeletonAccount />
-        : (
-          <Card className='w-full p-4 md:p-6'>
-            <h1 className='mb-6 text-center text-2xl font-semibold text-ft-text dark:text-ft-text-dark'>Mi cuenta</h1>
+      {profileError && (
+        <div className='mb-4 w-full'>
+          <ErrorState message={profileError} onRetry={reload} />
+        </div>
+      )}
 
-            {saveError && <ErrorState message={saveError} />}
+      <Card className='w-full p-4 md:p-6'>
+        <h1 className='mb-6 text-center text-2xl font-semibold text-ft-text dark:text-ft-text-dark'>Mi cuenta</h1>
 
-            <form className='space-y-1' onSubmit={handleSubmit} noValidate>
-              <InputText placeholder='Nombre' error={errors.firstname} label='Nombre' onChange={handleChangeFirstname} value={firstname} inputId='firstname' />
-              <InputText placeholder='Apellido' error={errors.lastname} label='Apellido' value={lastname} onChange={handleChangeLastname} inputId='lastname' />
-              <InputText placeholder='usuario' error={errors.username} label='Nombre de usuario' value={username} onChange={handleChangeUsername} inputId='username' />
-              <InputText placeholder='correo@ejemplo.com' error={errors.email} label='Email' onChange={handleChangeEmail} value={email} inputId='email' />
-              <Button type='submit' disabled={!isFormValid()} className='mt-4 w-full sm:w-auto'>
-                Guardar cambios
-              </Button>
-            </form>
+        {saveError && <ErrorState message={saveError} />}
 
-            <div className='mt-8 space-y-6 border-t border-ft-border pt-6 dark:border-ft-border-dark'>
-              <ThemePreferenceField />
+        <form className='space-y-1' onSubmit={handleSubmit} noValidate>
+          <InputText placeholder='Nombre' error={errors.firstname} label='Nombre' onChange={handleChangeFirstname} value={firstname} inputId='firstname' />
+          <InputText placeholder='Apellido' error={errors.lastname} label='Apellido' value={lastname} onChange={handleChangeLastname} inputId='lastname' />
+          <InputText placeholder='usuario' error={errors.username} label='Nombre de usuario' value={username} onChange={handleChangeUsername} inputId='username' />
+          <InputText placeholder='correo@ejemplo.com' error={errors.email} label='Email' onChange={handleChangeEmail} value={email} inputId='email' />
+          <Button type='submit' disabled={!isFormValid() || saving} className='mt-4 w-full sm:w-auto'>
+            {saving ? 'Guardando…' : 'Guardar cambios'}
+          </Button>
+        </form>
 
-              <section aria-labelledby='dashboard-prefs-heading'>
-                <h2 id='dashboard-prefs-heading' className='text-sm font-semibold text-ft-text dark:text-ft-text-dark'>
-                  Preferencias del dashboard
-                </h2>
-                <label htmlFor='dashboard-savings-total' className='mt-3 flex min-h-touch items-start gap-3 text-sm text-ft-text dark:text-ft-text-dark'>
-                  <input
-                    id='dashboard-savings-total'
-                    type='checkbox'
-                    className='mt-1 h-4 w-4 accent-ft-primary'
-                    checked={showSavingsTotal}
-                    disabled={prefsLoading}
-                    onChange={(event) => toggleSavingsTotal(event.target.checked)}
-                  />
-                  <span>
-                    Mostrar total ahorrado en el dashboard
-                    {showSavingsTotal && savingsTotalArs != null && (
-                      <span className='mt-1 block text-ft-text-muted dark:text-ft-text-muted-dark'>
-                        Total actual: $ {savingsTotalArs.toLocaleString('es-AR')} ARS
-                      </span>
-                    )}
-                    {showSavingsTotal && conversionWarning && (
-                      <span className='mt-1 block text-ft-warning dark:text-ft-warning-dark'>{conversionWarning}</span>
-                    )}
+        <div className='mt-8 space-y-6 border-t border-ft-border pt-6 dark:border-ft-border-dark'>
+          <ThemePreferenceField />
+
+          <section aria-labelledby='dashboard-prefs-heading'>
+            <h2 id='dashboard-prefs-heading' className='text-sm font-semibold text-ft-text dark:text-ft-text-dark'>
+              Preferencias del dashboard
+            </h2>
+            <label htmlFor='dashboard-savings-total' className='mt-3 flex min-h-touch items-start gap-3 text-sm text-ft-text dark:text-ft-text-dark'>
+              <input
+                id='dashboard-savings-total'
+                type='checkbox'
+                className='mt-1 h-4 w-4 accent-ft-primary'
+                checked={showSavingsTotal}
+                disabled={prefsLoading}
+                onChange={(event) => toggleSavingsTotal(event.target.checked)}
+              />
+              <span>
+                Mostrar total ahorrado en el dashboard
+                {showSavingsTotal && savingsTotalArs != null && (
+                  <span className='mt-1 block text-ft-text-muted dark:text-ft-text-muted-dark'>
+                    Total actual: $ {savingsTotalArs.toLocaleString('es-AR')} ARS
                   </span>
-                </label>
-              </section>
-            </div>
-          </Card>
-          )}
+                )}
+                {showSavingsTotal && conversionWarning && (
+                  <span className='mt-1 block text-ft-warning dark:text-ft-warning-dark'>{conversionWarning}</span>
+                )}
+              </span>
+            </label>
+          </section>
+        </div>
+      </Card>
+
       {(show.success || show.error) && (
         <Popups
           showMessage={show.success || show.error}

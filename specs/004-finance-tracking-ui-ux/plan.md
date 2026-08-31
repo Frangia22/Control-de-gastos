@@ -572,6 +572,43 @@ Documento: `specs/004-finance-tracking-ui-ux/a11y-checklist.md` *(crear al cerra
 | 9 | `prefers-reduced-motion`: sin bounce en nav | RF-1 |
 | 10 | Contraste manual en texto muted sobre surface (light + dark) | RF-1, RF-10 |
 
+> **Nota:** contraste de **botones** y **espaciado** → [visual-qa-checklist.md](./visual-qa-checklist.md) (RF-11, oleada 3.5).
+
+---
+
+### 4.6 QA visual: contraste y espaciado (RF-11)
+
+Documento: `specs/004-finance-tracking-ui-ux/visual-qa-checklist.md`.
+
+| Paso | Acción |
+|------|--------|
+| 1 | Inventariar variantes de botón por pantalla (tabla en checklist) |
+| 2 | Medir contraste **en browser** (light + dark) con DevTools o WebAIM |
+| 3 | Auditar espaciado: solo tokens `spacing.2`–`spacing.8`; marcar arbitrarios legacy |
+| 4 | Capturar evidencia por ítem; no marcar `[x]` sin ratio anotado |
+| 5 | Remediar: migrar `ButtonsTable`/estilos inline → `components/ui/Button` |
+
+**Pantallas prioritarias** (fallos reportados 2026-08-30):
+
+| Pantalla | Problemas observados | Remediación 3.5 |
+|----------|---------------------|-----------------|
+| Conexiones IA | OAuth/Token: Pico.css forzaba `width:100%` y `--primary` azul | `pico-button-reset.css` + Tabs segment control |
+| Dashboard | `NotificationSettings` azul legacy; badges bajo contraste | `NotificationSettings.tsx`, `ButtonsTable` pills |
+| Global | Pico.css en todos los `<button>` dentro de la app | Clase `.ft-app` en `AppShell` |
+
+**Variantes de botón permitidas (post-3.5):**
+
+| Variante | Clases / componente | Uso |
+|----------|---------------------|-----|
+| Primary | `ui/Button` `variant="primary"` | Acción principal de la vista |
+| Secondary | `ui/Button` `variant="secondary"` | Acción alternativa o cancelar |
+| Ghost | `ui/Button` `variant="ghost"` | Acciones terciarias en toolbars |
+| Destructive | `ui/Button` + clase documentada `bg-ft-danger text-white` | Eliminar / revocar |
+
+Cualquier otra variante requiere entrada en inventario del checklist y contraste medido.
+
+**RF:** RF-11 · **Oleada:** 3.5 (bloqueante cierre Fase 3)
+
 ---
 
 ### 4.4 Lighthouse (RNF-2)
@@ -634,7 +671,19 @@ Documento: `specs/004-finance-tracking-ui-ux/a11y-checklist.md` *(crear al cerra
 
 ---
 
-### 5.4 Oleada 3.4 *(opcional)*
+### 5.4 Oleada 3.5 *(bloqueante cierre Fase 3)*
+
+| Entregable | Módulos | RF |
+|------------|---------|-----|
+| Auditoría contraste botones (light + dark) | todas las rutas 3.1–3.3 | RF-11 |
+| Migración botones legacy → `ui/Button` | `AiConnections`, `Dashboard`, `ButtonsTable` usos restantes | RF-11, RF-1 |
+| Normalización espaciado (tokens) | Dashboard, Conexiones IA, Income/Expense | RF-11, RF-1 |
+| Checklist visual ejecutado con evidencia | `visual-qa-checklist.md` | RF-11 |
+| Regresión axe + tests tras remediación | `front/` tests | RF-10, RNF-7 |
+
+---
+
+### 5.5 Oleada 3.4 *(opcional)*
 
 | Entregable | Módulos | RF |
 |------------|---------|-----|
@@ -656,6 +705,7 @@ Documento: `specs/004-finance-tracking-ui-ux/a11y-checklist.md` *(crear al cerra
 | **RF-8** | §2.2, §2.7, `ThemePreferenceField`, DT-02, §5.3 |
 | **RF-9** | `components/ui/EmptyState`, `ErrorState`, `LoadingSkeleton`, §2.6 `emptyState`, §4.2 |
 | **RF-10** | §4.2 axe, §4.3 checklist, DT-01, §1.3 `vitest-axe` |
+| **RF-11** | §4.6 visual QA, `visual-qa-checklist.md`, §5.4 |
 | **RNF-1** | §0.1 sin cambios API; §4.5 regresión |
 | **RNF-2** | DT-10, §4.4 Lighthouse |
 | **RNF-3** | DT-09, tokens `touchTargetMinPx` |
@@ -688,6 +738,7 @@ Documento: `specs/004-finance-tracking-ui-ux/a11y-checklist.md` *(crear al cerra
 | `localStorage.clear()` residual | DT-06 logout selectivo | RF-4 |
 | Convivencia shell nuevo + página legacy | DT-03; contenido legacy aceptado hasta oleada | RF-1 |
 | axe no cubre todo WCAG AA | Checklist manual §4.3 | RF-10 |
+| axe no detecta contraste de botones custom ni espaciado | Checklist visual §4.6 + RF-11 | RF-11 |
 
 ---
 
