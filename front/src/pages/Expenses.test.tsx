@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { axe } from 'vitest-axe'
 import { MemoryRouter } from 'react-router-dom'
@@ -102,8 +102,17 @@ function renderPage () {
 }
 
 describe('Expenses page', () => {
+  afterEach(cleanup)
+
   beforeEach(() => {
     vi.mocked(useMovementPage).mockReturnValue(basePage)
+  })
+
+  it('presenta una cabecera clara con la acción principal', () => {
+    renderPage()
+    expect(screen.getByRole('heading', { name: 'Egresos' })).toBeInTheDocument()
+    expect(screen.getByText(/registrá y controlá tus egresos/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Agregar egreso/i })).toBeInTheDocument()
   })
 
   it('muestra error de API cuando listError está presente', () => {

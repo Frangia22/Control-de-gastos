@@ -135,7 +135,7 @@ export default function Account () {
 
         {saveError && <ErrorState message={saveError} />}
 
-        <form className='space-y-1' onSubmit={handleSubmit} noValidate>
+        <form className='space-y-4' onSubmit={handleSubmit} noValidate>
           <InputText placeholder='Nombre' error={errors.firstname} label='Nombre' onChange={handleChangeFirstname} value={firstname} inputId='firstname' />
           <InputText placeholder='Apellido' error={errors.lastname} label='Apellido' value={lastname} onChange={handleChangeLastname} inputId='lastname' />
           <InputText placeholder='usuario' error={errors.username} label='Nombre de usuario' value={username} onChange={handleChangeUsername} inputId='username' />

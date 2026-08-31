@@ -36,7 +36,7 @@ export function MovementFilters ({
             value={searchValue}
             onChange={onSearchChange}
             placeholder='Detalle, referencia…'
-            className='min-h-touch w-full rounded-ft-lg border border-ft-border bg-ft-surface py-2 pl-10 pr-3 text-sm dark:border-ft-border-dark dark:bg-ft-surface-dark'
+            className='min-h-touch w-full rounded-ft-lg border border-ft-border bg-ft-surface py-2 pl-10 pr-3 text-sm shadow-sm outline-none transition-colors focus:border-ft-primary focus:ring-2 focus:ring-ft-primary/20 dark:border-ft-border-dark dark:bg-ft-surface-dark dark:focus:border-ft-primary-dark'
           />
         </span>
       </label>
@@ -47,7 +47,7 @@ export function MovementFilters ({
             aria-label='Filas por página'
             value={rows}
             onChange={onRowsChange}
-            className='min-h-touch rounded-ft-lg border border-ft-border bg-ft-surface px-3 py-2 text-sm dark:border-ft-border-dark dark:bg-ft-surface-dark'
+            className='min-h-touch rounded-ft-lg border border-ft-border bg-ft-surface px-3 py-2 text-sm shadow-sm outline-none transition-colors focus:border-ft-primary focus:ring-2 focus:ring-ft-primary/20 dark:border-ft-border-dark dark:bg-ft-surface-dark dark:focus:border-ft-primary-dark'
           >
             {rowOptions.map((option) => (
               <option key={option.id} value={option.id}>{option.name}</option>

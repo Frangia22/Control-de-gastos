@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { axe } from 'vitest-axe'
 import { MemoryRouter } from 'react-router-dom'
@@ -29,6 +29,8 @@ vi.mock('../services/wayToPay', () => ({
 import { useSavings } from '../hooks/useSavings'
 
 describe('Savings page', () => {
+  afterEach(cleanup)
+
   beforeEach(() => {
     vi.mocked(useSavings).mockReturnValue({
       wallets: [],
@@ -53,6 +55,17 @@ describe('Savings page', () => {
       </MemoryRouter>
     )
     expect(screen.getByRole('alert')).toHaveTextContent('No se pudieron cargar las wallets.')
+  })
+
+  it('presenta una cabecera clara con acciones principales', () => {
+    render(
+      <MemoryRouter>
+        <Savings />
+      </MemoryRouter>
+    )
+    expect(screen.getByRole('heading', { name: 'Ahorros' })).toBeInTheDocument()
+    expect(screen.getByText(/organizá tus fondos/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Nueva wallet' })).toBeInTheDocument()
   })
 
   it('no tiene violaciones axe serious o critical', async () => {

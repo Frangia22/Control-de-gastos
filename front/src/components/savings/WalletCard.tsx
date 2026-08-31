@@ -18,16 +18,27 @@ export function WalletCard ({ wallet, onSelect }: WalletCardProps) {
     <button
       type='button'
       onClick={() => onSelect(wallet.id)}
-      className='w-full text-left'
+      aria-label={`Abrir wallet ${wallet.name}`}
+      className='group w-full rounded-ft-xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-primary'
     >
-      <Card className='p-4 transition-colors hover:border-ft-primary dark:hover:border-ft-primary-dark'>
-        <h2 className='text-lg font-semibold text-ft-text dark:text-ft-text-dark'>{wallet.name}</h2>
-        <p className='mt-2 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>{formatBalances(wallet)}</p>
-        {wallet.conversionAvailable && wallet.totalConvertedArs != null && (
-          <p className='mt-2 text-sm font-medium text-ft-success dark:text-ft-success-dark'>
-            Total ≈ $ {wallet.totalConvertedArs.toLocaleString('es-AR')} ARS
-          </p>
-        )}
+      <Card className='h-full p-5 transition-[border-color,box-shadow,transform] duration-150 group-hover:-translate-y-0.5 group-hover:border-ft-primary group-hover:shadow-md dark:group-hover:border-ft-primary-dark'>
+        <div className='flex items-start justify-between gap-4'>
+          <div className='min-w-0'>
+            <p className='text-xs font-semibold uppercase tracking-wide text-ft-text-muted dark:text-ft-text-muted-dark'>Wallet</p>
+            <h2 className='mt-1 truncate text-lg font-semibold text-ft-text dark:text-ft-text-dark'>{wallet.name}</h2>
+          </div>
+          <span className='text-xl text-ft-text-muted transition-transform group-hover:translate-x-0.5 dark:text-ft-text-muted-dark' aria-hidden='true'>→</span>
+        </div>
+        <p className='mt-5 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>{formatBalances(wallet)}</p>
+        <div className='mt-4 border-t border-ft-border pt-3 dark:border-ft-border-dark'>
+          {wallet.conversionAvailable && wallet.totalConvertedArs != null
+            ? (
+              <p className='text-sm font-semibold text-ft-success dark:text-ft-success-dark'>
+                ≈ $ {wallet.totalConvertedArs.toLocaleString('es-AR')} ARS
+              </p>
+              )
+            : <p className='text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>Conversión no disponible</p>}
+        </div>
       </Card>
     </button>
   )

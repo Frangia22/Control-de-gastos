@@ -1,5 +1,4 @@
 import { ExpensesIcon, IncomesIcon } from '../../partials/Icons'
-import { Card as SummaryCard } from '../Card'
 import { Popups } from '../Popups'
 import { CurrencyChangeConfirm } from '../CurrencySelector'
 import { ErrorState } from '../ui/ErrorState'
@@ -7,6 +6,7 @@ import { Button } from '../ui/Button'
 import { useMovementPage } from '../../hooks/useMovementPage'
 import { MovementForm } from './MovementForm'
 import { MovementList } from './MovementList'
+import { MovementSummaryCard } from './MovementSummaryCard'
 import type { MovementType } from './movementConfig'
 
 interface MovementPageTemplateProps {
@@ -76,24 +76,52 @@ export function MovementPageTemplate ({ movementType }: MovementPageTemplateProp
   } = page
 
   const mobileIcon = movementType === 'income' ? <IncomesIcon /> : <ExpensesIcon />
+  const isIncome = movementType === 'income'
+  const pageDescription = isIncome
+    ? 'Registrá y consultá tus ingresos en un solo lugar.'
+    : 'Registrá y controlá tus egresos para mantener tu presupuesto al día.'
+  const formattedTotal = new Intl.NumberFormat('es-AR', {
+    style: 'currency',
+    currency: 'ARS',
+    maximumFractionDigits: 0
+  }).format(Number(amountTotal) || 0)
 
   return (
-    <div className='mx-auto w-full max-w-6xl space-y-4 overflow-x-hidden pb-24 lg:pb-6'>
+    <div className='mx-auto w-full max-w-6xl space-y-6 overflow-x-hidden pb-24 lg:pb-6'>
+      <header className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
+        <div>
+          <p className='text-sm font-medium text-ft-primary dark:text-ft-primary-dark'>Movimientos</p>
+          <h1 className='mt-1 text-2xl font-bold tracking-tight text-ft-text dark:text-ft-text-dark sm:text-3xl'>{config.title}</h1>
+          <p className='mt-2 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>{pageDescription}</p>
+        </div>
+        {canCreate && (
+          <Button type='button' className='w-full shrink-0 sm:w-auto' onClick={() => setVisible(true)}>
+            Agregar {config.singular}
+          </Button>
+        )}
+      </header>
+
       <section className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-        <SummaryCard loading={loadingCard} title={config.totalAmountLabel} amount={amountTotal} />
-        <SummaryCard loading={loadingCard} title={config.totalQuantityLabel} quanty={quantityTotal} />
+        <MovementSummaryCard
+          label={config.totalAmountLabel}
+          value={formattedTotal}
+          helper='Acumulado del período actual'
+          icon={isIncome ? <IncomesIcon classIcon='h-6 w-6' /> : <ExpensesIcon classIcon='h-6 w-6' />}
+          loading={loadingCard}
+          tone={isIncome ? 'success' : 'danger'}
+        />
+        <MovementSummaryCard
+          label={config.totalQuantityLabel}
+          value={String(quantityTotal)}
+          helper='Movimientos registrados'
+          icon={isIncome ? <IncomesIcon classIcon='h-6 w-6' /> : <ExpensesIcon classIcon='h-6 w-6' />}
+          loading={loadingCard}
+          tone={isIncome ? 'success' : 'danger'}
+        />
       </section>
 
       {listError && (
         <ErrorState message={listError} onRetry={() => page.setListError('')} />
-      )}
-
-      {canCreate && (
-        <div>
-          <Button type='button' onClick={() => setVisible(true)}>
-            Agregar {config.singular}
-          </Button>
-        </div>
       )}
 
       {visible && (

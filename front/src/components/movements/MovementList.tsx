@@ -8,6 +8,14 @@ import { EmptyState } from '../ui/EmptyState'
 import { LoadingSkeleton } from '../ui/LoadingSkeleton'
 import { MovementFilters } from './MovementFilters'
 import type { MovementHeader } from './movementConfig'
+import Pagination from '../Pagination'
+
+function formatAmount (amount: unknown) {
+  const numericAmount = Number(amount)
+  return Number.isFinite(numericAmount)
+    ? numericAmount.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })
+    : String(amount ?? '')
+}
 
 interface MovementListProps {
   title: string
@@ -86,44 +94,45 @@ export function MovementList ({
   return (
     <>
       <div className='hidden lg:block'>
-        <Card className='overflow-x-auto p-4'>
-          <h2 className='mb-4 text-center text-lg font-semibold text-ft-text dark:text-ft-text-dark'>{title}</h2>
-          <Table
-            title=''
-            width='w-full'
-            actions={canEdit}
-            onChange={onRowsChange}
-            onSearchChange={onSearchChange}
-            searchValue={searchValue}
-            onDelete={onDelete}
-            onEdit={onEdit}
-            value={rows}
-            headers={headers}
-            dataRow={dataRow}
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={onPageChange}
-            loading={loading}
-          />
-        </Card>
+        <Table
+          title={title}
+          width='w-full'
+          actions={canEdit}
+          onChange={onRowsChange}
+          onSearchChange={onSearchChange}
+          searchValue={searchValue}
+          onDelete={onDelete}
+          onEdit={onEdit}
+          value={rows}
+          headers={headers}
+          dataRow={dataRow}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={onPageChange}
+          loading={loading}
+        />
       </div>
 
       <div className='lg:hidden'>
-        <Card className='p-3'>
-          <h2 className='mb-3 text-center text-lg font-semibold text-ft-text dark:text-ft-text-dark'>{title}</h2>
-          <MovementFilters
-            searchValue={searchValue}
-            onSearchChange={onSearchChange}
-            rows={rows}
-            onRowsChange={onRowsChange}
-            showRowsSelector={false}
-          />
+        <Card className='overflow-hidden p-0'>
+          <div className='border-b border-ft-border px-4 py-3 dark:border-ft-border-dark'>
+            <h2 className='text-lg font-semibold text-ft-text dark:text-ft-text-dark'>{title}</h2>
+          </div>
+          <div className='px-4 pt-4'>
+            <MovementFilters
+              searchValue={searchValue}
+              onSearchChange={onSearchChange}
+              rows={rows}
+              onRowsChange={onRowsChange}
+              showRowsSelector={false}
+            />
+          </div>
           <ul className='divide-y divide-ft-border dark:divide-ft-border-dark'>
             {dataRow.map((item) => (
               <li key={String(item.id)}>
                 <button
                   type='button'
-                  className='flex min-h-touch w-full items-center gap-3 py-3 text-left'
+                  className='flex min-h-touch w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-ft-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-ft-primary dark:hover:bg-ft-surface-muted-dark'
                   onClick={() => onViewDetail(item)}
                 >
                   <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-ft-lg ${iconBgClass}`}>
@@ -134,12 +143,19 @@ export function MovementList ({
                     <span className='text-xs text-ft-text-muted dark:text-ft-text-muted-dark'>{String(item.date ?? '').slice(0, 10)}</span>
                   </span>
                   <span className='shrink-0 text-sm font-semibold text-ft-text dark:text-ft-text-dark'>
-                    $ {String(item.amount ?? '')}
+                    {formatAmount(item.amount)}
                   </span>
                 </button>
               </li>
             ))}
           </ul>
+          <div className='px-4 pb-4'>
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={onPageChange}
+            />
+          </div>
         </Card>
 
         <ModalView
