@@ -17,7 +17,7 @@ Marcar `[x]` cuando el ítem pasa; anotar fallos con breve descripción.
 | 7 | Gráfico Dashboard: no depende solo del color (leyenda/texto) | RF-3, RF-10 | [x] | Leyenda Apex + títulos de sección; donut con etiqueta total |
 | 8 | Barra presupuesto: progreso con texto además de color | RF-7, RF-10 | [x] | `BudgetProgressBar` con `aria-valuenow` y texto gastado/límite |
 | 9 | `prefers-reduced-motion`: sin bounce en nav | RF-1 | [x] | `motion.css` desactiva animaciones no esenciales |
-| 10 | Contraste manual en texto muted sobre surface (light + dark) | RF-1, RF-10 | [ ] | Ver RF-11 + `visual-qa-checklist.md` para botones |
+| 10 | Contraste manual en texto muted sobre surface (light + dark) | RF-1, RF-10 | [x] | 2026-11-30, 112 textos `text-ft-text-muted` en 7 rutas (color computado vs fondo efectivo). Light: `#64748b` sobre `#f8fafc` **4.55:1** (mín.), `#ffffff` 4.76:1. Dark: `#94a3b8` sobre `#1e293b` **5.71:1** (mín.), `#0f172a` 6.96:1. Botones: ver `visual-qa-checklist.md` |
 
 > **Nota:** el contraste de **botones** y la **consistencia de espaciado** no se cubren aquí; ver oleada **3.5** y [visual-qa-checklist.md](./visual-qa-checklist.md) (RF-11).
 
@@ -25,6 +25,7 @@ Marcar `[x]` cuando el ítem pasa; anotar fallos con breve descripción.
 
 - **Fecha 3.1:** 2026-08-30
 - **Fecha 3.3:** 2026-08-30
+- **Fecha 3.5 (ítem 10 medido en browser):** 2026-11-30
 - **Ejecutor:** implementación automatizada + revisión de código
 - **Ítems 3.1 completados:** 1–4, 7, 9–10
 - **Ítems 3.3 completados:** 6, 8
