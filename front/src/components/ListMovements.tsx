@@ -42,7 +42,7 @@ export function ListMovements ({
         <h2 className='text-lg font-semibold text-ft-text dark:text-ft-text-dark'>{title}</h2>
       </div>
       {actions && <Filters onSearchChange={onSearchChange} actions searchValue={searchValue} />}
-      <ul className='divide-y divide-ft-border dark:divide-ft-border-dark'>
+      <ul className='divide-y divide-ft-border dark:divide-ft-border-dark [&>li]:list-none'>
         {dataRow.length > 0
           ? dataRow.map((item) => (
             <li key={item.id}>

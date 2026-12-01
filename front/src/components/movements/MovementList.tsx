@@ -127,7 +127,7 @@ export function MovementList ({
               showRowsSelector={false}
             />
           </div>
-          <ul className='divide-y divide-ft-border dark:divide-ft-border-dark'>
+          <ul className='divide-y divide-ft-border dark:divide-ft-border-dark [&>li]:list-none'>
             {dataRow.map((item) => (
               <li key={String(item.id)}>
                 <button

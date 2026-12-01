@@ -87,7 +87,7 @@ Marcar `[x]` solo con evidencia. Anotar fallos con pantallazo + ratio.
 |---|------|--------|-------------------|
 | 13 | Botón «Agregar …» usa `ui/Button` primary con contraste medido | [x] | |
 | 14 | Cards de totales: espaciado entre summary cards = `gap-4` | [x] | |
-| 15 | Sin overflow-x en 375px | [ ] | Verificar manual en browser |
+| 15 | Sin overflow-x en 375px | [x] | 2026-11-30: antes `scrollWidth` **526px** en 375px (paginación inflada por Pico `nav li`/`nav ol`). Fix en `Pagination`, `AppShell` (`min-w-0`) y orden de `pico-button-reset.css`. Después **375px** en las 7 rutas autenticadas (light + dark) y 1280px sin desborde |
 
 ### Savings / Budgets / Cuenta — RF-6–RF-8, RF-11
 
@@ -111,20 +111,23 @@ Marcar `[x]` solo con evidencia. Anotar fallos con pantallazo + ratio.
 | Campo | Valor |
 |-------|--------|
 | **Oleada** | 3.5 |
-| **Fecha** | |
-| **Ejecutor** | |
-| **Herramienta contraste** | DevTools / WebAIM / otro: ___ |
-| **Temas probados** | [ ] Light  [ ] Dark  [ ] System |
-| **Viewports** | [ ] 375px  [ ] 768px  [ ] ≥ 1280px |
-| **Ítems aprobados** | ___ / 20 |
-| **Bloqueantes abiertos** | |
+| **Fecha** | 2026-11-30 |
+| **Ejecutor** | Agente (Cursor browser + CDP), sesión del usuario |
+| **Herramienta contraste** | WebAIM (ratios previos de oleada 3.5; colores sin cambios en esta pasada) |
+| **Temas probados** | [x] Light  [x] Dark  [ ] System |
+| **Viewports** | [x] 375px  [ ] 768px  [x] ≥ 1280px |
+| **Ítems aprobados** | 20 / 20 |
+| **Bloqueantes abiertos** | Ninguno. Pendiente fuera del checklist: evidencia en issue #8 (T-78) |
 
 ### Fallos conocidos (semilla — 2026-08-30)
 
 1. ~~**Conexiones IA:** botones OAuth/Token con colores de texto que no cumplen AA sobre fondo azul.~~ **Causa:** Pico.css global en `style.css` (`button { width:100%; --primary }`). **Fix:** `design-system/pico-button-reset.css` + clase `.ft-app` en `AppShell`.
 2. ~~**Conexiones IA:** jerarquía de botones inconsistente.~~ **Fix:** Tabs segment control + `ui/Button` variants.
 3. ~~**Dashboard:** componentes legacy mezclados.~~ **Fix parcial:** `NotificationSettings.tsx`, `Table` tokens, badges.
-4. **Pendiente:** verificación manual viewport 375px (ítem 15) y capturas con ratios anotados.
+4. ~~**Pendiente:** verificación manual viewport 375px (ítem 15).~~ **Fix (2026-11-30):** Pico `nav li { padding }` y `nav ol:first-of-type { margin-left }` inflaban `Pagination` y la columna del shell sin `min-w-0` propagaba el ancho → `--nav-element-spacing-*: 0px` en `Pagination`, `min-w-0` en `AppShell`, en mobile solo página actual ±1.
+5. ~~**Botones ignoraban utilidades Tailwind.**~~ **Causa:** `pico-button-reset.css` se importaba después de `tailwindcss/utilities` con igual especificidad (0,1,0), anulando `w-full`, `text-sm`, `font-semibold`, `text-left`, `shadow-*` en todo `<button>` de `.ft-app` (filas de movimientos no ocupaban el ancho). **Fix:** importar el reset antes de `utilities`.
+6. ~~**Viñetas `square` en listas de movimientos**~~ (Pico `ul li`). **Fix:** `[&>li]:list-none` en `ListMovements` y `MovementList`.
+7. **Abierto (no bloqueante):** márgenes de headings heredados de Pico (`h1`/`h3`) generan huecos verticales grandes en cabeceras (Ingresos, Budgets). Label «Search» en inglés en filtros de tabla desktop.
 
 ---
 

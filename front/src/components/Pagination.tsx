@@ -18,8 +18,8 @@ export default function Pagination ({ totalPages, currentPage, onPageChange }: P
   const buttonClass = 'inline-flex min-h-touch min-w-touch items-center justify-center rounded-ft-lg border text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-primary'
 
   return (
-    <nav className='mt-4 border-t border-ft-border pt-4 dark:border-ft-border-dark' aria-label='Paginación'>
-      <ol className='flex list-none items-center justify-center gap-1'>
+    <nav className='mt-4 border-t border-ft-border pt-4 [--nav-element-spacing-horizontal:0px] [--nav-element-spacing-vertical:0px] dark:border-ft-border-dark' aria-label='Paginación'>
+      <ol className='flex w-full list-none flex-wrap items-center justify-center gap-1'>
         <li>
           <button
             type='button'
@@ -33,7 +33,7 @@ export default function Pagination ({ totalPages, currentPage, onPageChange }: P
         </li>
 
         {visiblePages.map((page) => (
-          <li key={page}>
+          <li key={page} className={Math.abs(page - currentPage) > 1 ? 'hidden sm:block' : undefined}>
             <button
               type='button'
               onClick={() => onPageChange(page)}
