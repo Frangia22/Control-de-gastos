@@ -26,7 +26,7 @@ S9. Landing: funciones vigentes (multi-moneda, ahorros, presupuestos, conexiones
 
 - T1 — S1 — inline — hecho. `pnpm test` en front: 69 tests en verde. El rojo previo fue `Home` borrando `localStorage` entero.
 - T2 — S2, S3 — inline — anotar la brecha del Dashboard y dejar T-78 abierto
-- T3 — S4 — inline — íconos de navegación
+- T3 — S4 — inline — hecho. Heroicons outline/solid, `SparklesIcon` para Conexiones IA, etiqueta «Presupuestos». `pnpm test` en front: 71 tests en verde.
 - T4 — S5 — inline — Dashboard
 - T5 — S6 — inline — Budgets
 - T6 — S7 — inline — conector Grok
@@ -42,3 +42,5 @@ L2. 2026-12-01. El usuario eligió el camino A de Grok (conector personalizado c
 L3. 2026-12-01. El usuario pidió arrancar en el orden propuesto y habilitó actualizar `specs/`.
 
 L4. 2026-12-01. T1 verde. `verifyExpirationToken` ahora devuelve booleano, corre en un efecto y no borra la sesión si el token guardado ya cambió. `Home` ya no llama a `localStorage.clear()`. T-78 sigue abierto. T-79 marcado hecho en la spec 004.
+
+L5. 2026-12-01. T3 verde. La navegación usa `@heroicons/react` 24 outline en reposo y solid en activo. Conexiones IA deja de compartir el engranaje con Configuración.

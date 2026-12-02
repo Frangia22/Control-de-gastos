@@ -22,4 +22,13 @@ describe('filterNavItems', () => {
     expect(items.some((i) => i.id === 'users')).toBe(false)
     expect(items.some((i) => i.id === 'config')).toBe(false)
   })
+
+  it('llama Presupuestos a la sección y le da a Conexiones IA un ícono propio', () => {
+    const budgets = navigationConfig.items.find((item) => item.id === 'budgets')
+    const ai = navigationConfig.items.find((item) => item.id === 'ai-connections')
+    const config = navigationConfig.items.find((item) => item.id === 'config')
+    expect(budgets?.label).toBe('Presupuestos')
+    expect(ai?.icon).toBe('SparklesIcon')
+    expect(ai?.icon).not.toBe(config?.icon)
+  })
 })

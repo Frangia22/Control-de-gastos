@@ -1,38 +1,55 @@
-import type { ReactElement } from 'react'
-import type { NavIconName } from '../../types/navigation'
+import type { ComponentType, ReactElement, SVGProps } from 'react'
 import {
-  HomeIcon,
-  IncomesIcon,
-  ExpensesIcon,
-  BudgetsIcon,
-  SavingsIcon,
-  ConfigAccountIcon,
-  UserIcon,
-  UsersIcon
-} from '../../partials/Icons'
+  ArrowTrendingDownIcon as ExpensesOutline,
+  ArrowTrendingUpIcon as IncomesOutline,
+  BanknotesIcon as SavingsOutline,
+  ChartPieIcon as BudgetsOutline,
+  Cog6ToothIcon as ConfigOutline,
+  HomeIcon as HomeOutline,
+  SparklesIcon as SparklesOutline,
+  UserIcon as UserOutline,
+  UsersIcon as UsersOutline
+} from '@heroicons/react/24/outline'
+import {
+  ArrowTrendingDownIcon as ExpensesSolid,
+  ArrowTrendingUpIcon as IncomesSolid,
+  BanknotesIcon as SavingsSolid,
+  ChartPieIcon as BudgetsSolid,
+  Cog6ToothIcon as ConfigSolid,
+  HomeIcon as HomeSolid,
+  SparklesIcon as SparklesSolid,
+  UserIcon as UserSolid,
+  UsersIcon as UsersSolid
+} from '@heroicons/react/24/solid'
+import type { NavIconName } from '../../types/navigation'
 
-const iconClass = 'w-6 h-6 stroke-current'
+type IconComponent = ComponentType<SVGProps<SVGSVGElement>>
+
+const outlineIcons: Record<NavIconName, IconComponent> = {
+  HomeIcon: HomeOutline,
+  IncomesIcon: IncomesOutline,
+  ExpensesIcon: ExpensesOutline,
+  BudgetsIcon: BudgetsOutline,
+  SavingsIcon: SavingsOutline,
+  SparklesIcon: SparklesOutline,
+  ConfigAccountIcon: ConfigOutline,
+  UserIcon: UserOutline,
+  UsersIcon: UsersOutline
+}
+
+const solidIcons: Record<NavIconName, IconComponent> = {
+  HomeIcon: HomeSolid,
+  IncomesIcon: IncomesSolid,
+  ExpensesIcon: ExpensesSolid,
+  BudgetsIcon: BudgetsSolid,
+  SavingsIcon: SavingsSolid,
+  SparklesIcon: SparklesSolid,
+  ConfigAccountIcon: ConfigSolid,
+  UserIcon: UserSolid,
+  UsersIcon: UsersSolid
+}
 
 export function renderNavIcon (name: NavIconName, active: boolean): ReactElement {
-  const fill = active ? 'fill-current' : 'fill-none'
-  switch (name) {
-    case 'HomeIcon':
-      return <HomeIcon classIcon={iconClass} fill={fill} />
-    case 'IncomesIcon':
-      return <IncomesIcon classIcon={iconClass} fill={fill} />
-    case 'ExpensesIcon':
-      return <ExpensesIcon classIcon={iconClass} fill={fill} />
-    case 'BudgetsIcon':
-      return <BudgetsIcon classIcon={iconClass} fill={fill} />
-    case 'SavingsIcon':
-      return <SavingsIcon classIcon={iconClass} fill={fill} />
-    case 'ConfigAccountIcon':
-      return <ConfigAccountIcon classIcon={iconClass} fill={fill} />
-    case 'UserIcon':
-      return <UserIcon classIcon={iconClass} fill={fill} />
-    case 'UsersIcon':
-      return <UsersIcon classIcon={iconClass} fill={fill} />
-    default:
-      return <HomeIcon classIcon={iconClass} fill={fill} />
-  }
+  const Icon = (active ? solidIcons : outlineIcons)[name] ?? HomeOutline
+  return <Icon className='w-6 h-6' aria-hidden='true' />
 }

@@ -4,6 +4,7 @@ export type NavIconName =
   | 'ExpensesIcon'
   | 'BudgetsIcon'
   | 'SavingsIcon'
+  | 'SparklesIcon'
   | 'ConfigAccountIcon'
   | 'UserIcon'
   | 'UsersIcon'
