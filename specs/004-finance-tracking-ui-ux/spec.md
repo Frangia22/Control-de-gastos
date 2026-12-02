@@ -93,6 +93,7 @@ El **Dashboard oleada 3.1** define los **design tokens** (tipografía, espaciado
 **RF-3 — Dashboard rediseñado** `ENTREGABLE OLEADA 3.1`
 - **Criterio EARS:** Cuando un usuario autenticado abra el Dashboard, el sistema debe mostrar un **layout rediseñado** con jerarquía clara: resumen del mes (ingresos, egresos, balance), movimientos recientes y visualizaciones de gastos, inspirado en apps fintech **sin replicar** una marca concreta.
 - **Criterio EARS:** Cuando existan datos del mes, las métricas deben ser **escaneables** (tipografía y contraste que destaquen lo importante).
+- **Criterio EARS:** Cuando el mes en curso no tenga movimientos pero sí haya movimientos anteriores, el resumen debe mostrar los totales del mes (incluso en cero) en el color de texto, sin tratar el cero como alerta, y debe decir que los listados de abajo son los últimos registrados, aunque sean de otro mes.
 - **Criterio EARS:** Cuando no existan movimientos o datos del período, el Dashboard debe mostrar un **estado vacío informativo** con sugerencia de acción (p. ej. registrar primer gasto).
 - **Criterio EARS:** El Dashboard **no** debe ocultar ni alterar los datos financieros existentes (mismas fuentes que Fase 1–2); solo cambia presentación y disposición.
 - **Criterio EARS:** En viewport móvil, el contenido principal del Dashboard debe ser usable **sin scroll horizontal** en anchura ≥ 320px.
