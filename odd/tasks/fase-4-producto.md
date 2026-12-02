@@ -31,7 +31,7 @@ S9. Landing: funciones vigentes (multi-moneda, ahorros, presupuestos, conexiones
 - T5 — S6 — inline — hecho. Lista de categorías; el formulario se abre solo al pedirlo. El usuario lo aceptó.
 - T6 — S7 — inline — hecho. Instrucciones de Grok en Conexiones IA. 60 solicitudes por minuto y cuerpo de 64 KB en `/v1/mcp`. Tests de back y de `AiConnections` en verde.
 - T7 — S8 — spec y plan inline (Opus); implementación delegada a un agente con Grok 4.7 por pedido del usuario — implementado y verificado; pendiente migrar en dev y QA en dispositivos (T-13)
-- T8 — S9 — inline — landing
+- T8 — S9 — inline — hecho. La landing nombra las funciones vigentes y se revela con `animation-timeline: view()` solo si hay soporte y la persona no pidió menos movimiento. Front: 128 tests.
 
 ## Log
 
@@ -50,3 +50,5 @@ L6. 2026-12-02. El usuario aceptó el dashboard y Presupuestos. T6 verde: Grok s
 L7. 2026-12-02. Pedido del usuario: «Puede escribir la spec 005 para el acceso por biometria pero la implementacion la debes realizar con Grok 4.7, solo hace el plan con Opus». Spec, plan y tareas en `specs/005-finance-tracking-biometric-sign-in/`. Dependencias declaradas: `@simplewebauthn/server` y `@simplewebauthn/browser` v14 (Node 22.22 en el entorno).
 
 L8. 2026-12-02. T7 implementado por Grok 4.7 (T-01 a T-11). Verificación independiente sobre toda la spec 005: sin bloqueos. Dos advisories corregidos por Grok: una bandera local que el servidor ya no lista vuelve a ofrecer «Activar en este dispositivo», y un `credentialId` repetido responde 400 en vez de 500. Sondas del verificador agregadas como tests. Suites: back 196, front 125. Lockfile: solo SimpleWebAuthn y sus dependencias transitivas. Pendiente: migraciones en dev, `WEBAUTHN_RP_ID` y `WEBAUTHN_ORIGINS`, QA manual (T-13).
+
+L9. 2026-12-02. T8 verde. La landing lista Multi-moneda, Ahorros, Presupuestos, Conexiones IA y Tema. El revelado es solo CSS, dentro de `prefers-reduced-motion: no-preference` y `@supports ((animation-timeline: view()) and (animation-range: entry))`. Sin soporte o con menos movimiento, el contenido queda visible. El hero ya no usa `opacity-0`.

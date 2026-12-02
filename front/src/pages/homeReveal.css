@@ -1,0 +1,16 @@
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes ft-reveal {
+      from {
+        opacity: 0;
+        translate: 0 1rem;
+      }
+    }
+
+    .ft-reveal {
+      animation: ft-reveal auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry;
+    }
+  }
+}

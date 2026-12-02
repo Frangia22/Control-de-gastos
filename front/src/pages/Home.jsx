@@ -3,40 +3,47 @@ import { Link } from 'react-router-dom'
 import { AuthContext } from '../context/useAuth'
 import {
   ChartBarIcon,
-  CurrencyDollarIcon,
+  BanknotesIcon,
   BuildingLibraryIcon,
-  DevicePhoneMobileIcon,
   ArrowRightIcon,
   CheckCircleIcon,
   SparklesIcon,
+  SunIcon,
 } from '@heroicons/react/24/outline'
+import './homeReveal.css'
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
 const FEATURES = [
   {
-    icon: ChartBarIcon,
-    title: 'Balance en tiempo real',
-    description: 'Dashboard claro con ingresos, egresos y balance del mes de un vistazo.',
+    icon: BanknotesIcon,
+    title: 'Multi-moneda',
+    description: 'Cuentas en pesos y dólares, con el total convertido a pesos.',
     gradient: 'from-green-500/20 to-emerald-600/5',
   },
   {
-    icon: CurrencyDollarIcon,
-    title: 'Ingresos y egresos',
-    description: 'Registra movimientos en segundos. Categoriza y filtra con precisión.',
+    icon: BuildingLibraryIcon,
+    title: 'Ahorros',
+    description: 'Lo que guardás queda aparte de los gastos del mes.',
     gradient: 'from-teal-500/20 to-green-600/5',
   },
   {
-    icon: BuildingLibraryIcon,
-    title: 'Múltiples cuentas',
-    description: 'Efectivo, bancos y billeteras virtuales unificados en un solo lugar.',
+    icon: ChartBarIcon,
+    title: 'Presupuestos',
+    description: 'Un límite por categoría y cuánto llevás gastado del mes.',
     gradient: 'from-emerald-500/20 to-teal-600/5',
   },
   {
-    icon: DevicePhoneMobileIcon,
-    title: 'App móvil',
-    description: 'Accede desde cualquier dispositivo. Experiencia PWA optimizada.',
+    icon: SparklesIcon,
+    title: 'Conexiones IA',
+    description: 'Conectá un asistente con la URL y un token. Sin otra cuenta.',
     gradient: 'from-green-400/20 to-emerald-500/5',
+  },
+  {
+    icon: SunIcon,
+    title: 'Tema',
+    description: 'Claro, oscuro o el del sistema. Se recuerda en este dispositivo.',
+    gradient: 'from-emerald-400/20 to-green-600/5',
   },
 ]
 
@@ -124,7 +131,7 @@ const HeroSection = () => (
     <div className='relative mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 py-16 lg:py-24 w-full'>
       <div className='flex flex-col lg:grid lg:grid-cols-2 gap-12 lg:gap-16 items-center'>
         {/* Copy */}
-        <div className='max-w-xl animate-fadeIn opacity-0'>
+        <div className='max-w-xl'>
           <div className='inline-flex items-center gap-2 rounded-full border border-green-500/30 bg-green-500/10 px-3 py-1.5 mb-6'>
             <SparklesIcon className='w-3.5 h-3.5 text-green-400' />
             <span className='text-xs font-semibold text-green-400 tracking-widest uppercase'>
@@ -171,9 +178,9 @@ const HeroSection = () => (
         </div>
 
         {/* Dashboard preview */}
-        <div className='relative lg:h-[480px] flex items-center justify-center animate-fadeIn-delay opacity-0'>
+        <div className='relative lg:h-[480px] flex items-center justify-center'>
           <div className='absolute inset-0 rounded-3xl bg-green-500/10 blur-3xl scale-90 pointer-events-none' />
-          <div className='relative animate-float rounded-2xl p-px bg-gradient-to-br from-green-500/40 via-emerald-500/20 to-transparent shadow-2xl shadow-green-900/30'>
+          <div className='relative rounded-2xl p-px bg-gradient-to-br from-green-500/40 via-emerald-500/20 to-transparent shadow-2xl shadow-green-900/30'>
             <div className='rounded-2xl overflow-hidden bg-slate-900'>
               <img
                 src='/img/dash.webp'
@@ -208,16 +215,16 @@ const FeaturesSection = () => (
             ordenar tus finanzas
           </span>
         </h2>
-        <p className='mt-4 text-slate-400 max-w-xl mx-auto'>
-          Diseñado para personas que manejan efectivo, tarjetas y billeteras digitales.
+        <p className='m-0 mt-4 text-slate-400 max-w-xl mx-auto'>
+          Cinco herramientas que ya están en la app, cada una en su pantalla.
         </p>
       </div>
 
-      <div className='flex flex-col sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4'>
+      <div className='flex flex-col sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-4'>
         {FEATURES.map(({ icon: Icon, title, description, gradient }) => (
           <div
             key={title}
-            className='group relative rounded-2xl border border-white/10 bg-slate-900/60 backdrop-blur-sm p-6 hover:border-green-500/30 hover:-translate-y-1 transition-all duration-300 overflow-hidden'
+            className='ft-reveal group relative rounded-2xl border border-white/10 bg-slate-900/60 backdrop-blur-sm p-6 hover:border-green-500/30 hover:-translate-y-1 transition-all duration-300 overflow-hidden'
           >
             <div
               className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
@@ -226,8 +233,8 @@ const FeaturesSection = () => (
               <div className='mb-4 inline-flex rounded-xl border border-green-500/20 bg-green-500/10 p-2.5'>
                 <Icon className='w-5 h-5 text-green-400' />
               </div>
-              <h3 className='font-semibold text-slate-50 mb-2'>{title}</h3>
-              <p className='text-sm text-slate-400 leading-relaxed'>{description}</p>
+              <h3 className='m-0 mb-2 font-semibold text-slate-50'>{title}</h3>
+              <p className='m-0 text-sm text-slate-400 leading-relaxed'>{description}</p>
             </div>
           </div>
         ))}
@@ -269,7 +276,7 @@ const HowItWorksSection = () => (
         <div className='hidden md:block absolute top-10 left-[calc(16.67%+1rem)] right-[calc(16.67%+1rem)] h-px bg-gradient-to-r from-green-500/20 via-green-500/50 to-green-500/20' />
 
         {STEPS.map(({ number, title, description }) => (
-          <div key={number} className='relative flex flex-col items-center text-center'>
+          <div key={number} className='ft-reveal relative flex flex-col items-center text-center'>
             <div className='relative mb-6 z-10'>
               <div className='absolute inset-0 rounded-full bg-green-500/20 blur-lg' />
               <div className='relative w-20 h-20 rounded-full border border-green-500/30 bg-slate-950 flex items-center justify-center'>
@@ -312,7 +319,7 @@ const PreviewSection = () => (
 
       <div className='flex flex-col lg:grid lg:grid-cols-5 gap-8 items-center'>
         {/* Desktop preview */}
-        <div className='lg:col-span-3 relative'>
+        <div className='ft-reveal lg:col-span-3 relative'>
           <div className='absolute -inset-4 rounded-3xl bg-green-500/5 blur-2xl pointer-events-none' />
           <div className='relative rounded-2xl p-px bg-gradient-to-br from-green-500/30 via-emerald-500/10 to-transparent'>
             <div className='rounded-2xl overflow-hidden bg-slate-900 shadow-2xl'>
@@ -331,7 +338,7 @@ const PreviewSection = () => (
         </div>
 
         {/* Mobile preview */}
-        <div className='lg:col-span-2 flex justify-center'>
+        <div className='ft-reveal lg:col-span-2 flex justify-center'>
           <div className='relative w-60'>
             <div className='absolute -inset-4 rounded-3xl bg-emerald-500/5 blur-2xl pointer-events-none' />
             <div className='relative rounded-[2rem] p-px bg-gradient-to-b from-green-400/30 to-emerald-600/10 shadow-2xl shadow-green-900/20'>
@@ -361,7 +368,7 @@ const CtaSection = () => (
     <div className='absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-2xl h-px bg-gradient-to-r from-transparent via-green-500/30 to-transparent' />
 
     <div className='relative mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center'>
-      <div className='mx-auto max-w-2xl'>
+      <div className='ft-reveal mx-auto max-w-2xl'>
         <div className='inline-flex items-center gap-2 rounded-full border border-green-500/30 bg-green-500/10 px-3 py-1.5 mb-6'>
           <SparklesIcon className='w-3.5 h-3.5 text-green-400' />
           <span className='text-xs font-semibold text-green-400 tracking-widest uppercase'>
