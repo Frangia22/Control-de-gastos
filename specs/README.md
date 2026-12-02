@@ -8,6 +8,7 @@ La **spec activa para implementación de producto (Fase 3 — UI/UX)** es `specs
 
 | Spec | Estado | Alcance |
 |------|--------|---------|
+| `specs/005-finance-tracking-biometric-sign-in/` | **ACTIVA** | Ingreso con biometría (WebAuthn) |
 | `specs/004-finance-tracking-ui-ux/` | **ACTIVA** | Fase 3 — UI, UX y accesibilidad |
 | `specs/003-finance-tracking-mcp/` | `FASE 2 COMPLETA` | MCP y Conexiones IA (dominio/API); referencia; no destino de nuevos RF de Fase 3 |
 | `specs/002-finance-tracking-multimoney/` | `FASE 1 COMPLETA` | Multi-moneda y ahorros (referencia) |
