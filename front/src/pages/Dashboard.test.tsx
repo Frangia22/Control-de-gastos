@@ -74,6 +74,7 @@ describe('Dashboard', () => {
     expect(screen.getByRole('link', { name: /Egresos/ })).toHaveAttribute('href', '/expense')
     expect(screen.getByRole('link', { name: /Ahorros/ })).toHaveAttribute('href', '/savings')
     expect(screen.getByRole('heading', { name: 'Balance' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Ingresos/ }).querySelector('article')).toBeNull()
     expect(screen.queryByRole('link', { name: /Balance/ })).not.toBeInTheDocument()
     expect(screen.queryByText('Proyecciones a 3 meses')).not.toBeInTheDocument()
     expect(screen.queryByText('Notificaciones inteligentes')).not.toBeInTheDocument()

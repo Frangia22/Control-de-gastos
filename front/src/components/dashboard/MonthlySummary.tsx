@@ -24,41 +24,41 @@ interface MonthlySummaryProps {
   }
 }
 
-const cellClass = 'bg-ft-surface px-4 py-4 dark:bg-ft-surface-dark'
+const cellClass = 'm-0 block h-full min-h-touch bg-ft-surface px-4 py-3 text-ft-text no-underline shadow-none dark:bg-ft-surface-dark dark:text-ft-text-dark'
 
 function SummaryFigure ({ item }: { item: SummaryItem }) {
   const showDelta = item.delta != null && Number.isFinite(item.delta) && Math.abs(item.delta) >= 0.05
   const body = (
     <>
-      <h2 className='text-sm font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>{item.label}</h2>
+      <h2 className='m-0 text-sm font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>{item.label}</h2>
       {item.value == null
-        ? <p className='mt-2 text-sm text-ft-text dark:text-ft-text-dark'>{item.emptyHint}</p>
+        ? <p className='m-0 mt-1 text-sm text-ft-text dark:text-ft-text-dark'>{item.emptyHint}</p>
         : (
-          <p className='mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ft-text dark:text-ft-text-dark'>
+          <p className='m-0 mt-1 text-2xl font-semibold tabular-nums tracking-tight text-ft-text dark:text-ft-text-dark'>
             {formatMoney(item.value)}
           </p>
           )}
       {showDelta && (
-        <p className='mt-1 text-xs tabular-nums text-ft-text-muted dark:text-ft-text-muted-dark'>
+        <p className='m-0 mt-1 text-xs tabular-nums text-ft-text-muted dark:text-ft-text-muted-dark'>
           {item.delta! >= 0 ? '+' : ''}{item.delta!.toFixed(1)}% respecto al mes anterior
         </p>
       )}
       {item.warning && (
-        <p className='mt-2 text-xs text-ft-text dark:text-ft-text-dark'>{item.warning}</p>
+        <p className='m-0 mt-2 text-xs text-ft-text dark:text-ft-text-dark'>{item.warning}</p>
       )}
     </>
   )
 
   if (!item.href) {
-    return <article className={cellClass}>{body}</article>
+    return <div className={cellClass}>{body}</div>
   }
 
   return (
     <Link
       to={item.href}
-      className={`${cellClass} block min-h-touch transition-colors hover:bg-ft-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-primary dark:hover:bg-ft-surface-muted-dark`}
+      className={`${cellClass} transition-colors hover:bg-ft-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-primary dark:hover:bg-ft-surface-muted-dark`}
     >
-      <article>{body}</article>
+      {body}
     </Link>
   )
 }
