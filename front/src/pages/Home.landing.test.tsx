@@ -10,7 +10,7 @@ vi.mock('../services/auth.js', () => ({
   verifyToken: vi.fn()
 }))
 
-const CURRENT_FEATURES = ['Multi-moneda', 'Ahorros', 'Presupuestos', 'Conexiones IA', 'Tema']
+const CURRENT_FEATURES = ['Multi-moneda', 'Ahorros', 'Presupuestos', 'MCP', 'Ingreso con huella', 'Tema']
 
 afterEach(() => {
   cleanup()
@@ -28,10 +28,12 @@ function renderHome () {
 }
 
 describe('Home landing', () => {
-  it('muestra las funciones vigentes', () => {
+  it('muestra las funciones vigentes en la primera pantalla', () => {
     renderHome()
+    const hero = screen.getByRole('heading', { level: 1 }).closest('section')
 
     for (const name of CURRENT_FEATURES) {
+      expect(hero).toHaveTextContent(name)
       expect(screen.getByRole('heading', { name })).toBeTruthy()
     }
   })

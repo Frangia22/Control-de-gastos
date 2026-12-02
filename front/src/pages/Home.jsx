@@ -7,6 +7,7 @@ import {
   BuildingLibraryIcon,
   ArrowRightIcon,
   CheckCircleIcon,
+  FingerPrintIcon,
   SparklesIcon,
   SunIcon,
 } from '@heroicons/react/24/outline'
@@ -15,6 +16,18 @@ import './homeReveal.css'
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
 const FEATURES = [
+  {
+    icon: SparklesIcon,
+    title: 'MCP',
+    description: 'Conectá Grok con la URL pública y un token. Sin otra cuenta.',
+    gradient: 'from-green-400/20 to-emerald-500/5',
+  },
+  {
+    icon: FingerPrintIcon,
+    title: 'Ingreso con huella',
+    description: 'La próxima vez entrá con la huella, el rostro o el PIN de este dispositivo.',
+    gradient: 'from-emerald-500/20 to-teal-600/5',
+  },
   {
     icon: BanknotesIcon,
     title: 'Multi-moneda',
@@ -31,19 +44,13 @@ const FEATURES = [
     icon: ChartBarIcon,
     title: 'Presupuestos',
     description: 'Un límite por categoría y cuánto llevás gastado del mes.',
-    gradient: 'from-emerald-500/20 to-teal-600/5',
-  },
-  {
-    icon: SparklesIcon,
-    title: 'Conexiones IA',
-    description: 'Conectá un asistente con la URL y un token. Sin otra cuenta.',
-    gradient: 'from-green-400/20 to-emerald-500/5',
+    gradient: 'from-emerald-400/20 to-green-600/5',
   },
   {
     icon: SunIcon,
     title: 'Tema',
     description: 'Claro, oscuro o el del sistema. Se recuerda en este dispositivo.',
-    gradient: 'from-emerald-400/20 to-green-600/5',
+    gradient: 'from-green-500/15 to-emerald-600/5',
   },
 ]
 
@@ -63,12 +70,6 @@ const STEPS = [
     title: 'Visualiza tu balance',
     description: 'Gráficos y resumen mensual para tomar decisiones financieras inteligentes.',
   },
-]
-
-const STATS = [
-  { value: '100%', label: 'Gratuito' },
-  { value: 'PWA', label: 'Offline disponible' },
-  { value: 'Multi', label: 'Cuentas y billeteras' },
 ]
 
 // ─── Navbar ───────────────────────────────────────────────────────────────────
@@ -114,7 +115,7 @@ const Navbar = () => (
 // ─── Hero ─────────────────────────────────────────────────────────────────────
 
 const HeroSection = () => (
-  <section className='relative min-h-screen flex items-center overflow-hidden pt-24'>
+  <section className='relative overflow-hidden pt-24'>
     {/* Background */}
     <div className='absolute inset-0 bg-slate-950'>
       <div
@@ -129,9 +130,9 @@ const HeroSection = () => (
     </div>
 
     <div className='relative mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 py-16 lg:py-24 w-full'>
-      <div className='flex flex-col lg:grid lg:grid-cols-2 gap-12 lg:gap-16 items-center'>
+      <div className='flex w-full min-w-0 flex-col items-center gap-12 lg:grid lg:grid-cols-2 lg:gap-16'>
         {/* Copy */}
-        <div className='max-w-xl'>
+        <div className='w-full min-w-0 max-w-xl'>
           <div className='inline-flex items-center gap-2 rounded-full border border-green-500/30 bg-green-500/10 px-3 py-1.5 mb-6'>
             <SparklesIcon className='w-3.5 h-3.5 text-green-400' />
             <span className='text-xs font-semibold text-green-400 tracking-widest uppercase'>
@@ -146,17 +147,15 @@ const HeroSection = () => (
             </span>
           </h1>
 
-          <p className='text-lg text-slate-400 leading-relaxed mb-8'>
-            Registra ingresos y gastos, visualiza tu balance mensual y toma decisiones
-            financieras con claridad. Todo en una app simple y poderosa.
+          <p className='m-0 mb-6 text-lg text-slate-200 leading-relaxed'>
+            Pesos y dólares, ahorros y presupuestos del mes. Entrá con tu huella y conectá Grok por MCP.
           </p>
 
-          <div className='flex gap-8 mb-10'>
-            {STATS.map(({ value, label }) => (
-              <div key={label} className='text-center'>
-                <div className='text-xl font-bold text-green-400'>{value}</div>
-                <div className='text-xs text-slate-500 mt-0.5'>{label}</div>
-              </div>
+          <div className='mb-8 flex max-w-full flex-wrap gap-2'>
+            {FEATURES.map(({ title }) => (
+              <span key={title} className='rounded-full border border-white/15 px-3 py-1.5 text-sm text-slate-50'>
+                {title}
+              </span>
             ))}
           </div>
 
@@ -203,7 +202,7 @@ const HeroSection = () => (
 // ─── Features ─────────────────────────────────────────────────────────────────
 
 const FeaturesSection = () => (
-  <section id='features' className='relative bg-slate-950 py-24'>
+  <section id='features' className='relative bg-slate-950 pt-10 pb-24'>
     <div className='mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8'>
       <div className='text-center mb-16'>
         <p className='text-xs font-semibold uppercase tracking-widest text-green-500 mb-3'>
@@ -216,7 +215,7 @@ const FeaturesSection = () => (
           </span>
         </h2>
         <p className='m-0 mt-4 text-slate-400 max-w-xl mx-auto'>
-          Cinco herramientas que ya están en la app, cada una en su pantalla.
+          Cada una está en su propia pantalla.
         </p>
       </div>
 

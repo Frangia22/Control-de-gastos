@@ -52,3 +52,5 @@ L7. 2026-12-02. Pedido del usuario: «Puede escribir la spec 005 para el acceso 
 L8. 2026-12-02. T7 implementado por Grok 4.7 (T-01 a T-11). Verificación independiente sobre toda la spec 005: sin bloqueos. Dos advisories corregidos por Grok: una bandera local que el servidor ya no lista vuelve a ofrecer «Activar en este dispositivo», y un `credentialId` repetido responde 400 en vez de 500. Sondas del verificador agregadas como tests. Suites: back 196, front 125. Lockfile: solo SimpleWebAuthn y sus dependencias transitivas. Pendiente: migraciones en dev, `WEBAUTHN_RP_ID` y `WEBAUTHN_ORIGINS`, QA manual (T-13).
 
 L9. 2026-12-02. T8 verde. La landing lista Multi-moneda, Ahorros, Presupuestos, Conexiones IA y Tema. El revelado es solo CSS, dentro de `prefers-reduced-motion: no-preference` y `@supports ((animation-timeline: view()) and (animation-range: entry))`. Sin soporte o con menos movimiento, el contenido queda visible. El hero ya no usa `opacity-0`.
+
+L10. 2026-12-02. El usuario no veía el cambio: la primera pantalla seguía con el texto viejo y MCP no estaba. La primera pantalla ahora nombra MCP, ingreso con huella, multi-moneda, ahorros, presupuestos y tema.
