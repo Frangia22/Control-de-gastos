@@ -125,7 +125,7 @@ export default function Account () {
   }
 
   return (
-    <div className='mx-auto grid w-full max-w-2xl place-items-center px-4 pb-24 lg:pb-6'>
+    <div className='mx-auto flex flex-col w-full max-w-2xl px-4 pb-24 lg:pb-6'>
       {profileError && (
         <div className='mb-4 w-full'>
           <ErrorState message={profileError} onRetry={reload} />
