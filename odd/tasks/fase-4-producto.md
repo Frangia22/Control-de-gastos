@@ -1,0 +1,44 @@
+# Fase 4 — Grok, biometría, navegación y claridad
+
+Objetivo: conector Grok por URL + token personal, ingreso biométrico en la PWA, íconos de navegación, Dashboard y Budgets más claros, y landing con revelado por scroll. Rama: `fix/style-2025-05`. Entrega: commits por unidad en la rama, sin push. Tests: `pnpm test` en `front/` y `back/`.
+
+## Specs
+
+S1. Corregir la verificación de sesión: un token expirado debe sacar al usuario de las rutas protegidas y borrar solo las claves de sesión. Visitar la landing sin token no debe ejecutar `localStorage.clear()`.
+
+S2. El Dashboard que se renderiza no monta `MonthlySummary`, `RecentMovements`, `DashboardEmpty` ni el gráfico lazy. Reconectarlos al limpiar la vista, con estado vacío, carga y error.
+
+S3. T-78 (cierre visual, capturas e issue #8) sigue abierto: no se marca hecho sin la evidencia manual que pide la spec 004.
+
+S4. Unificar los íconos del sidebar con Heroicons outline/solid, ícono propio para Conexiones IA, y etiqueta «Presupuestos».
+
+S5. Dashboard: una pregunta por bloque, montos convertidos identificados, gráficos ARS/USD separados, preferencias fuera de la vista.
+
+S6. Budgets: resumen, categorías con presupuesto separadas de las que no tienen, tres estados, barra que muestre el exceso.
+
+S7. Grok como conector personalizado: URL pública de `/v1/mcp` + header `Authorization: Bearer ft_pat_…`. Sin OAuth nuevo. Snippet e instrucciones en Conexiones IA. Rate limit en el endpoint.
+
+S8. Biometría WebAuthn después del primer login con usuario y contraseña, emitiendo un JWT nuevo. Spec 005 y dependencias antes del código.
+
+S9. Landing: funciones vigentes (multi-moneda, ahorros, presupuestos, conexiones IA, tema) y revelado progresivo solo con CSS (`animation-timeline: view()`), con el contenido visible si no hay soporte o si `prefers-reduced-motion`.
+
+## Tasks
+
+- T1 — S1 — inline — hecho. `pnpm test` en front: 69 tests en verde. El rojo previo fue `Home` borrando `localStorage` entero.
+- T2 — S2, S3 — inline — anotar la brecha del Dashboard y dejar T-78 abierto
+- T3 — S4 — inline — íconos de navegación
+- T4 — S5 — inline — Dashboard
+- T5 — S6 — inline — Budgets
+- T6 — S7 — inline — conector Grok
+- T7 — S8 — inline — spec 005 y WebAuthn
+- T8 — S9 — inline — landing
+
+## Log
+
+L1. 2026-12-01. Pedido original: plan para Grok Bot, biometría en la PWA, íconos del sidebar, landing, Budgets y Dashboard. Sin código.
+
+L2. 2026-12-01. El usuario eligió el camino A de Grok (conector personalizado con URL y token) y pidió revelado progresivo en la landing con `animation-timeline: view()` y fallback estático en `prefers-reduced-motion`.
+
+L3. 2026-12-01. El usuario pidió arrancar en el orden propuesto y habilitó actualizar `specs/`.
+
+L4. 2026-12-01. T1 verde. `verifyExpirationToken` ahora devuelve booleano, corre en un efecto y no borra la sesión si el token guardado ya cambió. `Home` ya no llama a `localStorage.clear()`. T-78 sigue abierto. T-79 marcado hecho en la spec 004.

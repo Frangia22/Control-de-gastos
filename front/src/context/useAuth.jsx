@@ -1,4 +1,4 @@
-import { createContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useEffect, useState } from 'react'
 import { verifyToken } from '../services/auth.js'
 import { clearSessionStorage } from '../storage/clearSessionStorage'
 
@@ -22,14 +22,19 @@ export function AuthProvider ({ children }) {
       // Si no lo es, puedes hacer logout y redireccionar al login
     }
   }, [])
-  const verifyExpirationToken = async (token) => {
-    const isValidToken = await verifyToken(token)
-    if (isValidToken.error === 'Token expirado') {
+  const verifyExpirationToken = useCallback(async (tokenToCheck) => {
+    try {
+      const isValidToken = await verifyToken(tokenToCheck)
+      if (isValidToken?.error !== 'Token expirado') return true
+      if (window.localStorage.getItem('token') !== tokenToCheck) return false
       setUser({ username: null, rol: null, permissions: null })
       setToken(null)
       clearSessionStorage()
+      return false
+    } catch {
+      return true
     }
-  }
+  }, [])
   const login = (userData) => {
     const { idUser, username, rol, permissions, token } = userData
     const newUser = username

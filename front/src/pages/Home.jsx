@@ -1,4 +1,4 @@
-import { useContext } from 'react'
+import { useContext, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { AuthContext } from '../context/useAuth'
 import {
@@ -435,9 +435,10 @@ const Footer = () => (
 
 export function Home() {
   const { token, verifyExpirationToken } = useContext(AuthContext)
-  if (!token || !verifyExpirationToken(token)) {
-    window.localStorage.clear()
-  }
+
+  useEffect(() => {
+    if (token) verifyExpirationToken(token)
+  }, [token, verifyExpirationToken])
 
   return (
     <div className='min-h-screen bg-slate-950 text-slate-50'>

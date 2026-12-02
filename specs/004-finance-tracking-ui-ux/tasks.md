@@ -228,6 +228,7 @@
   - **RF:** RF-3, RNF-6
   - **Depende de:** T-33, T-34, T-35, T-36
   - **Hecho cuando:** layout rediseñado; mismas fuentes de datos (`useLastMovements`, etc.); sin scroll horizontal 320px.
+  - **Nota 2026-12-01:** la ruta sigue sin montar `MonthlySummary`, `RecentMovements` ni `DashboardEmpty`. El estado vacío de RF-3 no se ve. Se reconecta al limpiar el Dashboard; hasta entonces estos componentes no cuentan como entregados en pantalla.
 
 - [x] **T-38** Estados carga/error en Dashboard (`LoadingSkeleton`, `ErrorState`)
   - **RF:** RF-9
@@ -458,6 +459,12 @@
   - **RF:** RF-11, RF-10, RNF-7
   - **Depende de:** T-75, T-76, T-77
   - **Hecho cuando:** criterios spec cierre Fase 3 ítems 20–23 cumplidos; verificación manual 375px + capturas light/dark.
+  - **Nota 2026-12-01:** sigue abierto. Faltan las capturas light/dark, la medición manual en 375px y la evidencia del issue #8. La regresión automatizada no alcanza para cerrarlo.
+
+- [x] **T-79** Corregir la verificación de expiración de sesión en rutas protegidas y en la landing
+  - **RF:** RF-4, RF-8 (las preferencias de tema y de onboarding no se borran con la sesión)
+  - **Depende de:** T-08
+  - **Hecho cuando:** con token expirado (`error: 'Token expirado'`) la ruta protegida redirige a `/sign-in` y `clearSessionStorage` borra solo las claves de sesión; un token vigente deja ver la ruta; sin token, `Home` no ejecuta `localStorage.clear()`.
 
 ---
 
