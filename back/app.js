@@ -4,6 +4,7 @@ const express = require('express')
 const helmet = require('helmet')
 const logger = require('./utils/winstonLogger')
 const cors = require('cors')
+const { jsonParser } = require('./helpers/mcpBodyLimit')
 
 // Models:
 const models = require('./models')
@@ -38,7 +39,7 @@ app.use(cors(corsOptions))
 if (process.env.ENVIRONMENT === 'production') {
   app.set('trust proxy', 1) // trust first proxy
 }
-app.use(express.json())
+app.use(jsonParser)
 app.use(express.urlencoded(
   {
     extended: false,

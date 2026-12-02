@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { afterEach, describe, it, expect, vi, beforeEach } from 'vitest'
+import { cleanup, render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { axe } from 'vitest-axe'
 import { MemoryRouter } from 'react-router-dom'
@@ -36,6 +36,10 @@ function renderPage () {
 }
 
 describe('AiConnections wizard', () => {
+  afterEach(() => {
+    cleanup()
+  })
+
   beforeEach(() => {
     localStorage.clear()
     vi.mocked(useMcpConnections).mockReturnValue({
@@ -51,6 +55,16 @@ describe('AiConnections wizard', () => {
       revoke: vi.fn(),
       createPat: vi.fn()
     })
+  })
+
+  it('explica el conector de Grok con la URL pública y Bearer, sin X-API-Key', () => {
+    renderPage()
+    fireEvent.click(screen.getByRole('tab', { name: /Token de acceso/i }))
+    expect(screen.getByRole('heading', { name: 'Grok' })).toBeInTheDocument()
+    expect(screen.getByText('http://localhost:4001/v1/mcp')).toBeInTheDocument()
+    expect(screen.getByText(/Authorization: Bearer ft_pat_/)).toBeInTheDocument()
+    expect(screen.queryByText(/X-API-Key/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/OAuth para Grok/i)).not.toBeInTheDocument()
   })
 
   it('muestra tabs OAuth y Token', () => {

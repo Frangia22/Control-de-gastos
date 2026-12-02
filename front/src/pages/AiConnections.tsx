@@ -118,9 +118,27 @@ export default function AiConnections () {
       label: 'Token de acceso',
       panel: (
         <div className='space-y-4'>
-          <p className='text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
-            Ideal para Cursor local. El token no expira; podés revocarlo cuando quieras. Máximo 5 tokens activos.
+          <p className='m-0 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
+            Ideal para Cursor local y para Grok. El token no expira; podés revocarlo cuando quieras. Máximo 5 tokens activos.
           </p>
+          <div className='space-y-2 rounded-ft-lg border border-ft-border p-4 dark:border-ft-border-dark'>
+            <h3 className='m-0 text-sm font-semibold text-ft-text dark:text-ft-text-dark'>Grok</h3>
+            <p className='m-0 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
+              Creá un conector personalizado con esta URL y este header. No hace falta OAuth ni otro header.
+            </p>
+            <dl className='space-y-2 text-sm'>
+              <div>
+                <dt className='m-0 font-medium text-ft-text dark:text-ft-text-dark'>URL</dt>
+                <dd className='m-0 mt-1 overflow-x-auto font-mono text-xs text-ft-text dark:text-ft-text-dark'>{setup?.mcpUrl}</dd>
+              </div>
+              <div>
+                <dt className='m-0 font-medium text-ft-text dark:text-ft-text-dark'>Header</dt>
+                <dd className='m-0 mt-1 overflow-x-auto font-mono text-xs text-ft-text dark:text-ft-text-dark'>
+                  Authorization: Bearer {createdPat?.token || 'ft_pat_…'}
+                </dd>
+              </div>
+            </dl>
+          </div>
           <form onSubmit={handleCreatePat} className='space-y-2'>
             <label className='block text-sm font-semibold text-ft-text dark:text-ft-text-dark' htmlFor='pat-label'>
               Nombre del token

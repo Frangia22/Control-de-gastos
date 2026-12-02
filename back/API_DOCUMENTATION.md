@@ -706,7 +706,9 @@ Base URL: `/v1`
 
 - **URL**: `/`
 - **Methods**: `POST`, `GET` (Streamable HTTP)
-- **Auth**: `Authorization: Bearer <mcp_access_token>` **o** `Bearer ft_pat_<token>`
+- **Auth**: `Authorization: Bearer <mcp_access_token>` **o** `Bearer ft_pat_<token>`. Grok usa solo ese header; no hay `X-API-Key`.
+- **Rate limit**: 60 solicitudes por Bearer cada 60 segundos. Al superarlas: `429` `{ "error": "RATE_LIMITED", "message": "..." }` y header `Retry-After`.
+- **Body**: máximo 64 KB. Si se supera: `413` `{ "error": "PAYLOAD_TOO_LARGE", "message": "..." }`.
 - **Tools**: `proposeIncome`, `proposeExpense`, `proposeSavingsDeposit`, `proposeSavingsWithdrawal`, `confirmWrite`, `listMovements`, `getMonthlySummary`, `getSavingsTotal`
 
 ---

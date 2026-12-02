@@ -1,10 +1,11 @@
 const express = require('express')
 const { mcpAuthMiddleware } = require('../../helpers/mcpAuth')
+const { mcpRateLimit } = require('../../helpers/mcpRateLimit')
 const { handleMcpRequest } = require('../../mcp/server')
 
 const router = express.Router()
 
-router.post('/', mcpAuthMiddleware, async (req, res) => {
+router.post('/', mcpRateLimit, mcpAuthMiddleware, async (req, res) => {
   try {
     await handleMcpRequest(req, res)
   } catch (error) {
@@ -15,7 +16,7 @@ router.post('/', mcpAuthMiddleware, async (req, res) => {
   }
 })
 
-router.get('/', mcpAuthMiddleware, async (req, res) => {
+router.get('/', mcpRateLimit, mcpAuthMiddleware, async (req, res) => {
   try {
     await handleMcpRequest(req, res)
   } catch (error) {

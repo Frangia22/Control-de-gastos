@@ -227,6 +227,11 @@ El sistema debe aceptar **cualquiera** de los siguientes mecanismos (mismo alcan
 - Cobertura automatizada de: validación, flujo propose/confirm, expiración 15 min, una pendiente por usuario, idempotencia, tenancy, `sourceChannel` y rechazos de alcance.
 - QA manual en los cuatro clientes oficiales según checklist de criterios de finalización.
 
+**RNF-7 — Conector Grok y límites del transporte MCP**
+- **Criterio EARS:** Cuando el usuario conecte Grok, el asistente en Conexiones de IA debe mostrar la URL pública de `/v1/mcp` y el header `Authorization: Bearer ft_pat_…`, y no debe pedir OAuth ni un header `X-API-Key`.
+- **Criterio EARS:** Cuando un mismo Bearer supere 60 solicitudes en 60 segundos sobre `GET` o `POST /v1/mcp`, el sistema debe responder `429` con mensaje en español y header `Retry-After`, sin ejecutar la tool.
+- **Criterio EARS:** Cuando el cuerpo de `POST /v1/mcp` supere 64 KB, el sistema debe responder `413` con mensaje en español y no procesar el mensaje.
+
 ## Casos límite
 
 | Caso | Comportamiento esperado |
