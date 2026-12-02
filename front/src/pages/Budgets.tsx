@@ -4,7 +4,6 @@ import { getBudgetsStatus, createBudget, updateBudget } from '../services/budget
 import { BudgetProgressBar } from '../components/budgets/BudgetProgressBar'
 import { InputText } from '../components/Input'
 import { Button } from '../components/ui/Button'
-import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorState } from '../components/ui/ErrorState'
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton'
@@ -28,6 +27,8 @@ export default function Budgets () {
   const [conversionWarning, setConversionWarning] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [editingId, setEditingId] = useState<number | null>(null)
+  const [formError, setFormError] = useState('')
 
   const fetchData = async () => {
     setLoading(true)
@@ -58,118 +59,170 @@ export default function Budgets () {
   const handleSaveBudget = async (categoryId: number, amount: string, budgetId?: number) => {
     const parsedAmount = parseFloat(amount)
     if (!amount || Number.isNaN(parsedAmount) || parsedAmount <= 0) {
-      setError('Ingresá un límite mensual válido mayor a 0.')
+      setFormError('Ingresá un límite mensual válido mayor a 0.')
       return
     }
-    setError('')
+    setFormError('')
     try {
       if (budgetId) {
         await updateBudget(budgetId, { amount: parsedAmount })
       } else {
         await createBudget({ idCategory: categoryId, amount: parsedAmount })
       }
+      setEditingId(null)
       await fetchData()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo guardar el presupuesto.')
+      setFormError(err instanceof Error ? err.message : 'No se pudo guardar el presupuesto.')
     }
   }
 
-  const mergedData = categories
+  const openEditor = (categoryId: number) => {
+    setFormError('')
+    setEditingId(categoryId)
+  }
+
+  const expenseCategories = categories
     .filter((cat) => cat.type === 'expense')
     .map((cat) => ({
       ...cat,
       budget: budgetsStatus.find((b) => b.idCategory === cat.id) as CategoryWithBudget['budget']
     }))
 
-  const hasAnyBudget = mergedData.some((item) => item.budget)
+  const withLimit = expenseCategories.filter((item) => item.budget)
+  const withoutLimit = expenseCategories.filter((item) => !item.budget)
+  const ordered = [...withLimit, ...withoutLimit]
+  const hasAnyBudget = withLimit.length > 0
 
   if (loading) {
     return (
-      <div className='mx-auto max-w-6xl p-4'>
+      <div className='mx-auto w-full max-w-3xl'>
         <LoadingSkeleton lines={8} />
       </div>
     )
   }
 
   return (
-    <div className='mx-auto max-w-6xl space-y-4 p-4 pb-24 lg:pb-6'>
-      <h1 className='text-2xl font-bold text-ft-text dark:text-ft-text-dark'>Presupuestos mensuales</h1>
+    <div className='mx-auto w-full max-w-3xl space-y-6'>
+      <header>
+        <h1 className='m-0 text-2xl font-semibold tracking-tight text-ft-text dark:text-ft-text-dark'>
+          Presupuestos mensuales
+        </h1>
+        <p className='m-0 mt-1 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
+          Límites del mes, en pesos.
+        </p>
+        {hasAnyBudget && (
+          <p className='m-0 mt-1 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
+            {withLimit.length} con límite · {withoutLimit.length} sin definir
+          </p>
+        )}
+      </header>
 
       {conversionWarning && (
-        <p className='rounded-ft-lg bg-ft-warning/20 px-3 py-2 text-sm text-ft-text dark:text-ft-text-dark' role='status'>
+        <p className='m-0 rounded-ft-lg border border-ft-border px-3 py-2 text-sm text-ft-text dark:border-ft-border-dark dark:text-ft-text-dark' role='status'>
           {conversionWarning}
         </p>
       )}
 
       {error && <ErrorState message={error} onRetry={fetchData} />}
 
-      {!hasAnyBudget && mergedData.length > 0 && (
+      {!error && !hasAnyBudget && ordered.length > 0 && (
         <EmptyState
           title='Definí tu primer presupuesto'
-          description='Elegí una categoría de gasto y establecé un límite mensual para empezar a hacer seguimiento.'
+          description='Elegí una categoría y establecé un límite mensual.'
+          action={{
+            label: 'Definir el primero',
+            onClick: () => openEditor(ordered[0].id)
+          }}
         />
       )}
 
-      {mergedData.length === 0 && (
+      {!error && ordered.length === 0 && (
         <EmptyState
           title='No hay categorías de gasto'
           description='Creá categorías de tipo egreso para poder definir presupuestos.'
         />
       )}
 
-      <section className='grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'>
-        {mergedData.map((item) => (
-          <BudgetCard key={item.id} category={item} onSave={handleSaveBudget} />
-        ))}
-      </section>
+      {ordered.length > 0 && (
+        <section className='divide-y divide-ft-border overflow-hidden rounded-ft-xl border border-ft-border bg-ft-surface dark:divide-ft-border-dark dark:border-ft-border-dark dark:bg-ft-surface-dark'>
+          {ordered.map((item) => (
+            <BudgetRow
+              key={item.id}
+              category={item}
+              editing={editingId === item.id}
+              formError={editingId === item.id ? formError : ''}
+              onEdit={() => openEditor(item.id)}
+              onCancel={() => {
+                setEditingId(null)
+                setFormError('')
+              }}
+              onSave={handleSaveBudget}
+            />
+          ))}
+        </section>
+      )}
     </div>
   )
 }
 
-function BudgetCard ({
+function BudgetRow ({
   category,
+  editing,
+  formError,
+  onEdit,
+  onCancel,
   onSave
 }: {
   category: CategoryWithBudget
+  editing: boolean
+  formError: string
+  onEdit: () => void
+  onCancel: () => void
   onSave: (categoryId: number, amount: string, budgetId?: number) => void
 }) {
   const [amount, setAmount] = useState(category.budget ? String(category.budget.amount) : '')
-  const [isEditing, setIsEditing] = useState(false)
-
+  const headingId = `budget-heading-${category.id}`
   const spent = category.budget?.spent ?? 0
   const limit = category.budget?.amount ?? 0
   const remaining = category.budget?.remaining ?? (limit - spent)
-  const isOverBudget = remaining < 0
+  const isOverBudget = Boolean(category.budget) && remaining < 0
   const hasProgressData = category.budget && category.budget.spent != null
+
+  useEffect(() => {
+    if (editing) setAmount(category.budget ? String(category.budget.amount) : '')
+  }, [editing, category.budget, category.id])
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     onSave(category.id, amount, category.budget?.id)
-    setIsEditing(false)
   }
 
   return (
-    <Card className='p-4'>
-      <div className='mb-3 flex items-center justify-between gap-2'>
-        <h2 className='text-lg font-semibold text-ft-text dark:text-ft-text-dark'>{category.name}</h2>
+    <div className='px-4 py-4'>
+      <div className='flex items-start justify-between gap-3'>
+        <h2 id={headingId} className='m-0 text-base font-semibold text-ft-text dark:text-ft-text-dark'>
+          {category.name}
+        </h2>
         {category.budget && (
-          <span className={`text-xs font-semibold ${isOverBudget ? 'text-ft-danger dark:text-ft-danger-dark' : 'text-ft-success dark:text-ft-success-dark'}`}>
+          <p className={`m-0 text-sm font-medium ${isOverBudget ? 'text-ft-danger dark:text-ft-danger-dark' : 'text-ft-text dark:text-ft-text-dark'}`}>
             {isOverBudget ? 'Excedido' : 'En rango'}
-          </span>
+          </p>
         )}
       </div>
 
-      {category.budget && !isEditing && hasProgressData
+      {category.budget && hasProgressData && (
+        <div className='mt-3'>
+          <BudgetProgressBar spent={spent} limit={limit} label={category.name} />
+        </div>
+      )}
+
+      {!category.budget && !editing && (
+        <p className='m-0 mt-1 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>Sin límite</p>
+      )}
+
+      {editing
         ? (
-          <>
-            <BudgetProgressBar spent={spent} limit={limit} label={category.name} />
-            <Button variant='secondary' className='mt-4 w-full' onClick={() => setIsEditing(true)}>
-              Editar límite
-            </Button>
-          </>
-          )
-        : (
-          <form onSubmit={handleSubmit} className='space-y-3'>
+          <form aria-labelledby={headingId} onSubmit={handleSubmit} className='mt-3 max-w-sm space-y-3'>
             <InputText
               type='number'
               label='Límite mensual'
@@ -177,17 +230,20 @@ function BudgetCard ({
               value={amount}
               onChange={(event) => setAmount(event.target.value)}
               placeholder='Ej: 50000'
+              error={formError}
+              required
             />
             <div className='flex gap-2'>
-              <Button type='submit' className='flex-1'>Guardar</Button>
-              {category.budget && (
-                <Button type='button' variant='secondary' onClick={() => setIsEditing(false)}>
-                  Cancelar
-                </Button>
-              )}
+              <Button type='submit'>Guardar</Button>
+              <Button type='button' variant='secondary' onClick={onCancel}>Cancelar</Button>
             </div>
           </form>
+          )
+        : (
+          <Button variant='secondary' className='mt-3' onClick={onEdit}>
+            {category.budget ? 'Editar límite' : 'Definir límite'}
+          </Button>
           )}
-    </Card>
+    </div>
   )
 }

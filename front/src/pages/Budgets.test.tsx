@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, it, expect, vi, beforeEach } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { axe } from 'vitest-axe'
 import { MemoryRouter } from 'react-router-dom'
@@ -19,6 +19,10 @@ import { getAllCategories } from '../services/categories'
 import { getBudgetsStatus } from '../services/budgets'
 
 describe('Budgets page', () => {
+  afterEach(() => {
+    cleanup()
+  })
+
   beforeEach(() => {
     vi.mocked(getAllCategories).mockRejectedValue(new Error('Error de red'))
     vi.mocked(getBudgetsStatus).mockResolvedValue([])
@@ -46,5 +50,57 @@ describe('Budgets page', () => {
     await waitFor(() => expect(screen.getByText(/Presupuestos mensuales/i)).toBeInTheDocument())
     const results = await axe(container)
     expect(results).toHaveNoViolations()
+  })
+
+  it('no abre un formulario por categoría cuando todavía no hay límites', async () => {
+    vi.mocked(getAllCategories).mockResolvedValue([
+      { id: 1, name: 'Comida', type: 'expense' },
+      { id: 2, name: 'Transporte', type: 'expense' }
+    ])
+    vi.mocked(getBudgetsStatus).mockResolvedValue([])
+    render(
+      <MemoryRouter>
+        <Budgets />
+      </MemoryRouter>
+    )
+    expect(await screen.findByRole('heading', { name: 'Definí tu primer presupuesto' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('Límite mensual')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Definir límite' })).toHaveLength(2)
+  })
+
+  it('abre solo el formulario de la categoría elegida', async () => {
+    vi.mocked(getAllCategories).mockResolvedValue([
+      { id: 1, name: 'Comida', type: 'expense' },
+      { id: 2, name: 'Transporte', type: 'expense' }
+    ])
+    vi.mocked(getBudgetsStatus).mockResolvedValue([])
+    render(
+      <MemoryRouter>
+        <Budgets />
+      </MemoryRouter>
+    )
+    const buttons = await screen.findAllByRole('button', { name: 'Definir límite' })
+    fireEvent.click(buttons[1])
+    expect(screen.getAllByLabelText('Límite mensual')).toHaveLength(1)
+  })
+
+  it('muestra el progreso y deja cerrado el editor cuando ya hay un límite', async () => {
+    vi.mocked(getAllCategories).mockResolvedValue([
+      { id: 1, name: 'Comida', type: 'expense' },
+      { id: 2, name: 'Transporte', type: 'expense' }
+    ])
+    vi.mocked(getBudgetsStatus).mockResolvedValue([
+      { id: 9, idCategory: 1, amount: 50000, spent: 10000, remaining: 40000, percentage: 20 }
+    ])
+    render(
+      <MemoryRouter>
+        <Budgets />
+      </MemoryRouter>
+    )
+    expect(await screen.findByRole('progressbar', { name: /Comida/ })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Definí tu primer presupuesto' })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Límite mensual')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Editar límite' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Definir límite' })).toBeInTheDocument()
   })
 })
