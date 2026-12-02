@@ -60,6 +60,7 @@ describe('Home landing', () => {
     expect(css.indexOf('.ft-reveal')).toBeGreaterThan(gate)
     expect(rule.indexOf('animation:')).toBeGreaterThan(-1)
     expect(rule.indexOf('animation-timeline: view()')).toBeGreaterThan(rule.indexOf('animation:'))
+    expect(rule).toMatch(/animation-range:\s*entry 0% cover /)
     expect(css).not.toMatch(/scroll-timeline-polyfill/)
   })
 })

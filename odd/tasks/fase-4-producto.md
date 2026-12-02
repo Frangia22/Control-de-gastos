@@ -54,3 +54,5 @@ L8. 2026-12-02. T7 implementado por Grok 4.7 (T-01 a T-11). Verificación indepe
 L9. 2026-12-02. T8 verde. La landing lista Multi-moneda, Ahorros, Presupuestos, Conexiones IA y Tema. El revelado es solo CSS, dentro de `prefers-reduced-motion: no-preference` y `@supports ((animation-timeline: view()) and (animation-range: entry))`. Sin soporte o con menos movimiento, el contenido queda visible. El hero ya no usa `opacity-0`.
 
 L10. 2026-12-02. El usuario no veía el cambio: la primera pantalla seguía con el texto viejo y MCP no estaba. La primera pantalla ahora nombra MCP, ingreso con huella, multi-moneda, ahorros, presupuestos y tema.
+
+L11. 2026-12-02. El revelado no se notaba: terminaba con la tarjeta todavía en el borde inferior y solo se movía 16px. Ahora sigue hasta `cover 40%` y recorre 3.5rem, así se ve mientras la tarjeta cruza la pantalla.

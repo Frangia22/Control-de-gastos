@@ -3,14 +3,14 @@
     @keyframes ft-reveal {
       from {
         opacity: 0;
-        translate: 0 1rem;
+        translate: 0 3.5rem;
       }
     }
 
     .ft-reveal {
       animation: ft-reveal auto linear backwards;
       animation-timeline: view();
-      animation-range: entry;
+      animation-range: entry 0% cover 40%;
     }
   }
 }
