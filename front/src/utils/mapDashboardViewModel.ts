@@ -12,9 +12,22 @@ interface MapDashboardInput {
   incomePercentage: number | null
   expensePercentage: number | null
   conversionWarning?: string
-  lastIncome: Array<Record<string, unknown>>
-  lastExpense: Array<Record<string, unknown>>
+  lastIncome: unknown
+  lastExpense: unknown
   expensesByCategory: Array<{ category?: string; amount?: number }>
+}
+
+function asNumber (value: unknown): number {
+  const number = Number(value)
+  return Number.isFinite(number) ? number : 0
+}
+
+function asRows (value: unknown): Array<Record<string, unknown>> {
+  if (Array.isArray(value)) return value
+  if (value && typeof value === 'object' && Array.isArray((value as { dataRow?: unknown }).dataRow)) {
+    return (value as { dataRow: Array<Record<string, unknown>> }).dataRow
+  }
+  return []
 }
 
 const monthNames = [
@@ -39,8 +52,8 @@ export function mapDashboardViewModel (input: MapDashboardInput): DashboardViewM
   const month = now.getMonth() + 1
   const year = now.getFullYear()
 
-  const incomes = input.lastIncome.map(mapMovement)
-  const expenses = input.lastExpense.map(mapMovement)
+  const incomes = asRows(input.lastIncome).map(mapMovement)
+  const expenses = asRows(input.lastExpense).map(mapMovement)
 
   const categoryTotal = input.expensesByCategory.reduce((sum, item) => sum + Number(item.amount ?? 0), 0)
   const expensesByCategory: DashboardCategorySlice[] = input.expensesByCategory.map((item) => {
@@ -62,11 +75,11 @@ export function mapDashboardViewModel (input: MapDashboardInput): DashboardViewM
     tenantId: input.tenantId,
     period: { month, year, label: `${monthNames[month - 1]} ${year}` },
     summary: {
-      incomeTotalArs: input.incomeTotal ?? 0,
-      expenseTotalArs: input.expenseTotal ?? 0,
-      balanceArs: input.balance ?? 0,
-      incomeDeltaPercent: input.incomePercentage ?? 0,
-      expenseDeltaPercent: input.expensePercentage ?? 0,
+      incomeTotalArs: asNumber(input.incomeTotal),
+      expenseTotalArs: asNumber(input.expenseTotal),
+      balanceArs: asNumber(input.balance),
+      incomeDeltaPercent: asNumber(input.incomePercentage),
+      expenseDeltaPercent: asNumber(input.expensePercentage),
       conversionWarning: input.conversionWarning ?? ''
     },
     recentMovements: { incomes, expenses },

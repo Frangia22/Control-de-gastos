@@ -1,12 +1,11 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { MemoryRouter } from 'react-router-dom'
 import Dashboard from './Dashboard'
 
 vi.mock('../hooks/useMovements', () => ({
-  useLastMovements: vi.fn(),
-  useMonthlyStats: vi.fn()
+  useLastMovements: vi.fn()
 }))
 
 vi.mock('../hooks/useDashboardPreferences', () => ({
@@ -17,11 +16,6 @@ vi.mock('../services/movements', () => ({
   getExpensesByCategory: vi.fn(() => Promise.resolve([]))
 }))
 
-vi.mock('../services/intelligence', () => ({
-  getProjections: vi.fn(() => Promise.resolve({ projections: [] })),
-  getNotifications: vi.fn(() => Promise.resolve([]))
-}))
-
 vi.mock('react-apexcharts', () => ({
   default: () => <div data-testid='history-chart'>Historial</div>
 }))
@@ -30,16 +24,9 @@ vi.mock('../components/ExpenseCategoryChart', () => ({
   ExpenseCategoryChart: () => <div data-testid='category-chart'>Categorías</div>
 }))
 
-vi.mock('../components/MonthlyStatsCard', () => ({
-  MonthlyStatsCard: () => <div data-testid='monthly-stats'>Estadísticas</div>
-}))
-
-vi.mock('../components/NotificationSettings', () => ({
-  NotificationSettings: () => <div data-testid='notification-settings'>Ajustes</div>
-}))
-
-import { useLastMovements, useMonthlyStats } from '../hooks/useMovements'
+import { useLastMovements } from '../hooks/useMovements'
 import { useDashboardPreferences } from '../hooks/useDashboardPreferences'
+import { getExpensesByCategory } from '../services/movements'
 
 const emptyMovements = {
   lastIncome: [],
@@ -52,48 +39,97 @@ const emptyMovements = {
   expensePercentage: 0,
   balancePercentage: 0,
   conversionWarning: '',
-  refreshDataDash: vi.fn()
+  refreshDataDash: vi.fn(),
+  ready: true
+}
+
+const hiddenSavings = {
+  showSavingsTotal: false,
+  savingsTotalArs: null,
+  conversionWarning: '',
+  loading: false,
+  toggleSavingsTotal: vi.fn(),
+  refreshSavingsTotal: vi.fn()
 }
 
 describe('Dashboard', () => {
-  beforeEach(() => {
-    vi.mocked(useLastMovements).mockReturnValue(emptyMovements)
-    vi.mocked(useMonthlyStats).mockReturnValue({ monthlyStats: null, loading: false })
-    vi.mocked(useDashboardPreferences).mockReturnValue({
-      showSavingsTotal: false,
-      savingsTotalArs: null,
-      conversionWarning: '',
-      loading: false,
-      toggleSavingsTotal: vi.fn(),
-      refreshSavingsTotal: vi.fn()
-    })
+  afterEach(() => {
+    cleanup()
   })
 
-  it('muestra tarjetas de resumen y gráficos', async () => {
+  beforeEach(() => {
+    vi.mocked(useLastMovements).mockReturnValue(emptyMovements)
+    vi.mocked(useDashboardPreferences).mockReturnValue(hiddenSavings)
+    vi.mocked(getExpensesByCategory).mockResolvedValue([])
+  })
+
+  it('muestra el resumen y un acceso a cada vista', async () => {
     render(
       <MemoryRouter>
         <Dashboard />
       </MemoryRouter>
     )
-    expect(await screen.findByText('Ingresos')).toBeInTheDocument()
-    expect(screen.getByText('Egresos')).toBeInTheDocument()
-    expect(screen.getByText('Balance')).toBeInTheDocument()
-    expect(screen.getByTestId('history-chart')).toBeInTheDocument()
-    expect(screen.getByTestId('category-chart')).toBeInTheDocument()
+
+    expect(await screen.findByRole('link', { name: /Ingresos/ })).toHaveAttribute('href', '/income')
+    expect(screen.getByRole('link', { name: /Egresos/ })).toHaveAttribute('href', '/expense')
+    expect(screen.getByRole('link', { name: /Ahorros/ })).toHaveAttribute('href', '/savings')
+    expect(screen.getByRole('heading', { name: 'Balance' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Balance/ })).not.toBeInTheDocument()
+    expect(screen.queryByText('Proyecciones a 3 meses')).not.toBeInTheDocument()
+    expect(screen.queryByText('Notificaciones inteligentes')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Total ahorrado en el dashboard/)).not.toBeInTheDocument()
+    expect(screen.queryByTestId('history-chart')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('monthly-stats')).not.toBeInTheDocument()
   })
 
-  it('muestra listas de últimos movimientos', async () => {
+  it('aclara que un mes en cero no es la lista de movimientos', async () => {
     vi.mocked(useLastMovements).mockReturnValue({
       ...emptyMovements,
+      lastIncome: [{ id: 1, detail: 'Salario', date: '2026-08-01', amount: 2200, currencyCode: 'USD', 'WayToPay.name': 'Débito' }]
+    })
+
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>
+    )
+
+    expect(await screen.findByText(/aunque sean de otro mes/)).toBeInTheDocument()
+    expect(screen.queryByText('Todavía no hay movimientos este mes')).not.toBeInTheDocument()
+    expect(screen.getByText('Salario')).toBeInTheDocument()
+  })
+
+  it('sin movimientos muestra el estado vacío y no el gráfico', async () => {
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>
+    )
+
+    expect(await screen.findByText('Todavía no hay movimientos este mes')).toBeInTheDocument()
+    expect(screen.queryByTestId('category-chart')).not.toBeInTheDocument()
+  })
+
+  it('con movimientos muestra el gráfico de categorías y el acceso al listado', async () => {
+    vi.mocked(useLastMovements).mockReturnValue({
+      ...emptyMovements,
+      incomeTotal: 1000,
       lastIncome: [{ id: 1, detail: 'Sueldo', date: '2026-08-01', amount: 1000, 'WayToPay.name': 'Efectivo' }],
       lastExpense: [{ id: 2, detail: 'Super', date: '2026-08-02', amount: 400, 'WayToPay.name': 'Tarjeta', status: 'paid' }]
     })
+    vi.mocked(getExpensesByCategory).mockResolvedValue([{ category: 'Comida', amount: 400 }])
+
     render(
       <MemoryRouter>
         <Dashboard />
       </MemoryRouter>
     )
-    expect(await screen.findAllByText('Ultimos ingresos')).not.toHaveLength(0)
-    expect(screen.getAllByText('Ultimos egresos').length).toBeGreaterThan(0)
+
+    expect(await screen.findByText('Sueldo')).toBeInTheDocument()
+    expect(screen.getByText('Super')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ver ingresos' })).toHaveAttribute('href', '/income')
+    expect(screen.getByRole('link', { name: 'Ver egresos' })).toHaveAttribute('href', '/expense')
+    expect(await screen.findByTestId('category-chart')).toBeInTheDocument()
+    expect(screen.queryByText('Todavía no hay movimientos este mes')).not.toBeInTheDocument()
   })
 })

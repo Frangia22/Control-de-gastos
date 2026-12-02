@@ -56,6 +56,12 @@ export function useMovementsTotalAndQuantity (type) {
   }, [])
   return { quantityTotal, amountTotal, payments, refreshQuantityAndAmountTotal, loadingCard }
 }
+function asMovementRows (payload) {
+  if (Array.isArray(payload)) return payload
+  if (payload && Array.isArray(payload.dataRow)) return payload.dataRow
+  return []
+}
+
 export function useLastMovements () {
   const [lastIncome, setLastIncome] = useState([])
   const [lastExpense, setLastExpense] = useState([])
@@ -67,50 +73,57 @@ export function useLastMovements () {
   const [balancePercentage, setBalancePercentage] = useState(0)
   const [conversionWarning, setConversionWarning] = useState('')
   const [movementsHistory, setMovementsHistory] = useState([])
+  const [ready, setReady] = useState(false)
 
   const refreshDataDash = () => {
-    getLastIncome().then(setLastIncome).catch(() => setLastIncome([]))
-    getLastExpense().then(setLastExpense).catch(() => setLastExpense([]))
-    getMovementsTotalAndQuantity(1).then((data) => {
-      if (data.conversionStatus === 'unavailable') {
+    const requests = [
+      getLastIncome().then((data) => setLastIncome(asMovementRows(data))).catch(() => setLastIncome([])),
+      getLastExpense().then((data) => setLastExpense(asMovementRows(data))).catch(() => setLastExpense([])),
+      getMovementsTotalAndQuantity(1).then((data) => {
+        if (data.conversionStatus === 'unavailable') {
+          setIncomeTotal(null)
+          setIncomePercentage(null)
+          setConversionWarning(data.conversionMessage || 'No se pudieron calcular los totales convertidos.')
+        } else {
+          setIncomeTotal(data.amountTotal)
+          setIncomePercentage(data.percentageChange)
+        }
+      }).catch(() => {
         setIncomeTotal(null)
         setIncomePercentage(null)
-        setConversionWarning(data.conversionMessage || 'No se pudieron calcular los totales convertidos.')
-      } else {
-        setIncomeTotal(data.amountTotal)
-        setIncomePercentage(data.percentageChange)
-      }
-    }).catch(() => {
-      setIncomeTotal(null)
-      setIncomePercentage(null)
-    })
-    getMovementsTotalAndQuantity(2).then((data) => {
-      if (data.conversionStatus === 'unavailable') {
+      }),
+      getMovementsTotalAndQuantity(2).then((data) => {
+        if (data.conversionStatus === 'unavailable') {
+          setExpenseTotal(null)
+          setExpensePercentage(null)
+          setConversionWarning(data.conversionMessage || 'No se pudieron calcular los totales convertidos.')
+        } else {
+          setExpenseTotal(data.amountTotal)
+          setExpensePercentage(data.percentageChange)
+        }
+      }).catch(() => {
         setExpenseTotal(null)
         setExpensePercentage(null)
-        setConversionWarning(data.conversionMessage || 'No se pudieron calcular los totales convertidos.')
-      } else {
-        setExpenseTotal(data.amountTotal)
-        setExpensePercentage(data.percentageChange)
-      }
-    }).catch(() => {
-      setExpenseTotal(null)
-      setExpensePercentage(null)
-    })
-    getBalance().then((data) => {
-      if (data.conversionStatus === 'unavailable') {
+      }),
+      getBalance().then((data) => {
+        if (data.conversionStatus === 'unavailable') {
+          setBalance(null)
+          setBalancePercentage(null)
+          setConversionWarning(data.conversionMessage || 'No se pudieron calcular los totales convertidos.')
+        } else {
+          setBalance(data.balance)
+          setBalancePercentage(data.percentageChange)
+        }
+      }).catch(() => {
         setBalance(null)
         setBalancePercentage(null)
-        setConversionWarning(data.conversionMessage || 'No se pudieron calcular los totales convertidos.')
-      } else {
-        setBalance(data.balance)
-        setBalancePercentage(data.percentageChange)
-      }
-    }).catch(() => {
-      setBalance(null)
-      setBalancePercentage(null)
+      }),
+      getHistoryMovements().then(setMovementsHistory).catch(() => setMovementsHistory([]))
+    ]
+
+    return Promise.allSettled(requests).then(() => {
+      setReady(true)
     })
-    getHistoryMovements().then(setMovementsHistory).catch(() => setMovementsHistory([]))
   }
 
   useEffect(() => {
@@ -128,7 +141,8 @@ export function useLastMovements () {
     expensePercentage,
     balancePercentage,
     conversionWarning,
-    refreshDataDash
+    refreshDataDash,
+    ready
   }
 }
 

@@ -18,6 +18,23 @@ describe('mapDashboardViewModel', () => {
     expect(vm.emptyState?.primaryAction.path).toBe('/expense')
   })
 
+  it('trata la respuesta vacía de la API como una lista', () => {
+    const vm = mapDashboardViewModel({
+      tenantId: 1,
+      incomeTotal: 1000,
+      expenseTotal: 0,
+      balance: 1000,
+      incomePercentage: 0,
+      expensePercentage: 0,
+      lastIncome: [{ id: 1, detail: 'Sueldo', date: '2026-08-01', amount: 1000, 'WayToPay.name': 'Efectivo' }],
+      lastExpense: { message: 'there are no movements', dataRow: [] },
+      expensesByCategory: []
+    })
+    expect(vm.isEmpty).toBe(false)
+    expect(vm.recentMovements.incomes[0].detail).toBe('Sueldo')
+    expect(vm.recentMovements.expenses).toEqual([])
+  })
+
   it('mapea movimientos recientes', () => {
     const vm = mapDashboardViewModel({
       tenantId: 1,

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ThemePreferenceField } from '../components/account/ThemePreferenceField'
+import { NotificationSettings } from '../components/NotificationSettings'
 import { InputText } from '../components/Input'
 import { Popups } from '../components/Popups'
 import { SkeletonAccount } from '../components/skeletons/SkeletonAccount'
@@ -176,6 +177,10 @@ export default function Account () {
           </section>
         </div>
       </Card>
+
+      <div className='mt-6 w-full'>
+        <NotificationSettings />
+      </div>
 
       {(show.success || show.error) && (
         <Popups
