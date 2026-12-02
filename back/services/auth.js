@@ -5,6 +5,34 @@ const jwt = require('../helpers/tokengenator')
 const jsonWebToken = require('jsonwebtoken')
 const { generateResetToken, sendEmailReset } = require('../utils/resetPassword')
 
+const buildSessionForUser = async (user) => {
+  if (!user?.Rol?.id) {
+    throw new Error('User role not configured')
+  }
+
+  const permission = await Permission.findAll({
+    attributes: ['name'],
+    include: [{
+      model: Rol,
+      where: { id: user.Rol.id },
+      through: {
+        attributes: []
+      }
+    }],
+    raw: true
+  })
+  const permissions = permission.map(permiss => permiss.name)
+
+  const token = await jwt.generateToken({
+    idUser: user.id,
+    username: user.username,
+    rol: user.Rol.rolName,
+    permissions
+  })
+  const decodedToken = await jwt.decodeToken(token)
+  return { token, decodedToken }
+}
+
 const singIn = async (email, password) => {
   // eslint-disable-next-line no-useless-catch
   try {
@@ -39,31 +67,7 @@ const singIn = async (email, password) => {
       throw new Error('Password incorrect')
     }
 
-    if (!foundUser.Rol?.id) {
-      throw new Error('User role not configured')
-    }
-
-    const permission = await Permission.findAll({
-      attributes: ['name'],
-      include: [{
-        model: Rol,
-        where: { id: foundUser.Rol.id },
-        through: {
-          attributes: []
-        }
-      }],
-      raw: true
-    })
-    const permissions = permission.map(permiss => permiss.name)
-
-    const token = await jwt.generateToken({
-      idUser: foundUser.id,
-      username: foundUser.username,
-      rol: foundUser.Rol.rolName,
-      permissions
-    })
-    const decodedToken = await jwt.decodeToken(token)
-    return { token, decodedToken }
+    return buildSessionForUser(foundUser)
   } catch (error) {
     throw error
   }
@@ -170,6 +174,7 @@ const resetPassword = async (token, password) => {
 }
 module.exports = {
   singIn,
+  buildSessionForUser,
   signUp,
   verifyToken,
   sendEmailResetPassword,

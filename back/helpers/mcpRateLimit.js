@@ -1,33 +1,5 @@
 const { createHash } = require('crypto')
-
-function createFixedWindowLimiter ({ windowMs, max, now = () => Date.now() }) {
-  const buckets = new Map()
-
-  return {
-    consume (key) {
-      const time = now()
-      if (buckets.size > 1000) {
-        for (const [storedKey, bucket] of buckets) {
-          if (time - bucket.start >= windowMs) buckets.delete(storedKey)
-        }
-      }
-
-      const current = buckets.get(key)
-      if (!current || time - current.start >= windowMs) {
-        buckets.set(key, { start: time, count: 1 })
-        return { allowed: true }
-      }
-
-      if (current.count >= max) {
-        const retryAfterSeconds = Math.max(1, Math.ceil((current.start + windowMs - time) / 1000))
-        return { allowed: false, retryAfterSeconds }
-      }
-
-      current.count += 1
-      return { allowed: true }
-    }
-  }
-}
+const { createFixedWindowLimiter } = require('./rateLimit')
 
 function bearerKey (authorization = '') {
   if (!authorization.startsWith('Bearer ')) return null

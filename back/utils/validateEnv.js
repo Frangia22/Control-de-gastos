@@ -15,6 +15,9 @@ module.exports = {
       LOG_LEVEL: envalid.str({ choices: ['debug', 'info', 'error'] }),
       CORS: envalid.str(),
       EXPIRES_IN_TOKEN: envalid.str({ default: '7d' }),
+      WEBAUTHN_RP_ID: envalid.str({ default: '' }),
+      WEBAUTHN_ORIGINS: envalid.str({ default: '' }),
+      WEBAUTHN_RP_NAME: envalid.str({ default: 'Finance Tracking' }),
     });
   },
 };

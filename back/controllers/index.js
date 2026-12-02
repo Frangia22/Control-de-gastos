@@ -11,6 +11,7 @@ const notificationsController = require('./notifications')
 const walletPresetsController = require('./walletPresets')
 const savingsController = require('./savings')
 const userPreferencesController = require('./userPreferences')
+const webauthnController = require('./webauthn')
 module.exports = {
   userController,
   movementsController,
@@ -25,5 +26,6 @@ module.exports = {
   walletPresetsController,
   savingsController,
   userPreferencesController,
+  webauthnController,
   pushController: require('./push') // Export pushController
 }

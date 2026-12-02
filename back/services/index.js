@@ -11,6 +11,7 @@ const notificationsService = require('./notifications')
 const walletPresetsService = require('./walletPresets')
 const savingsService = require('./savings')
 const userPreferencesService = require('./userPreferences')
+const webauthnService = require('./webauthn')
 module.exports = {
   userService,
   movementsService,
@@ -25,5 +26,6 @@ module.exports = {
   walletPresetsService,
   savingsService,
   userPreferencesService,
+  webauthnService,
   pushService: require('./push') // Export pushService
 }

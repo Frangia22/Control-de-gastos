@@ -23,6 +23,9 @@ module.exports = (sequelize, DataTypes) => {
       this.hasMany(models.WalletTransaction, {
         foreignKey: 'idUser'
       })
+      this.hasMany(models.WebAuthnCredential, {
+        foreignKey: 'idUser'
+      })
     }
   }
   User.init({

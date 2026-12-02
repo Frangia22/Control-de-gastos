@@ -60,6 +60,87 @@ Base URL: `/v1`
   - `token` (string, required): Reset token.
   - `password` (string, required): New password.
 
+### WebAuthn config
+
+- **URL**: `/webauthn/config`
+- **Method**: `GET`
+- **Auth**: public
+- **Description**: Reports whether biometric sign-in is configured. Does not expose RP ID or origins.
+- **Response**:
+  - `200 OK`: `{ enabled: boolean }`
+
+### WebAuthn registration options
+
+- **URL**: `/webauthn/registration/options`
+- **Method**: `POST`
+- **Auth**: `Authorization: Bearer <jwt>`
+- **Description**: Creates a one-time registration challenge (5 minutes) for a platform authenticator.
+- **Response**:
+  - `200 OK`: `{ challengeId, options }`
+  - `401 Unauthorized`: `{ error: 'No hay token' }` or `{ error: 'Token invalido' }`
+  - `409 Conflict`: `{ message: 'Ya tenés 5 dispositivos con huella. Quitá uno desde Cuenta para agregar otro.' }`
+  - `503 Service Unavailable`: `{ error: 'BIOMETRIC_UNAVAILABLE', message: 'El ingreso con huella no está disponible en este momento.' }`
+
+### WebAuthn registration verify
+
+- **URL**: `/webauthn/registration/verify`
+- **Method**: `POST`
+- **Auth**: `Authorization: Bearer <jwt>`
+- **Request Body**:
+  - `challengeId` (string, required)
+  - `response` (object, required): browser registration response
+  - `deviceLabel` (string): device label, trimmed to 64 characters
+- **Response**:
+  - `201 Created`: `{ id, deviceLabel, createdAt }`
+  - `400 Bad Request`: challenge missing, used, expired, or not owned by the user, or the credential could not be stored
+  - `409 Conflict`: same limit message as registration options
+  - `503 Service Unavailable`: same unavailable body as config's disabled state
+
+### WebAuthn authentication options
+
+- **URL**: `/webauthn/authentication/options`
+- **Method**: `POST`
+- **Auth**: public
+- **Description**: Creates a one-time authentication challenge. Rate limited to 10 requests per IP every 60 seconds, shared with authentication verify.
+- **Response**:
+  - `200 OK`: `{ challengeId, options }`
+  - `429 Too Many Requests`: `{ error: 'RATE_LIMITED', message: 'Demasiados intentos. Esperá un momento y volvé a intentar.' }` and header `Retry-After`
+  - `503 Service Unavailable`: `{ error: 'BIOMETRIC_UNAVAILABLE', message: 'El ingreso con huella no está disponible en este momento.' }`
+
+### WebAuthn authentication verify
+
+- **URL**: `/webauthn/authentication/verify`
+- **Method**: `POST`
+- **Auth**: public, same rate limit as authentication options
+- **Request Body**:
+  - `challengeId` (string, required)
+  - `response` (object, required): browser authentication response
+- **Response**:
+  - `200 OK`: `{ token, decodedToken }` (same shape as password sign-in)
+  - `401 Unauthorized`: `{ error: 'No pudimos verificar tu huella. Ingresá con tu contraseña.', message: 'No pudimos verificar tu huella. Ingresá con tu contraseña.' }`
+  - `403 Forbidden`: `{ error: 'Usuario deshabilitado', message: 'Usuario deshabilitado' }`
+  - `429 Too Many Requests`: same body and `Retry-After` as authentication options
+  - `503 Service Unavailable`: same unavailable body
+
+### WebAuthn credentials
+
+- **URL**: `/webauthn/credentials`
+- **Method**: `GET`
+- **Auth**: `Authorization: Bearer <jwt>`
+- **Description**: Lists the caller's active credentials. The public key is never returned.
+- **Response**:
+  - `200 OK`: `[{ id, deviceLabel, createdAt, lastUsedAt }]`
+
+### WebAuthn revoke credential
+
+- **URL**: `/webauthn/credentials/:id`
+- **Method**: `DELETE`
+- **Auth**: `Authorization: Bearer <jwt>`
+- **Description**: Revokes one of the caller's credentials. Another user's credential responds as not found.
+- **Response**:
+  - `200 OK`: `{ message: 'Dispositivo quitado' }`
+  - `404 Not Found`: credential missing or owned by someone else
+
 ---
 
 ## Users (`/v1/users`)
