@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { BiometricSettings } from '../components/account/BiometricSettings'
 import { ThemePreferenceField } from '../components/account/ThemePreferenceField'
 import { NotificationSettings } from '../components/NotificationSettings'
 import { InputText } from '../components/Input'
@@ -180,6 +181,10 @@ export default function Account () {
 
       <div className='mt-6 w-full'>
         <NotificationSettings />
+      </div>
+
+      <div className='mt-6 w-full'>
+        <BiometricSettings />
       </div>
 
       {(show.success || show.error) && (
