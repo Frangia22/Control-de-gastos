@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@heroicons/react": "^2.1.1",
+    "@simplewebauthn/browser": "^14.0.0",
     "@vitejs/plugin-react-swc": "^3.6.0",
     "apexcharts": "^3.49.0",
     "just-debounce-it": "3.2.0",
