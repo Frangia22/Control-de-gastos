@@ -112,7 +112,7 @@ export function MonthlySummary ({ periodLabel, summary, savings, hasRecentMoveme
           {summary.conversionWarning}
         </p>
       )}
-      <div className='mt-8 grid grid-cols-1 divide-y divide-ft-border overflow-hidden rounded-2xl border border-ft-border bg-ft-surface dark:divide-ft-border-dark dark:border-ft-border-dark dark:bg-ft-surface-dark sm:grid-cols-3 sm:divide-x sm:divide-y-0'>
+      <div className='mt-8 grid grid-cols-1 !gap-0 divide-y divide-ft-border overflow-hidden rounded-2xl border border-ft-border bg-ft-surface dark:divide-ft-border-dark dark:border-ft-border-dark dark:bg-ft-surface-dark sm:grid-cols-3 sm:divide-x sm:divide-y-0'>
         {items.map((item) => (
           <SummaryFigure key={item.label} item={item} />
         ))}
