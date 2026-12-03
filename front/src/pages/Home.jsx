@@ -245,7 +245,7 @@ const FeaturesSection = () => (
 // ─── How it Works ─────────────────────────────────────────────────────────────
 
 const HowItWorksSection = () => (
-  <section id='how-it-works' className='relative py-24 overflow-hidden'>
+  <section id='how-it-works' className='relative py-24'>
     <div className='absolute inset-0 bg-slate-900/40'>
       <div
         className='absolute inset-0 opacity-20'
@@ -258,7 +258,7 @@ const HowItWorksSection = () => (
     </div>
 
     <div className='relative mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8'>
-      <div className='text-center mb-16'>
+      <div className='ft-reveal-block text-center mb-16'>
         <p className='text-xs font-semibold uppercase tracking-widest text-green-500 mb-3'>
           Proceso
         </p>
@@ -275,7 +275,7 @@ const HowItWorksSection = () => (
         <div className='hidden md:block absolute top-10 left-[calc(16.67%+1rem)] right-[calc(16.67%+1rem)] h-px bg-gradient-to-r from-green-500/20 via-green-500/50 to-green-500/20' />
 
         {STEPS.map(({ number, title, description }) => (
-          <div key={number} className='ft-reveal relative flex flex-col items-center text-center'>
+          <div key={number} className='ft-reveal-block relative flex flex-col items-center text-center'>
             <div className='relative mb-6 z-10'>
               <div className='absolute inset-0 rounded-full bg-green-500/20 blur-lg' />
               <div className='relative w-20 h-20 rounded-full border border-green-500/30 bg-slate-950 flex items-center justify-center'>
@@ -299,9 +299,9 @@ const HowItWorksSection = () => (
 // ─── Preview ──────────────────────────────────────────────────────────────────
 
 const PreviewSection = () => (
-  <section className='bg-slate-950 py-24 overflow-hidden'>
+  <section className='bg-slate-950 py-24'>
     <div className='mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8'>
-      <div className='text-center mb-16'>
+      <div className='ft-reveal-block text-center mb-16'>
         <p className='text-xs font-semibold uppercase tracking-widest text-green-500 mb-3'>
           Vista previa
         </p>
@@ -318,7 +318,7 @@ const PreviewSection = () => (
 
       <div className='flex flex-col lg:grid lg:grid-cols-5 gap-8 items-center'>
         {/* Desktop preview */}
-        <div className='ft-reveal lg:col-span-3 relative'>
+        <div className='ft-reveal-block lg:col-span-3 relative'>
           <div className='absolute -inset-4 rounded-3xl bg-green-500/5 blur-2xl pointer-events-none' />
           <div className='relative rounded-2xl p-px bg-gradient-to-br from-green-500/30 via-emerald-500/10 to-transparent'>
             <div className='rounded-2xl overflow-hidden bg-slate-900 shadow-2xl'>
@@ -337,7 +337,7 @@ const PreviewSection = () => (
         </div>
 
         {/* Mobile preview */}
-        <div className='ft-reveal lg:col-span-2 flex justify-center'>
+        <div className='ft-reveal-block lg:col-span-2 flex justify-center'>
           <div className='relative w-60'>
             <div className='absolute -inset-4 rounded-3xl bg-emerald-500/5 blur-2xl pointer-events-none' />
             <div className='relative rounded-[2rem] p-px bg-gradient-to-b from-green-400/30 to-emerald-600/10 shadow-2xl shadow-green-900/20'>
@@ -361,13 +361,13 @@ const PreviewSection = () => (
 // ─── CTA Final ────────────────────────────────────────────────────────────────
 
 const CtaSection = () => (
-  <section className='relative py-24 overflow-hidden'>
+  <section className='relative py-24'>
     <div className='absolute inset-0 bg-gradient-to-br from-green-900/40 via-slate-900 to-emerald-900/30' />
     <div className='absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-2xl h-px bg-gradient-to-r from-transparent via-green-500/50 to-transparent' />
     <div className='absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-2xl h-px bg-gradient-to-r from-transparent via-green-500/30 to-transparent' />
 
     <div className='relative mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center'>
-      <div className='ft-reveal mx-auto max-w-2xl'>
+      <div className='ft-reveal-block mx-auto max-w-2xl'>
         <div className='inline-flex items-center gap-2 rounded-full border border-green-500/30 bg-green-500/10 px-3 py-1.5 mb-6'>
           <SparklesIcon className='w-3.5 h-3.5 text-green-400' />
           <span className='text-xs font-semibold text-green-400 tracking-widest uppercase'>

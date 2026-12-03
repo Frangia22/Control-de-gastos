@@ -56,3 +56,5 @@ L9. 2026-12-02. T8 verde. La landing lista Multi-moneda, Ahorros, Presupuestos, 
 L10. 2026-12-02. El usuario no veía el cambio: la primera pantalla seguía con el texto viejo y MCP no estaba. La primera pantalla ahora nombra MCP, ingreso con huella, multi-moneda, ahorros, presupuestos y tema.
 
 L11. 2026-12-02. El revelado no se notaba: terminaba con la tarjeta todavía en el borde inferior y solo se movía 16px. Ahora sigue hasta `cover 40%` y recorre 3.5rem, así se ve mientras la tarjeta cruza la pantalla.
+
+L12. 2026-12-02. El usuario ve las tarjetas y no el resto. Los títulos de pasos, vista previa y cierre no tenían revelado, y esos bloques terminaban antes de llegar al centro. Ahora usan `ft-reveal-block` hasta `cover 70%`. Las tarjetas quedan en `cover 40%`.

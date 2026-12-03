@@ -50,6 +50,17 @@ describe('Home landing', () => {
     }
   })
 
+  it('revela también los pasos, la vista previa y el cierre', () => {
+    renderHome()
+
+    for (const name of ['Empieza en 3 simples pasos', 'Una interfaz pensada para la claridad', '¿Listo para ordenar tus finanzas?']) {
+      expect(screen.getByRole('heading', { name }).closest('.ft-reveal-block')).not.toBeNull()
+    }
+    expect(screen.getByRole('heading', { name: 'Crea tu cuenta' }).closest('.ft-reveal-block')).not.toBeNull()
+    expect(screen.getByRole('img', { name: /versión escritorio/i }).closest('.ft-reveal-block')).not.toBeNull()
+    expect(screen.getByRole('img', { name: /versión móvil/i }).closest('.ft-reveal-block')).not.toBeNull()
+  })
+
   it('revela al entrar en pantalla solo si el navegador lo soporta y la persona no pidió menos movimiento', () => {
     const css = readFileSync(join(process.cwd(), 'src/pages/homeReveal.css'), 'utf8')
     const gate = css.indexOf('@supports ((animation-timeline: view()) and (animation-range: entry))')
@@ -61,6 +72,8 @@ describe('Home landing', () => {
     expect(rule.indexOf('animation:')).toBeGreaterThan(-1)
     expect(rule.indexOf('animation-timeline: view()')).toBeGreaterThan(rule.indexOf('animation:'))
     expect(rule).toMatch(/animation-range:\s*entry 0% cover /)
+    const block = css.slice(css.indexOf('.ft-reveal-block'))
+    expect(block).toMatch(/animation-range:\s*entry 0% cover 70%/)
     expect(css).not.toMatch(/scroll-timeline-polyfill/)
   })
 })
