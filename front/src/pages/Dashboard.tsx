@@ -80,7 +80,7 @@ export default function Dashboard () {
       )}
 
       {showDetails && categories.length > 0 && (
-        <div className='mt-6'>
+        <div className='mt-10'>
           <ExpenseCategoryChart data={categories} />
         </div>
       )}

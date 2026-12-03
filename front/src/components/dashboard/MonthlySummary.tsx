@@ -24,7 +24,7 @@ interface MonthlySummaryProps {
   }
 }
 
-const cellClass = 'm-0 block h-full min-h-touch bg-ft-surface px-4 py-3 text-ft-text no-underline shadow-none dark:bg-ft-surface-dark dark:text-ft-text-dark'
+const cellClass = 'm-0 flex h-full min-h-touch flex-col justify-center bg-ft-surface px-5 py-4 text-ft-text no-underline shadow-none dark:bg-ft-surface-dark dark:text-ft-text-dark'
 
 function SummaryFigure ({ item }: { item: SummaryItem }) {
   const showDelta = item.delta != null && Number.isFinite(item.delta) && Math.abs(item.delta) >= 0.05
@@ -34,7 +34,7 @@ function SummaryFigure ({ item }: { item: SummaryItem }) {
       {item.value == null
         ? <p className='m-0 mt-1 text-sm text-ft-text dark:text-ft-text-dark'>{item.emptyHint}</p>
         : (
-          <p className='m-0 mt-1 text-2xl font-semibold tabular-nums tracking-tight text-ft-text dark:text-ft-text-dark'>
+          <p className='m-0 mt-1 text-xl font-semibold tabular-nums tracking-tight text-ft-text dark:text-ft-text-dark'>
             {formatMoney(item.value)}
           </p>
           )}
@@ -79,11 +79,6 @@ export function MonthlySummary ({ periodLabel, summary, savings, hasRecentMoveme
       href: '/expense'
     },
     {
-      label: 'Balance',
-      value: summary.balanceArs,
-      delta: null
-    },
-    {
       label: 'Ahorros',
       value: savings.amount,
       delta: null,
@@ -95,23 +90,29 @@ export function MonthlySummary ({ periodLabel, summary, savings, hasRecentMoveme
 
   return (
     <section aria-labelledby='dashboard-summary-heading'>
-      <h1 id='dashboard-summary-heading' className='text-balance text-2xl font-semibold tracking-tight text-ft-text dark:text-ft-text-dark'>
+      <p className='m-0 text-sm font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>
         {periodLabel}
+      </p>
+      <h1 id='dashboard-summary-heading' className='m-0 mt-8 text-sm font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>
+        Balance
       </h1>
-      <p className='mt-1 max-w-2xl text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
+      <p className='m-0 mt-1 text-4xl font-semibold tabular-nums tracking-tight text-ft-text dark:text-ft-text-dark sm:text-5xl'>
+        {formatMoney(summary.balanceArs)}
+      </p>
+      <p className='m-0 mt-3 max-w-xl text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
         Totales del mes, en pesos.
       </p>
       {monthIsQuiet && hasRecentMovements && (
-        <p className='mt-1 max-w-2xl text-sm text-ft-text dark:text-ft-text-dark'>
+        <p className='m-0 mt-2 max-w-xl text-sm text-ft-text dark:text-ft-text-dark'>
           Los listados de abajo son los últimos registrados, aunque sean de otro mes.
         </p>
       )}
       {summary.conversionWarning && (
-        <p className='mt-3 rounded-ft-lg border border-ft-border px-3 py-2 text-sm text-ft-text dark:border-ft-border-dark dark:text-ft-text-dark' role='status'>
+        <p className='m-0 mt-4 rounded-2xl border border-ft-border px-4 py-3 text-sm text-ft-text dark:border-ft-border-dark dark:text-ft-text-dark' role='status'>
           {summary.conversionWarning}
         </p>
       )}
-      <div className='mt-5 grid grid-cols-1 gap-px overflow-hidden rounded-ft-xl border border-ft-border bg-ft-border dark:border-ft-border-dark dark:bg-ft-border-dark sm:grid-cols-2 xl:grid-cols-4'>
+      <div className='mt-8 grid grid-cols-1 divide-y divide-ft-border overflow-hidden rounded-2xl border border-ft-border bg-ft-surface dark:divide-ft-border-dark dark:border-ft-border-dark dark:bg-ft-surface-dark sm:grid-cols-3 sm:divide-x sm:divide-y-0'>
         {items.map((item) => (
           <SummaryFigure key={item.label} item={item} />
         ))}

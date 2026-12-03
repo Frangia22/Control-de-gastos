@@ -58,3 +58,6 @@ L10. 2026-12-02. El usuario no veía el cambio: la primera pantalla seguía con 
 L11. 2026-12-02. El revelado no se notaba: terminaba con la tarjeta todavía en el borde inferior y solo se movía 16px. Ahora sigue hasta `cover 40%` y recorre 3.5rem, así se ve mientras la tarjeta cruza la pantalla.
 
 L12. 2026-12-02. El usuario ve las tarjetas y no el resto. Los títulos de pasos, vista previa y cierre no tenían revelado, y esos bloques terminaban antes de llegar al centro. Ahora usan `ft-reveal-block` hasta `cover 70%`. Las tarjetas quedan en `cover 40%`.
+
+L13. 2026-12-02. El usuario pidió un acabado más premium en el dashboard, al nivel de la landing y de las billeteras. El balance queda como cifra principal; ingresos, egresos y ahorros pasan a una banda secundaria. Los últimos movimientos dejan de ser dos tarjetas sueltas.
+
