@@ -1,3 +1,6 @@
 packages:
   - 'back'
   - 'front'
+allowBuilds:
+  '@swc/core': false
+  esbuild: false
