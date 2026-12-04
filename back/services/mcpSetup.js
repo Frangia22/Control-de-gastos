@@ -1,5 +1,21 @@
 const { McpOAuthClient } = require('../models')
 
+const DEFAULT_OAUTH_CLIENTS = [
+  { clientId: 'chatgpt', label: 'ChatGPT' },
+  { clientId: 'claude-desktop', label: 'Claude Desktop' },
+  { clientId: 'cursor-desktop', label: 'Cursor' },
+  { clientId: 'opencode', label: 'OpenCode' }
+]
+
+async function ensureDefaultClients () {
+  await Promise.all(DEFAULT_OAUTH_CLIENTS.map((client) => (
+    McpOAuthClient.findOrCreate({
+      where: { clientId: client.clientId },
+      defaults: { label: client.label, status: true }
+    })
+  )))
+}
+
 function buildBaseUrl (req) {
   return `${req.protocol}://${req.get('host')}`
 }
@@ -35,6 +51,8 @@ async function getMcpSetup (req) {
   const baseUrl = buildBaseUrl(req)
   const mcpUrl = `${baseUrl}/v1/mcp`
   const oauthDiscoveryUrl = `${baseUrl}/.well-known/oauth-authorization-server`
+
+  await ensureDefaultClients()
 
   const dbClients = await McpOAuthClient.findAll({
     where: { status: true },

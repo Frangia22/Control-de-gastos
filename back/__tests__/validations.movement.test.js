@@ -32,4 +32,14 @@ describe('validateMovementData', () => {
     const errors = await validateMovementData({ ...baseMovement, amount: '-100' })
     expect(errors.amount).toBe('El monto debe ser mayor a cero.')
   })
+
+  it('acepta un monto numérico de más de tres dígitos', async () => {
+    const errors = await validateMovementData({ ...baseMovement, amount: 163358 })
+    expect(errors.amount).toBeUndefined()
+  })
+
+  it('acepta un monto chico escrito como texto', async () => {
+    const errors = await validateMovementData({ ...baseMovement, amount: '50' })
+    expect(errors.amount).toBeUndefined()
+  })
 })

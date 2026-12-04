@@ -65,6 +65,7 @@ Producción usa MariaDB y `back/config/config.js` declara `dialect: 'mysql'` en 
 
 - **Criterio EARS:** Cuando falte el detalle o tenga menos de 3 caracteres, `proposeIncome` y `proposeExpense` deben usar el nombre de la categoría como detalle, si ese nombre cumple el largo.
 - **Criterio EARS:** Cuando el monto, la fecha, el medio de pago o el detalle resultante sean inválidos, la tool debe devolver el mensaje en español en la propuesta y no debe crear una operación pendiente.
+- **Criterio EARS:** El monto se valida como número mayor a cero. Un monto numérico como `163358` no se rechaza por cantidad de caracteres.
 - **Criterio EARS:** Cuando `createMovement` rechace datos que pasaron la propuesta, `confirmWrite` debe devolver ese mensaje en español y dejar la operación `pending`.
 
 ### RF-3 — Resumen de cualquier mes `ENTREGABLE`

@@ -66,14 +66,12 @@ describe('AiConnections wizard', () => {
     expect(screen.queryByText(/OAuth para Grok/i)).not.toBeInTheDocument()
   })
 
-  it('muestra el nombre del cliente en el select y no abre localhost', () => {
+  it('muestra el nombre de cada cliente y no abre localhost', () => {
     renderPage()
     fireEvent.click(screen.getByRole('tab', { name: /Conectar con OAuth/i }))
-    const select = screen.getByLabelText('Cliente')
-    expect(select).toHaveClass('text-ft-text')
-    expect(select).toHaveClass('dark:text-ft-text-dark')
-    expect(screen.getByRole('option', { name: 'Cursor' })).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: 'ChatGPT' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Cursor' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'ChatGPT' })).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Cliente' })).not.toBeInTheDocument()
     expect(screen.queryByText(/localhost:8787/)).not.toBeInTheDocument()
     expect(screen.getByText(/Iniciá la conexión desde Cursor/)).toBeInTheDocument()
   })

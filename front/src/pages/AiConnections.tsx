@@ -91,24 +91,27 @@ export default function AiConnections () {
           </p>
           <p className='m-0 overflow-x-auto font-mono text-xs text-ft-text dark:text-ft-text-dark'>{setup?.mcpUrl}</p>
           {setup?.clients?.length ? (
-            <div className='space-y-2'>
-              <label className='block text-sm font-semibold text-ft-text dark:text-ft-text-dark' htmlFor='client-select'>
-                Cliente
-              </label>
-              <select
-                id='client-select'
-                className='min-h-touch w-full rounded-ft-lg border border-ft-border bg-ft-surface px-3 py-2 text-sm text-ft-text shadow-sm [color-scheme:light] dark:border-ft-border-dark dark:bg-ft-surface-dark dark:text-ft-text-dark dark:[color-scheme:dark]'
-                value={selectedClientId}
-                onChange={(event) => setSelectedClientId(event.target.value)}
-              >
-                {setup.clients.map((client) => (
-                  <option key={client.clientId} value={client.clientId}>{client.label}</option>
-                ))}
-              </select>
+            <fieldset className='m-0 space-y-2 border-0 p-0'>
+              <legend className='text-sm font-semibold text-ft-text dark:text-ft-text-dark'>Cliente</legend>
+              {setup.clients.map((client) => (
+                <label
+                  key={client.clientId}
+                  className='flex min-h-touch items-center gap-3 rounded-ft-lg border border-ft-border bg-ft-surface px-3 py-2 text-sm text-ft-text dark:border-ft-border-dark dark:bg-ft-surface-dark dark:text-ft-text-dark'
+                >
+                  <input
+                    type='radio'
+                    name='oauth-client'
+                    value={client.clientId}
+                    checked={selectedClientId === client.clientId}
+                    onChange={() => setSelectedClientId(client.clientId)}
+                  />
+                  {client.label}
+                </label>
+              ))}
               <p className='m-0 text-sm text-ft-text dark:text-ft-text-dark'>
                 Iniciá la conexión desde {selectedClient?.label}. Identificador: {selectedClient?.clientId}.
               </p>
-            </div>
+            </fieldset>
           ) : (
             <p className='m-0 text-sm text-ft-text dark:text-ft-text-dark'>
               No hay clientes OAuth cargados. Corré el seeder de clientes OAuth.
