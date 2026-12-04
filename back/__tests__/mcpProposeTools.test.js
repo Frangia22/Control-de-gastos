@@ -44,6 +44,36 @@ describe('mcp propose tools', () => {
     expect(result.message).toMatch(/categoría/i)
   })
 
+  it('completa el detalle con la categoría cuando no viene', async () => {
+    vi.spyOn(Category, 'findAll').mockResolvedValue([{ id: 4, name: 'Comida' }])
+
+    const proposal = await proposeExpense(mockReq, {
+      amount: 1500,
+      categoryName: 'Comida',
+      wayToPayName: 'Transferencia'
+    })
+
+    expect(proposal.pendingOperationId).toBe('pending-2')
+    expect(McpPendingOperation.create).toHaveBeenCalledWith(expect.objectContaining({
+      payload: expect.objectContaining({ detail: 'Comida', amount: 1500 })
+    }), expect.any(Object))
+  })
+
+  it('rechaza un detalle que no llega a tres caracteres ni se puede reemplazar', async () => {
+    vi.spyOn(Category, 'findAll').mockResolvedValue([{ id: 4, name: 'TV' }])
+
+    const result = await proposeExpense(mockReq, {
+      amount: 1500,
+      categoryName: 'TV',
+      wayToPayName: 'Transferencia',
+      detail: 'ab'
+    })
+
+    expect(result.error).toBe('INVALID_MOVEMENT')
+    expect(result.message).toMatch(/detalle/i)
+    expect(McpPendingOperation.create).not.toHaveBeenCalled()
+  })
+
   it('rechaza monto inválido', async () => {
     const result = await proposeExpense(mockReq, {
       amount: 0,

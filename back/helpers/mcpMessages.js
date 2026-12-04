@@ -14,6 +14,7 @@ const MESSAGES = {
   INVALID_CURRENCY: 'La moneda no está en el catálogo permitido.',
   OPERATION_EXPIRED: 'La operación pendiente expiró. Generá una nueva propuesta.',
   OPERATION_NOT_FOUND: 'No encontramos la operación pendiente indicada.',
+  PAYLOAD_UNREADABLE: 'No se pudieron leer los datos de la operación pendiente.',
   OPERATION_ALREADY_CONFIRMED: 'La operación ya había sido registrada.',
   INSUFFICIENT_BALANCE: (currency, available) => `Saldo insuficiente en ${currency}. Disponible: ${available}.`,
   PENDING_INVALIDATED: 'La operación pendiente fue invalidada por una propuesta más reciente.',

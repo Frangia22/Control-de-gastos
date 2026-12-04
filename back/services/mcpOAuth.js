@@ -3,6 +3,7 @@ const { Op } = require('sequelize')
 const {
   McpOAuthClient,
   McpOAuthAuthorization,
+  McpOAuthAuthorizationCode,
   McpOAuthToken,
   McpPendingOperation,
   sequelize
@@ -11,8 +12,6 @@ const { buildErrorResponse } = require('../helpers/mcpMessages')
 
 const TOKEN_TTL_MS = 60 * 60 * 1000
 const CODE_TTL_MS = 10 * 60 * 1000
-
-const pendingCodes = new Map()
 
 function hashToken (token) {
   return crypto.createHash('sha256').update(token).digest('hex')
@@ -26,6 +25,41 @@ function verifyPkce (codeVerifier, codeChallenge) {
   if (!codeVerifier || !codeChallenge) return false
   const digest = crypto.createHash('sha256').update(codeVerifier).digest('base64url')
   return digest === codeChallenge
+}
+
+function isLoopbackUrl (url) {
+  return url.protocol === 'http:' && (url.hostname === 'localhost' || url.hostname === '127.0.0.1')
+}
+
+function loopbackAllowsPortChange (registeredUri, requested) {
+  let registered
+  try {
+    registered = new URL(registeredUri)
+  } catch {
+    return false
+  }
+  if (!isLoopbackUrl(registered) || !isLoopbackUrl(requested)) return false
+  return registered.hostname === requested.hostname &&
+    registered.pathname === requested.pathname &&
+    registered.search === requested.search
+}
+
+function assertRedirectAllowed (client, redirectUri) {
+  let requested
+  try {
+    requested = new URL(redirectUri)
+  } catch {
+    throw createHttpError('La dirección de retorno no está autorizada para este cliente.', 400, 'INVALID_REDIRECT')
+  }
+  if (requested.protocol !== 'https:' && !isLoopbackUrl(requested)) {
+    throw createHttpError('La dirección de retorno no está autorizada para este cliente.', 400, 'INVALID_REDIRECT')
+  }
+
+  const registered = Array.isArray(client.redirectUris) ? client.redirectUris : []
+  if (registered.includes(redirectUri)) return
+  if (registered.some((uri) => loopbackAllowsPortChange(uri, requested))) return
+  if (registered.length === 0 && isLoopbackUrl(requested)) return
+  throw createHttpError('La dirección de retorno no está autorizada para este cliente.', 400, 'INVALID_REDIRECT')
 }
 
 function createHttpError (message, statusCode = 400, code = 'INVALID_REQUEST') {
@@ -51,6 +85,7 @@ async function createAuthorizationCode ({
   if (!client) {
     throw createHttpError('El cliente OAuth no está registrado.', 400, 'CLIENT_NOT_FOUND')
   }
+  assertRedirectAllowed(client, redirectUri)
 
   const authorization = await McpOAuthAuthorization.create({
     idUser,
@@ -61,22 +96,25 @@ async function createAuthorizationCode ({
   })
 
   const code = generateOpaqueToken()
-  pendingCodes.set(code, {
+  await McpOAuthAuthorizationCode.create({
+    codeHash: hashToken(code),
     authorizationId: authorization.id,
-    idUser,
     clientId,
-    codeChallenge,
     redirectUri,
-    expiresAt: Date.now() + CODE_TTL_MS
+    codeChallenge,
+    expiresAt: new Date(Date.now() + CODE_TTL_MS)
   })
 
   return { code, authorization }
 }
 
 async function exchangeCodeForTokens ({ code, codeVerifier, clientId }) {
-  const entry = pendingCodes.get(code)
-  if (!entry || entry.expiresAt < Date.now()) {
-    pendingCodes.delete(code)
+  const entry = code
+    ? await McpOAuthAuthorizationCode.findOne({
+      where: { codeHash: hashToken(code), usedAt: null }
+    })
+    : null
+  if (!entry || new Date(entry.expiresAt) < new Date()) {
     throw createHttpError('El código de autorización o el verifier PKCE no son válidos.', 400, 'INVALID_PKCE')
   }
   if (entry.clientId !== clientId) {
@@ -86,7 +124,7 @@ async function exchangeCodeForTokens ({ code, codeVerifier, clientId }) {
     throw createHttpError('El código de autorización o el verifier PKCE no son válidos.', 400, 'INVALID_PKCE')
   }
 
-  pendingCodes.delete(code)
+  await entry.update({ usedAt: new Date() })
 
   const authorization = await McpOAuthAuthorization.findOne({
     where: { id: entry.authorizationId, status: 'active' }
@@ -188,30 +226,87 @@ async function listAuthorizations (idUser) {
   return authorizations
 }
 
-async function createWebAuthorization ({ idUser, clientId }) {
-  const client = await getRegisteredClient(clientId)
-  if (!client) {
-    throw createHttpError('El cliente OAuth no está registrado.', 400, 'CLIENT_NOT_FOUND')
+async function refreshAccessToken ({ refreshToken, clientId }) {
+  if (!refreshToken || !clientId) {
+    throw createHttpError('El refresh token no es válido.', 400, 'INVALID_GRANT')
   }
 
-  return McpOAuthAuthorization.create({
-    idUser,
-    clientId,
-    clientLabel: client.label,
-    scopes: ['mcp:tools'],
-    status: 'active'
+  const tokenRecord = await McpOAuthToken.findOne({
+    where: { refreshTokenHash: hashToken(refreshToken), revokedAt: null },
+    include: [{
+      model: McpOAuthAuthorization,
+      where: { status: 'active', clientId },
+      required: true
+    }]
   })
+  if (!tokenRecord) {
+    throw createHttpError('El refresh token no es válido.', 400, 'INVALID_GRANT')
+  }
+
+  await tokenRecord.update({ revokedAt: new Date() })
+
+  const accessToken = generateOpaqueToken()
+  const nextRefresh = generateOpaqueToken()
+  const expiresAt = new Date(Date.now() + TOKEN_TTL_MS)
+  await McpOAuthToken.create({
+    idUser: tokenRecord.idUser,
+    authorizationId: tokenRecord.authorizationId,
+    accessTokenHash: hashToken(accessToken),
+    refreshTokenHash: hashToken(nextRefresh),
+    expiresAt
+  })
+
+  return {
+    access_token: accessToken,
+    refresh_token: nextRefresh,
+    token_type: 'Bearer',
+    expires_in: TOKEN_TTL_MS / 1000
+  }
+}
+
+async function registerOAuthClient ({ clientName, redirectUris }) {
+  const name = String(clientName || '').trim()
+  if (!name || !Array.isArray(redirectUris) || redirectUris.length === 0) {
+    throw createHttpError('Indicá el nombre del cliente y al menos una dirección de retorno.', 400, 'INVALID_CLIENT_METADATA')
+  }
+
+  redirectUris.forEach((uri) => {
+    let url
+    try {
+      url = new URL(uri)
+    } catch {
+      throw createHttpError('La dirección de retorno tiene que ser https o un loopback.', 400, 'INVALID_REDIRECT')
+    }
+    if (url.protocol !== 'https:' && !isLoopbackUrl(url)) {
+      throw createHttpError('La dirección de retorno tiene que ser https o un loopback.', 400, 'INVALID_REDIRECT')
+    }
+  })
+
+  const client = await McpOAuthClient.create({
+    clientId: crypto.randomUUID(),
+    label: name.slice(0, 128),
+    status: true,
+    redirectUris
+  })
+
+  return {
+    client_id: client.clientId,
+    client_name: client.label,
+    redirect_uris: redirectUris
+  }
 }
 
 module.exports = {
   hashToken,
   verifyPkce,
+  assertRedirectAllowed,
   createAuthorizationCode,
   exchangeCodeForTokens,
+  refreshAccessToken,
+  registerOAuthClient,
   validateAccessToken,
   revokeAuthorization,
   listAuthorizations,
-  createWebAuthorization,
   invalidateUserPendingOperations,
   buildErrorResponse
 }

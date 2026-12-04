@@ -1,6 +1,7 @@
 const { Op } = require('sequelize')
 const { McpPendingOperation } = require('../models')
 const { getMcpMessage } = require('../helpers/mcpMessages')
+const { parseStoredJson } = require('../helpers/parseStoredJson')
 
 const PENDING_TTL_MS = 15 * 60 * 1000
 
@@ -68,11 +69,13 @@ async function confirmWrite ({ pendingOperationId, idUser, persistFn }) {
   pending = await markExpiredIfNeeded(pending)
 
   if (pending.status === 'confirmed') {
+    const storedRef = parseStoredJson(pending.resultRef)
+    const resultRef = storedRef.ok ? storedRef.value : null
     return {
       status: 'already_confirmed',
       message: getMcpMessage('OPERATION_ALREADY_CONFIRMED'),
-      entity: pending.resultRef?.entity,
-      id: pending.resultRef?.id
+      entity: resultRef?.entity,
+      id: resultRef?.id
     }
   }
 
@@ -91,7 +94,12 @@ async function confirmWrite ({ pendingOperationId, idUser, persistFn }) {
     throw createHttpError(getMcpMessage('OPERATION_EXPIRED'), 410, 'OPERATION_EXPIRED')
   }
 
-  const resultRef = await persistFn(pending.payload, pending.operationType)
+  const storedPayload = parseStoredJson(pending.payload)
+  if (!storedPayload.ok) {
+    throw createHttpError(getMcpMessage('PAYLOAD_UNREADABLE'), 422, 'PAYLOAD_UNREADABLE')
+  }
+
+  const resultRef = await persistFn(storedPayload.value, pending.operationType)
   await pending.update({
     status: 'confirmed',
     confirmedAt: new Date(),

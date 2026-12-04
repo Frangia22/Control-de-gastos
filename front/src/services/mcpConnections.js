@@ -54,15 +54,3 @@ export const getMcpSetup = async () => {
   return handleResponse(response)
 }
 
-export const buildOAuthAuthorizeUrl = (clientId, accessToken) => {
-  const params = new URLSearchParams({
-    client_id: clientId,
-    redirect_uri: 'http://localhost:8787/callback',
-    code_challenge: 'web-flow-placeholder',
-    source: 'web'
-  })
-  if (accessToken) {
-    params.set('access_token', accessToken)
-  }
-  return `${API_URL}mcp/oauth/authorize?${params.toString()}`
-}

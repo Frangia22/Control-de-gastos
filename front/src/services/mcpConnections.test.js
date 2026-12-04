@@ -1,17 +1,12 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
-describe('buildOAuthAuthorizeUrl', () => {
-  beforeEach(() => {
-    vi.resetModules()
-    vi.stubEnv('VITE_API_URL', 'http://localhost:4001/v1/')
-  })
-
-  it('incluye /v1/mcp/oauth/authorize (no v1mcp)', async () => {
-    const { buildOAuthAuthorizeUrl } = await import('./mcpConnections')
-    const url = buildOAuthAuthorizeUrl('chatgpt', 'jwt-token')
-    expect(url).toMatch(/\/v1\/mcp\/oauth\/authorize\?/)
-    expect(url).not.toContain('/v1mcp/')
-    expect(url).toContain('client_id=chatgpt')
-    expect(url).toContain('access_token=jwt-token')
+describe('conexión OAuth desde la web', () => {
+  it('no arma un authorize hacia localhost ni pone el JWT en la query', () => {
+    const source = readFileSync(join(process.cwd(), 'src/services/mcpConnections.js'), 'utf8')
+    expect(source).not.toContain('localhost:8787')
+    expect(source).not.toContain('access_token')
+    expect(source).not.toContain('web-flow-placeholder')
   })
 })

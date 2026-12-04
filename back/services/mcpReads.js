@@ -1,29 +1,138 @@
 const { Op } = require('sequelize')
-const { Movement, Category } = require('../models')
+const { Movement, Category, WayToPay, Budget, WalletTransaction, UserWallet } = require('../models')
 const { getAuthenticatedUserId } = require('../helpers/tenant')
-const { getCurrentUtcMonthRange } = require('../helpers/utcMonthRange')
+const { resolveUtcPeriod } = require('../helpers/utcMonthRange')
 const conversionContext = require('../helpers/conversionContext')
 const { sumMovementsByTypeInArs } = require('../helpers/movementAggregates')
 const { convertAmountToArs } = require('../helpers/currencyConversion')
 const { getMcpMessage } = require('../helpers/mcpMessages')
+const { resolveWallet } = require('./mcpEntityResolver')
 const savingsService = require('./savings')
 
 const MOVEMENT_LIST_LIMIT = 20
+const MOVEMENT_LIST_MAX = 100
+const WALLET_TX_DEFAULT = 20
+const WALLET_TX_MAX = 50
 
-async function listMovements (req) {
+function periodPayload (period) {
+  return {
+    timezone: 'UTC',
+    year: period.year,
+    month: period.month,
+    label: `Mes ${period.month}/${period.year} (calendario UTC)`
+  }
+}
+
+function invalidPeriod (resolved) {
+  return { error: resolved.error, message: resolved.message }
+}
+
+function clampLimit (value, fallback, max) {
+  const parsed = value === undefined ? fallback : Number(value)
+  if (!Number.isInteger(parsed) || parsed < 1) return fallback
+  return Math.min(parsed, max)
+}
+
+function clampOffset (value) {
+  const parsed = value === undefined ? 0 : Number(value)
+  if (!Number.isInteger(parsed) || parsed < 0) return 0
+  return parsed
+}
+
+function expensesByCategory (movements, rates) {
+  const totals = new Map()
+  movements
+    .filter((movement) => movement.idMovementType === 2)
+    .forEach((movement) => {
+      const categoryName = movement.Category?.name || 'Sin categoría'
+      const amountArs = convertAmountToArs(movement.amount, movement.currencyCode, rates)
+      totals.set(
+        categoryName,
+        Number(((totals.get(categoryName) || 0) + amountArs).toFixed(2))
+      )
+    })
+  return Array.from(totals.entries()).map(([categoryName, amountArs]) => ({
+    categoryName,
+    amountArs
+  }))
+}
+
+function totalsFromMovements (movements, ratesResult) {
+  if (!ratesResult.ok) {
+    return { income: null, expense: null, balance: null }
+  }
+  const income = sumMovementsByTypeInArs(movements, ratesResult.rates, 1)
+  const expense = sumMovementsByTypeInArs(movements, ratesResult.rates, 2)
+  return {
+    income,
+    expense,
+    balance: Number((income - expense).toFixed(2))
+  }
+}
+
+async function listMovements (req, params = {}) {
   const idUser = getAuthenticatedUserId(req)
+  if (params.type && params.type !== 'income' && params.type !== 'expense') {
+    return { error: 'INVALID_FILTER', message: 'El tipo tiene que ser income o expense.' }
+  }
 
-  const totalCount = await Movement.count({ where: { idUser } })
+  const where = { idUser }
+  if (params.categoryName) {
+    const categories = await Category.findAll({ attributes: ['id', 'name'], raw: true })
+    const match = categories.find((category) => category.name.toLowerCase() === String(params.categoryName).trim().toLowerCase())
+    if (!match) {
+      return {
+        items: [],
+        truncated: false,
+        totalCount: 0,
+        totalsArs: { income: 0, expense: 0 },
+        message: `No encontramos una categoría llamada «${String(params.categoryName).trim()}».`
+      }
+    }
+    where.idCategory = match.id
+  }
+
+  if (params.type === 'income') where.idMovementType = 1
+  if (params.type === 'expense') where.idMovementType = 2
+  if (params.from || params.to) {
+    where.date = {}
+    if (params.from) where.date[Op.gte] = new Date(params.from)
+    if (params.to) where.date[Op.lte] = new Date(params.to)
+  }
+
+  const include = [{
+    model: Category,
+    attributes: ['name']
+  }]
+
+  const limit = clampLimit(params.limit, MOVEMENT_LIST_LIMIT, MOVEMENT_LIST_MAX)
+  const offset = clampOffset(params.offset)
+  const totalCount = await Movement.count({ where })
+  if (totalCount === 0) {
+    return {
+      items: [],
+      truncated: false,
+      totalCount: 0,
+      totalsArs: { income: 0, expense: 0 },
+      message: getMcpMessage('EMPTY_MOVEMENTS')
+    }
+  }
+
   const movements = await Movement.findAll({
-    where: { idUser },
-    include: [{
-      model: Category,
-      attributes: ['name']
-    }],
+    where,
+    include,
     order: [['date', 'DESC'], ['id', 'DESC']],
-    limit: MOVEMENT_LIST_LIMIT
+    limit,
+    offset
+  })
+  const aggregateRows = await Movement.findAll({
+    where,
+    include,
+    attributes: ['amount', 'currencyCode', 'idMovementType']
   })
 
+  const ratesResult = await conversionContext.getRatesForConversion()
+  const totals = totalsFromMovements(aggregateRows, ratesResult)
   const items = movements.map((movement) => ({
     type: movement.idMovementType === 1 ? 'income' : 'expense',
     amount: movement.amount,
@@ -33,40 +142,28 @@ async function listMovements (req) {
     detail: movement.detail || null
   }))
 
+  let message
+  if (!ratesResult.ok) message = getMcpMessage('CONVERSION_UNAVAILABLE')
+  else if (totalCount === 0) message = getMcpMessage('EMPTY_MOVEMENTS')
+  else if (totalCount > offset + items.length) message = getMcpMessage('MOVEMENTS_TRUNCATED')
+
   return {
     items,
-    truncated: totalCount > MOVEMENT_LIST_LIMIT,
-    message: totalCount === 0
-      ? getMcpMessage('EMPTY_MOVEMENTS')
-      : totalCount > MOVEMENT_LIST_LIMIT
-        ? getMcpMessage('MOVEMENTS_TRUNCATED')
-        : undefined
+    truncated: totalCount > offset + limit,
+    totalCount,
+    totalsArs: { income: totals.income, expense: totals.expense },
+    ...(message ? { message } : {})
   }
 }
 
-async function getMonthlySummary (req, params = {}) {
-  if (params.month || params.year) {
-    return {
-      error: 'OUT_OF_SCOPE',
-      message: 'En el MVP solo está disponible el mes calendario en curso (UTC).',
-      period: getCurrentUtcMonthRange()
-    }
-  }
-
+async function summarizePeriod (req, period) {
   const idUser = getAuthenticatedUserId(req)
-  const period = getCurrentUtcMonthRange()
   const ratesResult = await conversionContext.getRatesForConversion()
-
   if (!ratesResult.ok) {
     return {
       error: 'CONVERSION_UNAVAILABLE',
       message: getMcpMessage('CONVERSION_UNAVAILABLE'),
-      period: {
-        timezone: 'UTC',
-        year: period.year,
-        month: period.month,
-        label: `Mes ${period.month}/${period.year} (calendario UTC)`
-      }
+      period: periodPayload(period)
     }
   }
 
@@ -84,38 +181,195 @@ async function getMonthlySummary (req, params = {}) {
     nest: true
   })
 
-  const income = sumMovementsByTypeInArs(movements, ratesResult.rates, 1)
-  const expense = sumMovementsByTypeInArs(movements, ratesResult.rates, 2)
+  const totals = totalsFromMovements(movements, ratesResult)
+  return {
+    period: periodPayload(period),
+    totalsArs: {
+      income: totals.income,
+      expense: totals.expense,
+      balance: totals.balance
+    },
+    expensesByCategory: expensesByCategory(movements, ratesResult.rates),
+    message: getMcpMessage('MONTHLY_SUMMARY_UTC_NOTE')
+  }
+}
 
-  const expensesByCategoryMap = new Map()
-  movements
-    .filter((movement) => movement.idMovementType === 2)
-    .forEach((movement) => {
-      const categoryName = movement.Category?.name || 'Sin categoría'
-      const amountArs = convertAmountToArs(movement.amount, movement.currencyCode, ratesResult.rates)
-      expensesByCategoryMap.set(
-        categoryName,
-        Number(((expensesByCategoryMap.get(categoryName) || 0) + amountArs).toFixed(2))
-      )
+async function getMonthlySummary (req, params = {}) {
+  const resolved = resolveUtcPeriod(params)
+  if (!resolved.ok) return invalidPeriod(resolved)
+  return summarizePeriod(req, resolved.period)
+}
+
+async function getYearSummary (req, params = {}) {
+  const idUser = getAuthenticatedUserId(req)
+  const current = resolveUtcPeriod({})
+  const year = params.year === undefined ? current.period.year : Number(params.year)
+  if (!Number.isInteger(year) || year < 1000 || year > 9999) {
+    return { error: 'INVALID_PERIOD', message: 'Indicá un año válido.' }
+  }
+  if (year > current.period.year) {
+    return { error: 'INVALID_PERIOD', message: 'Ese año todavía no está disponible.' }
+  }
+
+  const ratesResult = await conversionContext.getRatesForConversion()
+  const start = new Date(Date.UTC(year, 0, 1, 0, 0, 0, 0))
+  const end = new Date(Date.UTC(year, 11, 31, 23, 59, 59, 999))
+  const movements = ratesResult.ok
+    ? await Movement.findAll({
+      where: { idUser, date: { [Op.between]: [start, end] } },
+      attributes: ['amount', 'currencyCode', 'idMovementType', 'date'],
+      raw: true
     })
+    : []
+
+  const months = Array.from({ length: 12 }, (_, index) => ({
+    month: index + 1,
+    income: ratesResult.ok ? 0 : null,
+    expense: ratesResult.ok ? 0 : null,
+    balance: ratesResult.ok ? 0 : null
+  }))
+
+  if (ratesResult.ok) {
+    movements.forEach((movement) => {
+      const monthIndex = new Date(movement.date).getUTCMonth()
+      const bucket = months[monthIndex]
+      const amountArs = convertAmountToArs(movement.amount, movement.currencyCode, ratesResult.rates)
+      if (movement.idMovementType === 1) bucket.income = Number((bucket.income + amountArs).toFixed(2))
+      if (movement.idMovementType === 2) bucket.expense = Number((bucket.expense + amountArs).toFixed(2))
+      bucket.balance = Number((bucket.income - bucket.expense).toFixed(2))
+    })
+  }
+
+  const totals = ratesResult.ok
+    ? months.reduce((acc, month) => ({
+      income: Number((acc.income + month.income).toFixed(2)),
+      expense: Number((acc.expense + month.expense).toFixed(2))
+    }), { income: 0, expense: 0 })
+    : { income: null, expense: null }
+
+  return {
+    year,
+    months,
+    totalsArs: {
+      income: totals.income,
+      expense: totals.expense,
+      balance: totals.income == null ? null : Number((totals.income - totals.expense).toFixed(2))
+    },
+    ...(ratesResult.ok ? {} : { message: getMcpMessage('CONVERSION_UNAVAILABLE') })
+  }
+}
+
+async function getBudgetStatus (req, params = {}) {
+  const resolved = resolveUtcPeriod(params)
+  if (!resolved.ok) return invalidPeriod(resolved)
+
+  const idUser = getAuthenticatedUserId(req)
+  const budgets = await Budget.findAll({
+    where: { idUser },
+    include: [{ model: Category, attributes: ['name'] }]
+  })
+  const ratesResult = await conversionContext.getRatesForConversion()
+  const expenses = await Movement.findAll({
+    attributes: ['amount', 'currencyCode', 'idCategory'],
+    where: {
+      idUser,
+      idMovementType: 2,
+      date: { [Op.between]: [resolved.period.start, resolved.period.end] }
+    },
+    raw: true
+  })
 
   return {
     period: {
       timezone: 'UTC',
-      year: period.year,
-      month: period.month,
-      label: `Mes ${period.month}/${period.year} (calendario UTC)`
+      year: resolved.period.year,
+      month: resolved.period.month
     },
-    totalsArs: {
-      income,
-      expense,
-      balance: Number((income - expense).toFixed(2))
-    },
-    expensesByCategory: Array.from(expensesByCategoryMap.entries()).map(([categoryName, amountArs]) => ({
-      categoryName,
-      amountArs
-    })),
-    message: getMcpMessage('MONTHLY_SUMMARY_UTC_NOTE')
+    conversionStatus: ratesResult.ok ? 'ok' : 'unavailable',
+    ...(ratesResult.ok ? {} : { message: getMcpMessage('CONVERSION_UNAVAILABLE') }),
+    budgets: budgets.map((budget) => {
+      const spent = ratesResult.ok
+        ? expenses
+          .filter((expense) => expense.idCategory === budget.idCategory)
+          .reduce((total, expense) => total + convertAmountToArs(expense.amount, expense.currencyCode, ratesResult.rates), 0)
+        : null
+      const spentArs = spent == null ? null : Number(spent.toFixed(2))
+      return {
+        categoryName: budget.Category?.name || 'Sin categoría',
+        budgetArs: budget.amount,
+        spentArs,
+        remainingArs: spentArs == null ? null : Number((budget.amount - spentArs).toFixed(2)),
+        percentage: spentArs == null || !(budget.amount > 0) ? null : Number(((spentArs / budget.amount) * 100).toFixed(2))
+      }
+    })
+  }
+}
+
+async function listCategories (req, params = {}) {
+  getAuthenticatedUserId(req)
+  const where = {}
+  if (params.type) {
+    if (params.type !== 'income' && params.type !== 'expense') {
+      return { error: 'INVALID_FILTER', message: 'El tipo tiene que ser income o expense.' }
+    }
+    where.type = params.type
+  }
+  const categories = await Category.findAll({
+    where,
+    attributes: ['id', 'name', 'type'],
+    order: [['name', 'ASC']],
+    raw: true
+  })
+  return { items: categories }
+}
+
+async function listWaysToPay (req) {
+  getAuthenticatedUserId(req)
+  const ways = await WayToPay.findAll({
+    where: { status: true },
+    attributes: ['id', 'name'],
+    order: [['name', 'ASC']],
+    raw: true
+  })
+  return { items: ways }
+}
+
+async function listWallets (req) {
+  const wallets = await savingsService.listWallets(req)
+  return {
+    items: wallets.map((wallet) => ({
+      id: wallet.id,
+      name: wallet.name,
+      balances: wallet.balances
+    }))
+  }
+}
+
+async function listWalletTransactions (req, params = {}) {
+  const idUser = getAuthenticatedUserId(req)
+  const where = { idUser }
+  if (params.walletName) {
+    const wallet = await resolveWallet(idUser, params.walletName)
+    if (wallet.error) return wallet.error
+    where.idUserWallet = wallet.id
+  }
+
+  const rows = await WalletTransaction.findAll({
+    where,
+    include: [{ model: UserWallet, attributes: ['name'] }],
+    order: [['date', 'DESC'], ['id', 'DESC']],
+    limit: clampLimit(params.limit, WALLET_TX_DEFAULT, WALLET_TX_MAX)
+  })
+
+  return {
+    items: rows.map((row) => ({
+      walletName: row.UserWallet?.name || null,
+      type: row.type,
+      amount: row.amount,
+      currencyCode: row.currencyCode,
+      date: row.date,
+      notes: row.notes || null
+    }))
   }
 }
 
@@ -142,5 +396,11 @@ async function getSavingsTotalMcp (req) {
 module.exports = {
   listMovements,
   getMonthlySummary,
+  getYearSummary,
+  getBudgetStatus,
+  listCategories,
+  listWaysToPay,
+  listWallets,
+  listWalletTransactions,
   getSavingsTotalMcp
 }

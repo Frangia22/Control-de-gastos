@@ -3,7 +3,7 @@ const { resolveCurrencyCode } = require('../../helpers/currencyValidation')
 const { validatePositiveAmount } = require('../../helpers/savingsValidation')
 const { resolveWallet } = require('../../services/mcpEntityResolver')
 const { createProposal } = require('../../services/mcpPendingOperations')
-const { loadWalletBalancesForMcp } = require('../../services/mcpSavingsContext')
+const mcpSavingsContext = require('../../services/mcpSavingsContext')
 const { assertSufficientBalance } = require('../../helpers/walletBalances')
 const { buildErrorResponse } = require('../../helpers/mcpMessages')
 
@@ -36,7 +36,7 @@ async function buildSavingsProposal (req, params, operationType) {
   if (wallet.error) return wallet.error
 
   if (operationType === 'savings_withdrawal') {
-    const context = await loadWalletBalancesForMcp(wallet.id, idUser)
+    const context = await mcpSavingsContext.loadWalletBalancesForMcp(wallet.id, idUser)
     try {
       assertSufficientBalance(context.balances, currencyCode, amount)
     } catch (error) {

@@ -51,7 +51,7 @@ describe('mcp QA smoke Entrega 2.1', () => {
   })
 
   it('camino A: catálogo MCP completo', () => {
-    expect(MCP_CATALOG_TOOL_NAMES).toHaveLength(8)
+    expect(MCP_CATALOG_TOOL_NAMES).toHaveLength(14)
   })
 
   it('Bearer PAT autoriza middleware MCP', async () => {

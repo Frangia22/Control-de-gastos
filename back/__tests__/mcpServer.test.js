@@ -6,8 +6,8 @@ describe('mcp server catalog', () => {
     vi.restoreAllMocks()
   })
 
-  it('expone las 8 tools del catálogo MVP', () => {
-    expect(MCP_CATALOG_TOOL_NAMES).toHaveLength(8)
+  it('expone las tools del catálogo', () => {
+    expect(MCP_CATALOG_TOOL_NAMES).toHaveLength(14)
     expect(MCP_CATALOG_TOOL_NAMES).toEqual(expect.arrayContaining([
       'proposeIncome',
       'proposeExpense',
@@ -16,7 +16,13 @@ describe('mcp server catalog', () => {
       'confirmWrite',
       'listMovements',
       'getMonthlySummary',
-      'getSavingsTotal'
+      'getSavingsTotal',
+      'listCategories',
+      'listWaysToPay',
+      'listWallets',
+      'getYearSummary',
+      'getBudgetStatus',
+      'listWalletTransactions'
     ]))
   })
 

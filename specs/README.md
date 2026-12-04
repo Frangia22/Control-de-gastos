@@ -4,10 +4,11 @@ Convenciones para escribir, mantener y verificar especificaciones en este proyec
 
 ## Spec activa
 
-La **spec activa para implementación de producto (Fase 3 — UI/UX)** es `specs/004-finance-tracking-ui-ux/`. Las specs **001–003** siguen vigentes como referencia de dominio, API y MCP.
+La **spec activa para el MCP** es `specs/006-finance-tracking-mcp-v2/`. La de UI/UX sigue siendo `specs/004-finance-tracking-ui-ux/`, y la de biometría `specs/005-finance-tracking-biometric-sign-in/`. Las specs **001–003** quedan como referencia de dominio, API y del MVP de MCP.
 
 | Spec | Estado | Alcance |
 |------|--------|---------|
+| `specs/006-finance-tracking-mcp-v2/` | **ACTIVA** | MCP v2: confirmación, consultas históricas, catálogo y OAuth usable |
 | `specs/005-finance-tracking-biometric-sign-in/` | **ACTIVA** | Ingreso con biometría (WebAuthn) |
 | `specs/004-finance-tracking-ui-ux/` | **ACTIVA** | Fase 3 — UI, UX y accesibilidad |
 | `specs/003-finance-tracking-mcp/` | `FASE 2 COMPLETA` | MCP y Conexiones IA (dominio/API); referencia; no destino de nuevos RF de Fase 3 |

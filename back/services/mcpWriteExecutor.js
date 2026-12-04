@@ -11,22 +11,41 @@ function createHttpError (message, statusCode = 400, code = 'INVALID_REQUEST') {
   return error
 }
 
+function movementErrorMessage (error) {
+  const raw = error && error.message ? error.message : ''
+  try {
+    const parsed = JSON.parse(raw)
+    if (parsed && typeof parsed === 'object') {
+      const text = Object.values(parsed).find((value) => typeof value === 'string')
+      if (text) return text
+    }
+  } catch {
+    // The service already threw a plain Spanish message.
+  }
+  return raw || 'No se pudo registrar el movimiento.'
+}
+
 async function persistPendingOperation (req, payload, operationType) {
   switch (operationType) {
     case 'income':
     case 'expense': {
-      const movement = await movementsService.createMovement({
-        date: payload.date,
-        detail: payload.detail,
-        amount: payload.amount,
-        currencyCode: payload.currencyCode,
-        idUser: req.mcpUser?.idUser || req.user?.idUser,
-        idMovementType: operationType === 'income' ? 1 : 2,
-        idWayToPay: payload.idWayToPay,
-        idCategory: payload.idCategory,
-        status: true,
-        sourceChannel: 'mcp'
-      })
+      let movement
+      try {
+        movement = await movementsService.createMovement({
+          date: payload.date,
+          detail: payload.detail,
+          amount: payload.amount,
+          currencyCode: payload.currencyCode,
+          idUser: req.mcpUser?.idUser || req.user?.idUser,
+          idMovementType: operationType === 'income' ? 1 : 2,
+          idWayToPay: payload.idWayToPay,
+          idCategory: payload.idCategory,
+          status: true,
+          sourceChannel: 'mcp'
+        })
+      } catch (error) {
+        throw createHttpError(movementErrorMessage(error), 400, 'INVALID_MOVEMENT')
+      }
       return {
         entity: 'movement',
         id: movement.id,

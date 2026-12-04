@@ -1,6 +1,6 @@
 # Spec 003 — Finance Tracking: Fase 2 (Integración MCP con asistentes de IA)
 
-> **Estado:** `ACTIVA` — spec activa para toda implementación de Fase 2
+> **Estado:** `FASE 2 COMPLETA` — contrato vigente del MVP. Las consultas históricas, el catálogo y el arreglo de confirmación y OAuth están en [spec 006](../006-finance-tracking-mcp-v2/spec.md)
 > **Gobernanza:** [specs/README.md](../README.md)
 > **Fundación:** [spec 001](../001-finance-tracking/spec.md) (Fase 0) · [spec 002](../002-finance-tracking-multimoney/spec.md) (Fase 1 — referencia)
 > **Issues:** [#2](https://github.com/Frangia22/Control-de-gastos/issues/2) — integración MCP con asistentes de IA
@@ -260,21 +260,19 @@ El sistema debe aceptar **cualquiera** de los siguientes mecanismos (mismo alcan
 
 ## Fuera de alcance
 
+Lo que la spec 006 retoma (meses pasados, filtros, histórico, presupuestos de lectura, movimientos de ahorro, registro dinámico de clientes OAuth) deja de estar excluido. El resto de esta sección sigue vigente.
+
 ### Canal y autenticación
 - Chat o asistente de IA embebido en la web.
 - Tokens compartidos entre usuarios o credenciales globales de sistema.
 - Acceso anónimo al servidor MCP.
-- Registro dinámico de clientes OAuth por usuarios finales.
 
 ### Operaciones vía MCP (MVP)
 - Editar o eliminar registros existentes.
 - Crear/renombrar/eliminar wallets.
 - Transferencias y vinculación al flujo mensual.
-- Gestión de categorías, formas de pago o presupuestos.
-- `listMovements` sobre transacciones de ahorro.
-- Resumen de meses distintos al actual (UTC).
-- Filtros o paginación avanzada en movimientos.
-- Histórico anual, presupuestos, proyecciones.
+- Crear o editar categorías, formas de pago o presupuestos.
+- Proyecciones.
 - Total ahorrado automático en `getMonthlySummary`.
 
 ### Producto y gobernanza

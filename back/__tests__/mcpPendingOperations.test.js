@@ -73,6 +73,72 @@ describe('mcpPendingOperations', () => {
     expect(result.id).toBe(99)
   })
 
+  it('confirmWrite parsea un payload guardado como texto', async () => {
+    const pending = {
+      id: 'uuid-5',
+      status: 'pending',
+      operationType: 'expense',
+      payload: JSON.stringify({ amount: 1500, detail: 'Pan', date: '2026-08-29T18:00:00.000Z', idWayToPay: 1 }),
+      expiresAt: new Date('2026-08-29T18:15:00.000Z'),
+      update: vi.fn().mockResolvedValue(undefined),
+      reload: vi.fn()
+    }
+    vi.spyOn(McpPendingOperation, 'findOne').mockResolvedValue(pending)
+    const persistFn = vi.fn().mockResolvedValue({ entity: 'movement', id: 4, message: 'ok' })
+
+    const result = await confirmWrite({
+      pendingOperationId: 'uuid-5',
+      idUser: 7,
+      persistFn
+    })
+
+    expect(persistFn).toHaveBeenCalledWith(
+      { amount: 1500, detail: 'Pan', date: '2026-08-29T18:00:00.000Z', idWayToPay: 1 },
+      'expense'
+    )
+    expect(result.status).toBe('confirmed')
+  })
+
+  it('confirmWrite rechaza un payload que no es JSON', async () => {
+    const pending = {
+      id: 'uuid-6',
+      status: 'pending',
+      operationType: 'expense',
+      payload: '{no',
+      expiresAt: new Date('2026-08-29T18:15:00.000Z'),
+      update: vi.fn(),
+      reload: vi.fn()
+    }
+    vi.spyOn(McpPendingOperation, 'findOne').mockResolvedValue(pending)
+    const persistFn = vi.fn()
+
+    await expect(confirmWrite({
+      pendingOperationId: 'uuid-6',
+      idUser: 7,
+      persistFn
+    })).rejects.toThrow(/leer los datos/)
+    expect(persistFn).not.toHaveBeenCalled()
+  })
+
+  it('already_confirmed lee resultRef guardado como texto', async () => {
+    const pending = {
+      id: 'uuid-7',
+      status: 'confirmed',
+      resultRef: JSON.stringify({ entity: 'movement', id: 12 }),
+      reload: vi.fn()
+    }
+    vi.spyOn(McpPendingOperation, 'findOne').mockResolvedValue(pending)
+
+    const result = await confirmWrite({
+      pendingOperationId: 'uuid-7',
+      idUser: 7,
+      persistFn: vi.fn()
+    })
+
+    expect(result.entity).toBe('movement')
+    expect(result.id).toBe(12)
+  })
+
   it('rechaza confirmación expirada', async () => {
     const pending = {
       id: 'uuid-4',

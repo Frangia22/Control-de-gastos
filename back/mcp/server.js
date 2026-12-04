@@ -5,7 +5,17 @@ const { proposeIncome } = require('./tools/proposeIncome')
 const { proposeExpense } = require('./tools/proposeExpense')
 const { proposeSavingsDeposit, proposeSavingsWithdrawal } = require('./tools/proposeSavingsDeposit')
 const { confirmWrite } = require('./tools/confirmWrite')
-const { listMovements, getMonthlySummary, getSavingsTotal } = require('./tools/readTools')
+const {
+  listMovements,
+  getMonthlySummary,
+  getSavingsTotal,
+  listCategories,
+  listWaysToPay,
+  listWallets,
+  getYearSummary,
+  getBudgetStatus,
+  listWalletTransactions
+} = require('./tools/readTools')
 
 const movementInputSchema = {
   amount: z.number().positive(),
@@ -32,7 +42,13 @@ const MCP_CATALOG_TOOL_NAMES = [
   'confirmWrite',
   'listMovements',
   'getMonthlySummary',
-  'getSavingsTotal'
+  'getSavingsTotal',
+  'listCategories',
+  'listWaysToPay',
+  'listWallets',
+  'getYearSummary',
+  'getBudgetStatus',
+  'listWalletTransactions'
 ]
 
 function asToolResult (payload) {
@@ -79,15 +95,22 @@ function createMcpServer (req) {
   }, async (args) => asToolResult(await confirmWrite(req, args)))
 
   server.registerTool('listMovements', {
-    description: 'Lista los últimos 20 movimientos del flujo mensual.',
-    inputSchema: {}
-  }, async () => asToolResult(await listMovements(req)))
+    description: 'Lista movimientos del flujo mensual. Sin filtros devuelve los últimos 20. Acepta from, to, type, categoryName, limit (máximo 100) y offset.',
+    inputSchema: {
+      from: z.string().optional(),
+      to: z.string().optional(),
+      type: z.enum(['income', 'expense']).optional(),
+      categoryName: z.string().optional(),
+      limit: z.number().int().positive().max(100).optional(),
+      offset: z.number().int().min(0).optional()
+    }
+  }, async (args) => asToolResult(await listMovements(req, args)))
 
   server.registerTool('getMonthlySummary', {
-    description: 'Resumen del mes calendario en curso (UTC) en ARS.',
+    description: 'Resumen en ARS de un mes calendario UTC. Sin month ni year usa el mes en curso.',
     inputSchema: {
-      month: z.number().optional(),
-      year: z.number().optional()
+      month: z.number().int().min(1).max(12).optional(),
+      year: z.number().int().optional()
     }
   }, async (args) => asToolResult(await getMonthlySummary(req, args)))
 
@@ -95,6 +118,46 @@ function createMcpServer (req) {
     description: 'Total ahorrado consolidado en ARS.',
     inputSchema: {}
   }, async () => asToolResult(await getSavingsTotal(req)))
+
+  server.registerTool('listCategories', {
+    description: 'Lista las categorías de ingresos y egresos. type es opcional: income o expense.',
+    inputSchema: {
+      type: z.enum(['income', 'expense']).optional()
+    }
+  }, async (args) => asToolResult(await listCategories(req, args)))
+
+  server.registerTool('listWaysToPay', {
+    description: 'Lista los medios de pago activos.',
+    inputSchema: {}
+  }, async () => asToolResult(await listWaysToPay(req)))
+
+  server.registerTool('listWallets', {
+    description: 'Lista las wallets de ahorro del usuario con saldo por moneda.',
+    inputSchema: {}
+  }, async () => asToolResult(await listWallets(req)))
+
+  server.registerTool('getYearSummary', {
+    description: 'Totales en ARS de los 12 meses de un año calendario UTC. Sin year usa el año en curso.',
+    inputSchema: {
+      year: z.number().int().optional()
+    }
+  }, async (args) => asToolResult(await getYearSummary(req, args)))
+
+  server.registerTool('getBudgetStatus', {
+    description: 'Compara cada presupuesto con lo gastado en esa categoría durante un mes UTC. Sin month ni year usa el mes en curso.',
+    inputSchema: {
+      month: z.number().int().min(1).max(12).optional(),
+      year: z.number().int().optional()
+    }
+  }, async (args) => asToolResult(await getBudgetStatus(req, args)))
+
+  server.registerTool('listWalletTransactions', {
+    description: 'Lista depósitos y retiros de las wallets del usuario. walletName es opcional. limit máximo 50.',
+    inputSchema: {
+      walletName: z.string().optional(),
+      limit: z.number().int().positive().max(50).optional()
+    }
+  }, async (args) => asToolResult(await listWalletTransactions(req, args)))
 
   return server
 }

@@ -1,4 +1,5 @@
-const { Movement } = require('../models')
+const { Op } = require('sequelize')
+const { Movement, Category, WayToPay, Budget, WalletTransaction, UserWallet } = require('../models')
 const savingsService = require('../services/savings')
 const conversionContext = require('../helpers/conversionContext')
 
@@ -17,6 +18,10 @@ describe('mcpReads', () => {
   })
 
   it('listMovements limita a 20 y marca truncated', async () => {
+    vi.spyOn(conversionContext, 'getRatesForConversion').mockResolvedValue({
+      ok: true,
+      rates: { ARS: 1, USD: 1000, EUR: 1100 }
+    })
     vi.spyOn(Movement, 'count').mockResolvedValue(25)
     vi.spyOn(Movement, 'findAll').mockResolvedValue([
       {
@@ -54,10 +59,36 @@ describe('mcpReads', () => {
     expect(result.message).toMatch(/No hay movimientos/)
   })
 
-  it('getMonthlySummary rechaza mes fuera del MVP', async () => {
-    const result = await mcpReads.getMonthlySummary(mockReq, { month: 1, year: 2025 })
-    expect(result.error).toBe('OUT_OF_SCOPE')
-    expect(result.message).toMatch(/UTC/)
+  it('getMonthlySummary de noviembre no incluye otros meses', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-03T12:00:00.000Z'))
+    vi.spyOn(conversionContext, 'getRatesForConversion').mockResolvedValue({
+      ok: true,
+      rates: { ARS: 1, USD: 1000, EUR: 1100 }
+    })
+    vi.spyOn(Movement, 'findAll').mockResolvedValue([])
+
+    const result = await mcpReads.getMonthlySummary(mockReq, { month: 11, year: 2026 })
+
+    expect(result.period).toMatchObject({ year: 2026, month: 11 })
+    expect(result.totalsArs).toEqual({ income: 0, expense: 0, balance: 0 })
+    const range = Movement.findAll.mock.calls[0][0].where.date[Op.between]
+    expect(range[0].toISOString()).toBe('2026-11-01T00:00:00.000Z')
+    expect(range[1].toISOString()).toBe('2026-11-30T23:59:59.999Z')
+    vi.useRealTimers()
+  })
+
+  it('getMonthlySummary rechaza un mes futuro sin consultar movimientos', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-03T12:00:00.000Z'))
+    const findAll = vi.spyOn(Movement, 'findAll')
+
+    const result = await mcpReads.getMonthlySummary(mockReq, { month: 1, year: 2027 })
+
+    expect(result.error).toBe('INVALID_PERIOD')
+    expect(result.message).toMatch(/no está disponible/)
+    expect(findAll).not.toHaveBeenCalled()
+    vi.useRealTimers()
   })
 
   it('getMonthlySummary exitoso incluye totales y nota UTC', async () => {
@@ -120,5 +151,132 @@ describe('mcpReads', () => {
     expect(result.savingsTotalArs).toBeNull()
     expect(result.conversionStatus).toBe('unavailable')
     expect(result.message).toMatch(/cotización|convertir/i)
+  })
+
+  it('listMovements filtra por tipo y no mezcla usuarios', async () => {
+    vi.spyOn(conversionContext, 'getRatesForConversion').mockResolvedValue({
+      ok: true,
+      rates: { ARS: 1, USD: 1000, EUR: 1100 }
+    })
+    vi.spyOn(Movement, 'count').mockResolvedValue(1)
+    vi.spyOn(Movement, 'findAll').mockResolvedValue([
+      { idMovementType: 2, amount: 80, currencyCode: 'ARS', date: new Date('2026-11-02'), detail: 'Café', Category: { name: 'Comida' } }
+    ])
+
+    const result = await mcpReads.listMovements(mockReq, { type: 'expense', from: '2026-11-01', to: '2026-11-30', limit: 500 })
+
+    expect(Movement.count).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ idUser: 7, idMovementType: 2 })
+    }))
+    expect(Movement.findAll).toHaveBeenCalledWith(expect.objectContaining({ limit: 100 }))
+    expect(result.totalCount).toBe(1)
+    expect(result.items[0].type).toBe('expense')
+  })
+
+  it('listMovements avisa cuando la categoría no existe', async () => {
+    vi.spyOn(Category, 'findAll').mockResolvedValue([{ id: 1, name: 'Comida' }])
+    const count = vi.spyOn(Movement, 'count')
+
+    const result = await mcpReads.listMovements(mockReq, { categoryName: 'Viajes' })
+
+    expect(result.items).toEqual([])
+    expect(result.totalsArs).toEqual({ income: 0, expense: 0 })
+    expect(result.message).toMatch(/Viajes/)
+    expect(count).not.toHaveBeenCalled()
+  })
+
+  it('listCategories devuelve solo el tipo pedido', async () => {
+    vi.spyOn(Category, 'findAll').mockResolvedValue([{ id: 2, name: 'Comida', type: 'expense' }])
+    const result = await mcpReads.listCategories(mockReq, { type: 'expense' })
+    expect(Category.findAll).toHaveBeenCalledWith(expect.objectContaining({
+      where: { type: 'expense' }
+    }))
+    expect(result.items).toHaveLength(1)
+  })
+
+  it('listWaysToPay devuelve solo medios activos', async () => {
+    vi.spyOn(WayToPay, 'findAll').mockResolvedValue([{ id: 1, name: 'Efectivo' }])
+    const result = await mcpReads.listWaysToPay(mockReq)
+    expect(WayToPay.findAll).toHaveBeenCalledWith(expect.objectContaining({
+      where: { status: true }
+    }))
+    expect(result.items[0].name).toBe('Efectivo')
+  })
+
+  it('listWallets no incluye el id de usuario', async () => {
+    vi.spyOn(savingsService, 'listWallets').mockResolvedValue([
+      { id: 3, idUser: 7, name: 'Reserva', balances: [{ currencyCode: 'ARS', amount: 10 }] }
+    ])
+    const result = await mcpReads.listWallets(mockReq)
+    expect(result.items[0]).toEqual({
+      id: 3,
+      name: 'Reserva',
+      balances: [{ currencyCode: 'ARS', amount: 10 }]
+    })
+  })
+
+  it('getYearSummary sin movimientos devuelve 12 meses en cero', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-03T12:00:00.000Z'))
+    vi.spyOn(conversionContext, 'getRatesForConversion').mockResolvedValue({
+      ok: true,
+      rates: { ARS: 1, USD: 1000, EUR: 1100 }
+    })
+    vi.spyOn(Movement, 'findAll').mockResolvedValue([])
+
+    const result = await mcpReads.getYearSummary(mockReq, { year: 2026 })
+
+    expect(result.months).toHaveLength(12)
+    expect(result.totalsArs).toEqual({ income: 0, expense: 0, balance: 0 })
+    vi.useRealTimers()
+  })
+
+  it('getBudgetStatus marca 100% cuando lo gastado iguala el presupuesto', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-03T12:00:00.000Z'))
+    vi.spyOn(conversionContext, 'getRatesForConversion').mockResolvedValue({
+      ok: true,
+      rates: { ARS: 1, USD: 1000, EUR: 1100 }
+    })
+    vi.spyOn(Budget, 'findAll').mockResolvedValue([
+      { idCategory: 4, amount: 100, Category: { name: 'Comida' } }
+    ])
+    vi.spyOn(Movement, 'findAll').mockResolvedValue([
+      { idCategory: 4, amount: 100, currencyCode: 'ARS' }
+    ])
+
+    const result = await mcpReads.getBudgetStatus(mockReq, { month: 11, year: 2026 })
+
+    expect(result.budgets[0]).toMatchObject({
+      categoryName: 'Comida',
+      spentArs: 100,
+      percentage: 100,
+      remainingArs: 0
+    })
+    const range = Movement.findAll.mock.calls[0][0].where.date[Op.between]
+    expect(range[0].toISOString()).toBe('2026-11-01T00:00:00.000Z')
+    vi.useRealTimers()
+  })
+
+  it('listWalletTransactions rechaza una wallet de otro usuario', async () => {
+    vi.spyOn(UserWallet, 'findAll').mockResolvedValue([{ id: 9, name: 'Mía' }])
+    const result = await mcpReads.listWalletTransactions(mockReq, { walletName: 'Ajena' })
+    expect(result.error).toBe('WALLET_NOT_FOUND')
+    expect(result.message).toMatch(/Ajena/)
+  })
+
+  it('listWalletTransactions devuelve los movimientos de la wallet', async () => {
+    vi.spyOn(UserWallet, 'findAll').mockResolvedValue([{ id: 3, name: 'Reserva' }])
+    vi.spyOn(WalletTransaction, 'findAll').mockResolvedValue([
+      { type: 'withdrawal', amount: 100, currencyCode: 'USD', date: new Date('2026-11-02'), notes: null, UserWallet: { name: 'Reserva' } }
+    ])
+
+    const result = await mcpReads.listWalletTransactions(mockReq, { walletName: 'Reserva' })
+
+    expect(WalletTransaction.findAll).toHaveBeenCalledWith(expect.objectContaining({
+      where: { idUser: 7, idUserWallet: 3 },
+      limit: 20
+    }))
+    expect(result.items[0]).toMatchObject({ walletName: 'Reserva', type: 'withdrawal', amount: 100 })
   })
 })

@@ -1,6 +1,7 @@
 'use strict'
 
 const { Model } = require('sequelize')
+const { readStoredJson } = require('../helpers/parseStoredJson')
 
 module.exports = (sequelize, DataTypes) => {
   class McpOAuthClient extends Model {
@@ -18,7 +19,13 @@ module.exports = (sequelize, DataTypes) => {
       primaryKey: true
     },
     label: DataTypes.STRING(128),
-    status: DataTypes.BOOLEAN
+    status: DataTypes.BOOLEAN,
+    redirectUris: {
+      type: DataTypes.JSON,
+      get () {
+        return readStoredJson(this.getDataValue('redirectUris'))
+      }
+    }
   }, {
     sequelize,
     modelName: 'McpOAuthClient'

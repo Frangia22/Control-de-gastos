@@ -678,22 +678,41 @@ Base URL: `/v1`
 
 ---
 
-## MCP OAuth (`/v1/mcp/oauth`) — Spec 003
+## MCP OAuth (`/v1/mcp/oauth`) — Spec 006
 
-### Authorize (consent)
+### Authorize
 
 - **URL**: `/authorize`
 - **Method**: `GET`
-- **Query**: `client_id`, `redirect_uri`, `code_challenge`, `state` (opcional)
-- **Auth**: JWT web (header `Authorization` o query `access_token`) tras login
-- **Response**: HTML consent en español; redirect con `code` o `error=access_denied`
+- **Query**: `client_id`, `redirect_uri`, `code_challenge`, `state` (opcional). `source=web` responde `400 WEB_OAUTH_REMOVED`.
+- **Auth**: sin JWT en la query. Sin sesión redirige a `/sign-in?next=/ai-connections/consent?...`.
+- **Response**: redirect al consentimiento del front. El front llama a `/decision` con `Authorization: Bearer`.
+
+### Decision
+
+- **URL**: `/decision`
+- **Method**: `POST`
+- **Auth**: JWT web en header
+- **Body**: `{ "clientId", "redirectUri", "codeChallenge", "state", "approved": true }`
+- **Response**: `{ "redirect": "<redirect_uri>?code=..." }`. Si `approved` no es true, el redirect lleva `error=access_denied`.
+- **Errors**: `400 INVALID_REDIRECT` si el host no está registrado. Un loopback registrado acepta otro puerto.
+
+### Register
+
+- **URL**: `/register`
+- **Method**: `POST`
+- **Auth**: no
+- **Body**: `{ "client_name": "Claude", "redirect_uris": ["https://claude.ai/callback"] }`
+- **Response** `201`: `{ "client_id", "client_name", "redirect_uris" }`
+- **Errors**: `400` si la URI no es `https` ni loopback.
 
 ### Token
 
 - **URL**: `/token`
 - **Method**: `POST`
-- **Body**: `grant_type=authorization_code`, `code`, `code_verifier`, `client_id`
+- **Body**: `grant_type=authorization_code` con `code`, `code_verifier`, `client_id`, o `grant_type=refresh_token` con `refresh_token` y `client_id`
 - **Response**: `{ access_token, refresh_token, token_type, expires_in }`
+- **Errors**: el código se canjea una sola vez. El refresh anterior queda revocado al renovar.
 
 ---
 
@@ -774,12 +793,13 @@ Base URL: `/v1`
 
 ---
 
-## OAuth web flow (camino B) — Spec 003 Entrega 2.1
+## OAuth iniciado por el cliente — Spec 006
 
-1. Front abre `GET /v1/mcp/oauth/authorize?client_id=...&source=web&access_token=<JWT>` (o usuario inicia sesión vía `?next=`).
-2. Tras consent **approve**, redirect a `FRONT_URL/ai-connections/success?client=<client_id>&status=connected`.
-3. Tras **deny**, redirect con `status=denied`.
-4. El flujo clásico OAuth (`source` ausente) sigue redirigiendo al `redirect_uri` del cliente con `code`.
+1. El cliente abre `GET /v1/mcp/oauth/authorize` con PKCE. El servidor no recibe el JWT en la query.
+2. El navegador entra a `/ai-connections/consent`. Si no hay sesión, pasa por `/sign-in?next=` y vuelve.
+3. Autorizar llama `POST /v1/mcp/oauth/decision` con el header `Authorization` y el navegador sigue el `redirect` devuelto.
+4. El cliente canjea el código en `/token`. A la hora renueva con `refresh_token`.
+5. Grok y Cursor local siguen usando el token personal. El botón de Conexiones de IA no abre `localhost:8787` ni marca un cliente como conectado.
 
 ---
 
@@ -790,7 +810,12 @@ Base URL: `/v1`
 - **Auth**: `Authorization: Bearer <mcp_access_token>` **o** `Bearer ft_pat_<token>`. Grok usa solo ese header; no hay `X-API-Key`.
 - **Rate limit**: 60 solicitudes por Bearer cada 60 segundos. Al superarlas: `429` `{ "error": "RATE_LIMITED", "message": "..." }` y header `Retry-After`.
 - **Body**: máximo 64 KB. Si se supera: `413` `{ "error": "PAYLOAD_TOO_LARGE", "message": "..." }`.
-- **Tools**: `proposeIncome`, `proposeExpense`, `proposeSavingsDeposit`, `proposeSavingsWithdrawal`, `confirmWrite`, `listMovements`, `getMonthlySummary`, `getSavingsTotal`
+- **Tools**: `proposeIncome`, `proposeExpense`, `proposeSavingsDeposit`, `proposeSavingsWithdrawal`, `confirmWrite`, `listMovements`, `getMonthlySummary`, `getSavingsTotal`, `listCategories`, `listWaysToPay`, `listWallets`, `getYearSummary`, `getBudgetStatus`, `listWalletTransactions`
+- `getMonthlySummary` acepta `month` (1–12) y `year`. Sin ellos usa el mes UTC en curso. Un mes futuro responde `INVALID_PERIOD`.
+- `listMovements` acepta `from`, `to`, `type` (`income`|`expense`), `categoryName`, `limit` (máximo 100) y `offset`. La respuesta suma `totalCount` y `totalsArs`.
+- `getYearSummary` acepta `year` y devuelve 12 meses.
+- `getBudgetStatus` acepta `month` y `year` en UTC.
+- `listWalletTransactions` acepta `walletName` y `limit` (máximo 50).
 
 ---
 

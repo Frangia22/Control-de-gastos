@@ -22,6 +22,7 @@ const Budgets = lazy(() => import('./pages/Budgets'))
 const Savings = lazy(() => import('./pages/Savings'))
 const AiConnections = lazy(() => import('./pages/AiConnections'))
 const AiConnectionSuccess = lazy(() => import('./pages/AiConnectionSuccess'))
+const AiOAuthConsent = lazy(() => import('./pages/AiOAuthConsent'))
 
 export function App () {
   return (
@@ -40,6 +41,7 @@ export function App () {
             <Route path='/savings' element={<Suspense fallback={<SkeletonIncomeExpense />}><ProtectedRoute><Savings /></ProtectedRoute></Suspense>} />
             <Route path='/ai-connections' element={<Suspense fallback={<SkeletonAccount />}><ProtectedRoute><AiConnections /></ProtectedRoute></Suspense>} />
             <Route path='/ai-connections/success' element={<Suspense fallback={<SkeletonAccount />}><ProtectedRoute><AiConnectionSuccess /></ProtectedRoute></Suspense>} />
+            <Route path='/ai-connections/consent' element={<Suspense fallback={<SkeletonAccount />}><ProtectedRoute><AiOAuthConsent /></ProtectedRoute></Suspense>} />
             <Route path='/users' element={<ProtectedRoute permission='viewUsers'><Users /></ProtectedRoute>} />
             <Route path='/config' element={<ProtectedRoute permission='viewUsers'><Config /></ProtectedRoute>} />
             <Route path='/dashboard' element={<Suspense fallback={<SkeletonDashboard />}><ProtectedRoute><Dashboard /></ProtectedRoute></Suspense>} />

@@ -1,6 +1,7 @@
 'use strict'
 
 const { Model } = require('sequelize')
+const { readStoredJson } = require('../helpers/parseStoredJson')
 
 module.exports = (sequelize, DataTypes) => {
   class McpPendingOperation extends Model {
@@ -18,11 +19,21 @@ module.exports = (sequelize, DataTypes) => {
     idUser: DataTypes.INTEGER,
     operationType: DataTypes.ENUM('income', 'expense', 'savings_deposit', 'savings_withdrawal'),
     status: DataTypes.ENUM('pending', 'confirmed', 'cancelled', 'expired'),
-    payload: DataTypes.JSON,
+    payload: {
+      type: DataTypes.JSON,
+      get () {
+        return readStoredJson(this.getDataValue('payload'))
+      }
+    },
     summaryEs: DataTypes.TEXT,
     expiresAt: DataTypes.DATE,
     confirmedAt: DataTypes.DATE,
-    resultRef: DataTypes.JSON
+    resultRef: {
+      type: DataTypes.JSON,
+      get () {
+        return readStoredJson(this.getDataValue('resultRef'))
+      }
+    }
   }, {
     sequelize,
     modelName: 'McpPendingOperation'

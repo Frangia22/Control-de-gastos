@@ -1,7 +1,9 @@
 const {
+  assertRedirectAllowed,
   createAuthorizationCode,
-  createWebAuthorization,
   exchangeCodeForTokens,
+  refreshAccessToken,
+  registerOAuthClient,
   revokeAuthorization,
   listAuthorizations
 } = require('../services/mcpOAuth')
@@ -19,99 +21,30 @@ function buildSuccessRedirect (clientId, status) {
   return url.toString()
 }
 
-const renderConsentPage = ({ clientLabel, approveUrl, denyUrl }) => `<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Conectar asistente de IA</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
-    .card { border: 1px solid #ddd; border-radius: 12px; padding: 24px; }
-    .actions { display: flex; gap: 12px; margin-top: 24px; }
-    a, button { flex: 1; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; border: none; cursor: pointer; font-size: 16px; }
-    .approve { background: #0f766e; color: white; }
-    .deny { background: #f3f4f6; color: #111; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h1>Autorizar ${clientLabel}</h1>
-    <p>Este cliente de IA podrá consultar y registrar operaciones en tu cuenta de Finance Tracking.</p>
-    <div class="actions">
-      <a class="deny" href="${denyUrl}">Denegar</a>
-      <a class="approve" href="${approveUrl}">Autorizar</a>
-    </div>
-  </div>
-</body>
-</html>`
+const CONSENT_QUERY_KEYS = ['client_id', 'redirect_uri', 'code_challenge', 'state', 'response_type']
+
+function consentPath (query) {
+  const params = new URLSearchParams()
+  CONSENT_QUERY_KEYS.forEach((key) => {
+    if (query[key]) params.set(key, query[key])
+  })
+  return `/ai-connections/consent?${params.toString()}`
+}
 
 const authorize = async (req, res) => {
   try {
-    const {
-      client_id: clientId,
-      redirect_uri: redirectUri,
-      code_challenge: codeChallenge,
-      state,
-      source
-    } = req.query
-    const isWebFlow = source === 'web'
-
-    if (!req.user?.idUser) {
-      const returnUrl = encodeURIComponent(`${req.protocol}://${req.get('host')}${req.originalUrl}`)
-      return res.redirect(`${getFrontBaseUrl()}/sign-in?next=${returnUrl}`)
-    }
-
-    if (req.query.approved === 'true') {
-      if (isWebFlow) {
-        await createWebAuthorization({
-          idUser: req.user.idUser,
-          clientId
-        })
-        return res.redirect(buildSuccessRedirect(clientId, 'connected'))
-      }
-
-      const { code } = await createAuthorizationCode({
-        idUser: req.user.idUser,
-        clientId,
-        codeChallenge,
-        redirectUri
+    if (req.query.source === 'web') {
+      return res.status(400).json({
+        error: 'WEB_OAUTH_REMOVED',
+        message: 'La conexión desde esta pantalla ya no autoriza al cliente. Usá el token personal o iniciá la conexión desde el asistente.'
       })
-      const redirect = new URL(redirectUri)
-      redirect.searchParams.set('code', code)
-      if (state) redirect.searchParams.set('state', state)
-      return res.redirect(redirect.toString())
     }
 
-    if (req.query.approved === 'false') {
-      if (isWebFlow) {
-        return res.redirect(buildSuccessRedirect(clientId, 'denied'))
-      }
-
-      const redirect = new URL(redirectUri)
-      redirect.searchParams.set('error', 'access_denied')
-      redirect.searchParams.set('error_description', getMcpMessage('OAUTH_DENIED'))
-      if (state) redirect.searchParams.set('state', state)
-      return res.redirect(redirect.toString())
+    const next = encodeURIComponent(consentPath(req.query))
+    if (!req.user?.idUser) {
+      return res.redirect(`${getFrontBaseUrl()}/sign-in?next=${next}`)
     }
-
-    const baseUrl = `${req.protocol}://${req.get('host')}${req.baseUrl}${req.path}`
-    const query = new URLSearchParams(req.query)
-    const approveQuery = new URLSearchParams(query)
-    approveQuery.set('approved', 'true')
-    const denyQuery = new URLSearchParams(query)
-    denyQuery.set('approved', 'false')
-
-    const { McpOAuthClient } = require('../models')
-    const client = await McpOAuthClient.findByPk(clientId)
-    const clientLabel = client?.label || clientId
-
-    res.setHeader('Content-Type', 'text/html; charset=utf-8')
-    return res.send(renderConsentPage({
-      clientLabel,
-      approveUrl: `${baseUrl}?${approveQuery.toString()}`,
-      denyUrl: `${baseUrl}?${denyQuery.toString()}`
-    }))
+    return res.redirect(`${getFrontBaseUrl()}${consentPath(req.query)}`)
   } catch (error) {
     return res.status(error.statusCode || 400).json({
       error: error.code || 'INVALID_REQUEST',
@@ -120,9 +53,77 @@ const authorize = async (req, res) => {
   }
 }
 
+const decide = async (req, res) => {
+  try {
+    const {
+      clientId,
+      redirectUri,
+      codeChallenge,
+      state,
+      approved
+    } = req.body || {}
+
+    const { McpOAuthClient } = require('../models')
+    const client = await McpOAuthClient.findOne({ where: { clientId, status: true } })
+    if (!client) {
+      return res.status(400).json({
+        error: 'CLIENT_NOT_FOUND',
+        message: getMcpMessage('CLIENT_NOT_FOUND')
+      })
+    }
+    assertRedirectAllowed(client, redirectUri)
+
+    if (approved !== true) {
+      const redirect = new URL(redirectUri)
+      redirect.searchParams.set('error', 'access_denied')
+      redirect.searchParams.set('error_description', getMcpMessage('OAUTH_DENIED'))
+      if (state) redirect.searchParams.set('state', state)
+      return res.json({ redirect: redirect.toString() })
+    }
+
+    const { code } = await createAuthorizationCode({
+      idUser: req.user.idUser,
+      clientId,
+      codeChallenge,
+      redirectUri
+    })
+    const redirect = new URL(redirectUri)
+    redirect.searchParams.set('code', code)
+    if (state) redirect.searchParams.set('state', state)
+    return res.json({ redirect: redirect.toString() })
+  } catch (error) {
+    return res.status(error.statusCode || 400).json({
+      error: error.code || 'INVALID_REQUEST',
+      message: error.message
+    })
+  }
+}
+
+const register = async (req, res) => {
+  try {
+    const created = await registerOAuthClient({
+      clientName: req.body?.client_name,
+      redirectUris: req.body?.redirect_uris
+    })
+    return res.status(201).json(created)
+  } catch (error) {
+    return res.status(error.statusCode || 400).json({
+      error: error.code || 'INVALID_CLIENT_METADATA',
+      message: error.message
+    })
+  }
+}
+
 const token = async (req, res) => {
   try {
     const grantType = req.body.grant_type
+    if (grantType === 'refresh_token') {
+      const refreshed = await refreshAccessToken({
+        refreshToken: req.body.refresh_token,
+        clientId: req.body.client_id
+      })
+      return res.json(refreshed)
+    }
     if (grantType !== 'authorization_code') {
       return res.status(400).json({
         error: 'unsupported_grant_type',
@@ -165,9 +166,12 @@ const revokeConnection = async (req, res) => {
 
 module.exports = {
   authorize,
+  decide,
+  register,
   token,
   listConnections,
   revokeConnection,
   getFrontBaseUrl,
-  buildSuccessRedirect
+  buildSuccessRedirect,
+  consentPath
 }

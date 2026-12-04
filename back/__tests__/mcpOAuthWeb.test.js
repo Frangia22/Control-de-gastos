@@ -1,10 +1,8 @@
-const { McpOAuthClient, McpOAuthAuthorization } = require('../models')
-const { authorize } = require('../controllers/mcpOAuth')
+const { authorize, consentPath } = require('../controllers/mcpOAuth')
 
 function mockRes () {
   const res = {
     statusCode: 200,
-    headers: {},
     body: null,
     redirectUrl: null,
     status (code) {
@@ -18,19 +16,12 @@ function mockRes () {
     redirect (url) {
       this.redirectUrl = url
       return this
-    },
-    setHeader (key, value) {
-      this.headers[key] = value
-    },
-    send (html) {
-      this.body = html
-      return this
     }
   }
   return res
 }
 
-describe('mcpOAuth web flow', () => {
+describe('mcpOAuth authorize', () => {
   const originalCors = process.env.CORS
 
   beforeEach(() => {
@@ -42,30 +33,47 @@ describe('mcpOAuth web flow', () => {
     vi.restoreAllMocks()
   })
 
-  it('redirect a /ai-connections/success tras approve con source=web', async () => {
-    vi.spyOn(McpOAuthClient, 'findOne').mockResolvedValue({ clientId: 'cursor-desktop', label: 'Cursor' })
-    vi.spyOn(McpOAuthAuthorization, 'create').mockResolvedValue({ id: 1 })
-
+  it('source=web no crea una autorización', async () => {
     const req = {
-      protocol: 'http',
-      get: () => 'localhost:4001',
-      baseUrl: '/v1/mcp/oauth',
-      path: '/authorize',
-      originalUrl: '/v1/mcp/oauth/authorize?client_id=cursor-desktop&source=web&approved=true',
       user: { idUser: 7 },
+      query: { client_id: 'cursor-desktop', source: 'web', approved: 'true' }
+    }
+    const res = mockRes()
+
+    await authorize(req, res)
+
+    expect(res.statusCode).toBe(400)
+    expect(res.body.error).toBe('WEB_OAUTH_REMOVED')
+    expect(res.redirectUrl).toBeNull()
+  })
+
+  it('sin sesión redirige al ingreso con un next relativo y sin access_token', async () => {
+    const req = {
+      user: null,
       query: {
         client_id: 'cursor-desktop',
-        source: 'web',
-        approved: 'true'
+        redirect_uri: 'http://127.0.0.1:8787/callback',
+        code_challenge: 'abc',
+        access_token: 'jwt-secreto'
       }
     }
     const res = mockRes()
 
     await authorize(req, res)
 
-    expect(res.redirectUrl).toContain('http://localhost:5173/ai-connections/success')
-    expect(res.redirectUrl).toContain('client=cursor-desktop')
-    expect(res.redirectUrl).toContain('status=connected')
-    expect(McpOAuthAuthorization.create).toHaveBeenCalled()
+    expect(res.redirectUrl.startsWith('http://localhost:5173/sign-in?next=')).toBe(true)
+    expect(res.redirectUrl).not.toContain('access_token')
+    expect(res.redirectUrl).not.toContain('jwt-secreto')
+    expect(decodeURIComponent(res.redirectUrl)).toContain('/ai-connections/consent?')
+  })
+
+  it('consentPath no copia access_token', () => {
+    const path = consentPath({
+      client_id: 'cursor-desktop',
+      redirect_uri: 'http://127.0.0.1/callback',
+      access_token: 'jwt-secreto'
+    })
+    expect(path).not.toContain('access_token')
+    expect(path).toContain('client_id=cursor-desktop')
   })
 })

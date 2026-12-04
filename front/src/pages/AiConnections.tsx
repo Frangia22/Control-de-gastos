@@ -1,4 +1,4 @@
-import { useContext, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { OnboardingChecklist } from '../components/ai-connections/OnboardingChecklist'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
@@ -6,17 +6,14 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorState } from '../components/ui/ErrorState'
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton'
 import { Tabs } from '../components/ui/Tabs'
-import { AuthContext } from '../context/useAuth'
 import { useAiConnectionsOnboarding } from '../hooks/useAiConnectionsOnboarding'
 import { useMcpConnections, type McpConnectionItem } from '../hooks/useMcpConnections'
-import { buildOAuthAuthorizeUrl } from '../services/mcpConnections'
 import { formatPatSuffix } from '../utils/mcpConnectionDisplay'
 
 export default function AiConnections () {
-  const { token } = useContext(AuthContext)
   const { connections, setup, loading, error, revoke, createPat } = useMcpConnections()
   const { visible, dismissed, steps, dismiss, showAgain } = useAiConnectionsOnboarding(connections)
-  const [selectedClientId, setSelectedClientId] = useState('cursor-desktop')
+  const [selectedClientId, setSelectedClientId] = useState('')
   const [patLabel, setPatLabel] = useState('')
   const [creatingPat, setCreatingPat] = useState(false)
   const [createdPat, setCreatedPat] = useState<{ token: string; label: string } | null>(null)
@@ -26,6 +23,12 @@ export default function AiConnections () {
     () => setup?.clients.find((client) => client.clientId === selectedClientId),
     [setup, selectedClientId]
   )
+
+  useEffect(() => {
+    if (!setup?.clients.length) return
+    if (setup.clients.some((client) => client.clientId === selectedClientId)) return
+    setSelectedClientId(setup.clients[0].clientId)
+  }, [setup, selectedClientId])
 
   const patExample = useMemo(() => {
     if (!setup || !createdPat) return ''
@@ -38,12 +41,6 @@ export default function AiConnections () {
       }
     }, null, 2)
   }, [setup, createdPat])
-
-  const handleConnectOAuth = () => {
-    setActionError('')
-    const url = buildOAuthAuthorizeUrl(selectedClientId, token)
-    window.open(url, '_blank', 'noopener,noreferrer')
-  }
 
   const handleCreatePat = async (event: FormEvent) => {
     event.preventDefault()
@@ -89,27 +86,34 @@ export default function AiConnections () {
       label: 'Conectar con OAuth',
       panel: (
         <div className='space-y-5'>
-          <p className='text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
-            Autorizá el cliente desde el navegador. Al finalizar verás una página de confirmación.
+          <p className='m-0 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
+            El asistente abre el navegador y pide autorización. Grok y Cursor se conectan con el token personal: esta pantalla no puede entregarles un token.
           </p>
-          <div className='space-y-2'>
-            <label className='block text-sm font-semibold text-ft-text dark:text-ft-text-dark' htmlFor='client-select'>
-              Cliente
-            </label>
-            <select
-              id='client-select'
-              className='min-h-touch w-full rounded-ft-lg border border-ft-border bg-ft-surface px-3 py-2 text-sm shadow-sm dark:border-ft-border-dark dark:bg-ft-surface-dark'
-              value={selectedClientId}
-              onChange={(event) => setSelectedClientId(event.target.value)}
-            >
-              {(setup?.clients || []).map((client) => (
-                <option key={client.clientId} value={client.clientId}>{client.label}</option>
-              ))}
-            </select>
-          </div>
-          <Button type='button' className='w-full sm:w-auto' onClick={handleConnectOAuth}>
-            Conectar {selectedClient?.label || 'cliente'}
-          </Button>
+          <p className='m-0 overflow-x-auto font-mono text-xs text-ft-text dark:text-ft-text-dark'>{setup?.mcpUrl}</p>
+          {setup?.clients?.length ? (
+            <div className='space-y-2'>
+              <label className='block text-sm font-semibold text-ft-text dark:text-ft-text-dark' htmlFor='client-select'>
+                Cliente
+              </label>
+              <select
+                id='client-select'
+                className='min-h-touch w-full rounded-ft-lg border border-ft-border bg-ft-surface px-3 py-2 text-sm text-ft-text shadow-sm [color-scheme:light] dark:border-ft-border-dark dark:bg-ft-surface-dark dark:text-ft-text-dark dark:[color-scheme:dark]'
+                value={selectedClientId}
+                onChange={(event) => setSelectedClientId(event.target.value)}
+              >
+                {setup.clients.map((client) => (
+                  <option key={client.clientId} value={client.clientId}>{client.label}</option>
+                ))}
+              </select>
+              <p className='m-0 text-sm text-ft-text dark:text-ft-text-dark'>
+                Iniciá la conexión desde {selectedClient?.label}. Identificador: {selectedClient?.clientId}.
+              </p>
+            </div>
+          ) : (
+            <p className='m-0 text-sm text-ft-text dark:text-ft-text-dark'>
+              No hay clientes OAuth cargados. Corré el seeder de clientes OAuth.
+            </p>
+          )}
         </div>
       )
     },
@@ -197,7 +201,7 @@ export default function AiConnections () {
           <h2 className='text-lg font-semibold text-ft-text dark:text-ft-text-dark'>Elegí cómo conectar tu asistente</h2>
           <p className='mt-1 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>Podés autorizar desde el navegador o generar un token para un cliente local.</p>
         </div>
-        <Tabs items={tabItems} defaultTabId='oauth' ariaLabel='Método de conexión' />
+        <Tabs items={tabItems} defaultTabId='pat' ariaLabel='Método de conexión' />
         {actionError && <p className='mt-3 text-sm text-ft-danger dark:text-ft-danger-dark' role='alert'>{actionError}</p>}
       </Card>
 
@@ -211,6 +215,7 @@ export default function AiConnections () {
         <ul className='mt-3 list-disc space-y-1 pl-5 text-sm text-ft-text dark:text-ft-text-dark'>
           <li><strong>«Listá mis últimos movimientos»</strong> — usa la tool <code className='text-xs'>listMovements</code></li>
           <li><strong>«¿Cuánto gasté este mes?»</strong> — usa <code className='text-xs'>getMonthlySummary</code></li>
+          <li><strong>«¿Cuánto gasté en noviembre?»</strong> — el mismo resumen, con el mes y el año</li>
           <li><strong>«¿Cuánto tengo ahorrado?»</strong> — usa <code className='text-xs'>getSavingsTotal</code></li>
         </ul>
         <p className='mt-3 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
