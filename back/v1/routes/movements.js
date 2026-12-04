@@ -13,6 +13,6 @@ router.get('/expenses-by-category', checkToken, hasPermission('viewMovements'), 
 router.get('/monthly-stats', checkToken, hasPermission('viewMovements'), movementsController.getMonthlyStats)
 router.get('/:id', checkToken, hasPermission('viewMovements'), movementsController.getOneMovement)
 router.post('/', movementsController.createMovement)
-router.put('/:id', movementsController.updateMovement)
-router.delete('/:id', movementsController.deleteMovement)
+router.put('/:id', checkToken, movementsController.updateMovement)
+router.delete('/:id', checkToken, movementsController.deleteMovement)
 module.exports = router

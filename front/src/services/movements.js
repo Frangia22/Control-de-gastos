@@ -83,7 +83,8 @@ export const deleteIncome = async (id) => {
     const res = await fetch(`${API_URL}movements/${id}`, {
       method: 'DELETE',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
       }
     })
     return res.json()
@@ -108,7 +109,8 @@ export const updateIncome = async (id, data) => {
     const res = await fetch(`${API_URL}movements/${id}`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
       },
       body: JSON.stringify(data)
     })

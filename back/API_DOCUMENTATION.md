@@ -326,7 +326,8 @@ Base URL: `/v1`
 
 - **URL**: `/:id`
 - **Method**: `PUT`
-- **Description**: Updates a movement.
+- **Requires Auth**: Yes (`Authorization: Bearer`)
+- **Description**: Updates a movement owned by the authenticated user.
 - **Params**:
   - `id` (integer): Movement ID.
 - **Request Body**:
@@ -336,7 +337,8 @@ Base URL: `/v1`
 
 - **URL**: `/:id`
 - **Method**: `DELETE`
-- **Description**: Deletes a movement.
+- **Requires Auth**: Yes (`Authorization: Bearer`)
+- **Description**: Deletes a movement owned by the authenticated user.
 - **Params**:
   - `id` (integer): Movement ID.
 
