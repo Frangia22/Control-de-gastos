@@ -1,6 +1,7 @@
 const movementsService = require('./movements')
 const savingsService = require('./savings')
 const { findOwnMovement } = require('./mcpMovementLookup')
+const budgetsService = require('./budgets')
 const { loadWalletBalancesForMcp } = require('./mcpSavingsContext')
 const { assertSufficientBalance } = require('../helpers/walletBalances')
 const { getMcpMessage } = require('../helpers/mcpMessages')
@@ -122,7 +123,15 @@ async function persistPendingOperation (req, payload, operationType) {
         message: getMcpMessage('MOVEMENT_DELETED')
       }
     }
-    case 'budget_upsert':
+    case 'budget_upsert': {
+      const idUser = req.mcpUser?.idUser || req.user?.idUser
+      const budget = await budgetsService.upsertBudgetForUser(idUser, payload.idCategory, payload.amount)
+      return {
+        entity: 'budget',
+        id: budget.id,
+        message: getMcpMessage('BUDGET_SAVED')
+      }
+    }
     case 'wallet_create':
     default:
       throw createHttpError('Tipo de operación no soportado.', 400, 'INVALID_OPERATION')

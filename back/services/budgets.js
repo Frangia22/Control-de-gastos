@@ -116,10 +116,27 @@ const getBudgetsStatus = async (req) => {
   }
 }
 
+const upsertBudgetForUser = async (idUser, idCategory, amount) => {
+  return Budget.sequelize.transaction(async (transaction) => {
+    const rows = await Budget.findAll({
+      where: { idUser, idCategory },
+      order: [['id', 'ASC']],
+      transaction
+    })
+    const existing = [...rows].sort((left, right) => left.id - right.id)
+    if (existing.length === 0) {
+      return Budget.create({ idUser, idCategory, amount }, { transaction })
+    }
+    await existing[0].update({ amount }, { transaction })
+    return existing[0]
+  })
+}
+
 module.exports = {
   createBudget,
   getBudgets,
   updateBudget,
   deleteBudget,
-  getBudgetsStatus
+  getBudgetsStatus,
+  upsertBudgetForUser
 }

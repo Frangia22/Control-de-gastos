@@ -5,6 +5,7 @@ const { StreamableHTTPServerTransport } = require('@modelcontextprotocol/sdk/ser
 const { proposeIncome } = require('./tools/proposeIncome')
 const { proposeMovementUpdate, proposeMovementStatus } = require('./tools/proposeMovementUpdate')
 const { proposeMovementDelete } = require('./tools/proposeMovementDelete')
+const { proposeBudget } = require('./tools/proposeBudget')
 const { proposeExpense } = require('./tools/proposeExpense')
 const { proposeSavingsDeposit, proposeSavingsWithdrawal } = require('./tools/proposeSavingsDeposit')
 const { confirmWrite } = require('./tools/confirmWrite')
@@ -55,6 +56,7 @@ const MCP_CATALOG_TOOL_NAMES = [
   'proposeMovementUpdate',
   'proposeMovementStatus',
   'proposeMovementDelete',
+  'proposeBudget',
   'proposeSavingsDeposit',
   'proposeSavingsWithdrawal',
   'confirmWrite',
@@ -124,6 +126,14 @@ function createMcpServer (req) {
     description: 'Propone borrar un movimiento del usuario (requiere confirmWrite). No se puede deshacer.',
     inputSchema: movementDeleteSchema
   }, async (args) => asToolResult(await proposeMovementDelete(req, args)))
+
+  server.registerTool('proposeBudget', {
+    description: 'Propone crear o cambiar el presupuesto de una categoría de egreso (requiere confirmWrite). El monto es en ARS.',
+    inputSchema: {
+      categoryName: z.string(),
+      amount: z.number().positive()
+    }
+  }, async (args) => asToolResult(await proposeBudget(req, args)))
 
   server.registerTool('proposeSavingsDeposit', {
     description: 'Propone un depósito en una wallet existente (requiere confirmWrite).',
