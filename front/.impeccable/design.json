@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T02:38:55Z",
+  "title": "Design System: FinanceTracking",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Ledger Teal",
+        "canonical": "#0f766e",
+        "tonalRamp": [
+          "#042f2e",
+          "#134e4a",
+          "#115e59",
+          "#0f766e",
+          "#0d9488",
+          "#14b8a6",
+          "#5eead4",
+          "#ccfbf1"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#64748b",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc",
+          "#ffffff"
+        ]
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "Danger",
+        "canonical": "#dc2626",
+        "tonalRamp": [
+          "#450a0a",
+          "#7f1d1d",
+          "#991b1b",
+          "#b91c1c",
+          "#dc2626",
+          "#ef4444",
+          "#f87171",
+          "#fecaca"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Period total and detail amount."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Rows, descriptions, form values."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Status chips and day group headers."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating-action",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Primary add action above the bottom bar."
+      },
+      {
+        "name": "sheet",
+        "value": "0 25px 50px -12px rgb(0 0 0 / 0.25)",
+        "purpose": "Open bottom sheet."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-transition",
+        "value": "150ms",
+        "purpose": "Button and field state changes; disabled under prefers-reduced-motion for skeleton pulse."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action in a context.",
+      "html": "<button class=\"ds-btn-primary\">Agregar egreso</button>",
+      "css": ".ds-btn-primary{background:#0f766e;color:#fff;border:1px solid transparent;border-radius:12px;min-height:44px;padding:8px 16px;font:600 14px system-ui,sans-serif;cursor:pointer}.ds-btn-primary:hover{background:#115e59}.ds-btn-primary:focus-visible{outline:2px solid #0f766e;outline-offset:2px}"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Confirms an irreversible action.",
+      "html": "<button class=\"ds-btn-danger\">Eliminar</button>",
+      "css": ".ds-btn-danger{background:#dc2626;color:#fff;border:1px solid transparent;border-radius:12px;min-height:44px;padding:8px 16px;font:600 14px system-ui,sans-serif;cursor:pointer}.ds-btn-danger:hover{background:#b91c1c}.ds-btn-danger:focus-visible{outline:2px solid #0f766e;outline-offset:2px}"
+    },
+    {
+      "name": "Ledger Row",
+      "kind": "custom",
+      "description": "Day-grouped row: detail and method on the left, signed amount on the right.",
+      "html": "<div class=\"ds-row\"><div><div class=\"ds-row-title\">Supermercado</div><div class=\"ds-row-meta\">Pago QR <span class=\"ds-chip\">PENDIENTE</span></div></div><div class=\"ds-amount\">−$ 29.118,00</div></div>",
+      "css": ".ds-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:12px 16px;border-bottom:1px solid #e2e8f0;font-family:system-ui,sans-serif;color:#0f172a}.ds-row-title{font-weight:500}.ds-row-meta{font-size:12px;color:#64748b;margin-top:2px}.ds-chip{margin-left:6px;padding:1px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-weight:700;font-size:11px}.ds-amount{font-weight:600;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "description": "Single field, one leading icon, 12px radius.",
+      "html": "<input class=\"ds-input\" type=\"search\" placeholder=\"Detalle, referencia…\" />",
+      "css": ".ds-input{width:100%;min-height:44px;padding:0 12px 0 40px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;color:#0f172a;font:14px system-ui,sans-serif}.ds-input:focus-visible{outline:2px solid #0f766e;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "El libro mayor",
+    "overview": "A calm, ledger-style money tracker: one figure in charge per screen, rows grouped by day, signed amounts aligned right and states written in words. It evolves the existing teal and slate identity instead of replacing it.",
+    "keyCharacteristics": [
+      "Amount as protagonist, es-AR, tabular numerals, explicit sign",
+      "Red/green only for money state; teal only for actions",
+      "Primary actions in the thumb zone, never under the bottom bar",
+      "Destructive actions separate and confirmed in plain language",
+      "No security or certification claims"
+    ],
+    "rules": [
+      {
+        "name": "The Semantic Color Rule",
+        "body": "Red and green never decorate; they only state a fact about money.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Every amount, count and date uses tabular-nums.",
+        "section": "typography"
+      },
+      {
+        "name": "The Border-Only Rule",
+        "body": "Separate surfaces with hairlines, not decorative shadows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do format money with es-AR and the row's own currency",
+      "Do write status as text, never color alone",
+      "Do confirm deletion naming the movement and amount",
+      "Do keep controls 44px and clear of the bottom bar"
+    ],
+    "donts": [
+      "Don't add icon-tile cards, gradients, neon or gamification",
+      "Don't show seals, locks or 'seguridad bancaria'",
+      "Don't reintroduce Google Fonts or Ubuntu",
+      "Don't let Pico.css style new dialogs, search inputs or headings"
+    ]
+  }
+}

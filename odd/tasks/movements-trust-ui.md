@@ -20,16 +20,16 @@ S11. Finish: document the resulting system in `front/DESIGN.md` so Presupuestos,
 
 ## Tasks
 
-- [x] T1 (S1, S7) Typography: system stack, drop Ubuntu / Google Fonts, `tabular-nums`. Route: inline. Commit: -
-- [x] T2 (S1, S3, S5, S6) `formatMoney` helper (es-AR, currency-aware, optional sign) + tests. Route: inline. Commit: -
-- [x] T3 (S2) Single period-summary block replacing the two cards. Route: inline. Commit: -
-- [x] T4 (S3) Day-grouped ledger list with signed amounts and status chip. Route: inline. Commit: -
-- [x] T5 (S4) Sticky primary action above the bottom bar. Route: inline. Commit: -
-- [x] T6 (S5) Form sheet: big amount first, numeric keyboard, defaults, button with amount, row highlight after save. Route: inline. Commit: -
-- [x] T7 (S6) Detail sheet: amount hero, Eliminar separate with confirmation. Route: inline. Commit: -
-- [x] T8 (S9) Desktop table copy fixes and states pass. Route: inline. Commit: -
-- [ ] T9 (S10) Verification: suite, build, real captures at 390px light/dark, detector, finish review. Route: inline. Commit: -
-- [ ] T10 (S11) DESIGN.md documenting the system. Route: inline. Commit: -
+- [x] T1 (S1, S7) Typography: system stack, drop Ubuntu / Google Fonts, `tabular-nums`. Route: inline. Commit: c47e484
+- [x] T2 (S1, S3, S5, S6) `formatMoney` helper (es-AR, currency-aware, optional sign) + tests. Route: inline. Commit: b750ee9
+- [x] T3 (S2) Single period-summary block replacing the two cards. Route: inline. Commit: b750ee9
+- [x] T4 (S3) Day-grouped ledger list with signed amounts and status chip. Route: inline. Commit: b750ee9
+- [x] T5 (S4) Sticky primary action above the bottom bar. Route: inline. Commit: b750ee9
+- [x] T6 (S5) Form sheet: big amount first, numeric keyboard, defaults, button with amount, row highlight after save. Route: inline. Commit: b750ee9
+- [x] T7 (S6) Detail sheet: amount hero, Eliminar separate with confirmation. Route: inline. Commit: b750ee9
+- [x] T8 (S9) Desktop table copy fixes and states pass. Route: inline. Commit: b750ee9
+- [x] T9 (S10) Verification: suite, build, real captures at 390px light/dark, detector, finish review. Route: inline. Commit: c47e484, b750ee9
+- [x] T10 (S11) DESIGN.md documenting the system. Route: inline. Commit: see docs(design) commit
 
 Route declaration: all inline; no Writer trigger (units depend on each other and share files); no Mapping trigger (code already mapped).
 Risk: T7 touches item 3? No: it adds a confirmation before an existing delete, endpoint untouched. Risk: none for T1-T10 (presentation only).
@@ -41,3 +41,4 @@ L2 (2026-12-04, user): "El modal no queda [Image #3] antes con la mitad del boto
 L3 (2026-12-04, user): "Sí, confirmo las cuatro, implementá" (four open decisions: bottom-anchored action, system typography replacing Ubuntu app-wide, day-grouped list, −/+ signs).
 L4: Done before this document (uncommitted on the branch): F1-F6 fixes, Pico dialog/search reset, `front/PRODUCT.md`. Committed as the first units of this feature.
 L5: Found: `handleDelete` deletes immediately with no confirmation (S6 closes that). List amounts are always formatted as ARS even for other currencies; `currencyCode` exists per row (S1 uses it).
+L6 (2026-12-04): Verified with real 390px captures (light/dark): list, form sheet, detail sheet, delete confirmation. Fixed from captures: detail rows misaligned by Pico dt/dd margins, ISO date in detail (now dd/mm/yyyy), Eliminar colour. 254 tests, build and detector clean. Engram mirror pending (mem_save blocked by auto-mode hook).
