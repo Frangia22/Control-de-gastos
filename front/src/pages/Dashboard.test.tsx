@@ -12,6 +12,10 @@ vi.mock('../hooks/useDashboardPreferences', () => ({
   useDashboardPreferences: vi.fn()
 }))
 
+vi.mock('../hooks/usePendingExpenses', () => ({
+  usePendingExpenses: vi.fn()
+}))
+
 vi.mock('../services/movements', () => ({
   getExpensesByCategory: vi.fn(() => Promise.resolve([]))
 }))
@@ -26,6 +30,7 @@ vi.mock('../components/ExpenseCategoryChart', () => ({
 
 import { useLastMovements } from '../hooks/useMovements'
 import { useDashboardPreferences } from '../hooks/useDashboardPreferences'
+import { usePendingExpenses } from '../hooks/usePendingExpenses'
 import { getExpensesByCategory } from '../services/movements'
 
 const emptyMovements = {
@@ -52,6 +57,22 @@ const hiddenSavings = {
   refreshSavingsTotal: vi.fn()
 }
 
+const settledPending = {
+  loading: false,
+  error: null,
+  data: {
+    items: [],
+    summary: {
+      count: 0,
+      totalArs: 0,
+      oldestDate: null,
+      overdueCount: 0,
+      conversionStatus: 'ok' as const
+    }
+  },
+  retry: vi.fn()
+}
+
 describe('Dashboard', () => {
   afterEach(() => {
     cleanup()
@@ -61,6 +82,7 @@ describe('Dashboard', () => {
     vi.mocked(useLastMovements).mockReturnValue(emptyMovements)
     vi.mocked(useDashboardPreferences).mockReturnValue(hiddenSavings)
     vi.mocked(getExpensesByCategory).mockResolvedValue([])
+    vi.mocked(usePendingExpenses).mockReturnValue(settledPending)
   })
 
   it('muestra el resumen y un acceso a cada vista', async () => {
@@ -132,5 +154,35 @@ describe('Dashboard', () => {
     expect(screen.getByRole('link', { name: 'Ver egresos' })).toHaveAttribute('href', '/expense')
     expect(await screen.findByTestId('category-chart')).toBeInTheDocument()
     expect(screen.queryByText('Todavía no hay movimientos este mes')).not.toBeInTheDocument()
+  })
+
+  it('muestra el balance sin esperar a Por pagar y lo ubica antes de la grilla', () => {
+    vi.mocked(useLastMovements).mockReturnValue({
+      ...emptyMovements,
+      incomeTotal: 1000,
+      expenseTotal: 200,
+      balance: 800
+    })
+    vi.mocked(usePendingExpenses).mockReturnValue({
+      loading: true,
+      error: null,
+      data: null,
+      retry: vi.fn()
+    })
+
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>
+    )
+
+    const balance = screen.getByRole('heading', { name: 'Balance' })
+    const pending = screen.getByRole('heading', { name: 'Por pagar' })
+    const income = screen.getByRole('link', { name: /Ingresos/ })
+    expect(screen.getByText('Cargando pendientes')).toBeInTheDocument()
+    expect(screen.queryByText('Cargando resumen')).not.toBeInTheDocument()
+    expect(balance.compareDocumentPosition(pending) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(pending.compareDocumentPosition(income) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(pending.closest('section')).toHaveClass('min-h-32')
   })
 })

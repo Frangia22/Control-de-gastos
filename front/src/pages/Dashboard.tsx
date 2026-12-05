@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { DashboardEmpty } from '../components/dashboard/DashboardEmpty'
 import { MonthlySummary } from '../components/dashboard/MonthlySummary'
+import { PendingExpenses } from '../components/dashboard/PendingExpenses'
 import { RecentMovements } from '../components/dashboard/RecentMovements'
 import { ExpenseCategoryChart } from '../components/ExpenseCategoryChart'
 import { DashboardSkeleton } from '../components/dashboard/DashboardSkeleton'
 import { useDashboardPreferences } from '../hooks/useDashboardPreferences'
+import { usePendingExpenses } from '../hooks/usePendingExpenses'
 import { useLastMovements } from '../hooks/useMovements'
 import { getExpensesByCategory } from '../services/movements'
 import { mapDashboardViewModel } from '../utils/mapDashboardViewModel'
@@ -29,6 +31,7 @@ export default function Dashboard () {
     conversionWarning,
     ready
   } = useLastMovements()
+  const pendingExpenses = usePendingExpenses()
   const {
     showSavingsTotal,
     savingsTotalArs,
@@ -73,6 +76,13 @@ export default function Dashboard () {
           amount: showSavingsTotal ? savingsTotalArs : null,
           warning: showSavingsTotal ? savingsConversionWarning : ''
         }}
+        pending={(
+          <PendingExpenses
+            data={pendingExpenses.data}
+            error={pendingExpenses.error}
+            onRetry={pendingExpenses.retry}
+          />
+        )}
       />
 
       {viewModel.isEmpty && viewModel.emptyState && (

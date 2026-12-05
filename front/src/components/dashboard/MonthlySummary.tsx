@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { DashboardSummary } from '../../types/dashboard'
 
@@ -22,6 +23,7 @@ interface MonthlySummaryProps {
     amount: number | null
     warning?: string
   }
+  pending?: ReactNode
 }
 
 const cellClass = 'm-0 flex h-full min-h-touch flex-col justify-center bg-ft-surface px-5 py-4 text-ft-text no-underline shadow-none dark:bg-ft-surface-dark dark:text-ft-text-dark'
@@ -63,7 +65,7 @@ function SummaryFigure ({ item }: { item: SummaryItem }) {
   )
 }
 
-export function MonthlySummary ({ periodLabel, summary, savings, hasRecentMovements }: MonthlySummaryProps) {
+export function MonthlySummary ({ periodLabel, summary, savings, hasRecentMovements, pending }: MonthlySummaryProps) {
   const monthIsQuiet = summary.incomeTotalArs === 0 && summary.expenseTotalArs === 0 && summary.balanceArs === 0
   const items: SummaryItem[] = [
     {
@@ -112,6 +114,7 @@ export function MonthlySummary ({ periodLabel, summary, savings, hasRecentMoveme
           {summary.conversionWarning}
         </p>
       )}
+      {pending}
       <div className='mt-8 grid grid-cols-1 !gap-0 divide-y divide-ft-border overflow-hidden rounded-2xl border border-ft-border bg-ft-surface dark:divide-ft-border-dark dark:border-ft-border-dark dark:bg-ft-surface-dark sm:grid-cols-3 sm:divide-x sm:divide-y-0'>
         {items.map((item) => (
           <SummaryFigure key={item.label} item={item} />

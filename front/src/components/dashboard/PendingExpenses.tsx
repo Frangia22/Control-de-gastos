@@ -8,7 +8,7 @@ interface PendingExpensesProps {
   onRetry: () => void
 }
 
-const sectionClass = 'mt-6 max-w-full overflow-x-hidden rounded-2xl border border-ft-border bg-ft-surface text-ft-text dark:border-ft-border-dark dark:bg-ft-surface-dark dark:text-ft-text-dark'
+const sectionClass = 'mt-6 min-h-32 max-w-full overflow-x-hidden rounded-2xl border border-ft-border bg-ft-surface text-ft-text dark:border-ft-border-dark dark:bg-ft-surface-dark dark:text-ft-text-dark'
 
 function parseIsoDate (iso: string) {
   const [year, month, day] = iso.slice(0, 10).split('-').map(Number)
