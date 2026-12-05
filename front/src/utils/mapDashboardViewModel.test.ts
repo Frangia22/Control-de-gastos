@@ -52,6 +52,26 @@ describe('mapDashboardViewModel', () => {
     expect(vm.expensesByCategory[0].percent).toBe(100)
   })
 
+  it('entiende el texto de estado que guarda la web', () => {
+    const vm = mapDashboardViewModel({
+      tenantId: 1,
+      incomeTotal: 100,
+      expenseTotal: 50,
+      balance: 50,
+      incomePercentage: 0,
+      expensePercentage: 0,
+      lastIncome: [],
+      lastExpense: [
+        { id: 2, detail: 'Alquiler', date: '2026-09-01', amount: 50, status: 'Pendiente' },
+        { id: 3, detail: 'Luz', date: '2026-09-02', amount: 10, status: 'Pagado' },
+        { id: 4, detail: 'Gas', date: '2026-09-03', amount: 10, status: 'No pagado' }
+      ],
+      expensesByCategory: []
+    })
+
+    expect(vm.recentMovements.expenses.map((item) => item.status)).toEqual([false, true, false])
+  })
+
   it('conserva el booleano status de un egreso pendiente', () => {
     const vm = mapDashboardViewModel({
       tenantId: 1,

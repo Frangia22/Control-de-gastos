@@ -3,6 +3,7 @@ import type {
   DashboardMovementItem,
   DashboardViewModel
 } from '../types/dashboard'
+import { normalizePaymentStatus } from './paymentStatus'
 
 interface MapDashboardInput {
   tenantId: number
@@ -35,12 +36,6 @@ const monthNames = [
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
 ]
 
-function paymentStatus (value: unknown): boolean | undefined {
-  if (typeof value === 'boolean') return value
-  if (value === 0 || value === 1) return value === 1
-  return undefined
-}
-
 function mapMovement (row: Record<string, unknown>): DashboardMovementItem {
   return {
     id: Number(row.id ?? 0),
@@ -49,7 +44,7 @@ function mapMovement (row: Record<string, unknown>): DashboardMovementItem {
     amount: Number(row.amount ?? 0),
     currencyCode: String(row.currencyCode ?? 'ARS'),
     wayToPay: String(row['WayToPay.name'] ?? row.wayToPay ?? ''),
-    status: paymentStatus(row.status)
+    status: normalizePaymentStatus(row.status)
   }
 }
 

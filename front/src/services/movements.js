@@ -1,3 +1,4 @@
+import { normalizePaymentStatus } from '../utils/paymentStatus'
 const API_URL = import.meta.env.VITE_API_URL
 const token = window.localStorage.getItem('token')
 export const getIncomes = (rows, search, type, page) => {
@@ -173,7 +174,7 @@ export const getPendingExpenses = async ({ size = 3 } = {}) => {
       detail: String(row.detail ?? ''),
       amount: Number(row.amount ?? 0),
       currencyCode: String(row.currencyCode || 'ARS'),
-      status: Boolean(row.status)
+      status: normalizePaymentStatus(row.status) ?? false
     })),
     summary: {
       count: data.summary.count,
