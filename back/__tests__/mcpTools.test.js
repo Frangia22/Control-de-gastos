@@ -170,14 +170,14 @@ describe('mcpTools integration', () => {
     await confirmWrite(mockReq, { pendingOperationId: 'pending-status' })
 
     expect(movementsService.createMovement).toHaveBeenCalledWith(expect.objectContaining({
-      status: false,
+      status: 'Pendiente',
       reference: 'Factura 0001-123',
       notes: 'Vence el 10',
       sourceChannel: 'mcp'
     }))
   })
 
-  it('confirmWrite de un payload viejo sin status persiste status true', async () => {
+  it('confirmWrite de un payload viejo sin status persiste Pagado', async () => {
     vi.spyOn(McpPendingOperation, 'findOne').mockResolvedValue({
       id: 'pending-legacy',
       status: 'pending',
@@ -200,7 +200,7 @@ describe('mcpTools integration', () => {
     await confirmWrite(mockReq, { pendingOperationId: 'pending-legacy' })
 
     const saved = movementsService.createMovement.mock.calls[0][0]
-    expect(saved.status).toBe(true)
+    expect(saved.status).toBe('Pagado')
     expect(saved.reference).toBeUndefined()
     expect(saved.notes).toBeUndefined()
   })

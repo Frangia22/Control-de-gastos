@@ -200,6 +200,15 @@ describe('confirm movement_update', () => {
     vi.restoreAllMocks()
   })
 
+  it.each([[true, 'Pagado'], [false, 'Pendiente']])('guarda status %s como el texto %s, igual que la web', async (status, text) => {
+    vi.spyOn(Movement, 'findOne').mockResolvedValue(ownMovement())
+    vi.spyOn(movementsService, 'updatedMovement').mockResolvedValue([1])
+
+    await persistPendingOperation(mockReq, { idUser: 7, movementId: 42, changes: { status } }, 'movement_update')
+
+    expect(movementsService.updatedMovement).toHaveBeenCalledWith(42, { status: text }, 7)
+  })
+
   it('persiste solo los campos cambiados', async () => {
     vi.spyOn(Movement, 'findOne').mockResolvedValue(ownMovement())
     vi.spyOn(movementsService, 'updatedMovement').mockResolvedValue([1])

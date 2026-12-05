@@ -1,3 +1,4 @@
+const { paymentStatusText } = require('../helpers/movementStatus')
 const movementsService = require('./movements')
 const savingsService = require('./savings')
 const { findOwnMovement } = require('./mcpMovementLookup')
@@ -42,7 +43,7 @@ async function persistPendingOperation (req, payload, operationType) {
           idMovementType: operationType === 'income' ? 1 : 2,
           idWayToPay: payload.idWayToPay,
           idCategory: payload.idCategory,
-          status: payload.status ?? true,
+          status: paymentStatusText(payload.status ?? true),
           reference: payload.reference,
           notes: payload.notes,
           sourceChannel: 'mcp'
@@ -96,6 +97,7 @@ async function persistPendingOperation (req, payload, operationType) {
           patch[key] = payload.changes[key]
         }
       }
+      if (typeof patch.status === 'boolean') patch.status = paymentStatusText(patch.status)
       const updated = await movementsService.updatedMovement(payload.movementId, patch, idUser)
       const updatedCount = Array.isArray(updated) ? updated[0] : updated
       if (!updatedCount) {

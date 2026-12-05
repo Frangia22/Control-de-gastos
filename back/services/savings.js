@@ -8,6 +8,7 @@ const {
 } = require('../models')
 const { ensureUniqueWalletName } = require('../helpers/walletNaming')
 const { getAuthenticatedUserId } = require('../helpers/tenant')
+const { paymentStatusText } = require('../helpers/movementStatus')
 const {
   computeWalletBalances,
   getBalanceForCurrency,
@@ -120,7 +121,7 @@ const createLinkedMovement = async ({
     idWayToPay,
     detail,
     date,
-    status: true
+    status: paymentStatusText(true)
   }, { transaction })
 }
 

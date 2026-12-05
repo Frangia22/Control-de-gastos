@@ -1,5 +1,5 @@
 const { Movement } = require('../models')
-const { pendingStatusClause, paidStatusClause, paymentStatusOf } = require('../helpers/movementStatus')
+const { pendingStatusClause, paidStatusClause, paymentStatusOf, paymentStatusText } = require('../helpers/movementStatus')
 
 function sqlFor (clause) {
   const generator = Movement.sequelize.getQueryInterface().queryGenerator
@@ -31,5 +31,17 @@ describe('paymentStatusOf', () => {
 
   it.each([null, undefined, '', 'otro', 2])('no adivina %j', (value) => {
     expect(paymentStatusOf(value)).toBeNull()
+  })
+})
+
+describe('paymentStatusText', () => {
+  it('escribe el mismo texto que la web', () => {
+    expect(paymentStatusText(true)).toBe('Pagado')
+    expect(paymentStatusText(false)).toBe('Pendiente')
+  })
+
+  it('el texto que escribe vuelve a leerse como el mismo estado', () => {
+    expect(paymentStatusOf(paymentStatusText(true))).toBe(true)
+    expect(paymentStatusOf(paymentStatusText(false))).toBe(false)
   })
 })

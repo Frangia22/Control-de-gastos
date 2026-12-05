@@ -31,4 +31,8 @@ const paymentStatusOf = (value) => {
   return null
 }
 
-module.exports = { PAID_VALUES, PENDING_VALUES, paidStatusClause, pendingStatusClause, paymentStatusOf }
+// The text the web stores. Use it whenever a boolean (MCP, internal flows)
+// has to be written to `Movements.status`, so every writer leaves the same value.
+const paymentStatusText = (paid) => (paid ? 'Pagado' : 'Pendiente')
+
+module.exports = { PAID_VALUES, PENDING_VALUES, paidStatusClause, pendingStatusClause, paymentStatusOf, paymentStatusText }

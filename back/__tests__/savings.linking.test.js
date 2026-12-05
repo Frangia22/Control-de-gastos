@@ -38,7 +38,8 @@ describe('savings linking (RF-10)', () => {
         idMovementType: 2,
         idCategory: 4,
         idWayToPay: 2,
-        detail: 'Ahorro mensual'
+        detail: 'Ahorro mensual',
+        status: 'Pagado'
       }),
       expect.objectContaining({ transaction: expect.any(Object) })
     )
