@@ -1,0 +1,18 @@
+const { Op, Sequelize } = require('sequelize')
+
+// `Movements.status` is a VARCHAR. The web stores text ('Pagado', 'Pendiente',
+// 'No pagado'); the MCP stores a boolean that lands as '1' / '0'.
+// Comparing the column with `= false` makes MySQL cast every non-numeric text to 0,
+// so the filter has to compare the stored text explicitly.
+const PAID_VALUES = ['Pagado', '1', 'true']
+const PENDING_VALUES = ['Pendiente', 'No pagado', '0', 'false']
+
+const statusClause = (values) => Sequelize.where(
+  Sequelize.col('Movement.status'),
+  { [Op.in]: values }
+)
+
+const paidStatusClause = () => statusClause(PAID_VALUES)
+const pendingStatusClause = () => statusClause(PENDING_VALUES)
+
+module.exports = { PAID_VALUES, PENDING_VALUES, paidStatusClause, pendingStatusClause }

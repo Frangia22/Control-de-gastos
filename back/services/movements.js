@@ -10,6 +10,7 @@ const { convertMovementsAggregate } = require('../helpers/conversionContext')
 const { aggregateByCurrency, sumMovementsByTypeInArs } = require('../helpers/movementAggregates')
 const { convertAmountToArs } = require('../helpers/currencyConversion')
 const { getRatesForConversion } = require('../helpers/conversionContext')
+const { paidStatusClause, pendingStatusClause } = require('../helpers/movementStatus')
 const {
   calculateSavingsPercentage,
   calculatePercentageChange
@@ -97,7 +98,7 @@ const getAllMovements = async (req, res) => {
     const condition = search ? { [Op.or]: [{ date: { [Op.substring]: `${search}` } }, { detail: { [Op.like]: `%${search}%` } }] } : null
     const condition2 = type ? { [Op.and]: [{ idMovementType: { [Op.eq]: `${type}` } }, { idUser: { [Op.eq]: userId } }] } : { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: userId } }] }
     const andClauses = [condition, condition2]
-    if (statusFilter !== null) andClauses.push({ status: statusFilter })
+    if (statusFilter !== null) andClauses.push(statusFilter ? paidStatusClause() : pendingStatusClause())
     const where = { [Op.and]: andClauses }
     const movementsPromise = Movement.findAndCountAll(
       {

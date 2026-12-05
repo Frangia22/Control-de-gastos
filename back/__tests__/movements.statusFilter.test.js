@@ -5,17 +5,19 @@ const movementsService = require('../services/movements')
 const movementsController = require('../controllers/movements')
 
 const fixture = [
-  { id: 1, date: '2026-11-02', detail: 'Expensas', amount: 10, currencyCode: 'ARS', status: false, idUser: 7, idMovementType: 2 },
-  { id: 2, date: '2026-09-01', detail: 'Alquiler viejo', amount: 20, currencyCode: 'ARS', status: false, idUser: 7, idMovementType: 2 },
-  { id: 3, date: '2026-10-15', detail: 'Pagado', amount: 30, currencyCode: 'ARS', status: true, idUser: 7, idMovementType: 2 },
-  { id: 4, date: '2026-08-01', detail: 'Ajeno', amount: 40, currencyCode: 'ARS', status: false, idUser: 99, idMovementType: 2 },
-  { id: 5, date: '2026-12-01', detail: 'Ingreso pendiente', amount: 50, currencyCode: 'ARS', status: false, idUser: 7, idMovementType: 1 },
-  { id: 6, date: '2026-10-01', detail: 'Alquiler', amount: 80, currencyCode: 'ARS', status: false, idUser: 7, idMovementType: 2 }
+  { id: 1, date: '2026-11-02', detail: 'Expensas', amount: 10, currencyCode: 'ARS', status: 'Pendiente', idUser: 7, idMovementType: 2 },
+  { id: 2, date: '2026-09-01', detail: 'Alquiler viejo', amount: 20, currencyCode: 'ARS', status: 'No pagado', idUser: 7, idMovementType: 2 },
+  { id: 3, date: '2026-10-15', detail: 'Pagado', amount: 30, currencyCode: 'ARS', status: 'Pagado', idUser: 7, idMovementType: 2 },
+  { id: 4, date: '2026-08-01', detail: 'Ajeno', amount: 40, currencyCode: 'ARS', status: 'Pendiente', idUser: 99, idMovementType: 2 },
+  { id: 5, date: '2026-12-01', detail: 'Ingreso pendiente', amount: 50, currencyCode: 'ARS', status: 'Pendiente', idUser: 7, idMovementType: 1 },
+  { id: 6, date: '2026-10-01', detail: 'Alquiler', amount: 80, currencyCode: 'ARS', status: '0', idUser: 7, idMovementType: 2 },
+  { id: 7, date: '2026-11-20', detail: 'Pagado por el MCP', amount: 15, currencyCode: 'ARS', status: '1', idUser: 7, idMovementType: 2 },
+  { id: 8, date: '2026-07-01', detail: 'Sin estado', amount: 5, currencyCode: 'ARS', status: null, idUser: 7, idMovementType: 2 }
 ]
 
 function clauseMatches (row, clause) {
   if (clause == null) return true
-  if (Object.prototype.hasOwnProperty.call(clause, 'status') && row.status !== clause.status) return false
+  if (clause.logic && clause.logic[Op.in]) return clause.logic[Op.in].includes(row.status)
   if (clause[Op.and]) return clause[Op.and].every((part) => clauseMatches(row, part))
   if (clause[Op.or]) return clause[Op.or].some((part) => clauseMatches(row, part))
   if (clause.idMovementType) {
@@ -96,13 +98,24 @@ describe('getAllMovements status filter', () => {
     const options = find.mock.calls[0][0]
     expect(options.order).toEqual([['date', 'DESC']])
     expect(options.attributes).toEqual(['id', 'date', 'detail', 'amount', 'currencyCode', 'status', 'reference'])
-    expect(options.where[Op.and].some((clause) => clause && Object.prototype.hasOwnProperty.call(clause, 'status'))).toBe(false)
+    expect(options.where[Op.and].some((clause) => clause && clause.logic)).toBe(false)
     expect(result.summary).toBeUndefined()
     expect(result.dataRow.map((row) => row.id)).toEqual([5])
     expect(result.totalItems).toBe(1)
   })
 
-  it('status=pending devuelve solo status=false del usuario, de varios meses, el más antiguo primero', async () => {
+  it('con status y sin type aplica el filtro al tipo por defecto 1 (Ingreso), no a egresos', async () => {
+    installFindAndCountAll()
+    const result = await movementsService.getAllMovements({
+      query: { status: 'pending' },
+      user: { idUser: 7 }
+    })
+
+    expect(result.dataRow.map((row) => row.id)).toEqual([5])
+    expect(result.summary.count).toBe(1)
+  })
+
+  it('status=pending devuelve solo los pendientes (texto) del usuario, de varios meses, el más antiguo primero', async () => {
     installFindAndCountAll()
     const result = await movementsService.getAllMovements({
       query: { status: 'pending', type: '2' },
@@ -110,11 +123,11 @@ describe('getAllMovements status filter', () => {
     })
 
     expect(result.dataRow.map((row) => row.id)).toEqual([2, 6, 1])
-    expect(result.dataRow.every((row) => row.status === false)).toBe(true)
-    expect(result.dataRow.some((row) => row.id === 4 || row.id === 3 || row.id === 5)).toBe(false)
+    expect(result.dataRow.map((row) => row.status)).toEqual(['No pagado', '0', 'Pendiente'])
+    expect(result.dataRow.some((row) => [3, 4, 5, 7, 8].includes(row.id))).toBe(false)
   })
 
-  it('status=paid devuelve solo status=true y mantiene el orden DESC', async () => {
+  it('status=paid devuelve solo los pagados (texto o 1) y mantiene el orden DESC', async () => {
     const find = installFindAndCountAll()
     const result = await movementsService.getAllMovements({
       query: { status: 'paid', type: '2' },
@@ -122,7 +135,16 @@ describe('getAllMovements status filter', () => {
     })
 
     expect(find.mock.calls[0][0].order).toEqual([['date', 'DESC']])
-    expect(result.dataRow.map((row) => row.id)).toEqual([3])
+    expect(result.dataRow.map((row) => row.id)).toEqual([7, 3])
+  })
+
+  it('un egreso sin estado no es ni pagado ni pendiente', async () => {
+    installFindAndCountAll()
+    const pending = await movementsService.getAllMovements({ query: { status: 'pending', type: '2' }, user: { idUser: 7 } })
+    const paid = await movementsService.getAllMovements({ query: { status: 'paid', type: '2' }, user: { idUser: 7 } })
+
+    expect(pending.dataRow.some((row) => row.id === 8)).toBe(false)
+    expect(paid.dataRow.some((row) => row.id === 8)).toBe(false)
   })
 
   it('combina status con search, page y size', async () => {
@@ -174,8 +196,8 @@ describe('getAllMovements status filter', () => {
 
   it('sin cotización summary.totalArs es null y conversionStatus unavailable', async () => {
     const rows = [
-      { id: 10, date: '2026-01-02', amount: 100, currencyCode: 'ARS', status: false, idUser: 7, idMovementType: 2 },
-      { id: 11, date: '2026-01-03', amount: 10, currencyCode: 'USD', status: false, idUser: 7, idMovementType: 2 }
+      { id: 10, date: '2026-01-02', amount: 100, currencyCode: 'ARS', status: 'Pendiente', idUser: 7, idMovementType: 2 },
+      { id: 11, date: '2026-01-03', amount: 10, currencyCode: 'USD', status: 'Pendiente', idUser: 7, idMovementType: 2 }
     ]
     vi.spyOn(Movement, 'findAndCountAll').mockResolvedValue({ count: 2, rows: rows.slice(0, 1) })
     vi.spyOn(Movement, 'findAll').mockResolvedValue(rows)
@@ -194,8 +216,8 @@ describe('getAllMovements status filter', () => {
 
   it('convierte una mezcla de ARS y USD con la misma cotización del agregado', async () => {
     const rows = [
-      { id: 10, date: '2026-01-02', amount: 100, currencyCode: 'ARS', status: false, idUser: 7, idMovementType: 2 },
-      { id: 11, date: '2026-01-03', amount: 10, currencyCode: 'USD', status: false, idUser: 7, idMovementType: 2 }
+      { id: 10, date: '2026-01-02', amount: 100, currencyCode: 'ARS', status: 'Pendiente', idUser: 7, idMovementType: 2 },
+      { id: 11, date: '2026-01-03', amount: 10, currencyCode: 'USD', status: 'Pendiente', idUser: 7, idMovementType: 2 }
     ]
     vi.spyOn(Movement, 'findAndCountAll').mockResolvedValue({ count: 2, rows })
     vi.spyOn(Movement, 'findAll').mockResolvedValue(rows)
@@ -214,8 +236,8 @@ describe('getAllMovements status filter', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-12-05T02:30:00.000Z'))
     const rows = [
-      { id: 1, date: '2026-12-03', amount: 10, currencyCode: 'ARS', status: false, idUser: 7, idMovementType: 2 },
-      { id: 2, date: '2026-12-04', amount: 10, currencyCode: 'ARS', status: false, idUser: 7, idMovementType: 2 }
+      { id: 1, date: '2026-12-03', amount: 10, currencyCode: 'ARS', status: 'Pendiente', idUser: 7, idMovementType: 2 },
+      { id: 2, date: '2026-12-04', amount: 10, currencyCode: 'ARS', status: 'Pendiente', idUser: 7, idMovementType: 2 }
     ]
     vi.spyOn(Movement, 'findAndCountAll').mockResolvedValue({ count: 2, rows })
     vi.spyOn(Movement, 'findAll').mockResolvedValue(rows)
