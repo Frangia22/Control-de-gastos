@@ -40,7 +40,9 @@ async function persistPendingOperation (req, payload, operationType) {
           idMovementType: operationType === 'income' ? 1 : 2,
           idWayToPay: payload.idWayToPay,
           idCategory: payload.idCategory,
-          status: true,
+          status: payload.status ?? true,
+          reference: payload.reference,
+          notes: payload.notes,
           sourceChannel: 'mcp'
         })
       } catch (error) {

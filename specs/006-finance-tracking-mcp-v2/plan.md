@@ -66,9 +66,9 @@ Camino que queda para Grok y Cursor: el token personal, que la pantalla ya docum
 |-------|--------|
 | `back/helpers/parseStoredJson.js` | Nuevo. Parseo defensivo |
 | `back/helpers/utcMonthRange.js` | `getUtcMonthRange(year, month)` sin romper `getCurrentUtcMonthRange` |
-| `back/services/mcpReads.js` | Filtros, mes arbitrario, año, catálogos, wallets, presupuestos |
-| `back/services/mcpWriteExecutor.js` | Error de validación en español, operación sigue `pending` |
-| `back/mcp/tools/proposeExpense.js` y `proposeIncome.js` | Detalle y validación en la propuesta |
+| `back/services/mcpReads.js` | Filtros, mes arbitrario, año, catálogos, wallets, presupuestos. `status`, `reference`, `notes` en los ítems de `listMovements` (RF-10) |
+| `back/services/mcpWriteExecutor.js` | Error de validación en español, operación sigue `pending`. `status: payload.status ?? true`, `reference`, `notes` (RF-10) |
+| `back/mcp/tools/proposeExpense.js` y `proposeIncome.js` | Detalle y validación en la propuesta. `status`, `reference`, `notes` en `buildMovementProposal` (RF-10) |
 | `back/mcp/server.js` | Schemas zod, descripciones, catálogo |
 | `back/models/mcpOAuthClient.js` | `redirectUris` JSON, con el mismo parseo de RF-1 |
 | `back/services/mcpOAuth.js` | Código en tabla, refresh, registro, allowlist de redirect |
@@ -99,6 +99,23 @@ Mes futuro o `month` fuera de 1–12:
 ```json
 { "error": "INVALID_PERIOD", "message": "Ese mes todavía no está disponible." }
 ```
+
+`proposeIncome` / `proposeExpense` con los campos de RF-10:
+
+```json
+{
+  "amount": 15000,
+  "categoryName": "Servicios",
+  "wayToPayName": "Transferencia",
+  "status": false,
+  "reference": "Factura 0001-123",
+  "notes": "Vence el 10"
+}
+```
+
+El payload de la operación pendiente suma `status` (boolean), `reference` y `notes` (string o `null`). `status` omitido se guarda como `true`. Con `status: false`, `summaryEs` termina con «Queda pendiente de pago.». Un payload viejo sin `status` se confirma como `true` (`payload.status ?? true`).
+
+`listMovements` agrega a cada ítem `status`, `reference` y `notes` (`null` si no hay). El resto de la forma no cambia.
 
 `listMovements` con filtro agrega, sin quitar `items` ni `truncated`:
 
@@ -181,6 +198,7 @@ Correr desde `back/` con `./node_modules/.bin/vitest run <archivo>`. En el front
 | RF-2 | Propuesta sin detalle queda con el nombre de la categoría. Detalle de 2 caracteres que no se puede reemplazar no crea pendiente |
 | RF-3 | Noviembre 2026 agrega solo ese rango. Sin argumentos, el rango sigue siendo el mes UTC actual. Mes 13 y un mes futuro no consultan `Movement` |
 | RF-4 | Filtro por fecha, tipo y categoría. `limit` 100 es el techo. Otro usuario no aparece. Sin filtros, 20 ítems y `truncated` como hoy |
+| RF-10 | Propuesta sin `status` guarda `true`. Con `false` el resumen dice «pendiente». `reference` y `notes` se recortan; vacío queda `null`. `status` no boolean o texto de más de 255 no crea pendiente. Confirmar persiste los tres campos. Payload viejo sin `status` persiste `true`. `listMovements` devuelve los tres campos |
 | RF-5 | Categorías por tipo. Medios de pago solo activos. Wallets solo del usuario |
 | RF-6 | Año sin movimientos: 12 ceros. Presupuesto al 100% cuando lo gastado iguala el monto. Wallet de otro usuario: error en español |
 | RF-8 | Código en base se canjea una vez. El segundo canje falla. Refresh revocado falla. `redirect_uri` de otro host falla. Loopback con otro puerto pasa. Reiniciar el mapa en memoria ya no existe: el test lee la tabla |

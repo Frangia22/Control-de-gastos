@@ -139,7 +139,10 @@ async function listMovements (req, params = {}) {
     currencyCode: movement.currencyCode,
     categoryName: movement.Category?.name || null,
     date: movement.date,
-    detail: movement.detail || null
+    detail: movement.detail || null,
+    status: movement.status,
+    reference: movement.reference || null,
+    notes: movement.notes || null
   }))
 
   let message

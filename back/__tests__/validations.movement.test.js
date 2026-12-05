@@ -42,4 +42,29 @@ describe('validateMovementData', () => {
     const errors = await validateMovementData({ ...baseMovement, amount: '50' })
     expect(errors.amount).toBeUndefined()
   })
+
+  it('sigue rechazando un detalle de más de 120 caracteres', async () => {
+    const errors = await validateMovementData({ ...baseMovement, detail: 'd'.repeat(121) })
+    expect(errors.detail).toMatch(/120/)
+  })
+
+  it('sigue rechazando reference de menos de 3 caracteres', async () => {
+    const errors = await validateMovementData({ ...baseMovement, reference: 'ab' })
+    expect(errors.reference).toMatch(/3 y 255/)
+  })
+
+  it('acepta reference y notes de hasta 255 caracteres', async () => {
+    const errors = await validateMovementData({
+      ...baseMovement,
+      reference: 'r'.repeat(255),
+      notes: 'n'.repeat(255)
+    })
+    expect(errors.reference).toBeUndefined()
+    expect(errors.notes).toBeUndefined()
+  })
+
+  it('rechaza notes de más de 255 caracteres', async () => {
+    const errors = await validateMovementData({ ...baseMovement, notes: 'n'.repeat(256) })
+    expect(errors.notes).toMatch(/255/)
+  })
 })

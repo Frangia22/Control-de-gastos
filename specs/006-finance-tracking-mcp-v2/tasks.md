@@ -27,6 +27,15 @@
   - **RF:** RF-6, RF-9
   - **Hecho cuando:** el año vacío trae 12 meses y el presupuesto no usa el mes local de `moment`.
 
+## Bloque B2 — Estado del movimiento
+
+- [x] **T-14** `proposeIncome` y `proposeExpense` aceptan `status`, `reference` y `notes`. Validación, resumen «pendiente» y payload. `confirmWrite` los persiste, con `status ?? true` para payloads viejos
+  - **RF:** RF-10, RF-9
+  - **Hecho cuando:** proponer con `status: false` y confirmar guarda el movimiento pendiente. Sin `status` queda pagado. Un valor inválido no crea operación pendiente.
+- [x] **T-15** `listMovements` devuelve `status`, `reference` y `notes` por ítem
+  - **RF:** RF-10
+  - **Hecho cuando:** el ítem trae los tres campos y las claves anteriores siguen iguales.
+
 ## Bloque C — Conexión
 
 - [ ] **T-07** Select de `AiConnections` con color de texto del tema, valor inicial tomado de `setup.clients`, y estado vacío si no hay clientes
@@ -49,6 +58,6 @@
 
 - [ ] **T-12** `back/API_DOCUMENTATION.md` y el texto de «Probar conexión»
   - **RF:** RF-9
-  - **Hecho cuando:** cada tool de esta spec y los dos endpoints OAuth nuevos están descritos con sus errores.
+  - **Hecho cuando:** cada tool de esta spec (incluidos `status`, `reference` y `notes` de RF-10) y los dos endpoints OAuth nuevos están descritos con sus errores.
 - [ ] **T-13** Suites MCP del back y `AiConnections.test.tsx` en verde
   - **Hecho cuando:** los comandos del plan terminan en 0 y no queda un test de `OUT_OF_SCOPE` para un mes pasado.

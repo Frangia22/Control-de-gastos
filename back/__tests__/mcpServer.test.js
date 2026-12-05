@@ -1,5 +1,6 @@
+const { z } = require('zod')
 const { McpServer } = require('@modelcontextprotocol/sdk/server/mcp.js')
-const { createMcpServer, MCP_CATALOG_TOOL_NAMES } = require('../mcp/server')
+const { createMcpServer, MCP_CATALOG_TOOL_NAMES, movementInputSchema } = require('../mcp/server')
 
 describe('mcp server catalog', () => {
   afterEach(() => {
@@ -35,5 +36,22 @@ describe('mcp server catalog', () => {
     createMcpServer({ mcpUser: { idUser: 7 } })
 
     expect(registered.sort()).toEqual([...MCP_CATALOG_TOOL_NAMES].sort())
+  })
+
+  it('movementInputSchema rechaza status no boolean y texto de más de 255 en español', () => {
+    const schema = z.object(movementInputSchema)
+    const base = { amount: 15000, categoryName: 'Comida', wayToPayName: 'Efectivo' }
+
+    const invalidStatus = schema.safeParse({ ...base, status: 'no' })
+    expect(invalidStatus.success).toBe(false)
+    expect(invalidStatus.error.issues[0].message).toMatch(/estado/i)
+
+    const tooLong = schema.safeParse({ ...base, reference: 'r'.repeat(256) })
+    expect(tooLong.success).toBe(false)
+    expect(tooLong.error.issues[0].message).toMatch(/referencia/i)
+
+    const paidByDefault = schema.safeParse(base)
+    expect(paidByDefault.success).toBe(true)
+    expect(paidByDefault.data.status).toBeUndefined()
   })
 })

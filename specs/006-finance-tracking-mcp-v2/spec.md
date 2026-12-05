@@ -32,6 +32,7 @@ El servidor MCP de la spec 003 deja consultar el mes en curso, los últimos 20 m
 | Validar el movimiento al proponer, no al confirmar | Editar o borrar movimientos, wallets o presupuestos por MCP |
 | `getMonthlySummary` de cualquier mes pasado | Meses futuros |
 | `listMovements` con fechas, tipo, categoría y página | Exportar CSV o adjuntar comprobantes |
+| `status`, `reference` y `notes` al proponer un movimiento, y verlos al listar | Cambiar el estado de un movimiento ya guardado (`updateMovement`) |
 | `listCategories`, `listWaysToPay`, `listWallets` | Crear categorías, medios de pago o wallets por MCP |
 | `listWalletTransactions` de las wallets del usuario | Transferencias y vínculo al flujo mensual |
 | `getYearSummary` y `getBudgetStatus` de un mes | Proyecciones y alertas push |
@@ -132,6 +133,19 @@ El flujo que sí puede funcionar es el que empieza en el cliente: discovery, PKC
 - **Criterio EARS:** Cada tool nueva o modificada se registra en `back/mcp/server.js` con descripción en español, `inputSchema` zod y entrada en `MCP_CATALOG_TOOL_NAMES`.
 - **Criterio EARS:** `back/API_DOCUMENTATION.md` describe parámetros, respuestas y errores de esas tools y de los endpoints OAuth tocados.
 - **Criterio EARS:** La sección «Probar conexión» de Conexiones de IA menciona que se puede pedir el total de un mes pasado.
+- **Criterio EARS:** Las descripciones de `proposeIncome`, `proposeExpense` y `listMovements` mencionan `status`, `reference` y `notes`.
+
+### RF-10 — Estado, referencia y notas al cargar un movimiento `ENTREGABLE`
+
+`Movement` tiene `status` (boolean, la web lo muestra como «Pagado»), `reference` y `notes`. Hoy `proposeIncome` y `proposeExpense` no los aceptan y `persistPendingOperation` fija `status: true`. Un asistente no puede cargar un gasto pendiente de pago, ni dejar una referencia.
+
+- **Criterio EARS:** `proposeIncome` y `proposeExpense` aceptan `status` opcional (boolean). Cuando falte, el sistema debe usar `true`, igual que hoy.
+- **Criterio EARS:** Ambas tools aceptan `reference` y `notes` opcionales (texto, hasta 255 caracteres). El sistema debe recortar espacios y tratar el texto vacío como ausente.
+- **Criterio EARS:** Cuando `status` sea `false`, el resumen de la propuesta (`summaryEs`) debe indicar que el movimiento queda pendiente. Con `status` verdadero el texto no cambia.
+- **Criterio EARS:** Cuando `status` no sea boolean, o `reference` o `notes` superen 255 caracteres, la tool debe devolver un error en español y no debe crear una operación pendiente.
+- **Criterio EARS:** `confirmWrite` debe persistir `status`, `reference` y `notes` del payload. Una operación pendiente creada antes de este cambio, sin `status` en el payload, debe persistir con `status: true`.
+- **Criterio EARS:** `listMovements` debe incluir `status`, `reference` y `notes` en cada ítem, sin quitar ni renombrar los campos actuales.
+- Las tools de ahorro no cambian. No hace falta migración: las columnas ya existen.
 
 ### RNF-1 — Tenancy, idioma y pruebas
 
@@ -149,6 +163,7 @@ El flujo que sí puede funcionar es el que empieza en el cliente: discovery, PKC
 4. El botón OAuth no redirige a `localhost:8787` ni marca un cliente como conectado sin token.
 5. Un cliente que registra, autoriza con PKCE y canjea el código recibe `access_token`. Después de una hora puede renovarlo.
 6. Suites de back enfocadas al MCP y el test de `AiConnections` en verde.
+7. Proponer y confirmar un gasto con `status: false` lo guarda pendiente, y `listMovements` lo devuelve con `status: false`. Sin `status`, queda pagado como hoy.
 
 ## Decisiones resueltas
 

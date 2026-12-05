@@ -6,12 +6,34 @@ const { createProposal } = require('../../services/mcpPendingOperations')
 const { buildErrorResponse } = require('../../helpers/mcpMessages')
 const { validateMovementData } = require('../../helpers/validations')
 
+function normalizeOptionalText (value, label) {
+  if (value == null) return { value: null }
+  if (typeof value !== 'string') {
+    return {
+      error: {
+        error: 'INVALID_MOVEMENT',
+        message: `${label} tiene que ser texto.`
+      }
+    }
+  }
+  const trimmed = value.trim()
+  return { value: trimmed ? trimmed : null }
+}
+
 function formatCurrencySummary (amount, currencyCode) {
   return `$${Number(amount).toLocaleString('es-AR')} ${currencyCode}`
 }
 
 async function buildMovementProposal (req, params, operationType) {
   const idUser = getAuthenticatedUserId(req)
+
+  if (params.status !== undefined && typeof params.status !== 'boolean') {
+    return {
+      error: 'INVALID_MOVEMENT',
+      message: 'El estado tiene que ser verdadero o falso.'
+    }
+  }
+  const status = params.status ?? true
 
   if (!params.categoryName) {
     return buildErrorResponse('CATEGORY_REQUIRED')
@@ -48,11 +70,18 @@ async function buildMovementProposal (req, params, operationType) {
 
   const typedDetail = typeof params.detail === 'string' ? params.detail.trim() : ''
   const detail = typedDetail.length >= 3 ? typedDetail : category.name
+  const referenceText = normalizeOptionalText(params.reference, 'La referencia')
+  if (referenceText.error) return referenceText.error
+  const notesText = normalizeOptionalText(params.notes, 'Las notas')
+  if (notesText.error) return notesText.error
+
   const movementErrors = await validateMovementData({
     amount: String(amount),
     detail,
     date: date.toISOString(),
-    idWayToPay: wayToPay.id
+    idWayToPay: wayToPay.id,
+    reference: referenceText.value,
+    notes: notesText.value
   })
   if (Object.keys(movementErrors).length > 0) {
     return {
@@ -62,7 +91,8 @@ async function buildMovementProposal (req, params, operationType) {
   }
 
   const label = operationType === 'income' ? 'Ingreso' : 'Egreso'
-  const summaryEs = `${label} de ${formatCurrencySummary(amount, currencyCode)} en ${category.name} (${wayToPay.name}).${detail ? ` Detalle: ${detail}.` : ''}`
+  const pendingNote = status === false ? ' Queda pendiente de pago.' : ''
+  const summaryEs = `${label} de ${formatCurrencySummary(amount, currencyCode)} en ${category.name} (${wayToPay.name}).${detail ? ` Detalle: ${detail}.` : ''}${pendingNote}`
 
   const payload = {
     amount,
@@ -73,7 +103,10 @@ async function buildMovementProposal (req, params, operationType) {
     wayToPayName: wayToPay.name,
     date: date.toISOString(),
     detail,
-    idUser
+    idUser,
+    status,
+    reference: referenceText.value,
+    notes: notesText.value
   }
 
   return createProposal({

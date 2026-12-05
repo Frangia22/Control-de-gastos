@@ -814,7 +814,8 @@ Base URL: `/v1`
 - **Body**: máximo 64 KB. Si se supera: `413` `{ "error": "PAYLOAD_TOO_LARGE", "message": "..." }`.
 - **Tools**: `proposeIncome`, `proposeExpense`, `proposeSavingsDeposit`, `proposeSavingsWithdrawal`, `confirmWrite`, `listMovements`, `getMonthlySummary`, `getSavingsTotal`, `listCategories`, `listWaysToPay`, `listWallets`, `getYearSummary`, `getBudgetStatus`, `listWalletTransactions`
 - `getMonthlySummary` acepta `month` (1–12) y `year`. Sin ellos usa el mes UTC en curso. Un mes futuro responde `INVALID_PERIOD`.
-- `listMovements` acepta `from`, `to`, `type` (`income`|`expense`), `categoryName`, `limit` (máximo 100) y `offset`. La respuesta suma `totalCount` y `totalsArs`.
+- `proposeIncome` y `proposeExpense` aceptan `status` (boolean, opcional; si falta queda `true`), `reference` y `notes` (texto opcional, hasta 255 caracteres; se recortan y el vacío se guarda como `null`). Con `status: false` el resumen dice que queda pendiente de pago.
+- `listMovements` acepta `from`, `to`, `type` (`income`|`expense`), `categoryName`, `limit` (máximo 100) y `offset`. La respuesta suma `totalCount` y `totalsArs`. Cada ítem incluye `status`, `reference` y `notes`.
 - `getYearSummary` acepta `year` y devuelve 12 meses.
 - `getBudgetStatus` acepta `month` y `year` en UTC.
 - `listWalletTransactions` acepta `walletName` y `limit` (máximo 50).

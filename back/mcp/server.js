@@ -1,4 +1,5 @@
 const { z } = require('zod')
+const { MOVEMENT_OPTIONAL_TEXT_MAX } = require('../helpers/validations')
 const { McpServer } = require('@modelcontextprotocol/sdk/server/mcp.js')
 const { StreamableHTTPServerTransport } = require('@modelcontextprotocol/sdk/server/streamableHttp.js')
 const { proposeIncome } = require('./tools/proposeIncome')
@@ -23,7 +24,14 @@ const movementInputSchema = {
   categoryName: z.string(),
   wayToPayName: z.string(),
   date: z.string().optional(),
-  detail: z.string().optional()
+  detail: z.string().optional(),
+  status: z.boolean({ error: 'El estado tiene que ser verdadero o falso.' }).optional(),
+  reference: z.string().max(MOVEMENT_OPTIONAL_TEXT_MAX, {
+    error: `La referencia debe tener entre 3 y ${MOVEMENT_OPTIONAL_TEXT_MAX} caracteres`
+  }).optional(),
+  notes: z.string().max(MOVEMENT_OPTIONAL_TEXT_MAX, {
+    error: `Las notas deben tener entre 3 y ${MOVEMENT_OPTIONAL_TEXT_MAX} caracteres`
+  }).optional()
 }
 
 const savingsInputSchema = {
@@ -68,12 +76,12 @@ function createMcpServer (req) {
   })
 
   server.registerTool('proposeIncome', {
-    description: 'Propone un ingreso del flujo mensual (requiere confirmWrite).',
+    description: 'Propone un ingreso del flujo mensual (requiere confirmWrite). status es opcional y por defecto queda pagado. reference y notes son opcionales, hasta 255 caracteres.',
     inputSchema: movementInputSchema
   }, async (args) => asToolResult(await proposeIncome(req, args)))
 
   server.registerTool('proposeExpense', {
-    description: 'Propone un egreso del flujo mensual (requiere confirmWrite).',
+    description: 'Propone un egreso del flujo mensual (requiere confirmWrite). status es opcional y por defecto queda pagado. reference y notes son opcionales, hasta 255 caracteres.',
     inputSchema: movementInputSchema
   }, async (args) => asToolResult(await proposeExpense(req, args)))
 
@@ -95,7 +103,7 @@ function createMcpServer (req) {
   }, async (args) => asToolResult(await confirmWrite(req, args)))
 
   server.registerTool('listMovements', {
-    description: 'Lista movimientos del flujo mensual. Sin filtros devuelve los últimos 20. Acepta from, to, type, categoryName, limit (máximo 100) y offset.',
+    description: 'Lista movimientos del flujo mensual. Sin filtros devuelve los últimos 20. Acepta from, to, type, categoryName, limit (máximo 100) y offset. Cada ítem incluye status, reference y notes.',
     inputSchema: {
       from: z.string().optional(),
       to: z.string().optional(),
@@ -174,5 +182,6 @@ async function handleMcpRequest (req, res) {
 module.exports = {
   createMcpServer,
   handleMcpRequest,
-  MCP_CATALOG_TOOL_NAMES
+  MCP_CATALOG_TOOL_NAMES,
+  movementInputSchema
 }

@@ -1,3 +1,6 @@
+const MOVEMENT_OPTIONAL_TEXT_MIN = 3
+const MOVEMENT_OPTIONAL_TEXT_MAX = 255
+
 const validateMovementData = async (field) => {
   const errors = {}
   const minLength = 3
@@ -22,11 +25,11 @@ const validateMovementData = async (field) => {
   if (!validateRequired(field.idWayToPay)) {
     errors.idWayToPay = 'Metodo de pago no puede estar vacío.'
   }
-  if (!validateOptionalField(field.reference, minLength, maxLength)) {
-    errors.reference = `La referencia debe tener entre ${minLength} y ${maxLength} caracteres`
+  if (!validateOptionalField(field.reference, MOVEMENT_OPTIONAL_TEXT_MIN, MOVEMENT_OPTIONAL_TEXT_MAX)) {
+    errors.reference = `La referencia debe tener entre ${MOVEMENT_OPTIONAL_TEXT_MIN} y ${MOVEMENT_OPTIONAL_TEXT_MAX} caracteres`
   }
-  if (!validateOptionalField(field.notes, minLength, maxLength)) {
-    errors.notes = `Las notas deben tener entre ${minLength} y ${maxLength} caracteres`
+  if (!validateOptionalField(field.notes, MOVEMENT_OPTIONAL_TEXT_MIN, MOVEMENT_OPTIONAL_TEXT_MAX)) {
+    errors.notes = `Las notas deben tener entre ${MOVEMENT_OPTIONAL_TEXT_MIN} y ${MOVEMENT_OPTIONAL_TEXT_MAX} caracteres`
   }
   return errors
 }
@@ -106,5 +109,6 @@ function validateEmail (value) {
 }
 module.exports = {
   validateMovementData,
-  validateUserData
+  validateUserData,
+  MOVEMENT_OPTIONAL_TEXT_MAX
 }
