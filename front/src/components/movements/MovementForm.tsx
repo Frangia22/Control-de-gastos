@@ -110,7 +110,7 @@ export function MovementForm ({
           </Button>
 
           {showMoreOptions && (
-            <InputText label='Referencia' placeholder='Referencia opcional' inputId='reference' value={reference} onChange={onReferenceChange} />
+            <InputText label='Referencia' placeholder='Referencia opcional' inputId='reference' value={reference} onChange={onReferenceChange} maxLength={255} />
           )}
 
           <div className='flex justify-end border-t border-ft-border pt-4 dark:border-ft-border-dark'>

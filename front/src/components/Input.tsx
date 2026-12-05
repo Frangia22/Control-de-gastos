@@ -18,6 +18,7 @@ interface InputTextProps {
   onChange?: (event: ChangeEvent<HTMLInputElement>) => void
   error?: string
   required?: boolean
+  maxLength?: number
 }
 
 interface DropdownProps {
@@ -64,7 +65,8 @@ export function InputText ({
   value = '',
   onChange,
   error,
-  required
+  required,
+  maxLength
 }: InputTextProps) {
   const id = inputId || label?.toLowerCase().replace(/\s+/g, '-') || 'field'
   const errorId = `${id}-error`
@@ -80,6 +82,7 @@ export function InputText ({
           onChange={onChange}
           placeholder={placeholder}
           required={required}
+          maxLength={maxLength}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
           className={`${fieldClass} ${icon ? 'pr-10' : ''} ${error ? 'border-ft-danger dark:border-ft-danger-dark' : 'border-ft-border dark:border-ft-border-dark'}`}
