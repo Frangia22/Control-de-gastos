@@ -342,6 +342,77 @@ describe('mcpReads', () => {
     vi.useRealTimers()
   })
 
+  it('getCategoryBreakdown de un mes coincide con getMonthlySummary', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-04T12:00:00.000Z'))
+    vi.spyOn(conversionContext, 'getRatesForConversion').mockResolvedValue({
+      ok: true,
+      rates: { ARS: 1, USD: 1000, EUR: 1100 }
+    })
+    vi.spyOn(Movement, 'findAll').mockResolvedValue([
+      { amount: 80000, currencyCode: 'ARS', idMovementType: 2, Category: { name: 'Comida' } },
+      { amount: 70000, currencyCode: 'ARS', idMovementType: 2, Category: { name: 'Servicios' } }
+    ])
+
+    const monthly = await mcpReads.getMonthlySummary(mockReq, { month: 11, year: 2026 })
+    const breakdown = await mcpReads.getCategoryBreakdown(mockReq, { from: '2026-11-01', to: '2026-11-30' })
+    const percentageSum = breakdown.items.reduce((sum, item) => sum + item.percentage, 0)
+
+    expect(breakdown.totalsArs.amount).toBe(monthly.totalsArs.expense)
+    expect(percentageSum).toBeGreaterThan(99.9)
+    expect(percentageSum).toBeLessThan(100.1)
+    expect(breakdown.items.map((item) => item.categoryName)).toEqual(['Comida', 'Servicios'])
+    const range = Movement.findAll.mock.calls.at(-1)[0].where.date[Op.between]
+    expect(range[0].toISOString()).toBe('2026-11-01T00:00:00.000Z')
+    expect(range[1].toISOString()).toBe('2026-11-30T23:59:59.999Z')
+    expect(Movement.findAll).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ idUser: 7, idMovementType: 2 })
+    }))
+    vi.useRealTimers()
+  })
+
+  it('getCategoryBreakdown incluye todo el día cuando to no trae hora', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-04T12:00:00.000Z'))
+    vi.spyOn(conversionContext, 'getRatesForConversion').mockResolvedValue({ ok: true, rates: { ARS: 1 } })
+    vi.spyOn(Movement, 'findAll').mockResolvedValue([])
+
+    await mcpReads.getCategoryBreakdown(mockReq, { to: '2026-12-03' })
+
+    const range = Movement.findAll.mock.calls[0][0].where.date[Op.between]
+    expect(range[0].toISOString()).toBe('2026-12-01T00:00:00.000Z')
+    expect(range[1].toISOString()).toBe('2026-12-03T23:59:59.999Z')
+    vi.useRealTimers()
+  })
+
+  it('getCategoryBreakdown no consulta movimientos si el rango es inválido', async () => {
+    const findAll = vi.spyOn(Movement, 'findAll')
+
+    const reversed = await mcpReads.getCategoryBreakdown(mockReq, { from: '2026-12-04', to: '2026-12-01' })
+    const invalid = await mcpReads.getCategoryBreakdown(mockReq, { from: '2026-02-31', to: '2026-03-01' })
+    const tooLong = await mcpReads.getCategoryBreakdown(mockReq, { from: '2025-01-01', to: '2026-01-02' })
+
+    expect(reversed.error).toBe('INVALID_PERIOD')
+    expect(reversed.message).toMatch(/no es válido/)
+    expect(invalid.message).toMatch(/no es válido/)
+    expect(tooLong.message).toMatch(/366/)
+    expect(findAll).not.toHaveBeenCalled()
+  })
+
+  it('getCategoryBreakdown deja los montos en null si no hay cotización', async () => {
+    vi.spyOn(conversionContext, 'getRatesForConversion').mockResolvedValue({ ok: false })
+    vi.spyOn(Movement, 'findAll').mockResolvedValue([
+      { amount: 10, currencyCode: 'USD', idMovementType: 2, Category: { name: 'Comida' } }
+    ])
+
+    const result = await mcpReads.getCategoryBreakdown(mockReq, { from: '2026-11-01', to: '2026-11-30' })
+
+    expect(result.conversionStatus).toBe('unavailable')
+    expect(result.items[0].amountArs).toBeNull()
+    expect(result.totalsArs.amount).toBeNull()
+    expect(result.message).toMatch(/convert/)
+  })
+
   it('listWalletTransactions rechaza una wallet de otro usuario', async () => {
     vi.spyOn(UserWallet, 'findAll').mockResolvedValue([{ id: 9, name: 'Mía' }])
     const result = await mcpReads.listWalletTransactions(mockReq, { walletName: 'Ajena' })

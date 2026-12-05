@@ -1,7 +1,7 @@
 const { Op } = require('sequelize')
 const { Movement, Category, WayToPay, Budget, WalletTransaction, UserWallet } = require('../models')
 const { getAuthenticatedUserId } = require('../helpers/tenant')
-const { resolveUtcPeriod } = require('../helpers/utcMonthRange')
+const { resolveUtcPeriod, getUtcMonthRange } = require('../helpers/utcMonthRange')
 const conversionContext = require('../helpers/conversionContext')
 const { sumMovementsByTypeInArs } = require('../helpers/movementAggregates')
 const { convertAmountToArs } = require('../helpers/currencyConversion')
@@ -208,6 +208,118 @@ async function summarizePeriod (req, period) {
   }
 }
 
+const MAX_BREAKDOWN_DAYS = 366
+
+function parseBreakdownBound (value, edge) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value))
+  if (match) {
+    const year = Number(match[1])
+    const month = Number(match[2])
+    const day = Number(match[3])
+    const date = edge === 'end'
+      ? new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999))
+      : new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0))
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+      return null
+    }
+    return date
+  }
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
+function resolveBreakdownRange (params, now = new Date()) {
+  const current = getUtcMonthRange(now)
+  const hasFrom = params.from != null && String(params.from).trim() !== ''
+  const hasTo = params.to != null && String(params.to).trim() !== ''
+  const from = hasFrom ? parseBreakdownBound(params.from, 'start') : current.start
+  const to = hasTo ? parseBreakdownBound(params.to, 'end') : current.end
+  if (!from || !to || from.getTime() > to.getTime()) {
+    return { ok: false, error: 'INVALID_PERIOD', message: 'El rango de fechas no es válido.' }
+  }
+  if (hasFrom || hasTo) {
+    const startDay = Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate())
+    const endDay = Date.UTC(to.getUTCFullYear(), to.getUTCMonth(), to.getUTCDate())
+    const inclusiveDays = Math.round((endDay - startDay) / 86400000) + 1
+    if (inclusiveDays > MAX_BREAKDOWN_DAYS) {
+      return { ok: false, error: 'INVALID_PERIOD', message: 'El rango no puede pasar de 366 días.' }
+    }
+  }
+  return { ok: true, from, to }
+}
+
+function categoryBreakdown (movements, ratesResult) {
+  const grouped = new Map()
+  movements.forEach((movement) => {
+    const categoryName = movement.Category?.name || 'Sin categoría'
+    const current = grouped.get(categoryName) || { categoryName, amountArs: 0, count: 0 }
+    current.count += 1
+    if (ratesResult.ok) {
+      current.amountArs = Number((current.amountArs + convertAmountToArs(
+        movement.amount,
+        movement.currencyCode,
+        ratesResult.rates
+      )).toFixed(2))
+    }
+    grouped.set(categoryName, current)
+  })
+
+  const rows = Array.from(grouped.values())
+  const total = rows.reduce((sum, row) => sum + row.amountArs, 0)
+  const items = rows
+    .map((row) => ({
+      categoryName: row.categoryName,
+      amountArs: ratesResult.ok ? row.amountArs : null,
+      percentage: ratesResult.ok ? (total === 0 ? 0 : Number(((row.amountArs / total) * 100).toFixed(1))) : null,
+      count: row.count
+    }))
+    .sort((left, right) => (right.amountArs || 0) - (left.amountArs || 0))
+
+  return {
+    items,
+    totalsArs: {
+      amount: ratesResult.ok ? Number(total.toFixed(2)) : null,
+      count: rows.reduce((sum, row) => sum + row.count, 0)
+    }
+  }
+}
+
+async function getCategoryBreakdown (req, params = {}) {
+  const idUser = getAuthenticatedUserId(req)
+  const type = params.type || 'expense'
+  if (type !== 'income' && type !== 'expense') {
+    return { error: 'INVALID_FILTER', message: 'El tipo tiene que ser income o expense.' }
+  }
+
+  const range = resolveBreakdownRange(params)
+  if (!range.ok) return { error: range.error, message: range.message }
+
+  const ratesResult = await conversionContext.getRatesForConversion()
+  const movements = await Movement.findAll({
+    where: {
+      idUser,
+      idMovementType: type === 'income' ? 1 : 2,
+      date: { [Op.between]: [range.from, range.to] }
+    },
+    attributes: ['amount', 'currencyCode', 'idMovementType', 'idCategory'],
+    include: [{ model: Category, attributes: ['name'] }]
+  })
+  const breakdown = categoryBreakdown(movements, ratesResult)
+
+  return {
+    range: {
+      from: range.from.toISOString(),
+      to: range.to.toISOString(),
+      timezone: 'UTC'
+    },
+    type,
+    conversionStatus: ratesResult.ok ? 'ok' : 'unavailable',
+    items: breakdown.items,
+    totalsArs: breakdown.totalsArs,
+    ...(ratesResult.ok ? {} : { message: getMcpMessage('CONVERSION_UNAVAILABLE') })
+  }
+}
+
 async function getMonthlySummary (req, params = {}) {
   const resolved = resolveUtcPeriod(params)
   if (!resolved.ok) return invalidPeriod(resolved)
@@ -410,6 +522,7 @@ async function getSavingsTotalMcp (req) {
 module.exports = {
   listMovements,
   getMonthlySummary,
+  getCategoryBreakdown,
   getYearSummary,
   getBudgetStatus,
   listCategories,

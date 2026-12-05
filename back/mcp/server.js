@@ -11,6 +11,7 @@ const { confirmWrite } = require('./tools/confirmWrite')
 const {
   listMovements,
   getMonthlySummary,
+  getCategoryBreakdown,
   getSavingsTotal,
   listCategories,
   listWaysToPay,
@@ -59,6 +60,7 @@ const MCP_CATALOG_TOOL_NAMES = [
   'confirmWrite',
   'listMovements',
   'getMonthlySummary',
+  'getCategoryBreakdown',
   'getSavingsTotal',
   'listCategories',
   'listWaysToPay',
@@ -161,6 +163,15 @@ function createMcpServer (req) {
       year: z.number().int().optional()
     }
   }, async (args) => asToolResult(await getMonthlySummary(req, args)))
+
+  server.registerTool('getCategoryBreakdown', {
+    description: 'Agrupa ingresos o egresos por categoría entre dos fechas UTC. Sin fechas usa el mes en curso. type es income o expense, por defecto expense.',
+    inputSchema: {
+      from: z.string().optional(),
+      to: z.string().optional(),
+      type: z.enum(['income', 'expense']).optional()
+    }
+  }, async (args) => asToolResult(await getCategoryBreakdown(req, args)))
 
   server.registerTool('getSavingsTotal', {
     description: 'Total ahorrado consolidado en ARS.',
