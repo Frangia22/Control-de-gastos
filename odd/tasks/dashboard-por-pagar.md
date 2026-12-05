@@ -31,7 +31,7 @@ S10 (T-10, RNF-1 a RNF-5). Verificación final: suite completa de back y front, 
 - T1 S1 inline done — `4e32d3b`. RED: 4 failed. GREEN: 5 passed in `back/__tests__/movements.statusFilter.test.js`.
 - T2 S2 inline done — `96e9daa`. summary on the filtered set, including the empty body. RED: 5 failed. GREEN: 10 passed.
 - T3 S3 inline done — hook `loading`, `error`, `data`, `retry`. RED: missing module. GREEN: 3 passed in `front/src/hooks/usePendingExpenses.test.ts`.
-- T4 S4 inline pending — `PendingExpenses` four states
+- T4 S4 inline done — four states in `PendingExpenses.test.tsx`. RED: missing module. GREEN: 5 passed.
 - T5 S5 inline pending — paid / por pagar badge
 - T6 S6 inline pending — `DashboardSkeleton`
 - T7 S7 inline pending — wire block and skeleton into `Dashboard.tsx`
