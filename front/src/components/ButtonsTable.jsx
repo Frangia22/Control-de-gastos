@@ -30,12 +30,13 @@ export function ButtonsTable ({ value }) {
   }
 }
 
-export function Button ({ title, buttonStyle, iconButton, onClick, type = 'button', disabled }) {
+export function Button ({ title, ariaLabel, buttonStyle, iconButton, onClick, type = 'button', disabled }) {
   return (
     <button
       type={type}
       disabled={disabled}
       onClick={onClick}
+      aria-label={ariaLabel}
       className={`inline-flex min-h-touch items-center justify-center gap-2 text-center text-sm ${buttonStyle ?? ''}`}
     >
       {iconButton}

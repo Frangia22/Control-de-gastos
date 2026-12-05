@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { ButtonsTable } from '../ButtonsTable'
 import { Button } from '../ui/Button'
 import { Table } from '../Table'
@@ -7,14 +7,34 @@ import { Card } from '../ui/Card'
 import { EmptyState } from '../ui/EmptyState'
 import { RowsSkeleton } from '../ui/RowsSkeleton'
 import { MovementFilters } from './MovementFilters'
-import type { MovementHeader } from './movementConfig'
+import type { MovementHeader, MovementType } from './movementConfig'
 import Pagination from '../Pagination'
+import { formatMoney, groupByDay } from '../../helpers/movementFormat'
 
-function formatAmount (amount: unknown) {
-  const numericAmount = Number(amount)
-  return Number.isFinite(numericAmount)
-    ? numericAmount.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })
-    : String(amount ?? '')
+function formatDate (iso: string): string {
+  const [year, month, day] = String(iso).slice(0, 10).split('-')
+  return year && month && day ? `${day}/${month}/${year}` : String(iso)
+}
+
+function DetailRow ({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className='flex items-center justify-between gap-4 py-3'>
+      <dt className='m-0 p-0 text-ft-text-muted dark:text-ft-text-muted-dark'>{label}</dt>
+      <dd className='m-0 min-w-0 p-0 text-right font-medium text-ft-text dark:text-ft-text-dark'>{children}</dd>
+    </div>
+  )
+}
+
+interface PendingDelete {
+  detail: string
+  amount: unknown
+  currencyCode: string
+  run: () => void
+}
+
+const amountTone: Record<MovementType, string> = {
+  income: 'text-green-700 dark:text-green-400',
+  expense: 'text-ft-text dark:text-ft-text-dark'
 }
 
 interface MovementListProps {
@@ -32,11 +52,11 @@ interface MovementListProps {
   canEdit: boolean
   onEdit: (id: number) => void
   onDelete: (id: number) => void
-  mobileIcon: ReactNode
-  iconBgClass: string
+  movementType: MovementType
   showStatusInDetail: boolean
   detailVisible: boolean
   detailAmount: string | number
+  detailCurrency?: string
   detailLabel: string
   detailDate: string
   detailWayToPay: string
@@ -44,6 +64,8 @@ interface MovementListProps {
   onViewDetail: (item: Record<string, unknown>) => void
   onCloseDetail: () => void
   onClearSearch?: () => void
+  highlightedIds?: number[]
+  dialogError?: string
   onDetailEdit?: () => void
   onDetailDelete?: () => void
 }
@@ -63,11 +85,11 @@ export function MovementList ({
   canEdit,
   onEdit,
   onDelete,
-  mobileIcon,
-  iconBgClass,
+  movementType,
   showStatusInDetail,
   detailVisible,
   detailAmount,
+  detailCurrency = 'ARS',
   detailLabel,
   detailDate,
   detailWayToPay,
@@ -75,9 +97,31 @@ export function MovementList ({
   onViewDetail,
   onCloseDetail,
   onClearSearch,
+  highlightedIds = [],
+  dialogError,
   onDetailEdit,
   onDetailDelete
 }: MovementListProps) {
+  const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null)
+  const requestDeleteRow = (id: number) => {
+    const row = dataRow.find((item) => Number(item.id) === id)
+    setPendingDelete({
+      detail: String(row?.detail ?? ''),
+      amount: row?.amount,
+      currencyCode: String(row?.currencyCode ?? 'ARS'),
+      run: () => onDelete(id)
+    })
+  }
+  const requestDeleteDetail = () => {
+    if (!onDetailDelete) return
+    setPendingDelete({ detail: detailLabel, amount: detailAmount, currencyCode: detailCurrency, run: onDetailDelete })
+  }
+  const confirmDelete = () => {
+    const action = pendingDelete
+    setPendingDelete(null)
+    action?.run()
+  }
+
   const hasSearch = searchValue.trim() !== ''
   // Once the user has typed a search the filters must never unmount, even if the field is
   // cleared while the previous (empty) result set is still on screen.
@@ -105,7 +149,7 @@ export function MovementList ({
           onChange={onRowsChange}
           onSearchChange={onSearchChange}
           searchValue={searchValue}
-          onDelete={onDelete}
+          onDelete={requestDeleteRow}
           onEdit={onEdit}
           value={rows}
           headers={headers}
@@ -119,9 +163,7 @@ export function MovementList ({
 
       <div className='lg:hidden'>
         <Card className='overflow-hidden p-0'>
-          <div className='border-b border-ft-border px-4 py-3 dark:border-ft-border-dark'>
-            <h2 className='m-0 text-lg font-semibold text-ft-text dark:text-ft-text-dark'>{title}</h2>
-          </div>
+          <h2 className='sr-only'>{`Listado de ${title.toLowerCase()}`}</h2>
           <div className='px-4 pt-4'>
             <MovementFilters
               searchValue={searchValue}
@@ -153,28 +195,42 @@ export function MovementList ({
                 </div>
                 )
               : (
-              <ul className='divide-y divide-ft-border dark:divide-ft-border-dark [&>li]:list-none'>
-                {dataRow.map((item) => (
-                  <li key={String(item.id)}>
-                    <button
-                      type='button'
-                      className='flex min-h-touch w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-ft-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-ft-primary dark:hover:bg-ft-surface-muted-dark'
-                      onClick={() => onViewDetail(item)}
-                    >
-                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-ft-lg ${iconBgClass}`}>
-                        {mobileIcon}
-                      </span>
-                      <span className='min-w-0 flex-1'>
-                        <span className='block truncate font-medium text-ft-text dark:text-ft-text-dark'>{String(item.detail ?? '')}</span>
-                        <span className='text-xs text-ft-text-muted dark:text-ft-text-muted-dark'>{String(item.date ?? '').slice(0, 10)}</span>
-                      </span>
-                      <span className='shrink-0 text-sm font-semibold text-ft-text dark:text-ft-text-dark'>
-                        {formatAmount(item.amount)}
-                      </span>
-                    </button>
-                  </li>
+              <div>
+                {groupByDay(dataRow).map((group) => (
+                  <section key={group.key} aria-label={group.label}>
+                    <h3 className='m-0 border-b border-ft-border bg-ft-surface-muted px-4 py-2 text-xs font-semibold text-ft-text-muted dark:border-ft-border-dark dark:bg-ft-surface-muted-dark dark:text-ft-text-muted-dark'>
+                      {group.label}
+                    </h3>
+                    <ul className='m-0 divide-y divide-ft-border p-0 dark:divide-ft-border-dark [&>li]:list-none'>
+                      {group.items.map((item) => {
+                        const wayToPay = String(item['WayToPay.name'] ?? '')
+                        return (
+                          <li key={String(item.id)} className='m-0 p-0'>
+                            <button
+                              type='button'
+                              data-highlighted={highlightedIds.includes(Number(item.id)) ? 'true' : undefined}
+                              className='flex min-h-touch w-full items-center gap-3 px-4 py-3 text-left transition-colors data-[highlighted=true]:bg-ft-primary/10 hover:bg-ft-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-ft-primary dark:hover:bg-ft-surface-muted-dark'
+                              onClick={() => onViewDetail(item)}
+                            >
+                              <span className='min-w-0 flex-1'>
+                                <span className='block truncate font-medium text-ft-text dark:text-ft-text-dark'>{String(item.detail ?? '')}</span>
+                                {highlightedIds.includes(Number(item.id)) && <span className='sr-only'>Recién guardado</span>}
+                                <span className='mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ft-text-muted dark:text-ft-text-muted-dark'>
+                                  {wayToPay && <span>{wayToPay}</span>}
+                                  {showStatusInDetail && Boolean(item.status) && <ButtonsTable value={String(item.status)} />}
+                                </span>
+                              </span>
+                              <span className={`shrink-0 text-base font-semibold tabular-nums ${amountTone[movementType]}`}>
+                                {formatMoney(item.amount, String(item.currencyCode ?? 'ARS'), movementType)}
+                              </span>
+                            </button>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </section>
                 ))}
-              </ul>
+              </div>
                 )}
           <div className='px-4 pb-4'>
             <Pagination
@@ -185,24 +241,54 @@ export function MovementList ({
           </div>
         </Card>
 
-        <ModalView header='Operación' open={detailVisible} onClose={onCloseDetail}>
-          <div className='flex flex-col gap-2 text-ft-text dark:text-ft-text-dark [&>p]:m-0'>
-            <p>Monto: <strong>{formatAmount(detailAmount)}</strong></p>
-            <p>Detalle: <strong>{detailLabel}</strong></p>
-            <p>Fecha: <strong>{detailDate.slice(0, 10)}</strong></p>
-            <p>Forma de pago: <strong>{detailWayToPay}</strong></p>
-            {showStatusInDetail && detailStatus && (
-              <p className='flex items-center gap-2'>Estado: <ButtonsTable value={detailStatus} /></p>
-            )}
-            {canEdit && onDetailEdit && onDetailDelete && (
-              <div className='mt-4 flex gap-3'>
-                <Button type='button' onClick={onDetailEdit}>Editar</Button>
-                <Button type='button' variant='destructive' onClick={onDetailDelete}>Eliminar</Button>
+        <ModalView
+          header='Operación'
+          open={detailVisible}
+          onClose={onCloseDetail}
+          footer={canEdit && onDetailEdit && onDetailDelete
+            ? (
+              <div className='flex flex-col gap-2'>
+                <Button type='button' className='w-full' onClick={onDetailEdit}>Editar</Button>
+                <Button type='button' variant='ghost' className='w-full !text-ft-danger dark:!text-ft-danger-dark' onClick={requestDeleteDetail}>Eliminar</Button>
               </div>
+              )
+            : undefined}
+        >
+          {dialogError && (
+            <p role='alert' className='m-0 mb-4 rounded-ft-lg border border-ft-danger/30 bg-ft-danger/10 px-3 py-2 text-sm text-ft-text dark:text-ft-text-dark'>{dialogError}</p>
+          )}
+          <p data-testid='detail-amount' className='m-0 text-3xl font-semibold tabular-nums tracking-tight text-ft-text dark:text-ft-text-dark'>
+            {formatMoney(detailAmount, detailCurrency, movementType)}
+          </p>
+          <dl className='m-0 mt-5 divide-y divide-ft-border text-sm dark:divide-ft-border-dark'>
+            <DetailRow label='Detalle'>{detailLabel}</DetailRow>
+            <DetailRow label='Fecha'><span className='tabular-nums'>{formatDate(detailDate)}</span></DetailRow>
+            <DetailRow label='Forma de pago'>{detailWayToPay}</DetailRow>
+            {showStatusInDetail && detailStatus && (
+              <DetailRow label='Estado'><ButtonsTable value={detailStatus} /></DetailRow>
             )}
-          </div>
+          </dl>
         </ModalView>
       </div>
+
+      <ModalView
+        header='Eliminar movimiento'
+        describedBy='delete-confirm-description'
+        open={pendingDelete !== null}
+        onClose={() => setPendingDelete(null)}
+        footer={(
+          <div className='flex flex-col-reverse gap-3 sm:flex-row sm:justify-end'>
+            <Button type='button' variant='secondary' className='w-full sm:w-auto' data-autofocus onClick={() => setPendingDelete(null)}>Cancelar</Button>
+            <Button type='button' variant='destructive' className='w-full sm:w-auto' onClick={confirmDelete}>Eliminar</Button>
+          </div>
+        )}
+      >
+        <p id='delete-confirm-description' className='m-0 text-sm leading-6 text-ft-text dark:text-ft-text-dark'>
+          {pendingDelete
+            ? `¿Eliminar «${pendingDelete.detail}» por ${formatMoney(pendingDelete.amount, pendingDelete.currencyCode)}? No se puede deshacer.`
+            : ''}
+        </p>
+      </ModalView>
     </>
   )
 }

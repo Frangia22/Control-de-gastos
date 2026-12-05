@@ -47,6 +47,10 @@ export function useMovementPage (movementType: MovementType) {
   const [message, setMessage] = useState('')
   const [typeForm, setTypeForm] = useState<{ edit: boolean; id: number | null }>({ edit: false, id: null })
   const [listError, setListError] = useState('')
+  const [dialogError, setDialogError] = useState('')
+  const [detailCurrency, setDetailCurrency] = useState('ARS')
+  const [highlightedIds, setHighlightedIds] = useState<number[]>([])
+  const previousIdsRef = useRef<Set<number> | null>(null)
 
   const {
     refreshQuantityAndAmountTotal,
@@ -69,11 +73,34 @@ export function useMovementPage (movementType: MovementType) {
   const { dataRow, totalPages, currentPage, loading, refreshData } = useMovements()
   const { getDataById, createData, updateData, deleteData } = useApi()
 
+  const lastWayToPayKey = `ft.lastWayToPay.${movementType}`
+  const defaultWayToPay = () => {
+    if (payments.length === 0) return ''
+    const remembered = window.localStorage.getItem(lastWayToPayKey)
+    const match = payments.find((payment) => String(payment.id) === remembered)
+    return (match ?? payments[0]).id
+  }
+
   useEffect(() => {
     if (payments.length > 0 && waytopay === '') {
-      setWaytopay(payments[0].id)
+      setWaytopay(defaultWayToPay())
     }
   }, [payments, waytopay])
+
+  // A new row is the one whose id was not on screen before the save; highlight it briefly.
+  useEffect(() => {
+    if (loading || !previousIdsRef.current) return
+    const before = previousIdsRef.current
+    previousIdsRef.current = null
+    const fresh = dataRow.map((row: { id: number }) => Number(row.id)).filter((id: number) => !before.has(id))
+    if (fresh.length > 0) setHighlightedIds(fresh)
+  }, [dataRow, loading])
+
+  useEffect(() => {
+    if (highlightedIds.length === 0) return
+    const timer = setTimeout(() => setHighlightedIds([]), 4000)
+    return () => clearTimeout(timer)
+  }, [highlightedIds])
 
   // `refreshData` is a new function on every render; keep the debounced wrapper stable
   // (otherwise every keystroke gets its own timer) and let it call the latest one.
@@ -175,7 +202,7 @@ export function useMovementPage (movementType: MovementType) {
     setAmount('')
     setDate(new Date().toISOString().split('T')[0])
     setDetail('')
-    setWaytopay(payments.length > 0 ? payments[0].id : '')
+    setWaytopay(defaultWayToPay())
     setStatus('Pagado')
     setReference('')
     setCategory('')
@@ -184,6 +211,7 @@ export function useMovementPage (movementType: MovementType) {
   }
 
   const clickCloseModal = () => {
+    setDialogError('')
     setVisible(false)
     setTypeForm({ edit: false, id: null })
     resetForm()
@@ -191,6 +219,7 @@ export function useMovementPage (movementType: MovementType) {
   }
 
   const handleEdit = (id: number) => {
+    setDialogError('')
     setVisibleDetail(false)
     getDataById(id)
       .then((res) => {
@@ -223,9 +252,9 @@ export function useMovementPage (movementType: MovementType) {
         }
       })
       .catch((error: Error) => {
-        setListError(`Error al eliminar el movimiento: ${error.message}`)
+        setDialogError(`No se pudo eliminar el movimiento: ${error.message}`)
         setShow({ error: true, success: false })
-        setMessage(`Error al eliminar el movimiento: ${error.message}`)
+        setMessage(`No se pudo eliminar el movimiento: ${error.message}`)
       })
   }
 
@@ -265,6 +294,12 @@ export function useMovementPage (movementType: MovementType) {
       savePromise
         .then((res) => {
           if (res) {
+            window.localStorage.setItem(lastWayToPayKey, String(waytopay))
+            if (typeForm.edit && typeForm.id != null) {
+              setHighlightedIds([typeForm.id])
+            } else {
+              previousIdsRef.current = new Set(dataRow.map((row: { id: number }) => Number(row.id)))
+            }
             refreshData(rows, search)
             refreshQuantityAndAmountTotal(config.movementTypeId)
             clickCloseModal()
@@ -273,9 +308,9 @@ export function useMovementPage (movementType: MovementType) {
           }
         })
         .catch((error: Error) => {
-          setListError(`Error al guardar el movimiento: ${error.message}`)
+          setDialogError(`No se pudo guardar el movimiento: ${error.message}`)
           setShow({ error: true, success: false })
-          setMessage(`Error al guardar el movimiento: ${error.message}`)
+          setMessage(`No se pudo guardar el movimiento: ${error.message}`)
         })
     } else {
       setErrors({
@@ -291,6 +326,8 @@ export function useMovementPage (movementType: MovementType) {
   }
 
   const handleViewDetail = (item: Record<string, unknown>) => {
+    setDialogError('')
+    setDetailCurrency(String(item.currencyCode ?? 'ARS'))
     setVisibleDetail(true)
     setId(Number(item.id))
     setAmount(String(item.amount ?? ''))
@@ -368,6 +405,10 @@ export function useMovementPage (movementType: MovementType) {
     handleViewDetail,
     handleRetry,
     handleClearSearch,
+    dialogError,
+    setDialogError,
+    detailCurrency,
+    highlightedIds,
     isFormValid
   }
 }

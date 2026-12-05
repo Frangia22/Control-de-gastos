@@ -66,4 +66,33 @@ describe('MovementForm', () => {
     fireEvent.click(submit)
     expect(onSubmit).toHaveBeenCalledTimes(1)
   })
+
+  it('el botón confirma qué hace e incluye el monto formateado en la moneda elegida', () => {
+    const { rerender } = render(<MovementForm {...baseProps} movementLabel='egreso' amount='1000' isValid />)
+    const footerButton = () => document.querySelector('[data-modal-footer] button') as HTMLButtonElement
+    expect(footerButton().textContent?.replace(/\u00a0/g, ' ')).toBe('Agregar egreso · $ 1.000,00')
+
+    rerender(<MovementForm {...baseProps} movementLabel='egreso' amount='1000' currencyCode='USD' isEdit isValid />)
+    expect(footerButton().textContent?.replace(/\u00a0/g, ' ')).toBe('Guardar egreso · US$ 1.000,00')
+  })
+
+  it('sin un monto válido el botón no muestra cifras', () => {
+    render(<MovementForm {...baseProps} movementLabel='egreso' amount='' />)
+    expect((document.querySelector('[data-modal-footer] button') as HTMLButtonElement).textContent).toBe('Agregar egreso')
+  })
+
+  it('el monto es el primer campo, con teclado numérico decimal', () => {
+    render(<MovementForm {...baseProps} />)
+    const form = document.getElementById('movement-form') as HTMLFormElement
+    const first = form.querySelector('input, select') as HTMLInputElement
+    expect(first.id).toBe('amount')
+    expect(first).toHaveAttribute('inputmode', 'decimal')
+    expect(first).toHaveAttribute('autocomplete', 'off')
+  })
+
+  it('muestra el error de guardado dentro del formulario, anunciado', () => {
+    render(<MovementForm {...baseProps} submitError='No se pudo guardar el movimiento: boom' />)
+    expect(screen.getByRole('alert')).toHaveTextContent('No se pudo guardar el movimiento: boom')
+  })
 })
+

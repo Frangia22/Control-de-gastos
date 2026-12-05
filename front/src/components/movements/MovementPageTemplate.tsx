@@ -1,4 +1,3 @@
-import { ExpensesIcon, IncomesIcon } from '../../partials/Icons'
 import { Popups } from '../Popups'
 import { CurrencyChangeConfirm } from '../CurrencySelector'
 import { ErrorState } from '../ui/ErrorState'
@@ -6,7 +5,8 @@ import { Button } from '../ui/Button'
 import { useMovementPage } from '../../hooks/useMovementPage'
 import { MovementForm } from './MovementForm'
 import { MovementList } from './MovementList'
-import { MovementSummaryCard } from './MovementSummaryCard'
+import { MovementSummary } from './MovementSummary'
+import { formatMoney } from '../../helpers/movementFormat'
 import type { MovementType } from './movementConfig'
 
 interface MovementPageTemplateProps {
@@ -73,53 +73,44 @@ export function MovementPageTemplate ({ movementType }: MovementPageTemplateProp
     handleDelete,
     handleViewDetail,
     handleRetry,
+    dialogError,
+    detailCurrency,
+    highlightedIds,
     isFormValid
   } = page
 
-  const mobileIcon = movementType === 'income' ? <IncomesIcon /> : <ExpensesIcon />
   const isIncome = movementType === 'income'
   const pageDescription = isIncome
     ? 'Registrá y consultá tus ingresos en un solo lugar.'
     : 'Registrá y controlá tus egresos para mantener tu presupuesto al día.'
-  const formattedTotal = new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-    maximumFractionDigits: 0
-  }).format(Number(amountTotal) || 0)
+  const hasTotal = amountTotal !== null && amountTotal !== undefined
+  const formattedTotal = hasTotal ? formatMoney(amountTotal, 'ARS') : '—'
 
   return (
     <div className='mx-auto w-full max-w-6xl space-y-6 overflow-x-hidden pb-24 lg:pb-6'>
       <header className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
         <div>
-          <p className='text-sm font-medium text-ft-primary dark:text-ft-primary-dark'>Movimientos</p>
-          <h1 className='mt-1 text-2xl font-bold tracking-tight text-ft-text dark:text-ft-text-dark sm:text-3xl'>{config.title}</h1>
-          <p className='mt-2 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>{pageDescription}</p>
+          <h1 className='m-0 text-2xl font-bold tracking-tight text-ft-text dark:text-ft-text-dark sm:text-3xl'>{config.title}</h1>
+          <p className='m-0 mt-2 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>{pageDescription}</p>
         </div>
         {canCreate && (
-          <Button type='button' className='w-full shrink-0 sm:w-auto' onClick={() => setVisible(true)}>
+          <Button
+            type='button'
+            className='fixed inset-x-4 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.75rem)] z-40 shadow-lg lg:static lg:inset-auto lg:z-auto lg:w-auto lg:shrink-0 lg:shadow-sm'
+            onClick={() => setVisible(true)}
+          >
             Agregar {config.singular}
           </Button>
         )}
       </header>
 
-      <section className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-        <MovementSummaryCard
-          label={config.totalAmountLabel}
-          value={formattedTotal}
-          helper='Acumulado del período actual'
-          icon={isIncome ? <IncomesIcon classIcon='h-6 w-6' /> : <ExpensesIcon classIcon='h-6 w-6' />}
-          loading={loadingCard}
-          tone={isIncome ? 'success' : 'danger'}
-        />
-        <MovementSummaryCard
-          label={config.totalQuantityLabel}
-          value={String(quantityTotal)}
-          helper='Movimientos registrados'
-          icon={isIncome ? <IncomesIcon classIcon='h-6 w-6' /> : <ExpensesIcon classIcon='h-6 w-6' />}
-          loading={loadingCard}
-          tone={isIncome ? 'success' : 'danger'}
-        />
-      </section>
+      <MovementSummary
+        label={config.totalAmountLabel}
+        value={formattedTotal}
+        helper={hasTotal ? 'Acumulado del período actual' : 'Sin cotización disponible para convertir'}
+        count={Number(quantityTotal) || 0}
+        loading={loadingCard}
+      />
 
       {listError && (
         <ErrorState message={listError} onRetry={handleRetry} />
@@ -156,6 +147,7 @@ export function MovementPageTemplate ({ movementType }: MovementPageTemplateProp
           onClose={clickCloseModal}
           onSubmit={handleSubmit}
           isValid={isFormValid()}
+          submitError={dialogError}
         />
       )}
 
@@ -180,11 +172,11 @@ export function MovementPageTemplate ({ movementType }: MovementPageTemplateProp
         canEdit={Boolean(canEdit)}
         onEdit={handleEdit}
         onDelete={handleDelete}
-        mobileIcon={mobileIcon}
-        iconBgClass={config.iconBgClass}
+        movementType={movementType}
         showStatusInDetail={config.showStatus}
         detailVisible={visibleDetail}
         detailAmount={amount}
+        detailCurrency={detailCurrency}
         detailLabel={detail}
         detailDate={date}
         detailWayToPay={String(waytopay)}
@@ -192,6 +184,8 @@ export function MovementPageTemplate ({ movementType }: MovementPageTemplateProp
         onViewDetail={handleViewDetail}
         onCloseDetail={() => setVisibleDetail(false)}
         onClearSearch={handleClearSearch}
+        highlightedIds={highlightedIds}
+        dialogError={dialogError}
         onDetailEdit={canEdit ? () => handleEdit(Number(idMovement)) : undefined}
         onDetailDelete={canEdit ? () => handleDelete(Number(idMovement)) : undefined}
       />

@@ -19,6 +19,10 @@ interface InputTextProps {
   error?: string
   required?: boolean
   maxLength?: number
+  inputMode?: 'none' | 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url'
+  enterKeyHint?: 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send'
+  autoComplete?: string
+  inputClassName?: string
 }
 
 interface DropdownProps {
@@ -66,7 +70,11 @@ export function InputText ({
   onChange,
   error,
   required,
-  maxLength
+  maxLength,
+  inputMode,
+  enterKeyHint,
+  autoComplete,
+  inputClassName = ''
 }: InputTextProps) {
   const id = inputId || label?.toLowerCase().replace(/\s+/g, '-') || 'field'
   const errorId = `${id}-error`
@@ -83,9 +91,12 @@ export function InputText ({
           placeholder={placeholder}
           required={required}
           maxLength={maxLength}
+          inputMode={inputMode}
+          enterKeyHint={enterKeyHint}
+          autoComplete={autoComplete}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className={`${fieldClass} ${icon ? 'pr-10' : ''} ${error ? 'border-ft-danger dark:border-ft-danger-dark' : 'border-ft-border dark:border-ft-border-dark'}`}
+          className={`${fieldClass} ${inputClassName} ${icon ? 'pr-10' : ''} ${error ? 'border-ft-danger dark:border-ft-danger-dark' : 'border-ft-border dark:border-ft-border-dark'}`}
         />
         {icon && <span className='pointer-events-none absolute inset-y-0 right-3 flex items-center'>{icon}</span>}
       </div>

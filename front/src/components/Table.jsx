@@ -53,9 +53,9 @@ export function Table ({ title, headers, dataRow, width, actions = false, action
                     {actions && (
                       <td className='flex gap-4 text-xs text-slate-950 dark:text-slate-100'>
                         {actionsUsers
-                          ? <Button buttonStyle='bg-transparent border-transparent w-auto my-0' onClick={() => handleChangeStatusUser(row.id, row.status)} iconButton={row.status === 0 ? <PlayIcon classIcon='hover:stroke-green-500/90 hover:scale-125 w-4 h-4' /> : <PauseIcon classIcon='hover:stroke-red-500/90 hover:scale-125 w-4 h-4' />} />
-                          : <Button buttonStyle='bg-transparent border-transparent w-auto my-0' onClick={() => handleEdit(row.id)} iconButton={<EditIcon classIcon='hover:stroke-green-500/90 hover:scale-125 w-4 h-4' />} />}
-                        <Button buttonStyle='bg-transparent border-transparent w-auto my-0' onClick={() => handleDeleteClick(row.id)} iconButton={<DeleteIcon classIcon='hover:stroke-red-500/90 hover:scale-125 w-4 h-4' />} />
+                          ? <Button ariaLabel={row.status === 0 ? 'Activar usuario' : 'Desactivar usuario'} buttonStyle='bg-transparent border-transparent w-auto my-0' onClick={() => handleChangeStatusUser(row.id, row.status)} iconButton={row.status === 0 ? <PlayIcon classIcon='hover:stroke-green-500/90 hover:scale-125 w-4 h-4' /> : <PauseIcon classIcon='hover:stroke-red-500/90 hover:scale-125 w-4 h-4' />} />
+                          : <Button ariaLabel='Editar' buttonStyle='bg-transparent border-transparent w-auto my-0' onClick={() => handleEdit(row.id)} iconButton={<EditIcon classIcon='hover:stroke-green-500/90 hover:scale-125 w-4 h-4' />} />}
+                        <Button ariaLabel='Eliminar' buttonStyle='bg-transparent border-transparent w-auto my-0' onClick={() => handleDeleteClick(row.id)} iconButton={<DeleteIcon classIcon='hover:stroke-red-500/90 hover:scale-125 w-4 h-4' />} />
                       </td>
                     )}
                   </tr>

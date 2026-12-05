@@ -14,7 +14,6 @@ export interface MovementPageConfig {
   categoryFilter: 'income' | 'expense'
   headers: MovementHeader[]
   showStatus: boolean
-  iconBgClass: string
 }
 
 export const movementPageConfig: Record<MovementType, MovementPageConfig> = {
@@ -32,8 +31,7 @@ export const movementPageConfig: Record<MovementType, MovementPageConfig> = {
       { key: 'currencyCode', name: 'Moneda' },
       { key: 'WayToPay.name', name: 'Forma de pago' }
     ],
-    showStatus: false,
-    iconBgClass: 'bg-ft-success/20 dark:bg-ft-success-dark/20'
+    showStatus: false
   },
   expense: {
     movementTypeId: 2,
@@ -50,8 +48,7 @@ export const movementPageConfig: Record<MovementType, MovementPageConfig> = {
       { key: 'WayToPay.name', name: 'Forma de pago' },
       { key: 'status', name: 'Estado' }
     ],
-    showStatus: true,
-    iconBgClass: 'bg-ft-danger/20 dark:bg-ft-danger-dark/20'
+    showStatus: true
   }
 }
 

@@ -29,8 +29,7 @@ const basePage = {
     totalQuantityLabel: 'Total ingresos',
     categoryFilter: 'income',
     headers: [],
-    showStatus: false,
-    iconBgClass: 'bg-ft-success/20'
+    showStatus: false
   },
   amountTotal: 2000,
   quantityTotal: 2,
@@ -88,6 +87,9 @@ const basePage = {
   handleDelete: vi.fn(),
   handleViewDetail: vi.fn(),
   handleRetry: vi.fn(),
+  handleClearSearch: vi.fn(),
+  dialogError: "",
+  highlightedIds: [],
   isFormValid: () => false
 }
 
@@ -113,6 +115,34 @@ describe('Income page', () => {
     expect(screen.getByRole('heading', { name: 'Ingresos' })).toBeInTheDocument()
     expect(screen.getByText(/registrá y consultá tus ingresos/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Agregar ingreso/i })).toBeInTheDocument()
+  })
+
+  it('el total conserva los centavos y usa el formato es-AR', () => {
+    vi.mocked(useMovementPage).mockReturnValue({ ...basePage, amountTotal: 524630.5 })
+    renderPage()
+    expect(screen.getByRole('region', { name: 'Total en pesos' }).textContent?.replace(/\u00a0/g, ' ')).toContain('$ 524.630,50')
+  })
+
+  it('sin cotización no inventa un $ 0: muestra un guion y lo explica', () => {
+    vi.mocked(useMovementPage).mockReturnValue({ ...basePage, amountTotal: null })
+    renderPage()
+    const region = screen.getByRole('region', { name: 'Total en pesos' })
+    expect(region).toHaveTextContent('—')
+    expect(region).toHaveTextContent(/sin cotización/i)
+    expect(region).not.toHaveTextContent('$ 0')
+  })
+
+  it('el encabezado no lleva un kicker «Movimientos» sobre el título', () => {
+    renderPage()
+    expect(screen.queryByText('Movimientos', { selector: 'p' })).not.toBeInTheDocument()
+  })
+
+  it('ancla la acción principal en la zona del pulgar, sobre la barra inferior', () => {
+    renderPage()
+    const add = screen.getByRole('button', { name: /Agregar ingreso/i })
+    expect(add.className).toMatch(/(^|\s)fixed(\s|$)/)
+    expect(add.className).toMatch(/bottom-\[calc\(4rem\+env\(safe-area-inset-bottom\)/)
+    expect(add.className).toMatch(/lg:static/)
   })
 
   it('muestra error de API cuando listError está presente', () => {

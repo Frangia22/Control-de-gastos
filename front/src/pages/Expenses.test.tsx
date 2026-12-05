@@ -29,8 +29,7 @@ const basePage = {
     totalQuantityLabel: 'Total egresos',
     categoryFilter: 'expense',
     headers: [],
-    showStatus: true,
-    iconBgClass: 'bg-ft-danger/20'
+    showStatus: true
   },
   amountTotal: 1000,
   quantityTotal: 3,

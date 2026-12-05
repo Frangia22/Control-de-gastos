@@ -20,14 +20,14 @@ S11. Finish: document the resulting system in `front/DESIGN.md` so Presupuestos,
 
 ## Tasks
 
-- [ ] T1 (S1, S7) Typography: system stack, drop Ubuntu / Google Fonts, `tabular-nums`. Route: inline. Commit: -
-- [ ] T2 (S1, S3, S5, S6) `formatMoney` helper (es-AR, currency-aware, optional sign) + tests. Route: inline. Commit: -
-- [ ] T3 (S2) Single period-summary block replacing the two cards. Route: inline. Commit: -
-- [ ] T4 (S3) Day-grouped ledger list with signed amounts and status chip. Route: inline. Commit: -
-- [ ] T5 (S4) Sticky primary action above the bottom bar. Route: inline. Commit: -
-- [ ] T6 (S5) Form sheet: big amount first, numeric keyboard, defaults, button with amount, row highlight after save. Route: inline. Commit: -
-- [ ] T7 (S6) Detail sheet: amount hero, Eliminar separate with confirmation. Route: inline. Commit: -
-- [ ] T8 (S9) Desktop table copy fixes and states pass. Route: inline. Commit: -
+- [x] T1 (S1, S7) Typography: system stack, drop Ubuntu / Google Fonts, `tabular-nums`. Route: inline. Commit: -
+- [x] T2 (S1, S3, S5, S6) `formatMoney` helper (es-AR, currency-aware, optional sign) + tests. Route: inline. Commit: -
+- [x] T3 (S2) Single period-summary block replacing the two cards. Route: inline. Commit: -
+- [x] T4 (S3) Day-grouped ledger list with signed amounts and status chip. Route: inline. Commit: -
+- [x] T5 (S4) Sticky primary action above the bottom bar. Route: inline. Commit: -
+- [x] T6 (S5) Form sheet: big amount first, numeric keyboard, defaults, button with amount, row highlight after save. Route: inline. Commit: -
+- [x] T7 (S6) Detail sheet: amount hero, Eliminar separate with confirmation. Route: inline. Commit: -
+- [x] T8 (S9) Desktop table copy fixes and states pass. Route: inline. Commit: -
 - [ ] T9 (S10) Verification: suite, build, real captures at 390px light/dark, detector, finish review. Route: inline. Commit: -
 - [ ] T10 (S11) DESIGN.md documenting the system. Route: inline. Commit: -
 

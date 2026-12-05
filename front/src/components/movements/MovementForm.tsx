@@ -2,6 +2,7 @@ import { Modal } from '../Modal'
 import { Calendar, Dropdown, InputText } from '../Input'
 import { CurrencySelector } from '../CurrencySelector'
 import { Button } from '../ui/Button'
+import { formatMoney } from '../../helpers/movementFormat'
 
 export interface MovementFormErrors {
   amount: string
@@ -43,6 +44,7 @@ interface MovementFormProps {
   onClose: () => void
   onSubmit: (event: React.FormEvent) => void
   isValid: boolean
+  submitError?: string
 }
 
 export function MovementForm ({
@@ -74,25 +76,51 @@ export function MovementForm ({
   onToggleMoreOptions,
   onClose,
   onSubmit,
-  isValid
+  isValid,
+  submitError
 }: MovementFormProps) {
+  const baseLabel = isEdit ? `Guardar ${movementLabel}` : `Agregar ${movementLabel}`
+  const numericAmount = Number(amount)
+  const submitLabel = amount !== '' && Number.isFinite(numericAmount) && numericAmount > 0
+    ? `${baseLabel} · ${formatMoney(numericAmount, currencyCode)}`
+    : baseLabel
+
   return (
     <Modal
       header={isEdit ? `Editar ${movementLabel}` : `Agregar ${movementLabel}`}
       onClick={onClose}
       open={visible}
       footer={(
-        <Button type='submit' form='movement-form' disabled={!isValid} className='w-full sm:ml-auto sm:flex sm:w-auto'>
-          {isEdit ? `Guardar ${movementLabel}` : `Agregar ${movementLabel}`}
-        </Button>
+        <div className='space-y-3'>
+          {submitError && (
+            <p role='alert' className='m-0 rounded-ft-lg border border-ft-danger/30 bg-ft-danger/10 px-3 py-2 text-sm text-ft-text dark:text-ft-text-dark'>
+              {submitError}
+            </p>
+          )}
+          <Button type='submit' form='movement-form' disabled={!isValid} className='w-full sm:ml-auto sm:flex sm:w-auto'>
+            {submitLabel}
+          </Button>
+        </div>
       )}
     >
       <div className='mx-auto w-full max-w-xl'>
         <form id='movement-form' className='space-y-4' onSubmit={onSubmit} noValidate>
-          <InputText type='number' label='Monto' placeholder='1000' error={errors.amount} onChange={onAmountChange} value={amount} inputId='amount' />
+          <InputText
+            type='number'
+            label='Monto'
+            placeholder='0'
+            error={errors.amount}
+            onChange={onAmountChange}
+            value={amount}
+            inputId='amount'
+            inputMode='decimal'
+            enterKeyHint='next'
+            autoComplete='off'
+            inputClassName='!min-h-[3.5rem] !text-2xl font-semibold tabular-nums'
+          />
           <CurrencySelector currencies={currencies} value={currencyCode} onChange={onCurrencyChange} />
           <Dropdown options={categories} error={errors.category} value={category} onChange={onCategoryChange} name='category' optionLabel='Categoría' />
-          <InputText label='Detalles' placeholder='Descripción' error={errors.detail} inputId='detail' value={detail} onChange={onDetailChange} />
+          <InputText label='Detalles' placeholder='Descripción' error={errors.detail} inputId='detail' value={detail} onChange={onDetailChange} enterKeyHint='done' autoComplete='off' />
           <Calendar label='Fecha' value={date} error={errors.date} onChange={onDateChange} name='date' placeholder='21-02-2024' />
           <Dropdown options={payments} error={errors.waytopay} value={waytopay} onChange={onWayToPayChange} name='wayToPay' optionLabel='Forma de pago' />
           {showStatus && (

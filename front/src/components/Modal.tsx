@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode, ty
 
 interface SheetProps {
   header: string
+  describedBy?: string
   open?: boolean
   onClose: () => void
   footer?: ReactNode
@@ -19,6 +20,7 @@ interface ModalProps {
 
 interface ModalViewProps {
   header: string
+  describedBy?: string
   onClose: () => void
   open?: boolean
   footer?: ReactNode
@@ -97,7 +99,7 @@ function useDragToClose (onClose: () => void) {
  * so it renders in the top layer (always above the fixed bottom bar) and the browser
  * provides the inert page, focus containment, Escape and focus return.
  */
-function DialogSheet ({ header, open = true, onClose, footer, children }: SheetProps) {
+function DialogSheet ({ header, describedBy, open = true, onClose, footer, children }: SheetProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -108,8 +110,10 @@ function DialogSheet ({ header, open = true, onClose, footer, children }: SheetP
     if (!dialog) return
     if (open && !dialog.open) {
       dialog.showModal()
-      // Land on the title (announced by screen readers) rather than ringing the close button.
-      titleRef.current?.focus({ preventScroll: true })
+      // Land on an explicit safe target when one is marked, else on the title (announced by
+      // screen readers) rather than ringing the close button.
+      const target = dialog.querySelector<HTMLElement>('[data-autofocus]') ?? titleRef.current
+      target?.focus({ preventScroll: true })
     }
     if (!open && dialog.open) dialog.close()
   }, [open])
@@ -127,6 +131,7 @@ function DialogSheet ({ header, open = true, onClose, footer, children }: SheetP
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
+      aria-describedby={describedBy}
       onCancel={handleCancel}
       onClick={handleBackdropClick}
       className='ft-dialog text-ft-text dark:text-ft-text-dark'
@@ -163,9 +168,9 @@ export function Modal ({ header, onClick, open, footer, children }: ModalProps) 
   )
 }
 
-export function ModalView ({ header, onClose, open, footer, children }: ModalViewProps) {
+export function ModalView ({ header, describedBy, onClose, open, footer, children }: ModalViewProps) {
   return (
-    <DialogSheet header={header} open={open} footer={footer} onClose={onClose}>
+    <DialogSheet header={header} describedBy={describedBy} open={open} footer={footer} onClose={onClose}>
       {children}
     </DialogSheet>
   )
