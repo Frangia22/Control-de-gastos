@@ -44,6 +44,25 @@ describe('mcp server catalog', () => {
     expect(registered.sort()).toEqual([...MCP_CATALOG_TOOL_NAMES].sort())
   })
 
+  it('las tools de escritura nuevas piden confirmWrite', () => {
+    const descriptions = new Map()
+    vi.spyOn(McpServer.prototype, 'registerTool').mockImplementation(function (name, config) {
+      descriptions.set(name, config.description)
+    })
+
+    createMcpServer({ mcpUser: { idUser: 7 } })
+
+    for (const name of [
+      'proposeMovementUpdate',
+      'proposeMovementStatus',
+      'proposeMovementDelete',
+      'proposeBudget',
+      'proposeWallet'
+    ]) {
+      expect(descriptions.get(name)).toMatch(/confirmWrite/)
+    }
+  })
+
   it('movementInputSchema rechaza status no boolean y texto de más de 255 en español', () => {
     const schema = z.object(movementInputSchema)
     const base = { amount: 15000, categoryName: 'Comida', wayToPayName: 'Efectivo' }

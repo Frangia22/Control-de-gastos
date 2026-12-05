@@ -13,6 +13,15 @@ describe('mcpMessages', () => {
     expect(getMcpMessage('OPERATION_EXPIRED')).toContain('expiró')
   })
 
+  it('devuelve los mensajes de corregir, borrar, presupuesto y wallet', () => {
+    expect(getMcpMessage('MOVEMENT_NOT_FOUND')).toBe('No encontramos ese movimiento.')
+    expect(getMcpMessage('NO_CHANGES')).toBe('Indicá al menos un dato para corregir.')
+    expect(getMcpMessage('MOVEMENT_UPDATED')).toBe('Movimiento actualizado correctamente.')
+    expect(getMcpMessage('MOVEMENT_DELETED')).toBe('Movimiento borrado correctamente.')
+    expect(getMcpMessage('BUDGET_SAVED')).toBe('Presupuesto guardado correctamente.')
+    expect(getMcpMessage('WALLET_CREATED')).toBe('Wallet creada correctamente.')
+  })
+
   it('buildErrorResponse incluye código y mensaje', () => {
     const result = buildErrorResponse('UNAUTHORIZED')
     expect(result).toEqual({
