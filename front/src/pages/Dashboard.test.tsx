@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { MemoryRouter } from 'react-router-dom'
+import { axe } from 'vitest-axe'
 import Dashboard from './Dashboard'
 
 vi.mock('../hooks/useMovements', () => ({
@@ -48,6 +49,11 @@ const emptyMovements = {
   ready: true
 }
 
+// The hook is plain JS, so TypeScript infers `never[]` for its lists.
+function mockMovements (value: Record<string, unknown>) {
+  vi.mocked(useLastMovements).mockReturnValue(value as unknown as ReturnType<typeof useLastMovements>)
+}
+
 const hiddenSavings = {
   showSavingsTotal: false,
   savingsTotalArs: null,
@@ -79,7 +85,7 @@ describe('Dashboard', () => {
   })
 
   beforeEach(() => {
-    vi.mocked(useLastMovements).mockReturnValue(emptyMovements)
+    mockMovements(emptyMovements)
     vi.mocked(useDashboardPreferences).mockReturnValue(hiddenSavings)
     vi.mocked(getExpensesByCategory).mockResolvedValue([])
     vi.mocked(usePendingExpenses).mockReturnValue(settledPending)
@@ -106,7 +112,7 @@ describe('Dashboard', () => {
   })
 
   it('aclara que un mes en cero no es la lista de movimientos', async () => {
-    vi.mocked(useLastMovements).mockReturnValue({
+    mockMovements({
       ...emptyMovements,
       lastIncome: [{ id: 1, detail: 'Salario', date: '2026-08-01', amount: 2200, currencyCode: 'USD', 'WayToPay.name': 'Débito' }]
     })
@@ -135,11 +141,11 @@ describe('Dashboard', () => {
   })
 
   it('con movimientos muestra el gráfico de categorías y el acceso al listado', async () => {
-    vi.mocked(useLastMovements).mockReturnValue({
+    mockMovements({
       ...emptyMovements,
       incomeTotal: 1000,
       lastIncome: [{ id: 1, detail: 'Sueldo', date: '2026-08-01', amount: 1000, 'WayToPay.name': 'Efectivo' }],
-      lastExpense: [{ id: 2, detail: 'Super', date: '2026-08-02', amount: 400, 'WayToPay.name': 'Tarjeta', status: 'paid' }]
+      lastExpense: [{ id: 2, detail: 'Super', date: '2026-08-02', amount: 400, 'WayToPay.name': 'Tarjeta', status: 'Pagado' }]
     })
     vi.mocked(getExpensesByCategory).mockResolvedValue([{ category: 'Comida', amount: 400 }])
 
@@ -158,7 +164,7 @@ describe('Dashboard', () => {
   })
 
   it('muestra el balance sin esperar a Por pagar y lo ubica antes de la grilla', () => {
-    vi.mocked(useLastMovements).mockReturnValue({
+    mockMovements({
       ...emptyMovements,
       incomeTotal: 1000,
       expenseTotal: 200,
@@ -188,7 +194,7 @@ describe('Dashboard', () => {
   })
 
   it('el título es el resumen del mes y el delta se lee sin el color', () => {
-    vi.mocked(useLastMovements).mockReturnValue({
+    mockMovements({
       ...emptyMovements,
       incomeTotal: 1000,
       expenseTotal: 800,
@@ -212,5 +218,49 @@ describe('Dashboard', () => {
     })
     expect(screen.getByText(/subió 12\.5%/)).toBeInTheDocument()
     expect(screen.getByText(/bajó 4\.2%/)).toBeInTheDocument()
+  })
+})
+
+describe('Dashboard accesibilidad', () => {
+  beforeEach(() => {
+    vi.mocked(useDashboardPreferences).mockReturnValue(hiddenSavings)
+    vi.mocked(getExpensesByCategory).mockResolvedValue([{ category: 'Comida', amount: 400 }])
+    mockMovements({
+      ...emptyMovements,
+      incomeTotal: 1000,
+      expenseTotal: 400,
+      balance: 600,
+      lastIncome: [{ id: 1, detail: 'Sueldo', date: '2026-08-01', amount: 1000, 'WayToPay.name': 'Efectivo' }],
+      lastExpense: [{ id: 2, detail: 'Super', date: '2026-08-02', amount: 400, 'WayToPay.name': 'Tarjeta', status: 'Pendiente' }]
+    })
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.clearAllMocks()
+  })
+
+  it('con pendientes no tiene violaciones axe serious o critical', async () => {
+    vi.mocked(usePendingExpenses).mockReturnValue({
+      ...settledPending,
+      data: {
+        items: [{ id: 9, date: '2026-10-12', detail: 'Alquiler de un departamento con un nombre muy largo para probar el wrap', amount: 80000, currencyCode: 'ARS', status: false }],
+        summary: { count: 1, totalArs: 80000, oldestDate: '2026-10-12', overdueCount: 1, conversionStatus: 'ok' as const }
+      }
+    })
+    const { container } = render(<MemoryRouter><Dashboard /></MemoryRouter>)
+    await screen.findByText(/Alquiler de un departamento/)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('con error al cargar pendientes no tiene violaciones axe', async () => {
+    vi.mocked(usePendingExpenses).mockReturnValue({
+      ...settledPending,
+      data: null,
+      error: new Error('No pudimos cargar tus pendientes')
+    })
+    const { container } = render(<MemoryRouter><Dashboard /></MemoryRouter>)
+    await screen.findByRole('alert')
+    expect(await axe(container)).toHaveNoViolations()
   })
 })

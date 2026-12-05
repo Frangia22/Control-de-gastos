@@ -20,7 +20,7 @@ export function usePendingExpenses (size = 3) {
     getPendingExpenses({ size })
       .then((next) => {
         if (!active) return
-        setData(next)
+        setData(next as PendingExpensesData)
         setLoading(false)
       })
       .catch((cause: unknown) => {
