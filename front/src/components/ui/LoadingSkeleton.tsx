@@ -5,7 +5,7 @@ interface LoadingSkeletonProps {
 
 export function LoadingSkeleton ({ className = '', lines = 3 }: LoadingSkeletonProps) {
   return (
-    <div className={`animate-pulse space-y-3 ${className}`} aria-busy='true' aria-label='Cargando'>
+    <div role='status' className={`motion-safe:animate-pulse space-y-3 ${className}`} aria-busy='true' aria-label='Cargando'>
       {Array.from({ length: lines }).map((_, index) => (
         <div
           key={index}

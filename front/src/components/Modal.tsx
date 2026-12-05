@@ -1,28 +1,41 @@
 import { XMarkIcon } from '@heroicons/react/24/solid'
-import { useId, useState, type ReactNode, type TouchEvent } from 'react'
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode, type RefObject, type SyntheticEvent, type TouchEvent } from 'react'
 
-interface ModalProps {
-  className?: string
+interface SheetProps {
   header: string
-  onClick: (event?: React.MouseEvent) => void
+  open?: boolean
+  onClose: () => void
+  footer?: ReactNode
   children: ReactNode
 }
 
-interface ModalViewProps extends ModalProps {
-  onClose?: () => void
+interface ModalProps {
+  header: string
+  onClick: (event?: React.MouseEvent) => void
+  open?: boolean
+  footer?: ReactNode
+  children: ReactNode
 }
 
-function ModalHeader ({ title, titleId, onClose }: { title: string; titleId: string; onClose: () => void }) {
+interface ModalViewProps {
+  header: string
+  onClose: () => void
+  open?: boolean
+  footer?: ReactNode
+  children: ReactNode
+}
+
+function ModalHeader ({ title, titleId, titleRef, onClose }: { title: string; titleId: string; titleRef: RefObject<HTMLHeadingElement>; onClose: () => void }) {
   return (
-    <header className='flex items-center justify-between border-b border-ft-border px-5 py-4 dark:border-ft-border-dark'>
-      <h2 id={titleId} className='text-lg font-semibold text-ft-text dark:text-ft-text-dark'>{title}</h2>
+    <header className='flex shrink-0 items-center justify-between border-b border-ft-border px-5 py-4 dark:border-ft-border-dark'>
+      <h1 id={titleId} ref={titleRef} tabIndex={-1} className='m-0 text-lg outline-none font-semibold text-ft-text dark:text-ft-text-dark'>{title}</h1>
       <button
         type='button'
         aria-label='Cerrar'
         onClick={onClose}
         className='flex min-h-touch min-w-touch items-center justify-center rounded-ft-lg text-ft-text-muted transition-colors hover:bg-ft-surface-muted hover:text-ft-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-ft-primary dark:text-ft-text-muted-dark dark:hover:bg-ft-surface-muted-dark dark:hover:text-ft-text-dark'
       >
-        <XMarkIcon className='h-5 w-5' />
+        <XMarkIcon className='h-5 w-5' aria-hidden='true' />
       </button>
     </header>
   )
@@ -39,7 +52,8 @@ function DragHandle ({
 }) {
   return (
     <div
-      className='flex h-6 touch-none items-center justify-center md:hidden'
+      aria-hidden='true'
+      className='flex h-6 shrink-0 touch-none items-center justify-center md:hidden'
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
@@ -78,48 +92,81 @@ function useDragToClose (onClose: () => void) {
   }
 }
 
-export function Modal ({ className = '', header, onClick, children }: ModalProps) {
+/**
+ * Bottom sheet on mobile, centred dialog from `md`. It is a native modal <dialog>,
+ * so it renders in the top layer (always above the fixed bottom bar) and the browser
+ * provides the inert page, focus containment, Escape and focus return.
+ */
+function DialogSheet ({ header, open = true, onClose, footer, children }: SheetProps) {
   const titleId = useId()
-  const close = () => onClick()
-  const drag = useDragToClose(close)
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const drag = useDragToClose(onClose)
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    if (open && !dialog.open) {
+      dialog.showModal()
+      // Land on the title (announced by screen readers) rather than ringing the close button.
+      titleRef.current?.focus({ preventScroll: true })
+    }
+    if (!open && dialog.open) dialog.close()
+  }, [open])
+
+  const handleCancel = (event: SyntheticEvent) => {
+    event.preventDefault()
+    onClose()
+  }
+
+  const handleBackdropClick = (event: MouseEvent<HTMLDialogElement>) => {
+    if (event.target === event.currentTarget) onClose()
+  }
 
   return (
-    <div className={className} onClick={onClick}>
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onCancel={handleCancel}
+      onClick={handleBackdropClick}
+      className='ft-dialog text-ft-text dark:text-ft-text-dark'
+    >
       <div
-        role='dialog'
-        aria-modal='true'
-        aria-labelledby={titleId}
-        className='fixed inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto rounded-t-ft-xl border border-ft-border bg-ft-surface shadow-2xl dark:border-ft-border-dark dark:bg-ft-surface-dark md:relative md:inset-x-auto md:bottom-auto md:mx-auto md:mt-[8dvh] md:max-w-2xl md:rounded-ft-xl'
+        className='flex max-h-[90dvh] flex-col rounded-t-ft-xl border border-ft-border bg-ft-surface shadow-2xl dark:border-ft-border-dark dark:bg-ft-surface-dark md:rounded-ft-xl'
         style={{ transform: drag.transform }}
-        onClick={(event) => event.stopPropagation()}
       >
-        <DragHandle {...drag} />
-        <ModalHeader title={header} titleId={titleId} onClose={close} />
-        <div className='p-5 md:p-6'>{children}</div>
+        <DragHandle
+          onTouchStart={drag.handleTouchStart}
+          onTouchMove={drag.handleTouchMove}
+          onTouchEnd={drag.handleTouchEnd}
+        />
+        <ModalHeader title={header} titleId={titleId} titleRef={titleRef} onClose={onClose} />
+        <div data-modal-body className='min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 md:p-6'>{children}</div>
+        {footer && (
+          <div
+            data-modal-footer
+            className='shrink-0 border-t border-ft-border bg-ft-surface px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 dark:border-ft-border-dark dark:bg-ft-surface-dark md:px-6 md:pb-4'
+          >
+            {footer}
+          </div>
+        )}
       </div>
-    </div>
+    </dialog>
   )
 }
 
-export function ModalView ({ className = '', header, onClick, children, onClose }: ModalViewProps) {
-  const titleId = useId()
-  const close = onClose || (() => onClick())
-  const drag = useDragToClose(close)
-
+export function Modal ({ header, onClick, open, footer, children }: ModalProps) {
   return (
-    <div className={className} onClick={onClick}>
-      <div
-        role='dialog'
-        aria-modal='true'
-        aria-labelledby={titleId}
-        className='absolute inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto rounded-t-ft-xl border border-ft-border bg-ft-surface pb-6 shadow-2xl dark:border-ft-border-dark dark:bg-ft-surface-dark'
-        style={{ transform: drag.transform }}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <DragHandle {...drag} />
-        <ModalHeader title={header} titleId={titleId} onClose={close} />
-        <div className='p-5'>{children}</div>
-      </div>
-    </div>
+    <DialogSheet header={header} open={open} footer={footer} onClose={() => onClick()}>
+      {children}
+    </DialogSheet>
+  )
+}
+
+export function ModalView ({ header, onClose, open, footer, children }: ModalViewProps) {
+  return (
+    <DialogSheet header={header} open={open} footer={footer} onClose={onClose}>
+      {children}
+    </DialogSheet>
   )
 }

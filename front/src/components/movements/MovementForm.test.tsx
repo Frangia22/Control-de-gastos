@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { MovementForm } from './MovementForm'
 
@@ -35,6 +35,8 @@ const baseProps = {
   isValid: false
 }
 
+afterEach(cleanup)
+
 describe('MovementForm', () => {
   it('muestra errores por campo sin borrar datos ingresados', () => {
     render(
@@ -52,5 +54,16 @@ describe('MovementForm', () => {
   it('incluye estado cuando showStatus es true', () => {
     render(<MovementForm {...baseProps} showStatus movementLabel='egreso' />)
     expect(screen.getByLabelText(/Estado/i)).toBeInTheDocument()
+  })
+
+  it('el botón de guardar vive en el footer del modal y envía el formulario', () => {
+    const onSubmit = vi.fn((event) => event.preventDefault())
+    render(<MovementForm {...baseProps} isValid onSubmit={onSubmit} />)
+    const submit = document.querySelector('[data-modal-footer] button') as HTMLButtonElement
+
+    expect(submit).toHaveTextContent('Agregar ingreso')
+    expect(submit).toHaveAttribute('form', 'movement-form')
+    fireEvent.click(submit)
+    expect(onSubmit).toHaveBeenCalledTimes(1)
   })
 })

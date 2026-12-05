@@ -2,6 +2,7 @@
 @import "tailwindcss/base";
 @import "tailwindcss/components";
 @import "./design-system/pico-button-reset.css";
+@import "./design-system/pico-dialog-reset.css";
 @import "tailwindcss/utilities";
 @import url('https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400&display=swap');
 :root{

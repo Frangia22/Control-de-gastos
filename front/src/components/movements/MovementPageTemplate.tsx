@@ -57,6 +57,7 @@ export function MovementPageTemplate ({ movementType }: MovementPageTemplateProp
     canCreate,
     canEdit,
     handleSearch,
+    handleClearSearch,
     handlePageChange,
     handleRowsChange,
     handleAmountChange,
@@ -71,7 +72,7 @@ export function MovementPageTemplate ({ movementType }: MovementPageTemplateProp
     handleEdit,
     handleDelete,
     handleViewDetail,
-    handleCloseDetail,
+    handleRetry,
     isFormValid
   } = page
 
@@ -121,7 +122,7 @@ export function MovementPageTemplate ({ movementType }: MovementPageTemplateProp
       </section>
 
       {listError && (
-        <ErrorState message={listError} onRetry={() => page.setListError('')} />
+        <ErrorState message={listError} onRetry={handleRetry} />
       )}
 
       {visible && (
@@ -190,7 +191,7 @@ export function MovementPageTemplate ({ movementType }: MovementPageTemplateProp
         detailStatus={status}
         onViewDetail={handleViewDetail}
         onCloseDetail={() => setVisibleDetail(false)}
-        onDetailBackdropClick={handleCloseDetail}
+        onClearSearch={handleClearSearch}
         onDetailEdit={canEdit ? () => handleEdit(Number(idMovement)) : undefined}
         onDetailDelete={canEdit ? () => handleDelete(Number(idMovement)) : undefined}
       />

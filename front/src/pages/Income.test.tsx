@@ -87,7 +87,7 @@ const basePage = {
   handleEdit: vi.fn(),
   handleDelete: vi.fn(),
   handleViewDetail: vi.fn(),
-  handleCloseDetail: vi.fn(),
+  handleRetry: vi.fn(),
   isFormValid: () => false
 }
 
@@ -122,6 +122,18 @@ describe('Income page', () => {
     })
     renderPage()
     expect(screen.getByRole('alert')).toHaveTextContent('No se pudo cargar los ingresos.')
+  })
+
+  it('Reintentar vuelve a pedir los datos en lugar de solo ocultar el error', () => {
+    const handleRetry = vi.fn()
+    vi.mocked(useMovementPage).mockReturnValue({
+      ...basePage,
+      listError: 'No se pudo cargar los ingresos.',
+      handleRetry
+    })
+    renderPage()
+    screen.getByRole('button', { name: /reintentar/i }).click()
+    expect(handleRetry).toHaveBeenCalledTimes(1)
   })
 
   it('no tiene violaciones axe serious o critical', async () => {

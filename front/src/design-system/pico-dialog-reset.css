@@ -1,0 +1,50 @@
+/**
+ * Pico.css styles every <dialog> as a full-screen, flex-centred overlay and every
+ * input[type=search] with its own magnifier icon and a pill radius. The app's native
+ * dialogs (components/Modal) are bottom sheets on mobile, and its search fields draw
+ * their own icon, so both opt out through a class. Selectors are repeated to outrank
+ * Pico's higher-specificity form selectors regardless of source order.
+ */
+dialog.ft-dialog[open] {
+  display: block;
+  inset: auto 0 0 0;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: inherit;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+dialog.ft-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.ft-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(2 6 23 / 0.6);
+}
+
+@media (min-width: 768px) {
+  dialog.ft-dialog[open] {
+    inset: 0;
+    width: calc(100% - 2rem);
+    max-width: 42rem;
+    margin: auto;
+  }
+}
+
+input.ft-search.ft-search[type='search'] {
+  padding-inline-start: 2.5rem;
+  border-radius: 0.75rem;
+  background-image: none;
+}

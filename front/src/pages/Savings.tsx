@@ -313,8 +313,8 @@ export default function Savings () {
       )}
 
       {showCreate && (
-        <Modal header='Nueva wallet' onClick={() => setShowCreate(false)} className='fixed inset-0 z-40 overflow-y-auto bg-slate-950/50'>
-          <form onSubmit={handleCreateWallet} className='mx-auto mb-20 w-full max-w-xl space-y-4 md:mb-0'>
+        <Modal header='Nueva wallet' onClick={() => setShowCreate(false)}>
+          <form onSubmit={handleCreateWallet} className='mx-auto w-full max-w-xl space-y-4'>
             <Dropdown
               optionLabel='Sugerencia (opcional)'
               name='preset'
@@ -337,8 +337,8 @@ export default function Savings () {
       )}
 
       {showTransaction && (
-        <Modal header={transactionType === 'deposit' ? 'Registrar depósito' : 'Registrar retiro'} onClick={() => setShowTransaction(false)} className='fixed inset-0 z-40 overflow-y-auto bg-slate-950/50'>
-          <form onSubmit={handleTransaction} className='mx-auto mb-20 w-full max-w-xl space-y-4 md:mb-0'>
+        <Modal header={transactionType === 'deposit' ? 'Registrar depósito' : 'Registrar retiro'} onClick={() => setShowTransaction(false)}>
+          <form onSubmit={handleTransaction} className='mx-auto w-full max-w-xl space-y-4'>
             <InputText label='Monto' inputId='tx-amount' type='number' value={amount} onChange={(e) => setAmount(e.target.value)} />
             <CurrencySelector currencies={currencies} value={currencyCode} onChange={(e) => setCurrencyCodeDirect(e.target.value as CurrencyCode)} />
             <Calendar label='Fecha' name='tx-date' value={date} onChange={(e) => setDate(e.target.value)} />
@@ -367,8 +367,8 @@ export default function Savings () {
       )}
 
       {showTransfer && (
-        <Modal header='Transferir entre wallets' onClick={() => setShowTransfer(false)} className='fixed inset-0 z-40 overflow-y-auto bg-slate-950/50'>
-          <form onSubmit={handleTransfer} className='mx-auto mb-20 w-full max-w-xl space-y-4 md:mb-0'>
+        <Modal header='Transferir entre wallets' onClick={() => setShowTransfer(false)}>
+          <form onSubmit={handleTransfer} className='mx-auto w-full max-w-xl space-y-4'>
             <Dropdown optionLabel='Wallet origen' name='from' value={fromWalletId} onChange={(e) => setFromWalletId(e.target.value)} options={wallets.map((w) => ({ id: w.id, name: w.name }))} />
             <Dropdown optionLabel='Wallet destino' name='to' value={toWalletId} onChange={(e) => setToWalletId(e.target.value)} options={wallets.map((w) => ({ id: w.id, name: w.name }))} />
             <InputText label='Monto' inputId='transfer-amount' type='number' value={amount} onChange={(e) => setAmount(e.target.value)} />

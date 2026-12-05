@@ -15,7 +15,7 @@ export function Popups ({ message, onClick, showMessage, className = '' }: Popup
     <aside
       role='status'
       aria-live='polite'
-      className={`fixed bottom-4 end-4 z-50 mx-4 flex w-80 max-w-[calc(100vw-2rem)] items-center justify-between gap-4 rounded-ft-lg border border-white/20 px-4 py-3 shadow-lg ${className}`}
+      className={`fixed bottom-[calc(4rem+env(safe-area-inset-bottom)+0.75rem)] end-4 z-50 lg:bottom-4 mx-4 flex w-80 max-w-[calc(100vw-2rem)] items-center justify-between gap-4 rounded-ft-lg border border-white/20 px-4 py-3 shadow-lg ${className}`}
     >
       <span className='text-sm font-semibold'>
         {message}

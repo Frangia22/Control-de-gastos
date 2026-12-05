@@ -80,10 +80,15 @@ export function MovementForm ({
     <Modal
       header={isEdit ? `Editar ${movementLabel}` : `Agregar ${movementLabel}`}
       onClick={onClose}
-      className={visible ? 'fixed inset-0 z-40 overflow-y-auto bg-slate-950/50' : 'hidden'}
+      open={visible}
+      footer={(
+        <Button type='submit' form='movement-form' disabled={!isValid} className='w-full sm:ml-auto sm:flex sm:w-auto'>
+          {isEdit ? `Guardar ${movementLabel}` : `Agregar ${movementLabel}`}
+        </Button>
+      )}
     >
-      <div className='mx-auto mb-20 mt-4 w-full max-w-xl md:mb-0'>
-        <form className='space-y-4 py-2' onSubmit={onSubmit} noValidate>
+      <div className='mx-auto w-full max-w-xl'>
+        <form id='movement-form' className='space-y-4' onSubmit={onSubmit} noValidate>
           <InputText type='number' label='Monto' placeholder='1000' error={errors.amount} onChange={onAmountChange} value={amount} inputId='amount' />
           <CurrencySelector currencies={currencies} value={currencyCode} onChange={onCurrencyChange} />
           <Dropdown options={categories} error={errors.category} value={category} onChange={onCategoryChange} name='category' optionLabel='Categoría' />
@@ -112,12 +117,6 @@ export function MovementForm ({
           {showMoreOptions && (
             <InputText label='Referencia' placeholder='Referencia opcional' inputId='reference' value={reference} onChange={onReferenceChange} maxLength={255} />
           )}
-
-          <div className='flex justify-end border-t border-ft-border pt-4 dark:border-ft-border-dark'>
-            <Button type='submit' disabled={!isValid} className='w-full sm:w-auto'>
-            {isEdit ? `Guardar ${movementLabel}` : `Agregar ${movementLabel}`}
-            </Button>
-          </div>
         </form>
       </div>
     </Modal>

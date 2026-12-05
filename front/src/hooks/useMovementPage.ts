@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import debounce from 'just-debounce-it'
 import { AuthContext } from '../context/useAuth'
 import { validateIsNumber, validateMaxLength, validateMinLength, validateRequired } from '../helpers/validations'
@@ -75,12 +75,17 @@ export function useMovementPage (movementType: MovementType) {
     }
   }, [payments, waytopay])
 
-  const debounceSearchData = useCallback(
-    debounce((nextRows: number, nextSearch: string) => {
-      refreshData(nextRows, nextSearch)
+  // `refreshData` is a new function on every render; keep the debounced wrapper stable
+  // (otherwise every keystroke gets its own timer) and let it call the latest one.
+  const refreshDataRef = useRef(refreshData)
+  refreshDataRef.current = refreshData
+  const debounceSearchData = useMemo(
+    () => debounce((nextRows: number, nextSearch: string) => {
+      refreshDataRef.current(nextRows, nextSearch)
     }, 500),
-    [refreshData]
+    []
   )
+  useEffect(() => () => debounceSearchData.cancel?.(), [debounceSearchData])
 
   const validateDetail = (value: string) => {
     if (movementType === 'income') {
@@ -95,6 +100,12 @@ export function useMovementPage (movementType: MovementType) {
     const newSearch = event.target.value
     debounceSearchData(rows, newSearch)
     setSearch(newSearch)
+  }
+
+  const handleClearSearch = () => {
+    debounceSearchData.cancel?.()
+    setSearch('')
+    refreshData(rows, '')
   }
 
   const handlePageChange = (newPage: number) => {
@@ -289,10 +300,9 @@ export function useMovementPage (movementType: MovementType) {
     if (config.showStatus) setStatus(String(item.status ?? ''))
   }
 
-  const handleCloseDetail = (event: React.MouseEvent) => {
-    if ((event.target as HTMLElement).classList.contains('fixed')) {
-      setVisibleDetail(false)
-    }
+  const handleRetry = () => {
+    setListError('')
+    refreshData(rows, search, currentPage)
   }
 
   const permissions = String(user?.permissions ?? '')
@@ -356,7 +366,8 @@ export function useMovementPage (movementType: MovementType) {
     handleEdit,
     handleDelete,
     handleViewDetail,
-    handleCloseDetail,
+    handleRetry,
+    handleClearSearch,
     isFormValid
   }
 }
