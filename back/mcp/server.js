@@ -4,6 +4,7 @@ const { McpServer } = require('@modelcontextprotocol/sdk/server/mcp.js')
 const { StreamableHTTPServerTransport } = require('@modelcontextprotocol/sdk/server/streamableHttp.js')
 const { proposeIncome } = require('./tools/proposeIncome')
 const { proposeMovementUpdate, proposeMovementStatus } = require('./tools/proposeMovementUpdate')
+const { proposeMovementDelete } = require('./tools/proposeMovementDelete')
 const { proposeExpense } = require('./tools/proposeExpense')
 const { proposeSavingsDeposit, proposeSavingsWithdrawal } = require('./tools/proposeSavingsDeposit')
 const { confirmWrite } = require('./tools/confirmWrite')
@@ -35,6 +36,10 @@ const movementInputSchema = {
   }).optional()
 }
 
+const movementDeleteSchema = {
+  movementId: z.number().int().positive()
+}
+
 const savingsInputSchema = {
   walletName: z.string(),
   amount: z.number().positive(),
@@ -48,6 +53,7 @@ const MCP_CATALOG_TOOL_NAMES = [
   'proposeExpense',
   'proposeMovementUpdate',
   'proposeMovementStatus',
+  'proposeMovementDelete',
   'proposeSavingsDeposit',
   'proposeSavingsWithdrawal',
   'confirmWrite',
@@ -111,6 +117,11 @@ function createMcpServer (req) {
       status: z.boolean({ error: 'El estado tiene que ser verdadero o falso.' })
     }
   }, async (args) => asToolResult(await proposeMovementStatus(req, args)))
+
+  server.registerTool('proposeMovementDelete', {
+    description: 'Propone borrar un movimiento del usuario (requiere confirmWrite). No se puede deshacer.',
+    inputSchema: movementDeleteSchema
+  }, async (args) => asToolResult(await proposeMovementDelete(req, args)))
 
   server.registerTool('proposeSavingsDeposit', {
     description: 'Propone un depósito en una wallet existente (requiere confirmWrite).',
@@ -212,5 +223,6 @@ module.exports = {
   createMcpServer,
   handleMcpRequest,
   MCP_CATALOG_TOOL_NAMES,
-  movementInputSchema
+  movementInputSchema,
+  movementDeleteSchema
 }

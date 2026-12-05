@@ -106,7 +106,22 @@ async function persistPendingOperation (req, payload, operationType) {
         message: getMcpMessage('MOVEMENT_UPDATED')
       }
     }
-    case 'movement_delete':
+    case 'movement_delete': {
+      const idUser = req.mcpUser?.idUser || req.user?.idUser
+      const movement = await findOwnMovement(idUser, payload.movementId)
+      if (!movement) {
+        throw createHttpError(getMcpMessage('MOVEMENT_NOT_FOUND'), 404, 'MOVEMENT_NOT_FOUND')
+      }
+      const deleted = await movementsService.deleteMovement(String(movement.id), idUser)
+      if (!deleted) {
+        throw createHttpError(getMcpMessage('MOVEMENT_NOT_FOUND'), 404, 'MOVEMENT_NOT_FOUND')
+      }
+      return {
+        entity: 'movement',
+        id: movement.id,
+        message: getMcpMessage('MOVEMENT_DELETED')
+      }
+    }
     case 'budget_upsert':
     case 'wallet_create':
     default:

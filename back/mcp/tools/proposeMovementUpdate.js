@@ -231,5 +231,6 @@ async function proposeMovementStatus (req, params) {
 
 module.exports = {
   proposeMovementUpdate,
-  proposeMovementStatus
+  proposeMovementStatus,
+  describeMovement: movementIdentity
 }
