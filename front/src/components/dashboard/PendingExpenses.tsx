@@ -58,7 +58,7 @@ export function PendingExpenses ({ data, error, onRetry }: PendingExpensesProps)
 
   if (!data) {
     return (
-      <section aria-labelledby={headingId} aria-busy='true' className={sectionClass}>
+      <section aria-labelledby={headingId} aria-busy='true' className={`${sectionClass} before:!content-none`}>
         <div className='px-5 py-4'>
           <h2 id={headingId} className='m-0 text-sm font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>Por pagar</h2>
           <p className='m-0 mt-2 text-sm'>Cargando pendientes</p>

@@ -21,4 +21,19 @@ describe('DashboardSkeleton', () => {
     expect(busy?.querySelectorAll('[data-slot="summary-cell"]')).toHaveLength(3)
     expect(busy?.querySelectorAll('[data-slot="movement-list"]')).toHaveLength(2)
   })
+
+  it('apaga el spinner que Pico dibuja sobre aria-busy, para no mostrar dos indicadores de carga', () => {
+    render(<DashboardSkeleton />)
+
+    const busy = screen.getByText('Cargando resumen').closest('[aria-busy="true"]')
+    expect(busy?.className).toContain('before:!content-none')
+  })
+
+  it('pinta las barras con un tono distinto al fondo oscuro de la página', () => {
+    render(<DashboardSkeleton />)
+
+    const busy = screen.getByText('Cargando resumen').closest('[aria-busy="true"]')
+    expect(busy?.innerHTML).not.toContain('dark:bg-ft-surface-muted-dark')
+    expect(busy?.querySelector('[data-slot="pending"]')?.className).toContain('dark:bg-ft-surface-dark')
+  })
 })

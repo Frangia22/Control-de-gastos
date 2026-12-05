@@ -137,4 +137,11 @@ describe('PendingExpenses', () => {
     expect(region).toHaveClass('max-w-full')
     expect(text.textContent).toBe(detail)
   })
+
+  it('el estado de carga tampoco muestra el spinner de Pico', () => {
+    renderBlock({ data: null })
+
+    const busy = document.querySelector('[aria-busy="true"]')
+    expect(busy?.className).toContain('before:!content-none')
+  })
 })
