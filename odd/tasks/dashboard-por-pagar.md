@@ -32,7 +32,7 @@ S10 (T-10, RNF-1 a RNF-5). Verificación final: suite completa de back y front, 
 - T2 S2 inline done — `96e9daa`. summary on the filtered set, including the empty body. RED: 5 failed. GREEN: 10 passed.
 - T3 S3 inline done — hook `loading`, `error`, `data`, `retry`. RED: missing module. GREEN: 3 passed in `front/src/hooks/usePendingExpenses.test.ts`.
 - T4 S4 inline done — four states in `PendingExpenses.test.tsx`. RED: missing module. GREEN: 5 passed.
-- T5 S5 inline pending — paid / por pagar badge
+- T5 S5 inline done — badge text from the boolean. RED: `status: false` became `undefined` and «Por pagar» was missing. GREEN: mapper 4 and RecentMovements 1.
 - T6 S6 inline pending — `DashboardSkeleton`
 - T7 S7 inline pending — wire block and skeleton into `Dashboard.tsx`
 - T8 S8 inline pending — headings and delta words

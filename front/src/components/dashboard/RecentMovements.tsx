@@ -17,6 +17,18 @@ function formatAmount (amount: number, currencyCode: string) {
   }
 }
 
+function PaymentBadge ({ paid }: { paid: boolean }) {
+  const label = paid ? 'Pagado' : 'Por pagar'
+  const tone = paid
+    ? 'bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100'
+    : 'bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100'
+  return (
+    <span className={`mt-1 inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold ${tone}`}>
+      {label}
+    </span>
+  )
+}
+
 function MovementList ({ title, items, type }: { title: string; items: DashboardMovementItem[]; type: 'income' | 'expense' }) {
   return (
     <div className='bg-ft-surface px-5 py-4 dark:bg-ft-surface-dark'>
@@ -38,6 +50,7 @@ function MovementList ({ title, items, type }: { title: string; items: Dashboard
             <div className='min-w-0'>
               <p className='m-0 truncate text-sm font-medium text-ft-text dark:text-ft-text-dark'>{item.detail}</p>
               <p className='m-0 mt-0.5 text-xs text-ft-text-muted dark:text-ft-text-muted-dark'>{item.date} · {item.wayToPay}</p>
+              {type === 'expense' && typeof item.status === 'boolean' && <PaymentBadge paid={item.status} />}
             </div>
             <p className='m-0 shrink-0 text-sm tabular-nums text-ft-text dark:text-ft-text-dark'>
               {formatAmount(item.amount, item.currencyCode)}

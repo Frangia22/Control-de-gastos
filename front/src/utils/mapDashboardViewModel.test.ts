@@ -51,4 +51,23 @@ describe('mapDashboardViewModel', () => {
     expect(vm.recentMovements.incomes[0].detail).toBe('Sueldo')
     expect(vm.expensesByCategory[0].percent).toBe(100)
   })
+
+  it('conserva el booleano status de un egreso pendiente', () => {
+    const vm = mapDashboardViewModel({
+      tenantId: 1,
+      incomeTotal: 100,
+      expenseTotal: 50,
+      balance: 50,
+      incomePercentage: 0,
+      expensePercentage: 0,
+      lastIncome: [],
+      lastExpense: [
+        { id: 2, detail: 'Alquiler', date: '2026-09-01', amount: 50, status: false },
+        { id: 3, detail: 'Luz', date: '2026-09-02', amount: 10, status: true }
+      ],
+      expensesByCategory: []
+    })
+
+    expect(vm.recentMovements.expenses.map((item) => item.status)).toEqual([false, true])
+  })
 })

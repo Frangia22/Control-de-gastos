@@ -44,7 +44,7 @@ export interface DashboardMovementItem {
   amount: number
   currencyCode: string
   wayToPay: string
-  status?: string
+  status?: boolean
 }
 
 export interface DashboardCategorySlice {
