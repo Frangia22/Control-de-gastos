@@ -20,6 +20,7 @@ export function MovementPageTemplate ({ movementType }: MovementPageTemplateProp
     amountTotal,
     quantityTotal,
     loadingCard,
+    totalsError,
     dataRow,
     totalPages,
     currentPage,
@@ -73,6 +74,7 @@ export function MovementPageTemplate ({ movementType }: MovementPageTemplateProp
     handleDelete,
     handleViewDetail,
     handleRetry,
+    handleRetryTotals,
     dialogError,
     detailCurrency,
     highlightedIds,
@@ -83,7 +85,7 @@ export function MovementPageTemplate ({ movementType }: MovementPageTemplateProp
   const pageDescription = isIncome
     ? 'Registrá y consultá tus ingresos en un solo lugar.'
     : 'Registrá y controlá tus egresos para mantener tu presupuesto al día.'
-  const hasTotal = amountTotal !== null && amountTotal !== undefined
+  const hasTotal = !totalsError && amountTotal !== null && amountTotal !== undefined
   const formattedTotal = hasTotal ? formatMoney(amountTotal, 'ARS') : '—'
 
   return (
@@ -107,9 +109,10 @@ export function MovementPageTemplate ({ movementType }: MovementPageTemplateProp
       <MovementSummary
         label={config.totalAmountLabel}
         value={formattedTotal}
-        helper={hasTotal ? 'Acumulado del período actual' : 'Sin cotización disponible para convertir'}
+        helper={totalsError ? 'No se pudo cargar el total.' : hasTotal ? 'Acumulado del período actual' : 'Sin cotización disponible para convertir'}
         count={Number(quantityTotal) || 0}
         loading={loadingCard}
+        onRetry={totalsError ? handleRetryTotals : undefined}
       />
 
       {listError && (

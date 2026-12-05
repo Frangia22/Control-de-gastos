@@ -57,7 +57,8 @@ export function useMovementPage (movementType: MovementType) {
     quantityTotal,
     amountTotal,
     payments,
-    loadingCard
+    loadingCard,
+    totalsError
   } = useMovementsTotalAndQuantity(config.movementTypeId)
 
   const {
@@ -342,6 +343,10 @@ export function useMovementPage (movementType: MovementType) {
     refreshData(rows, search, currentPage)
   }
 
+  const handleRetryTotals = () => {
+    refreshQuantityAndAmountTotal(config.movementTypeId)
+  }
+
   const permissions = String(user?.permissions ?? '')
   const canCreate = permissions.includes('createMovement')
   const canEdit = permissions.includes('updateMovement')
@@ -351,6 +356,7 @@ export function useMovementPage (movementType: MovementType) {
     amountTotal,
     quantityTotal,
     loadingCard,
+    totalsError,
     dataRow,
     totalPages,
     currentPage,
@@ -404,6 +410,7 @@ export function useMovementPage (movementType: MovementType) {
     handleDelete,
     handleViewDetail,
     handleRetry,
+    handleRetryTotals,
     handleClearSearch,
     dialogError,
     setDialogError,

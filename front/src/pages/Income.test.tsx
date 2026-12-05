@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { axe } from 'vitest-axe'
 import { MemoryRouter } from 'react-router-dom'
@@ -87,6 +87,8 @@ const basePage = {
   handleDelete: vi.fn(),
   handleViewDetail: vi.fn(),
   handleRetry: vi.fn(),
+  handleRetryTotals: vi.fn(),
+  totalsError: false,
   handleClearSearch: vi.fn(),
   dialogError: "",
   highlightedIds: [],
@@ -130,6 +132,17 @@ describe('Income page', () => {
     expect(region).toHaveTextContent('—')
     expect(region).toHaveTextContent(/sin cotización/i)
     expect(region).not.toHaveTextContent('$ 0')
+  })
+
+  it('si no se pudo cargar el total lo dice y no lo confunde con falta de cotización', () => {
+    vi.mocked(useMovementPage).mockReturnValue({ ...basePage, amountTotal: 0, totalsError: true })
+    renderPage()
+    const region = screen.getByRole('region', { name: 'Total en pesos' })
+    expect(region).toHaveTextContent('—')
+    expect(region).toHaveTextContent('No se pudo cargar el total')
+    expect(region).not.toHaveTextContent(/cotización/i)
+    fireEvent.click(within(region).getByRole('button', { name: 'Reintentar total' }))
+    expect(basePage.handleRetryTotals).toHaveBeenCalledTimes(1)
   })
 
   it('el encabezado no lleva un kicker «Movimientos» sobre el título', () => {

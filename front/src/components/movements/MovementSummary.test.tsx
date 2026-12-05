@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { axe } from 'vitest-axe'
 import { MovementSummary } from './MovementSummary'
 
@@ -37,4 +37,17 @@ describe('MovementSummary', () => {
     const { container } = render(<MovementSummary {...props} />)
     expect(await axe(container)).toHaveNoViolations()
   })
+
+  it('con un error de carga ofrece reintentar solo el total', () => {
+    const onRetry = vi.fn()
+    render(<MovementSummary label='Total en pesos' value='—' helper='No se pudo cargar el total.' count={0} loading={false} onRetry={onRetry} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar total' }))
+    expect(onRetry).toHaveBeenCalledTimes(1)
+  })
+
+  it('sin error no muestra ningún botón de reintento', () => {
+    render(<MovementSummary label='Total en pesos' value='$ 1,00' helper='Acumulado' count={1} loading={false} />)
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
 })
+

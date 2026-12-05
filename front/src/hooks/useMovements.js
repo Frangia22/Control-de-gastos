@@ -47,23 +47,33 @@ export function useMovementsTotalAndQuantity (type) {
   const [amountTotal, setAmountTotal] = useState(0)
   const [payments, setPayments] = useState([])
   const [loadingCard, setLoading] = useState(false)
+  const [totalsError, setTotalsError] = useState(false)
   const refreshQuantityAndAmountTotal = (newType = type) => {
     setLoading(true)
+    setTotalsError(false)
     getMovementsTotalAndQuantity(newType)
       .then((data) => {
         setQuantityTotal(data.quantityTotal)
         setAmountTotal(data.conversionStatus === 'unavailable' ? null : data.amountTotal)
-        setLoading(false)
       })
+      .catch((err) => {
+        console.error(err)
+        setTotalsError(true)
+      })
+      .finally(() => setLoading(false))
+    // Payment methods are secondary: if they fail the form simply has no options yet.
     getAllPayments()
       .then((data) => {
         setPayments(data)
+      })
+      .catch((err) => {
+        console.error(err)
       })
   }
   useEffect(() => {
     refreshQuantityAndAmountTotal()
   }, [])
-  return { quantityTotal, amountTotal, payments, refreshQuantityAndAmountTotal, loadingCard }
+  return { quantityTotal, amountTotal, payments, refreshQuantityAndAmountTotal, loadingCard, totalsError }
 }
 function asMovementRows (payload) {
   if (Array.isArray(payload)) return payload
