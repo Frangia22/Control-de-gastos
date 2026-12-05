@@ -14,9 +14,12 @@ const handleAuthError = (error, res) => {
 const getAllMovements = async (req, res) => {
   try {
     const movements = await movementsService.getAllMovements(req, res)
-    movements.dataRow.length > 0
-      ? res.status(201).json(movements)
-      : res.status(200).json({ message: 'there are no movements', dataRow: [] })
+    if (movements.dataRow.length > 0) {
+      return res.status(201).json(movements)
+    }
+    const emptyBody = { message: 'there are no movements', dataRow: [] }
+    if (movements.summary) emptyBody.summary = movements.summary
+    return res.status(200).json(emptyBody)
   } catch (error) {
     if (error.statusCode === 400) {
       return res.status(400).json({ error: error.message })

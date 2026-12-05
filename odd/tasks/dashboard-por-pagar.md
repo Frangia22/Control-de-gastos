@@ -28,8 +28,8 @@ S10 (T-10, RNF-1 a RNF-5). Verificación final: suite completa de back y front, 
 
 ## Tasks
 
-- T1 S1 inline done — `getAllMovements` status filter. RED: 4 failed (pending unfiltered, invalid returned 200). GREEN: 5 passed in `back/__tests__/movements.statusFilter.test.js`.
-- T2 S2 inline pending — aggregated `summary` and API docs
+- T1 S1 inline done — `4e32d3b`. RED: 4 failed. GREEN: 5 passed in `back/__tests__/movements.statusFilter.test.js`.
+- T2 S2 inline done — summary on the filtered set, including the empty body. RED: 5 failed (`summary` undefined). GREEN: 10 passed in the same file.
 - T3 S3 inline pending — service, types, hook; report Pagado/Pendiente/No pagado origin
 - T4 S4 inline pending — `PendingExpenses` four states
 - T5 S5 inline pending — paid / por pagar badge

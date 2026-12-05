@@ -229,7 +229,33 @@ Base URL: `/v1`
 - **URL**: `/`
 - **Method**: `GET`
 - **Requires Auth**: Yes (`viewMovements` permission)
-- **Description**: Retrieves movements for the authenticated user. Each item includes `currencyCode` (original currency).
+- **Description**: Retrieves movements for the authenticated user. Each item includes `currencyCode` (original currency). Without `status`, the response shape, order (`date DESC`) and filters stay as before.
+- **Query**:
+  - `page` (integer, optional): page index, starting at 0.
+  - `size` (integer, optional): page size. Default `5`.
+  - `search` (string, optional): matches `date` or `detail`.
+  - `type` (integer, optional): `1` = income, `2` = expense. Default `1`.
+  - `status` (string, optional): `pending` (`status = false`) or `paid` (`status = true`). `pending` orders by `date ASC` across every month. Any other value responds `400` and does not query the database.
+- **Response** `201` when the page has rows. With `status`, the body also includes `summary` computed over the full filtered set, not the page:
+  ```json
+  {
+    "dataRow": [{ "id": 41, "date": "2026-10-12", "detail": "Alquiler", "amount": 80000, "currencyCode": "ARS", "status": false }],
+    "totalItems": 5,
+    "totalPages": 2,
+    "currentPage": 0,
+    "summary": {
+      "count": 5,
+      "totalArs": 235000,
+      "oldestDate": "2026-10-12",
+      "overdueCount": 4,
+      "conversionStatus": "ok"
+    }
+  }
+  ```
+  `summary.count` is the filtered total. `totalArs` converts each currency to ARS with the same rates as `movements-total-and-quantity`. `overdueCount` counts pending rows whose `date` is before today in `America/Argentina/Buenos_Aires`. `conversionStatus: "unavailable"` means the rate APIs failed and `totalArs` is `null`, never `0`.
+- **Response** `200` when there are no rows: `{ "message": "there are no movements", "dataRow": [] }`. If `status` was sent, `summary` is included: `{ "count": 0, "totalArs": 0, "oldestDate": null, "overdueCount": 0, "conversionStatus": "ok" }`.
+- **Response** `400`: `{ "error": "Estado inválido. Usá pending o paid." }`.
+- **Spec**: [specs/008-finance-tracking-dashboard-pending/spec.md](../specs/008-finance-tracking-dashboard-pending/spec.md).
 
 ### Get Movement Totals and Quantity
 

@@ -1,5 +1,6 @@
 const { Op } = require('sequelize')
 const { Movement } = require('../models')
+const { resetExchangeRateCache } = require('../services/exchangeRate')
 const movementsService = require('../services/movements')
 const movementsController = require('../controllers/movements')
 
@@ -31,10 +32,16 @@ function clauseMatches (row, clause) {
   return true
 }
 
+function rowsMatching (options) {
+  const and = options.where[Op.and] || []
+  return fixture.filter((row) => and.every((clause) => clauseMatches(row, clause)))
+}
+
 function installFindAndCountAll () {
+  stubRates()
+  vi.spyOn(Movement, 'findAll').mockImplementation(async (options) => rowsMatching(options))
   return vi.spyOn(Movement, 'findAndCountAll').mockImplementation(async (options) => {
-    const and = options.where[Op.and] || []
-    let rows = fixture.filter((row) => and.every((clause) => clauseMatches(row, clause)))
+    let rows = rowsMatching(options)
     const direction = options.order?.[0]?.[1] || 'DESC'
     rows = [...rows].sort((a, b) => (
       direction === 'ASC' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)
@@ -43,6 +50,14 @@ function installFindAndCountAll () {
     const limit = options.limit ?? rows.length
     return { count: rows.length, rows: rows.slice(offset, offset + limit) }
   })
+}
+
+function stubRates () {
+  resetExchangeRateCache()
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({ venta: 1000 })
+  }))
 }
 
 function mockRes () {
@@ -63,6 +78,12 @@ function mockRes () {
 describe('getAllMovements status filter', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    resetExchangeRateCache()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('sin status conserva orden DESC, tipo por defecto y no agrega summary', async () => {
@@ -131,5 +152,113 @@ describe('getAllMovements status filter', () => {
     expect(res.body).toEqual({ error: 'Estado inválido. Usá pending o paid.' })
     expect(findAndCountAll).not.toHaveBeenCalled()
     expect(findAll).not.toHaveBeenCalled()
+  })
+
+  it('summary.count es el total filtrado aunque size sea 1', async () => {
+    installFindAndCountAll()
+    stubRates()
+    const result = await movementsService.getAllMovements({
+      query: { status: 'pending', type: '2', size: '1' },
+      user: { idUser: 7 }
+    })
+
+    expect(result.dataRow).toHaveLength(1)
+    expect(result.summary).toEqual({
+      count: 3,
+      totalArs: 110,
+      oldestDate: '2026-09-01',
+      overdueCount: 3,
+      conversionStatus: 'ok'
+    })
+  })
+
+  it('sin cotización summary.totalArs es null y conversionStatus unavailable', async () => {
+    const rows = [
+      { id: 10, date: '2026-01-02', amount: 100, currencyCode: 'ARS', status: false, idUser: 7, idMovementType: 2 },
+      { id: 11, date: '2026-01-03', amount: 10, currencyCode: 'USD', status: false, idUser: 7, idMovementType: 2 }
+    ]
+    vi.spyOn(Movement, 'findAndCountAll').mockResolvedValue({ count: 2, rows: rows.slice(0, 1) })
+    vi.spyOn(Movement, 'findAll').mockResolvedValue(rows)
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('down')))
+
+    const result = await movementsService.getAllMovements({
+      query: { status: 'pending', type: '2' },
+      user: { idUser: 7 }
+    })
+
+    expect(result.summary.count).toBe(2)
+    expect(result.summary.totalArs).toBeNull()
+    expect(result.summary.conversionStatus).toBe('unavailable')
+    expect(result.summary.totalArs).not.toBe(0)
+  })
+
+  it('convierte una mezcla de ARS y USD con la misma cotización del agregado', async () => {
+    const rows = [
+      { id: 10, date: '2026-01-02', amount: 100, currencyCode: 'ARS', status: false, idUser: 7, idMovementType: 2 },
+      { id: 11, date: '2026-01-03', amount: 10, currencyCode: 'USD', status: false, idUser: 7, idMovementType: 2 }
+    ]
+    vi.spyOn(Movement, 'findAndCountAll').mockResolvedValue({ count: 2, rows })
+    vi.spyOn(Movement, 'findAll').mockResolvedValue(rows)
+    stubRates()
+
+    const result = await movementsService.getAllMovements({
+      query: { status: 'pending', type: '2' },
+      user: { idUser: 7 }
+    })
+
+    expect(result.summary.totalArs).toBe(10100)
+    expect(result.summary.conversionStatus).toBe('ok')
+  })
+
+  it('overdueCount compara la fecha con hoy en America/Argentina/Buenos_Aires', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-05T02:30:00.000Z'))
+    const rows = [
+      { id: 1, date: '2026-12-03', amount: 10, currencyCode: 'ARS', status: false, idUser: 7, idMovementType: 2 },
+      { id: 2, date: '2026-12-04', amount: 10, currencyCode: 'ARS', status: false, idUser: 7, idMovementType: 2 }
+    ]
+    vi.spyOn(Movement, 'findAndCountAll').mockResolvedValue({ count: 2, rows })
+    vi.spyOn(Movement, 'findAll').mockResolvedValue(rows)
+    stubRates()
+
+    const result = await movementsService.getAllMovements({
+      query: { status: 'pending', type: '2' },
+      user: { idUser: 7 }
+    })
+
+    expect(result.summary.overdueCount).toBe(1)
+    expect(result.summary.oldestDate).toBe('2026-12-03')
+  })
+
+  it('la respuesta vacía con status incluye summary y sin status no lo agrega', async () => {
+    vi.spyOn(Movement, 'findAndCountAll').mockResolvedValue({ count: 0, rows: [] })
+    const findAll = vi.spyOn(Movement, 'findAll').mockResolvedValue([])
+    const pending = mockRes()
+    const plain = mockRes()
+
+    await movementsController.getAllMovements({
+      query: { status: 'pending', type: '2' },
+      user: { idUser: 7 }
+    }, pending)
+    await movementsController.getAllMovements({
+      query: {},
+      user: { idUser: 7 }
+    }, plain)
+
+    expect(pending.statusCode).toBe(200)
+    expect(pending.body).toEqual({
+      message: 'there are no movements',
+      dataRow: [],
+      summary: {
+        count: 0,
+        totalArs: 0,
+        oldestDate: null,
+        overdueCount: 0,
+        conversionStatus: 'ok'
+      }
+    })
+    expect(plain.statusCode).toBe(200)
+    expect(plain.body).toEqual({ message: 'there are no movements', dataRow: [] })
+    expect(findAll).toHaveBeenCalledTimes(1)
   })
 })

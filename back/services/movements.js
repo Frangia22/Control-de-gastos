@@ -26,6 +26,56 @@ const parseStatusFilter = (status) => {
   throw error
 }
 
+const toDateKey = (value) => {
+  if (typeof value === 'string') return value.slice(0, 10)
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString().slice(0, 10)
+  return String(value ?? '').slice(0, 10)
+}
+
+const todayInBuenosAires = (now = new Date()) => new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Argentina/Buenos_Aires',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit'
+}).format(now)
+
+const buildStatusSummary = async (rows, statusFilter, now = new Date()) => {
+  if (rows.length === 0) {
+    return {
+      count: 0,
+      totalArs: 0,
+      oldestDate: null,
+      overdueCount: 0,
+      conversionStatus: 'ok'
+    }
+  }
+
+  const dateKeys = rows.map((row) => toDateKey(row.date))
+  const oldestDate = dateKeys.reduce((oldest, key) => (key < oldest ? key : oldest))
+  const today = todayInBuenosAires(now)
+  const overdueCount = statusFilter === false
+    ? dateKeys.filter((key) => key < today).length
+    : 0
+  const ratesResult = await getRatesForConversion()
+  if (!ratesResult.ok) {
+    return {
+      count: rows.length,
+      totalArs: null,
+      oldestDate,
+      overdueCount,
+      conversionStatus: 'unavailable'
+    }
+  }
+
+  return {
+    count: rows.length,
+    totalArs: sumMovementsByTypeInArs(rows, ratesResult.rates, Number(rows[0].idMovementType)),
+    oldestDate,
+    overdueCount,
+    conversionStatus: 'ok'
+  }
+}
+
 const fetchMovementsInRange = async (userId, startDate, endDate, extraWhere = {}) => {
   return Movement.findAll({
     attributes: ['amount', 'currencyCode', 'idMovementType', 'date', 'idCategory', 'detail'],
@@ -48,7 +98,8 @@ const getAllMovements = async (req, res) => {
     const condition2 = type ? { [Op.and]: [{ idMovementType: { [Op.eq]: `${type}` } }, { idUser: { [Op.eq]: userId } }] } : { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: userId } }] }
     const andClauses = [condition, condition2]
     if (statusFilter !== null) andClauses.push({ status: statusFilter })
-    const movements = await Movement.findAndCountAll(
+    const where = { [Op.and]: andClauses }
+    const movementsPromise = Movement.findAndCountAll(
       {
         attributes: ['id', 'date', 'detail', 'amount', 'currencyCode', 'status', 'reference'],
         include: [
@@ -69,16 +120,26 @@ const getAllMovements = async (req, res) => {
             attributes: ['id', 'name', 'type']
           }
         ],
-        where: {
-          [Op.and]: andClauses
-        },
+        where,
         limit,
         offset,
         order: [['date', statusFilter === false ? 'ASC' : 'DESC']],
         raw: true
       }
     )
-    return PaginateData(movements, page, limit)
+    const summaryPromise = statusFilter === null
+      ? Promise.resolve(null)
+      : Movement.findAll({
+        attributes: ['amount', 'currencyCode', 'date', 'status', 'idMovementType'],
+        where,
+        raw: true
+      })
+    const [movements, summaryRows] = await Promise.all([movementsPromise, summaryPromise])
+    const pageResult = await PaginateData(movements, page, limit)
+    if (summaryRows) {
+      pageResult.summary = await buildStatusSummary(summaryRows, statusFilter)
+    }
+    return pageResult
   } catch (error) {
     throw new Error(error)
   }
