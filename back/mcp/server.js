@@ -6,6 +6,7 @@ const { proposeIncome } = require('./tools/proposeIncome')
 const { proposeMovementUpdate, proposeMovementStatus } = require('./tools/proposeMovementUpdate')
 const { proposeMovementDelete } = require('./tools/proposeMovementDelete')
 const { proposeBudget } = require('./tools/proposeBudget')
+const { proposeWallet } = require('./tools/proposeWallet')
 const { proposeExpense } = require('./tools/proposeExpense')
 const { proposeSavingsDeposit, proposeSavingsWithdrawal } = require('./tools/proposeSavingsDeposit')
 const { confirmWrite } = require('./tools/confirmWrite')
@@ -57,6 +58,7 @@ const MCP_CATALOG_TOOL_NAMES = [
   'proposeMovementStatus',
   'proposeMovementDelete',
   'proposeBudget',
+  'proposeWallet',
   'proposeSavingsDeposit',
   'proposeSavingsWithdrawal',
   'confirmWrite',
@@ -134,6 +136,17 @@ function createMcpServer (req) {
       amount: z.number().positive()
     }
   }, async (args) => asToolResult(await proposeBudget(req, args)))
+
+  server.registerTool('proposeWallet', {
+    description: 'Propone crear una wallet del usuario, con saldos iniciales opcionales (requiere confirmWrite).',
+    inputSchema: {
+      name: z.string(),
+      initialBalances: z.array(z.object({
+        currencyCode: z.string(),
+        amount: z.number().positive()
+      })).optional()
+    }
+  }, async (args) => asToolResult(await proposeWallet(req, args)))
 
   server.registerTool('proposeSavingsDeposit', {
     description: 'Propone un depósito en una wallet existente (requiere confirmWrite).',

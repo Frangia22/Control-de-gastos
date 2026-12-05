@@ -23,8 +23,8 @@ describe('McpPendingOperation operation types', () => {
       .rejects.toMatchObject({ code: 'INVALID_OPERATION', message: 'Tipo de operación no soportado.' })
   })
 
-  it('rejects operation types that are not implemented yet', async () => {
-    await expect(persistPendingOperation({ mcpUser: { idUser: 7 } }, {}, 'wallet_create'))
+  it('rejects an operation type outside the enum', async () => {
+    await expect(persistPendingOperation({ mcpUser: { idUser: 7 } }, {}, 'wallet_rename'))
       .rejects.toMatchObject({ code: 'INVALID_OPERATION' })
   })
 })

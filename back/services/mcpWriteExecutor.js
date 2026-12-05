@@ -132,7 +132,21 @@ async function persistPendingOperation (req, payload, operationType) {
         message: getMcpMessage('BUDGET_SAVED')
       }
     }
-    case 'wallet_create':
+    case 'wallet_create': {
+      try {
+        const wallet = await savingsService.createWallet(req, {
+          name: payload.name,
+          initialBalances: payload.initialBalances || []
+        })
+        return {
+          entity: 'wallet',
+          id: wallet.id,
+          message: getMcpMessage('WALLET_CREATED')
+        }
+      } catch (error) {
+        throw createHttpError(error.message || 'No se pudo crear la wallet.', error.statusCode || 400, 'INVALID_WALLET')
+      }
+    }
     default:
       throw createHttpError('Tipo de operación no soportado.', 400, 'INVALID_OPERATION')
   }
