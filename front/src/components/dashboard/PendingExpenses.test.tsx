@@ -144,4 +144,21 @@ describe('PendingExpenses', () => {
     const busy = document.querySelector('[aria-busy="true"]')
     expect(busy?.className).toContain('before:!content-none')
   })
+
+  it('empieza la segunda frase con mayúscula', () => {
+    renderBlock({ data: pending })
+
+    const link = screen.getByRole('link', { name: /Por pagar/ })
+    expect(link).toHaveTextContent('El más antiguo:')
+    expect(link.textContent).not.toMatch(/\. el /)
+  })
+
+  it('fija el color del texto para que Pico no lo pinte como enlace', () => {
+    renderBlock({ data: pending })
+
+    const link = screen.getByRole('link', { name: /Por pagar/ })
+    expect(link.className).toContain('text-ft-text')
+    expect(link.className).toContain('dark:text-ft-text-dark')
+    expect(link.className).not.toContain('text-inherit')
+  })
 })

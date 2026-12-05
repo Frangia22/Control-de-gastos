@@ -76,7 +76,7 @@ export function PendingExpenses ({ data, error, onRetry }: PendingExpensesProps)
     ? ''
     : [
         countLabel,
-        summary.oldestDate ? `el más antiguo: ${formatLongDate(summary.oldestDate)}` : '',
+        summary.oldestDate ? `El más antiguo: ${formatLongDate(summary.oldestDate)}` : '',
         summary.overdueCount > 0 ? overdueLabel : '',
         unavailable ? 'No pudimos calcular el total' : ''
       ].filter(Boolean).join('. ')
@@ -85,7 +85,7 @@ export function PendingExpenses ({ data, error, onRetry }: PendingExpensesProps)
     <section aria-labelledby={headingId} className={sectionClass}>
       <Link
         to='/expense'
-        className='block min-h-touch max-w-full px-5 py-4 text-inherit no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-primary'
+        className='block min-h-touch max-w-full px-5 py-4 text-ft-text no-underline dark:text-ft-text-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-primary'
       >
         <h2 id={headingId} className='m-0 text-sm font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>Por pagar</h2>
         {summary.count === 0
