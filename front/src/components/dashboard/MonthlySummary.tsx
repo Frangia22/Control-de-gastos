@@ -92,10 +92,10 @@ export function MonthlySummary ({ periodLabel, summary, savings, hasRecentMoveme
 
   return (
     <section aria-labelledby='dashboard-summary-heading'>
-      <h1 id='dashboard-summary-heading' className='m-0 text-sm font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>
+      <h1 id='dashboard-summary-heading' className='m-0 mt-4 text-2xl font-semibold tracking-tight text-ft-text dark:text-ft-text-dark'>
         Resumen de {periodLabel}
       </h1>
-      <h2 className='m-0 mt-8 text-sm font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>
+      <h2 className='m-0 mt-6 text-sm font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>
         Balance
       </h2>
       <p className='m-0 mt-1 text-4xl font-semibold tabular-nums tracking-tight text-ft-text dark:text-ft-text-dark sm:text-5xl'>

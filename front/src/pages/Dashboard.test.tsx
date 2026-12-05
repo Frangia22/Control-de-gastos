@@ -210,6 +210,10 @@ describe('Dashboard', () => {
     )
 
     expect(screen.getByRole('heading', { level: 1, name: 'Resumen de Diciembre 2026' })).toBeInTheDocument()
+    const title = screen.getByRole('heading', { level: 1, name: 'Resumen de Diciembre 2026' })
+    expect(title.className).toContain('text-2xl')
+    expect(title.className).toContain('font-semibold')
+    expect(title.className).not.toContain('text-sm')
     expect(screen.getByRole('heading', { level: 2, name: 'Balance' })).toBeInTheDocument()
     const levels = screen.getAllByRole('heading').map((heading) => Number(heading.tagName.slice(1)))
     levels.forEach((level, index) => {
