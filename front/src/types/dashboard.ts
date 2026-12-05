@@ -15,6 +15,28 @@ export interface DashboardSummary {
   conversionWarning: string
 }
 
+export interface PendingExpenseItem {
+  id: number
+  date: string
+  detail: string
+  amount: number
+  currencyCode: string
+  status: boolean
+}
+
+export interface PendingSummary {
+  count: number
+  totalArs: number | null
+  oldestDate: string | null
+  overdueCount: number
+  conversionStatus: 'ok' | 'unavailable'
+}
+
+export interface PendingExpensesData {
+  items: PendingExpenseItem[]
+  summary: PendingSummary
+}
+
 export interface DashboardMovementItem {
   id: number
   detail: string

@@ -145,3 +145,42 @@ export const getMonthlyStats = async () => {
     throw new Error(error)
   }
 }
+
+export const getPendingExpenses = async ({ size = 3 } = {}) => {
+  const params = new URLSearchParams({
+    type: '2',
+    status: 'pending',
+    page: '0',
+    size: String(size)
+  })
+  const response = await fetch(`${API_URL}movements/?${params.toString()}`, {
+    headers: {
+      Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
+    }
+  })
+  if (!response.ok) {
+    throw new Error('No pudimos cargar tus pendientes')
+  }
+  const data = await response.json()
+  if (!data || typeof data.summary?.count !== 'number') {
+    throw new Error('No pudimos cargar tus pendientes')
+  }
+  const rows = Array.isArray(data.dataRow) ? data.dataRow : []
+  return {
+    items: rows.map((row) => ({
+      id: Number(row.id ?? 0),
+      date: String(row.date ?? '').slice(0, 10),
+      detail: String(row.detail ?? ''),
+      amount: Number(row.amount ?? 0),
+      currencyCode: String(row.currencyCode || 'ARS'),
+      status: Boolean(row.status)
+    })),
+    summary: {
+      count: data.summary.count,
+      totalArs: data.summary.totalArs ?? null,
+      oldestDate: data.summary.oldestDate ?? null,
+      overdueCount: Number(data.summary.overdueCount ?? 0),
+      conversionStatus: data.summary.conversionStatus === 'unavailable' ? 'unavailable' : 'ok'
+    }
+  }
+}

@@ -29,8 +29,8 @@ S10 (T-10, RNF-1 a RNF-5). Verificación final: suite completa de back y front, 
 ## Tasks
 
 - T1 S1 inline done — `4e32d3b`. RED: 4 failed. GREEN: 5 passed in `back/__tests__/movements.statusFilter.test.js`.
-- T2 S2 inline done — summary on the filtered set, including the empty body. RED: 5 failed (`summary` undefined). GREEN: 10 passed in the same file.
-- T3 S3 inline pending — service, types, hook; report Pagado/Pendiente/No pagado origin
+- T2 S2 inline done — `96e9daa`. summary on the filtered set, including the empty body. RED: 5 failed. GREEN: 10 passed.
+- T3 S3 inline done — hook `loading`, `error`, `data`, `retry`. RED: missing module. GREEN: 3 passed in `front/src/hooks/usePendingExpenses.test.ts`.
 - T4 S4 inline pending — `PendingExpenses` four states
 - T5 S5 inline pending — paid / por pagar badge
 - T6 S6 inline pending — `DashboardSkeleton`
@@ -44,3 +44,5 @@ S10 (T-10, RNF-1 a RNF-5). Verificación final: suite completa de back y front, 
 L1. Implementa specs/008-finance-tracking-dashboard-pending/tasks.md de T0 a T10 y reporta qué S# cubrio
 
 L2. 2026-12-04. Tasks in the spec file are T-01..T-10; there is no T-00. Expense type in code is `idMovementType = 2` (seeder: Ingreso=1, Egreso=2). Pending expenses will request `type=2`. The plan example uses `type=1`; that example disagrees with the seeder and with `getLastExpense`.
+
+L3. 2026-12-04. Map `Pagado` / `Pendiente` / `No pagado`: color classes in `front/src/components/ButtonsTable.jsx` (`statusStyles`); option list in `front/src/components/movements/movementConfig.ts` (`expenseStatusOptions`) and a duplicate in `MovementForm.tsx`. It is the expense form vocabulary, not the API boolean. Dashboard badge will say «Por pagar», so that map is not reused.
