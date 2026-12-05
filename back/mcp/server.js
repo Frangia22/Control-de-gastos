@@ -103,12 +103,14 @@ function createMcpServer (req) {
   }, async (args) => asToolResult(await confirmWrite(req, args)))
 
   server.registerTool('listMovements', {
-    description: 'Lista movimientos del flujo mensual. Sin filtros devuelve los últimos 20. Acepta from, to, type, categoryName, limit (máximo 100) y offset. Cada ítem incluye status, reference y notes.',
+    description: 'Lista movimientos del flujo mensual. Sin filtros devuelve los últimos 20. Acepta from, to, type, categoryName, status, currencyCode, limit (máximo 100) y offset. Cada ítem incluye id, status, reference y notes.',
     inputSchema: {
       from: z.string().optional(),
       to: z.string().optional(),
       type: z.enum(['income', 'expense']).optional(),
       categoryName: z.string().optional(),
+      status: z.boolean({ error: 'El estado tiene que ser verdadero o falso.' }).optional(),
+      currencyCode: z.string().optional(),
       limit: z.number().int().positive().max(100).optional(),
       offset: z.number().int().min(0).optional()
     }

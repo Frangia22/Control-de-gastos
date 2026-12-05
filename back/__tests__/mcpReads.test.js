@@ -185,6 +185,90 @@ describe('mcpReads', () => {
     expect(count).not.toHaveBeenCalled()
   })
 
+  it('listMovements pone id primero y conserva el resto de los campos', async () => {
+    vi.spyOn(conversionContext, 'getRatesForConversion').mockResolvedValue({ ok: false })
+    vi.spyOn(Movement, 'count').mockResolvedValue(1)
+    vi.spyOn(Movement, 'findAll').mockResolvedValue([{
+      id: 42,
+      idMovementType: 2,
+      amount: 15000,
+      currencyCode: 'ARS',
+      date: new Date('2026-12-03T00:00:00.000Z'),
+      detail: 'Luz',
+      status: false,
+      reference: null,
+      notes: null,
+      Category: { name: 'Servicios' }
+    }])
+
+    const result = await mcpReads.listMovements(mockReq)
+
+    expect(Object.keys(result.items[0])).toEqual([
+      'id',
+      'type',
+      'amount',
+      'currencyCode',
+      'categoryName',
+      'date',
+      'detail',
+      'status',
+      'reference',
+      'notes'
+    ])
+    expect(result.items[0].id).toBe(42)
+  })
+
+  it('listMovements con status false devuelve solo pendientes', async () => {
+    vi.spyOn(conversionContext, 'getRatesForConversion').mockResolvedValue({ ok: false })
+    vi.spyOn(Movement, 'count').mockResolvedValue(1)
+    vi.spyOn(Movement, 'findAll').mockResolvedValue([])
+
+    await mcpReads.listMovements(mockReq, { status: false })
+
+    expect(Movement.count).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ idUser: 7, status: false })
+    }))
+    expect(Movement.findAll).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ status: false })
+    }))
+  })
+
+  it('listMovements rechaza una moneda inválida sin consultar movimientos', async () => {
+    const count = vi.spyOn(Movement, 'count')
+
+    const result = await mcpReads.listMovements(mockReq, { currencyCode: 'BTC' })
+
+    expect(result.error).toBe('INVALID_CURRENCY')
+    expect(result.message).toMatch(/moneda/i)
+    expect(count).not.toHaveBeenCalled()
+  })
+
+  it('listMovements aplica currencyCode al total del filtro', async () => {
+    vi.spyOn(conversionContext, 'getRatesForConversion').mockResolvedValue({
+      ok: true,
+      rates: { ARS: 1, USD: 1000, EUR: 1100 }
+    })
+    vi.spyOn(Movement, 'count').mockResolvedValue(1)
+    vi.spyOn(Movement, 'findAll').mockResolvedValue([{
+      id: 7,
+      idMovementType: 2,
+      amount: 10,
+      currencyCode: 'USD',
+      date: new Date('2026-12-03'),
+      detail: 'Libro',
+      status: true,
+      Category: { name: 'Comida' }
+    }])
+
+    const result = await mcpReads.listMovements(mockReq, { currencyCode: 'USD', status: true })
+
+    expect(Movement.count).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ idUser: 7, currencyCode: 'USD', status: true })
+    }))
+    expect(result.totalCount).toBe(1)
+    expect(result.totalsArs.expense).toBe(10000)
+  })
+
   it('listCategories devuelve solo el tipo pedido', async () => {
     vi.spyOn(Category, 'findAll').mockResolvedValue([{ id: 2, name: 'Comida', type: 'expense' }])
     const result = await mcpReads.listCategories(mockReq, { type: 'expense' })

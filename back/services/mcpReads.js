@@ -6,6 +6,7 @@ const conversionContext = require('../helpers/conversionContext')
 const { sumMovementsByTypeInArs } = require('../helpers/movementAggregates')
 const { convertAmountToArs } = require('../helpers/currencyConversion')
 const { getMcpMessage } = require('../helpers/mcpMessages')
+const { isValidCurrencyCode } = require('../helpers/currencyValidation')
 const { resolveWallet } = require('./mcpEntityResolver')
 const savingsService = require('./savings')
 
@@ -75,6 +76,13 @@ async function listMovements (req, params = {}) {
   if (params.type && params.type !== 'income' && params.type !== 'expense') {
     return { error: 'INVALID_FILTER', message: 'El tipo tiene que ser income o expense.' }
   }
+  if (params.currencyCode != null && String(params.currencyCode).trim() !== '') {
+    const currencyCode = String(params.currencyCode).trim()
+    if (!isValidCurrencyCode(currencyCode)) {
+      return { error: 'INVALID_CURRENCY', message: getMcpMessage('INVALID_CURRENCY') }
+    }
+    params = { ...params, currencyCode }
+  }
 
   const where = { idUser }
   if (params.categoryName) {
@@ -94,6 +102,8 @@ async function listMovements (req, params = {}) {
 
   if (params.type === 'income') where.idMovementType = 1
   if (params.type === 'expense') where.idMovementType = 2
+  if (typeof params.status === 'boolean') where.status = params.status
+  if (params.currencyCode) where.currencyCode = String(params.currencyCode).trim()
   if (params.from || params.to) {
     where.date = {}
     if (params.from) where.date[Op.gte] = new Date(params.from)
@@ -134,6 +144,7 @@ async function listMovements (req, params = {}) {
   const ratesResult = await conversionContext.getRatesForConversion()
   const totals = totalsFromMovements(aggregateRows, ratesResult)
   const items = movements.map((movement) => ({
+    id: movement.id,
     type: movement.idMovementType === 1 ? 'income' : 'expense',
     amount: movement.amount,
     currencyCode: movement.currencyCode,

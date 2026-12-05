@@ -222,6 +222,7 @@ describe('mcpTools integration', () => {
     const result = await mcpReads.listMovements(mockReq)
 
     expect(Object.keys(result.items[0])).toEqual([
+      'id',
       'type',
       'amount',
       'currencyCode',
