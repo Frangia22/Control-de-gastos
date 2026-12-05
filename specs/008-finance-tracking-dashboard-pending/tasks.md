@@ -54,6 +54,7 @@
 
 ## Cierre
 
-- [ ] **T-10** Verificación final: suite completa de back y front, `pnpm` build del front, revisión a 375 px, claro y oscuro, `prefers-reduced-motion`, checklist de a11y de la spec 004. Reportar lo observado
+- [x] **T-10** Verificación final: suite completa de back y front, `pnpm` build del front, revisión a 375 px, claro y oscuro, `prefers-reduced-motion`, checklist de a11y de la spec 004. Reportar lo observado
   - **RF:** RNF-1 a RNF-5
   - **Hecho cuando:** todo pasa y se informa cualquier check que no se haya podido correr.
+  - **Verificado:** suites back y front, build y tipos del código de esta spec, axe del Dashboard y revisión del código; en el celular, el usuario confirmó que el dashboard se ve bien. No se comprobó de forma explícita el modo claro ni `prefers-reduced-motion`.
