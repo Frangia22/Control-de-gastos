@@ -34,6 +34,11 @@ function movementKind (movement) {
   return movement.idMovementType === 1 ? 'ingreso' : 'egreso'
 }
 
+function movementIdentity (movement) {
+  const categoryName = movement.Category?.name || 'Sin categoría'
+  return `el ${movementKind(movement)} «${movement.detail}» (${categoryName}, ${formatAmount(movement.amount)} ${movement.currencyCode}, ${formatUtcDate(movement.date)})`
+}
+
 function movementTypeName (movement) {
   return movement.idMovementType === 1 ? 'income' : 'expense'
 }
@@ -188,7 +193,7 @@ async function proposeMovementUpdate (req, params) {
     return { error: 'INVALID_MOVEMENT', message: Object.values(movementErrors)[0] }
   }
 
-  const summaryEs = `Corregir el ${movementKind(movement)} «${movement.detail}» (${movement.Category?.name || 'Sin categoría'}, ${formatAmount(movement.amount)} ${movement.currencyCode}, ${formatUtcDate(movement.date)}): ${parts.join('; ')}.`
+  const summaryEs = `Corregir ${movementIdentity(movement)}: ${parts.join('; ')}.`
 
   return createProposal({
     idUser,
@@ -198,6 +203,33 @@ async function proposeMovementUpdate (req, params) {
   })
 }
 
+async function proposeMovementStatus (req, params) {
+  const idUser = getAuthenticatedUserId(req)
+  if (typeof params.status !== 'boolean') {
+    return { error: 'INVALID_MOVEMENT', message: 'El estado tiene que ser verdadero o falso.' }
+  }
+
+  const movement = await findOwnMovement(idUser, params.movementId)
+  if (!movement) return notFound()
+  if (Boolean(movement.status) === params.status) {
+    return {
+      error: 'NO_CHANGE',
+      message: params.status
+        ? 'Ese movimiento ya está marcado como pagado.'
+        : 'Ese movimiento ya está marcado como pendiente de pago.'
+    }
+  }
+
+  const verb = params.status ? 'pagado' : 'pendiente de pago'
+  return createProposal({
+    idUser,
+    operationType: 'movement_update',
+    payload: { idUser, movementId: movement.id, changes: { status: params.status } },
+    summaryEs: `Marcar como ${verb} ${movementIdentity(movement)}.`
+  })
+}
+
 module.exports = {
-  proposeMovementUpdate
+  proposeMovementUpdate,
+  proposeMovementStatus
 }

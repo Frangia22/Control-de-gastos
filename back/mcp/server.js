@@ -3,7 +3,7 @@ const { MOVEMENT_OPTIONAL_TEXT_MAX } = require('../helpers/validations')
 const { McpServer } = require('@modelcontextprotocol/sdk/server/mcp.js')
 const { StreamableHTTPServerTransport } = require('@modelcontextprotocol/sdk/server/streamableHttp.js')
 const { proposeIncome } = require('./tools/proposeIncome')
-const { proposeMovementUpdate } = require('./tools/proposeMovementUpdate')
+const { proposeMovementUpdate, proposeMovementStatus } = require('./tools/proposeMovementUpdate')
 const { proposeExpense } = require('./tools/proposeExpense')
 const { proposeSavingsDeposit, proposeSavingsWithdrawal } = require('./tools/proposeSavingsDeposit')
 const { confirmWrite } = require('./tools/confirmWrite')
@@ -47,6 +47,7 @@ const MCP_CATALOG_TOOL_NAMES = [
   'proposeIncome',
   'proposeExpense',
   'proposeMovementUpdate',
+  'proposeMovementStatus',
   'proposeSavingsDeposit',
   'proposeSavingsWithdrawal',
   'confirmWrite',
@@ -102,6 +103,14 @@ function createMcpServer (req) {
       notes: z.string().max(MOVEMENT_OPTIONAL_TEXT_MAX).optional()
     }
   }, async (args) => asToolResult(await proposeMovementUpdate(req, args)))
+
+  server.registerTool('proposeMovementStatus', {
+    description: 'Propone marcar un movimiento como pagado o pendiente (requiere confirmWrite).',
+    inputSchema: {
+      movementId: z.number().int().positive(),
+      status: z.boolean({ error: 'El estado tiene que ser verdadero o falso.' })
+    }
+  }, async (args) => asToolResult(await proposeMovementStatus(req, args)))
 
   server.registerTool('proposeSavingsDeposit', {
     description: 'Propone un depósito en una wallet existente (requiere confirmWrite).',

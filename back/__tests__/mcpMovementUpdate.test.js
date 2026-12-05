@@ -1,5 +1,5 @@
 const { Movement, Category, McpPendingOperation } = require('../models')
-const { proposeMovementUpdate } = require('../mcp/tools/proposeMovementUpdate')
+const { proposeMovementUpdate, proposeMovementStatus } = require('../mcp/tools/proposeMovementUpdate')
 const { persistPendingOperation } = require('../services/mcpWriteExecutor')
 const movementsService = require('../services/movements')
 
@@ -93,6 +93,70 @@ describe('proposeMovementUpdate', () => {
 
     expect(missing).toEqual({ error: 'MOVEMENT_NOT_FOUND', message: 'No encontramos ese movimiento.' })
     expect(foreign).toEqual(missing)
+    expect(McpPendingOperation.create).not.toHaveBeenCalled()
+  })
+})
+
+describe('proposeMovementStatus', () => {
+  beforeEach(() => {
+    vi.spyOn(McpPendingOperation.sequelize, 'transaction').mockImplementation(async (fn) => fn({}))
+    vi.spyOn(McpPendingOperation, 'update').mockResolvedValue([0])
+    vi.spyOn(McpPendingOperation, 'create').mockResolvedValue({
+      id: 'pending-status',
+      expiresAt: new Date('2026-12-04T18:15:00.000Z')
+    })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('marca pendiente con movement_update y solo status', async () => {
+    vi.spyOn(Movement, 'findOne').mockResolvedValue(ownMovement({ status: true }))
+
+    await proposeMovementStatus(mockReq, { movementId: 42, status: false })
+
+    const created = McpPendingOperation.create.mock.calls[0][0]
+    expect(created.operationType).toBe('movement_update')
+    expect(created.payload.changes).toEqual({ status: false })
+    expect(created.summaryEs).toBe(
+      'Marcar como pendiente de pago el egreso «Luz» (Servicios, $15.000 ARS, 03/12/2026).'
+    )
+  })
+
+  it('marca pagado cuando el movimiento está pendiente', async () => {
+    vi.spyOn(Movement, 'findOne').mockResolvedValue(ownMovement({ status: false }))
+
+    await proposeMovementStatus(mockReq, { movementId: 42, status: true })
+
+    const created = McpPendingOperation.create.mock.calls[0][0]
+    expect(created.payload.changes).toEqual({ status: true })
+    expect(created.summaryEs).toBe(
+      'Marcar como pagado el egreso «Luz» (Servicios, $15.000 ARS, 03/12/2026).'
+    )
+  })
+
+  it('no crea pendiente si el estado ya es el mismo', async () => {
+    vi.spyOn(Movement, 'findOne').mockResolvedValue(ownMovement({ status: true }))
+
+    const result = await proposeMovementStatus(mockReq, { movementId: 42, status: true })
+
+    expect(result).toEqual({
+      error: 'NO_CHANGE',
+      message: 'Ese movimiento ya está marcado como pagado.'
+    })
+    expect(McpPendingOperation.create).not.toHaveBeenCalled()
+  })
+
+  it('no crea pendiente si ya está pendiente de pago', async () => {
+    vi.spyOn(Movement, 'findOne').mockResolvedValue(ownMovement({ status: false }))
+
+    const result = await proposeMovementStatus(mockReq, { movementId: 42, status: false })
+
+    expect(result).toEqual({
+      error: 'NO_CHANGE',
+      message: 'Ese movimiento ya está marcado como pendiente de pago.'
+    })
     expect(McpPendingOperation.create).not.toHaveBeenCalled()
   })
 })

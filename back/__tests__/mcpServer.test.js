@@ -8,11 +8,12 @@ describe('mcp server catalog', () => {
   })
 
   it('expone las tools del catálogo', () => {
-    expect(MCP_CATALOG_TOOL_NAMES).toHaveLength(15)
+    expect(MCP_CATALOG_TOOL_NAMES).toHaveLength(16)
     expect(MCP_CATALOG_TOOL_NAMES).toEqual(expect.arrayContaining([
       'proposeIncome',
       'proposeExpense',
       'proposeMovementUpdate',
+      'proposeMovementStatus',
       'proposeSavingsDeposit',
       'proposeSavingsWithdrawal',
       'confirmWrite',
