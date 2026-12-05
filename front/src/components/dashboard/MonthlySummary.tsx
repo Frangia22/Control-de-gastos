@@ -42,7 +42,7 @@ function SummaryFigure ({ item }: { item: SummaryItem }) {
           )}
       {showDelta && (
         <p className='m-0 mt-1 text-xs tabular-nums text-ft-text-muted dark:text-ft-text-muted-dark'>
-          {item.delta! >= 0 ? '+' : ''}{item.delta!.toFixed(1)}% respecto al mes anterior
+          {item.delta! >= 0 ? 'subió' : 'bajó'} {Math.abs(item.delta!).toFixed(1)}% respecto al mes anterior
         </p>
       )}
       {item.warning && (
@@ -92,12 +92,12 @@ export function MonthlySummary ({ periodLabel, summary, savings, hasRecentMoveme
 
   return (
     <section aria-labelledby='dashboard-summary-heading'>
-      <p className='m-0 text-sm font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>
-        {periodLabel}
-      </p>
-      <h1 id='dashboard-summary-heading' className='m-0 mt-8 text-sm font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>
-        Balance
+      <h1 id='dashboard-summary-heading' className='m-0 text-sm font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>
+        Resumen de {periodLabel}
       </h1>
+      <h2 className='m-0 mt-8 text-sm font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>
+        Balance
+      </h2>
       <p className='m-0 mt-1 text-4xl font-semibold tabular-nums tracking-tight text-ft-text dark:text-ft-text-dark sm:text-5xl'>
         {formatMoney(summary.balanceArs)}
       </p>

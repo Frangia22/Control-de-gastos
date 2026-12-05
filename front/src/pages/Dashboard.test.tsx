@@ -185,4 +185,31 @@ describe('Dashboard', () => {
     expect(pending.compareDocumentPosition(income) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(pending.closest('section')).toHaveClass('min-h-32')
   })
+
+  it('el título es el resumen del mes y el delta se lee sin el color', () => {
+    vi.mocked(useLastMovements).mockReturnValue({
+      ...emptyMovements,
+      incomeTotal: 1000,
+      expenseTotal: 800,
+      balance: 200,
+      incomePercentage: 12.5,
+      expensePercentage: -4.2
+    })
+
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>
+    )
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Resumen de Diciembre 2026' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Balance' })).toBeInTheDocument()
+    const levels = screen.getAllByRole('heading').map((heading) => Number(heading.tagName.slice(1)))
+    levels.forEach((level, index) => {
+      const previous = index === 0 ? 0 : levels[index - 1]
+      expect(level - previous).toBeLessThanOrEqual(1)
+    })
+    expect(screen.getByText(/subió 12\.5%/)).toBeInTheDocument()
+    expect(screen.getByText(/bajó 4\.2%/)).toBeInTheDocument()
+  })
 })

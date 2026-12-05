@@ -35,7 +35,7 @@ S10 (T-10, RNF-1 a RNF-5). Verificación final: suite completa de back y front, 
 - T5 S5 inline done — badge text from the boolean. RED: `status: false` became `undefined` and «Por pagar» was missing. GREEN: mapper 4 and RecentMovements 1.
 - T6 S6 inline done — `DashboardSkeleton` replaces `SkeletonDashboard.jsx` and the dashboard `LoadingSkeleton`. RED: missing module. GREEN: skeleton test plus existing Dashboard tests.
 - T7 S7 inline done — pending block under the balance, fetched in parallel. RED: heading «Por pagar» missing. GREEN: Dashboard tests 5 passed.
-- T8 S8 inline pending — headings and delta words
+- T8 S8 inline done — h1 «Resumen de <mes>», Balance as h2, deltas say subió or bajó. RED: h1 was Balance and the delta was only a sign. GREEN: the new dashboard test.
 - T9 S9 inline pending — chart text alternative and recent-item dates
 - T10 S10 inline pending — full verification
 
