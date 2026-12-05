@@ -70,18 +70,52 @@ export function ExpenseCategoryChart ({ data }) {
     }
   }
 
+  const total = chartData.reduce((sum, item) => sum + Number(item.amount || 0), 0)
+  const formatArs = (amount) => new Intl.NumberFormat('es-AR', {
+    style: 'currency',
+    currency: 'ARS',
+    maximumFractionDigits: 0
+  }).format(amount)
+
   return (
     <Card className={`w-full p-4 ${chartData.length > 0 ? '' : 'min-h-[320px]'}`}>
       <h2 className='sr-only'>Gastos por categoría</h2>
       {chartData.length > 0
         ? (
-          <ReactApexChart
-            options={options}
-            series={series}
-            type='donut'
-            height={320}
-            aria-label='Gráfico de gastos por categoría'
-          />
+          <>
+            <ReactApexChart
+              options={options}
+              series={series}
+              type='donut'
+              height={320}
+              aria-label='Gráfico de gastos por categoría'
+            />
+            <div className='mt-4 max-w-full overflow-x-auto'>
+              <table className='w-full text-left text-sm'>
+                <caption className='m-0 mb-2 text-left text-sm font-medium text-ft-text dark:text-ft-text-dark'>Gastos por categoría</caption>
+                <thead>
+                  <tr>
+                    <th scope='col' className='py-2 pr-3 font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>Categoría</th>
+                    <th scope='col' className='py-2 pr-3 font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>Monto</th>
+                    <th scope='col' className='py-2 font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>Porcentaje</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {chartData.map((item) => {
+                    const amount = Number(item.amount || 0)
+                    const percent = total > 0 ? Math.round((amount / total) * 100) : 0
+                    return (
+                      <tr key={item.category} className='border-t border-ft-border dark:border-ft-border-dark'>
+                        <th scope='row' className='py-2 pr-3 font-medium text-ft-text dark:text-ft-text-dark'>{item.category}</th>
+                        <td className='py-2 pr-3 tabular-nums text-ft-text dark:text-ft-text-dark'>{formatArs(amount)}</td>
+                        <td className='py-2 tabular-nums text-ft-text dark:text-ft-text-dark'>{percent}%</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
           )
         : (
           <div className='flex h-full min-h-[280px] items-center justify-center text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>

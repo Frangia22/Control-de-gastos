@@ -106,7 +106,7 @@ export function MonthlySummary ({ periodLabel, summary, savings, hasRecentMoveme
       </p>
       {monthIsQuiet && hasRecentMovements && (
         <p className='m-0 mt-2 max-w-xl text-sm text-ft-text dark:text-ft-text-dark'>
-          Los listados de abajo son los últimos registrados, aunque sean de otro mes.
+          Abajo están los últimos movimientos registrados. Cada uno muestra su fecha, aunque no sea de este mes.
         </p>
       )}
       {summary.conversionWarning && (

@@ -117,7 +117,8 @@ describe('Dashboard', () => {
       </MemoryRouter>
     )
 
-    expect(await screen.findByText(/aunque sean de otro mes/)).toBeInTheDocument()
+    expect(await screen.findByText('Abajo están los últimos movimientos registrados. Cada uno muestra su fecha, aunque no sea de este mes.')).toBeInTheDocument()
+    expect(screen.getByText('Salario').closest('li')?.querySelector('time')).toHaveAttribute('datetime', '2026-08-01')
     expect(screen.queryByText('Todavía no hay movimientos este mes')).not.toBeInTheDocument()
     expect(screen.getByText('Salario')).toBeInTheDocument()
   })

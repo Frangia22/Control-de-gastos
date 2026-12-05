@@ -5,6 +5,12 @@ interface RecentMovementsProps {
   expenses: DashboardMovementItem[]
 }
 
+function formatItemDate (iso: string) {
+  const [year, month, day] = iso.slice(0, 10).split('-').map(Number)
+  if (!year || !month || !day) return iso
+  return new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(year, month - 1, day))
+}
+
 function formatAmount (amount: number, currencyCode: string) {
   try {
     return new Intl.NumberFormat('es-AR', {
@@ -49,7 +55,10 @@ function MovementList ({ title, items, type }: { title: string; items: Dashboard
           <li key={`${type}-${item.id}`} className='flex items-center justify-between gap-4 border-b border-ft-border py-3 last:border-0 dark:border-ft-border-dark'>
             <div className='min-w-0'>
               <p className='m-0 truncate text-sm font-medium text-ft-text dark:text-ft-text-dark'>{item.detail}</p>
-              <p className='m-0 mt-0.5 text-xs text-ft-text-muted dark:text-ft-text-muted-dark'>{item.date} · {item.wayToPay}</p>
+              <p className='m-0 mt-0.5 text-xs text-ft-text-muted dark:text-ft-text-muted-dark'>
+                <time dateTime={item.date.slice(0, 10)}>{formatItemDate(item.date)}</time>
+                {item.wayToPay ? ` · ${item.wayToPay}` : ''}
+              </p>
               {type === 'expense' && typeof item.status === 'boolean' && <PaymentBadge paid={item.status} />}
             </div>
             <p className='m-0 shrink-0 text-sm tabular-nums text-ft-text dark:text-ft-text-dark'>
