@@ -6,10 +6,10 @@ import { AuthContext } from '../context/useAuth'
 const refreshData = vi.fn()
 const createData = vi.fn()
 const deleteData = vi.fn()
-const state = { dataRow: [] as Array<{ id: number }>, loading: false }
+const state = { dataRow: [] as Array<{ id: number }>, loading: false, error: '' }
 
 vi.mock('./useMovements', () => ({
-  useMovements: () => ({ dataRow: state.dataRow, totalPages: 1, currentPage: 0, loading: state.loading, refreshData }),
+  useMovements: () => ({ dataRow: state.dataRow, totalPages: 1, currentPage: 0, loading: state.loading, error: state.error, refreshData }),
   useMovementsTotalAndQuantity: () => ({
     refreshQuantityAndAmountTotal: vi.fn(),
     quantityTotal: 0,
@@ -56,6 +56,7 @@ describe('useMovementPage payment default, highlight and dialog errors', () => {
     window.localStorage.clear()
     state.dataRow = [{ id: 1 }]
     state.loading = false
+    state.error = ''
     refreshData.mockClear()
     createData.mockReset()
     deleteData.mockReset()
@@ -127,5 +128,11 @@ describe('useMovementPage payment default, highlight and dialog errors', () => {
     act(() => result.current.clickCloseModal())
 
     expect(result.current.dialogError).toBe('')
+  })
+
+  it('un fallo al cargar la lista se muestra como error de lista', () => {
+    state.error = 'No se pudieron cargar los movimientos. Revisá tu conexión e intentá de nuevo.'
+    const { result } = render()
+    expect(result.current.listError).toBe(state.error)
   })
 })

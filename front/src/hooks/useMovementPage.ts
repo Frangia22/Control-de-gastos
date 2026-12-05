@@ -70,7 +70,7 @@ export function useMovementPage (movementType: MovementType) {
     cancelCurrencyChange
   } = useCurrencySelector()
 
-  const { dataRow, totalPages, currentPage, loading, refreshData } = useMovements()
+  const { dataRow, totalPages, currentPage, loading, error: loadError, refreshData } = useMovements()
   const { getDataById, createData, updateData, deleteData } = useApi()
 
   const lastWayToPayKey = `ft.lastWayToPay.${movementType}`
@@ -355,7 +355,7 @@ export function useMovementPage (movementType: MovementType) {
     totalPages,
     currentPage,
     loading,
-    listError,
+    listError: listError || loadError || '',
     setListError,
     visible,
     setVisible,

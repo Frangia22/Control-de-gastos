@@ -3,8 +3,11 @@ import { getBalance, getHistoryMovements, getIncomes, getLastExpense, getLastInc
 import { getAllPayments } from '../services/wayToPay'
 // const API_URL = 'http://localhost:4001/v1/'
 
+const LOAD_ERROR = 'No se pudieron cargar los movimientos. Revisá tu conexión e intentá de nuevo.'
+
 export function useMovements () {
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
   const [dataRow, setDataRow] = useState([])
   const [totalItems, setTotalItems] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -12,14 +15,20 @@ export function useMovements () {
   const refreshData = (rows, search, page) => {
     const type = window.location.pathname === '/expense' ? 2 : 1
     setLoading(true)
-    getIncomes(rows, search, type, page).then((newDataRow) => {
-      const { dataRow, totalItems, totalPages, currentPage } = newDataRow
-      setDataRow(dataRow)
-      setTotalItems(totalItems)
-      setTotalPages(totalPages)
-      setCurrentPage(currentPage)
-      setLoading(false)
-    })
+    setError('')
+    getIncomes(rows, search, type, page)
+      .then((newDataRow) => {
+        const { dataRow, totalItems, totalPages, currentPage } = newDataRow
+        setDataRow(dataRow)
+        setTotalItems(totalItems)
+        setTotalPages(totalPages)
+        setCurrentPage(currentPage)
+      })
+      .catch((err) => {
+        console.error(err)
+        setError(LOAD_ERROR)
+      })
+      .finally(() => setLoading(false))
     // fetch(`${API_URL}/movements/?size=${rows || 5}`)
     //   .then((response) => response.json())
     //   .then((data) => {
@@ -31,7 +40,7 @@ export function useMovements () {
   useEffect(() => {
     refreshData()
   }, [])
-  return { dataRow, totalItems, totalPages, currentPage, loading, refreshData }
+  return { dataRow, totalItems, totalPages, currentPage, loading, error, refreshData }
 }
 export function useMovementsTotalAndQuantity (type) {
   const [quantityTotal, setQuantityTotal] = useState(0)
