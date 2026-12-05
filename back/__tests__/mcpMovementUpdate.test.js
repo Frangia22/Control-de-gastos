@@ -136,6 +136,40 @@ describe('proposeMovementStatus', () => {
     )
   })
 
+  it('reconoce el texto que guarda la web: Pendiente ya es pendiente de pago', async () => {
+    vi.spyOn(Movement, 'findOne').mockResolvedValue(ownMovement({ status: 'Pendiente' }))
+
+    const result = await proposeMovementStatus(mockReq, { movementId: 42, status: false })
+
+    expect(result.error).toBe('NO_CHANGE')
+    expect(McpPendingOperation.create).not.toHaveBeenCalled()
+  })
+
+  it('reconoce el texto que guarda la web: Pagado ya es pagado', async () => {
+    vi.spyOn(Movement, 'findOne').mockResolvedValue(ownMovement({ status: 'Pagado' }))
+
+    const result = await proposeMovementStatus(mockReq, { movementId: 42, status: true })
+
+    expect(result.error).toBe('NO_CHANGE')
+  })
+
+  it('marca pagado un egreso que la web dejó como No pagado', async () => {
+    vi.spyOn(Movement, 'findOne').mockResolvedValue(ownMovement({ status: 'No pagado' }))
+
+    await proposeMovementStatus(mockReq, { movementId: 42, status: true })
+
+    expect(McpPendingOperation.create.mock.calls[0][0].payload.changes).toEqual({ status: true })
+  })
+
+  it('un estado desconocido no se toma por pagado: permite marcarlo', async () => {
+    vi.spyOn(Movement, 'findOne').mockResolvedValue(ownMovement({ status: null }))
+
+    const result = await proposeMovementStatus(mockReq, { movementId: 42, status: true })
+
+    expect(result.error).toBeUndefined()
+    expect(McpPendingOperation.create).toHaveBeenCalled()
+  })
+
   it('no crea pendiente si el estado ya es el mismo', async () => {
     vi.spyOn(Movement, 'findOne').mockResolvedValue(ownMovement({ status: true }))
 

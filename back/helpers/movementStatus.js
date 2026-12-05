@@ -15,4 +15,20 @@ const statusClause = (values) => Sequelize.where(
 const paidStatusClause = () => statusClause(PAID_VALUES)
 const pendingStatusClause = () => statusClause(PENDING_VALUES)
 
-module.exports = { PAID_VALUES, PENDING_VALUES, paidStatusClause, pendingStatusClause }
+// true when paid, false when still due, null when the value says nothing.
+// An unknown value must never be read as paid.
+const paymentStatusOf = (value) => {
+  if (typeof value === 'boolean') return value
+  if (typeof value === 'number') {
+    if (value === 1) return true
+    if (value === 0) return false
+    return null
+  }
+  if (typeof value !== 'string') return null
+  const key = value.trim().toLowerCase()
+  if (PAID_VALUES.some((paid) => paid.toLowerCase() === key)) return true
+  if (PENDING_VALUES.some((pending) => pending.toLowerCase() === key)) return false
+  return null
+}
+
+module.exports = { PAID_VALUES, PENDING_VALUES, paidStatusClause, pendingStatusClause, paymentStatusOf }

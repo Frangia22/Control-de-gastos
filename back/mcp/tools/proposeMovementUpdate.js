@@ -6,6 +6,7 @@ const { buildErrorResponse, getMcpMessage } = require('../../helpers/mcpMessages
 const { resolveWayToPay } = require('../../services/mcpEntityResolver')
 const { createProposal } = require('../../services/mcpPendingOperations')
 const { findOwnMovement } = require('../../services/mcpMovementLookup')
+const { paymentStatusOf } = require('../../helpers/movementStatus')
 
 const CHANGE_FIELDS = [
   'amount',
@@ -150,10 +151,14 @@ async function proposeMovementUpdate (req, params) {
     if (typeof params.status !== 'boolean') {
       return { error: 'INVALID_MOVEMENT', message: 'El estado tiene que ser verdadero o falso.' }
     }
-    if (params.status !== Boolean(movement.status)) {
+    const currentStatus = paymentStatusOf(movement.status)
+    if (params.status !== currentStatus) {
       changes.status = params.status
-      const label = (value) => (value ? 'pagado' : 'pendiente de pago')
-      parts.push(`estado ${label(Boolean(movement.status))} → ${label(params.status)}`)
+      const label = (value) => {
+        if (value === null) return 'sin estado'
+        return value ? 'pagado' : 'pendiente de pago'
+      }
+      parts.push(`estado ${label(currentStatus)} → ${label(params.status)}`)
     }
   }
 
@@ -211,7 +216,7 @@ async function proposeMovementStatus (req, params) {
 
   const movement = await findOwnMovement(idUser, params.movementId)
   if (!movement) return notFound()
-  if (Boolean(movement.status) === params.status) {
+  if (paymentStatusOf(movement.status) === params.status) {
     return {
       error: 'NO_CHANGE',
       message: params.status

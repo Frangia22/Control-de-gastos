@@ -1,4 +1,5 @@
 const { Op } = require('sequelize')
+const { paidStatusClause, pendingStatusClause, paymentStatusOf } = require('../helpers/movementStatus')
 const { Movement, Category, WayToPay, Budget, WalletTransaction, UserWallet } = require('../models')
 const { getAuthenticatedUserId } = require('../helpers/tenant')
 const { resolveUtcPeriod, getUtcMonthRange } = require('../helpers/utcMonthRange')
@@ -102,7 +103,9 @@ async function listMovements (req, params = {}) {
 
   if (params.type === 'income') where.idMovementType = 1
   if (params.type === 'expense') where.idMovementType = 2
-  if (typeof params.status === 'boolean') where.status = params.status
+  if (typeof params.status === 'boolean') {
+    where[Op.and] = [params.status ? paidStatusClause() : pendingStatusClause()]
+  }
   if (params.currencyCode) where.currencyCode = String(params.currencyCode).trim()
   if (params.from || params.to) {
     where.date = {}
@@ -151,7 +154,7 @@ async function listMovements (req, params = {}) {
     categoryName: movement.Category?.name || null,
     date: movement.date,
     detail: movement.detail || null,
-    status: movement.status,
+    status: paymentStatusOf(movement.status),
     reference: movement.reference || null,
     notes: movement.notes || null
   }))

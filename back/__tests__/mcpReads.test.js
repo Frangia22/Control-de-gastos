@@ -2,6 +2,7 @@ const { Op } = require('sequelize')
 const { Movement, Category, WayToPay, Budget, WalletTransaction, UserWallet } = require('../models')
 const savingsService = require('../services/savings')
 const conversionContext = require('../helpers/conversionContext')
+const { PAID_VALUES, PENDING_VALUES } = require('../helpers/movementStatus')
 
 const mockReq = { mcpUser: { idUser: 7 } }
 
@@ -225,12 +226,24 @@ describe('mcpReads', () => {
 
     await mcpReads.listMovements(mockReq, { status: false })
 
-    expect(Movement.count).toHaveBeenCalledWith(expect.objectContaining({
-      where: expect.objectContaining({ idUser: 7, status: false })
-    }))
-    expect(Movement.findAll).toHaveBeenCalledWith(expect.objectContaining({
-      where: expect.objectContaining({ status: false })
-    }))
+    for (const spy of [Movement.count, Movement.findAll]) {
+      const { where } = spy.mock.calls[0][0]
+      expect(where.idUser).toBe(7)
+      expect(where.status).toBeUndefined()
+      expect(where[Op.and]).toHaveLength(1)
+      expect(where[Op.and][0].logic[Op.in]).toEqual(PENDING_VALUES)
+    }
+  })
+
+  it('listMovements informa status como booleano aunque la base guarde texto', async () => {
+    vi.spyOn(conversionContext, 'getRatesForConversion').mockResolvedValue({ ok: false })
+    vi.spyOn(Movement, 'count').mockResolvedValue(4)
+    const row = (id, status) => ({ id, idMovementType: 2, amount: 1, currencyCode: 'ARS', date: new Date('2026-12-03'), detail: 'x', status, Category: { name: 'c' } })
+    vi.spyOn(Movement, 'findAll').mockResolvedValue([row(1, 'Pagado'), row(2, 'Pendiente'), row(3, 'No pagado'), row(4, null)])
+
+    const result = await mcpReads.listMovements(mockReq)
+
+    expect(result.items.map((item) => item.status)).toEqual([true, false, false, null])
   })
 
   it('listMovements rechaza una moneda inválida sin consultar movimientos', async () => {
@@ -262,9 +275,9 @@ describe('mcpReads', () => {
 
     const result = await mcpReads.listMovements(mockReq, { currencyCode: 'USD', status: true })
 
-    expect(Movement.count).toHaveBeenCalledWith(expect.objectContaining({
-      where: expect.objectContaining({ idUser: 7, currencyCode: 'USD', status: true })
-    }))
+    const { where } = Movement.count.mock.calls[0][0]
+    expect(where).toMatchObject({ idUser: 7, currencyCode: 'USD' })
+    expect(where[Op.and][0].logic[Op.in]).toEqual(PAID_VALUES)
     expect(result.totalCount).toBe(1)
     expect(result.totalsArs.expense).toBe(10000)
   })

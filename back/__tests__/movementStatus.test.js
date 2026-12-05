@@ -1,5 +1,5 @@
 const { Movement } = require('../models')
-const { pendingStatusClause, paidStatusClause } = require('../helpers/movementStatus')
+const { pendingStatusClause, paidStatusClause, paymentStatusOf } = require('../helpers/movementStatus')
 
 function sqlFor (clause) {
   const generator = Movement.sequelize.getQueryInterface().queryGenerator
@@ -17,5 +17,19 @@ describe('movement status clauses', () => {
     const sql = sqlFor(paidStatusClause())
     expect(sql).toContain("IN ('Pagado', '1', 'true')")
     expect(sql).not.toMatch(/status` = (true|1)/)
+  })
+})
+
+describe('paymentStatusOf', () => {
+  it.each(['Pagado', ' pagado ', '1', 'true', true, 1])('lee %j como pagado', (value) => {
+    expect(paymentStatusOf(value)).toBe(true)
+  })
+
+  it.each(['Pendiente', 'No pagado', '0', 'false', false, 0])('lee %j como pendiente', (value) => {
+    expect(paymentStatusOf(value)).toBe(false)
+  })
+
+  it.each([null, undefined, '', 'otro', 2])('no adivina %j', (value) => {
+    expect(paymentStatusOf(value)).toBeNull()
   })
 })
