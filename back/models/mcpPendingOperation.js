@@ -17,7 +17,16 @@ module.exports = (sequelize, DataTypes) => {
       primaryKey: true
     },
     idUser: DataTypes.INTEGER,
-    operationType: DataTypes.ENUM('income', 'expense', 'savings_deposit', 'savings_withdrawal'),
+    operationType: DataTypes.ENUM(
+      'income',
+      'expense',
+      'savings_deposit',
+      'savings_withdrawal',
+      'movement_update',
+      'movement_delete',
+      'budget_upsert',
+      'wallet_create'
+    ),
     status: DataTypes.ENUM('pending', 'confirmed', 'cancelled', 'expired'),
     payload: {
       type: DataTypes.JSON,

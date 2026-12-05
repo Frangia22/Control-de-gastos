@@ -81,6 +81,10 @@ async function persistPendingOperation (req, payload, operationType) {
           : getMcpMessage('SAVINGS_WITHDRAWAL_CONFIRMED')
       }
     }
+    case 'movement_update':
+    case 'movement_delete':
+    case 'budget_upsert':
+    case 'wallet_create':
     default:
       throw createHttpError('Tipo de operación no soportado.', 400, 'INVALID_OPERATION')
   }
