@@ -1,5 +1,6 @@
 const movementsService = require('./movements')
 const savingsService = require('./savings')
+const { findOwnMovement } = require('./mcpMovementLookup')
 const { loadWalletBalancesForMcp } = require('./mcpSavingsContext')
 const { assertSufficientBalance } = require('../helpers/walletBalances')
 const { getMcpMessage } = require('../helpers/mcpMessages')
@@ -81,7 +82,30 @@ async function persistPendingOperation (req, payload, operationType) {
           : getMcpMessage('SAVINGS_WITHDRAWAL_CONFIRMED')
       }
     }
-    case 'movement_update':
+    case 'movement_update': {
+      const idUser = req.mcpUser?.idUser || req.user?.idUser
+      const movement = await findOwnMovement(idUser, payload.movementId)
+      if (!movement) {
+        throw createHttpError(getMcpMessage('MOVEMENT_NOT_FOUND'), 404, 'MOVEMENT_NOT_FOUND')
+      }
+      const allowed = ['amount', 'currencyCode', 'idCategory', 'idWayToPay', 'date', 'detail', 'status', 'reference', 'notes']
+      const patch = {}
+      for (const key of allowed) {
+        if (payload.changes && Object.prototype.hasOwnProperty.call(payload.changes, key)) {
+          patch[key] = payload.changes[key]
+        }
+      }
+      const updated = await movementsService.updatedMovement(payload.movementId, patch, idUser)
+      const updatedCount = Array.isArray(updated) ? updated[0] : updated
+      if (!updatedCount) {
+        throw createHttpError(getMcpMessage('MOVEMENT_NOT_FOUND'), 404, 'MOVEMENT_NOT_FOUND')
+      }
+      return {
+        entity: 'movement',
+        id: payload.movementId,
+        message: getMcpMessage('MOVEMENT_UPDATED')
+      }
+    }
     case 'movement_delete':
     case 'budget_upsert':
     case 'wallet_create':

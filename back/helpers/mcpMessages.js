@@ -31,7 +31,13 @@ const MESSAGES = {
   OAUTH_DENIED: 'No autorizaste el acceso del cliente de IA.',
   INVALID_PKCE: 'El código de autorización o el verifier PKCE no son válidos.',
   CLIENT_NOT_FOUND: 'El cliente OAuth no está registrado.',
-  INVALID_CLIENT: 'El cliente OAuth no es válido.'
+  INVALID_CLIENT: 'El cliente OAuth no es válido.',
+  MOVEMENT_NOT_FOUND: 'No encontramos ese movimiento.',
+  NO_CHANGES: 'Indicá al menos un dato para corregir.',
+  MOVEMENT_UPDATED: 'Movimiento actualizado correctamente.',
+  MOVEMENT_DELETED: 'Movimiento borrado correctamente.',
+  BUDGET_SAVED: 'Presupuesto guardado correctamente.',
+  WALLET_CREATED: 'Wallet creada correctamente.'
 }
 
 function getMcpMessage (code, ...args) {

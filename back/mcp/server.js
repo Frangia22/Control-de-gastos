@@ -3,6 +3,7 @@ const { MOVEMENT_OPTIONAL_TEXT_MAX } = require('../helpers/validations')
 const { McpServer } = require('@modelcontextprotocol/sdk/server/mcp.js')
 const { StreamableHTTPServerTransport } = require('@modelcontextprotocol/sdk/server/streamableHttp.js')
 const { proposeIncome } = require('./tools/proposeIncome')
+const { proposeMovementUpdate } = require('./tools/proposeMovementUpdate')
 const { proposeExpense } = require('./tools/proposeExpense')
 const { proposeSavingsDeposit, proposeSavingsWithdrawal } = require('./tools/proposeSavingsDeposit')
 const { confirmWrite } = require('./tools/confirmWrite')
@@ -45,6 +46,7 @@ const savingsInputSchema = {
 const MCP_CATALOG_TOOL_NAMES = [
   'proposeIncome',
   'proposeExpense',
+  'proposeMovementUpdate',
   'proposeSavingsDeposit',
   'proposeSavingsWithdrawal',
   'confirmWrite',
@@ -84,6 +86,22 @@ function createMcpServer (req) {
     description: 'Propone un egreso del flujo mensual (requiere confirmWrite). status es opcional y por defecto queda pagado. reference y notes son opcionales, hasta 255 caracteres.',
     inputSchema: movementInputSchema
   }, async (args) => asToolResult(await proposeExpense(req, args)))
+
+  server.registerTool('proposeMovementUpdate', {
+    description: 'Propone corregir un movimiento del usuario (requiere confirmWrite). movementId es obligatorio y hace falta al menos un dato a cambiar.',
+    inputSchema: {
+      movementId: z.number().int().positive(),
+      amount: z.number().positive().optional(),
+      currencyCode: z.string().optional(),
+      categoryName: z.string().optional(),
+      wayToPayName: z.string().optional(),
+      date: z.string().optional(),
+      detail: z.string().optional(),
+      status: z.boolean({ error: 'El estado tiene que ser verdadero o falso.' }).optional(),
+      reference: z.string().max(MOVEMENT_OPTIONAL_TEXT_MAX).optional(),
+      notes: z.string().max(MOVEMENT_OPTIONAL_TEXT_MAX).optional()
+    }
+  }, async (args) => asToolResult(await proposeMovementUpdate(req, args)))
 
   server.registerTool('proposeSavingsDeposit', {
     description: 'Propone un depósito en una wallet existente (requiere confirmWrite).',
