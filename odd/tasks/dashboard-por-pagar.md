@@ -37,7 +37,7 @@ S10 (T-10, RNF-1 a RNF-5). Verificación final: suite completa de back y front, 
 - T7 S7 inline done — pending block under the balance, fetched in parallel. RED: heading «Por pagar» missing. GREEN: Dashboard tests 5 passed.
 - T8 S8 inline done — h1 «Resumen de <mes>», Balance as h2, deltas say subió or bajó. RED: h1 was Balance and the delta was only a sign. GREEN: the new dashboard test.
 - T9 S9 inline done — category table plus a dated recent item and the clearer month note. RED: no table and the old «aunque sean de otro mes» copy. GREEN: chart test and Dashboard tests.
-- T10 S10 inline pending — full verification
+- T10 S10 inline done — back 297/297, front 146/146, `pnpm build` exit 0. Not run: real 375 px, light/dark contrast, reduced-motion in a browser, VoiceOver.
 
 ## Log
 
