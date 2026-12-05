@@ -18,6 +18,9 @@ const getAllMovements = async (req, res) => {
       ? res.status(201).json(movements)
       : res.status(200).json({ message: 'there are no movements', dataRow: [] })
   } catch (error) {
+    if (error.statusCode === 400) {
+      return res.status(400).json({ error: error.message })
+    }
     if (handleAuthError(error, res)) return
     res.status(404).json({ error: 'Movements not found' })
   }

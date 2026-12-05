@@ -15,6 +15,17 @@ const {
   calculatePercentageChange
 } = require('../helpers/movementCalculations')
 
+const INVALID_STATUS_MESSAGE = 'Estado inválido. Usá pending o paid.'
+
+const parseStatusFilter = (status) => {
+  if (status === undefined || status === null || status === '') return null
+  if (status === 'pending') return false
+  if (status === 'paid') return true
+  const error = new Error(INVALID_STATUS_MESSAGE)
+  error.statusCode = 400
+  throw error
+}
+
 const fetchMovementsInRange = async (userId, startDate, endDate, extraWhere = {}) => {
   return Movement.findAll({
     attributes: ['amount', 'currencyCode', 'idMovementType', 'date', 'idCategory', 'detail'],
@@ -28,12 +39,15 @@ const fetchMovementsInRange = async (userId, startDate, endDate, extraWhere = {}
 }
 
 const getAllMovements = async (req, res) => {
+  const { page, size, search, type, status } = req.query
+  const statusFilter = parseStatusFilter(status)
   try {
-    const { page, size, search, type } = req.query
     const userId = getAuthenticatedUserId(req)
     const { limit, offset } = await getPagination(page, size)
     const condition = search ? { [Op.or]: [{ date: { [Op.substring]: `${search}` } }, { detail: { [Op.like]: `%${search}%` } }] } : null
     const condition2 = type ? { [Op.and]: [{ idMovementType: { [Op.eq]: `${type}` } }, { idUser: { [Op.eq]: userId } }] } : { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: userId } }] }
+    const andClauses = [condition, condition2]
+    if (statusFilter !== null) andClauses.push({ status: statusFilter })
     const movements = await Movement.findAndCountAll(
       {
         attributes: ['id', 'date', 'detail', 'amount', 'currencyCode', 'status', 'reference'],
@@ -56,11 +70,11 @@ const getAllMovements = async (req, res) => {
           }
         ],
         where: {
-          [Op.and]: [condition, condition2]
+          [Op.and]: andClauses
         },
         limit,
         offset,
-        order: [['date', 'DESC']],
+        order: [['date', statusFilter === false ? 'ASC' : 'DESC']],
         raw: true
       }
     )
