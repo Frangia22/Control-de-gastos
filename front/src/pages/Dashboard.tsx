@@ -3,7 +3,7 @@ import { DashboardEmpty } from '../components/dashboard/DashboardEmpty'
 import { MonthlySummary } from '../components/dashboard/MonthlySummary'
 import { RecentMovements } from '../components/dashboard/RecentMovements'
 import { ExpenseCategoryChart } from '../components/ExpenseCategoryChart'
-import { LoadingSkeleton } from '../components/ui/LoadingSkeleton'
+import { DashboardSkeleton } from '../components/dashboard/DashboardSkeleton'
 import { useDashboardPreferences } from '../hooks/useDashboardPreferences'
 import { useLastMovements } from '../hooks/useMovements'
 import { getExpensesByCategory } from '../services/movements'
@@ -61,6 +61,8 @@ export default function Dashboard () {
 
   const showDetails = ready && !viewModel.isEmpty
 
+  if (!ready) return <DashboardSkeleton />
+
   return (
     <div className='mx-auto w-full max-w-7xl overflow-x-hidden pb-6'>
       <MonthlySummary
@@ -73,9 +75,7 @@ export default function Dashboard () {
         }}
       />
 
-      {!ready && <LoadingSkeleton className='mt-6' lines={4} />}
-
-      {ready && viewModel.isEmpty && viewModel.emptyState && (
+      {viewModel.isEmpty && viewModel.emptyState && (
         <DashboardEmpty emptyState={viewModel.emptyState} />
       )}
 

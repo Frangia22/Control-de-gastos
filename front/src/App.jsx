@@ -12,7 +12,7 @@ import { Users } from './pages/Users'
 import { Config } from './pages/Config'
 import { SkeletonSign } from './components/skeletons/SkeletonSing'
 import { ForgotPassword } from './pages/ForgotPasword'
-import { SkeletonDashboard } from './components/skeletons/SkeletonDashboard'
+import { DashboardSkeleton } from './components/dashboard/DashboardSkeleton'
 import { Home } from './pages/Home'
 const Account = lazy(() => import('./pages/Account'))
 const Expenses = lazy(() => import('./pages/Expenses'))
@@ -44,7 +44,7 @@ export function App () {
             <Route path='/ai-connections/consent' element={<Suspense fallback={<SkeletonAccount />}><ProtectedRoute><AiOAuthConsent /></ProtectedRoute></Suspense>} />
             <Route path='/users' element={<ProtectedRoute permission='viewUsers'><Users /></ProtectedRoute>} />
             <Route path='/config' element={<ProtectedRoute permission='viewUsers'><Config /></ProtectedRoute>} />
-            <Route path='/dashboard' element={<Suspense fallback={<SkeletonDashboard />}><ProtectedRoute><Dashboard /></ProtectedRoute></Suspense>} />
+            <Route path='/dashboard' element={<Suspense fallback={<DashboardSkeleton />}><ProtectedRoute><Dashboard /></ProtectedRoute></Suspense>} />
             <Route path='/' element={<Home />} />
             <Route path='/forbidden' element={<Forbidden />} />
             <Route path='*' element={<NotFound />} />

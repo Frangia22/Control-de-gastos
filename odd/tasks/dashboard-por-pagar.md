@@ -33,7 +33,7 @@ S10 (T-10, RNF-1 a RNF-5). Verificación final: suite completa de back y front, 
 - T3 S3 inline done — hook `loading`, `error`, `data`, `retry`. RED: missing module. GREEN: 3 passed in `front/src/hooks/usePendingExpenses.test.ts`.
 - T4 S4 inline done — four states in `PendingExpenses.test.tsx`. RED: missing module. GREEN: 5 passed.
 - T5 S5 inline done — badge text from the boolean. RED: `status: false` became `undefined` and «Por pagar» was missing. GREEN: mapper 4 and RecentMovements 1.
-- T6 S6 inline pending — `DashboardSkeleton`
+- T6 S6 inline done — `DashboardSkeleton` replaces `SkeletonDashboard.jsx` and the dashboard `LoadingSkeleton`. RED: missing module. GREEN: skeleton test plus existing Dashboard tests.
 - T7 S7 inline pending — wire block and skeleton into `Dashboard.tsx`
 - T8 S8 inline pending — headings and delta words
 - T9 S9 inline pending — chart text alternative and recent-item dates
