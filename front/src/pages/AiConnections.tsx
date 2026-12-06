@@ -5,6 +5,7 @@ import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorState } from '../components/ui/ErrorState'
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton'
+import { PageContainer, PageHeader } from '../components/ui/PageLayout'
 import { Tabs } from '../components/ui/Tabs'
 import { useAiConnectionsOnboarding } from '../hooks/useAiConnectionsOnboarding'
 import { useMcpConnections, type McpConnectionItem } from '../hooks/useMcpConnections'
@@ -182,14 +183,11 @@ export default function AiConnections () {
   ]
 
   return (
-    <section className='mx-auto w-full max-w-4xl space-y-6 pb-8'>
-      <header>
-        <p className='text-sm font-medium text-ft-primary dark:text-ft-primary-dark'>Integraciones</p>
-        <h1 className='mt-1 text-2xl font-bold tracking-tight text-ft-text dark:text-ft-text-dark sm:text-3xl'>Conexiones de IA</h1>
-        <p className='mt-2 max-w-2xl text-sm leading-6 text-ft-text-muted dark:text-ft-text-muted-dark'>
-          Conectá tu asistente en pocos pasos. Elegí OAuth desde la web o un token de acceso personal para clientes locales como Cursor.
-        </p>
-      </header>
+    <PageContainer width='4xl'>
+      <PageHeader
+        title='Conexiones de IA'
+        description='Conectá tu asistente en pocos pasos. Elegí OAuth desde la web o un token de acceso personal para clientes locales como Cursor.'
+      />
 
       <OnboardingChecklist
         visible={visible}
@@ -286,6 +284,6 @@ export default function AiConnections () {
           </table>
         </div>
       )}
-    </section>
+    </PageContainer>
   )
 }

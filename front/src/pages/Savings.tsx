@@ -9,12 +9,12 @@ import { WalletCard } from '../components/savings/WalletCard'
 import { Card } from '../components/ui/Card'
 import { ErrorState } from '../components/ui/ErrorState'
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton'
+import { FloatingAction, PageContainer, PageHeader } from '../components/ui/PageLayout'
 import { useSavings } from '../hooks/useSavings'
 import { useCategories } from '../hooks/useCategories'
 import { useCurrencySelector } from '../hooks/useCurrencySelector'
 import { CurrencySelector } from '../components/CurrencySelector'
 import { getAllPayments } from '../services/wayToPay'
-import { SavingsIcon } from '../partials/Icons'
 import type {
   Category,
   Currency,
@@ -215,37 +215,29 @@ export default function Savings () {
 
   if (loading && wallets.length === 0 && !selectedWallet) {
     return (
-      <div className='mx-auto max-w-6xl p-4'>
+      <PageContainer>
         <LoadingSkeleton lines={6} />
-      </div>
+      </PageContainer>
     )
   }
 
   return (
-    <div className='mx-auto w-full max-w-6xl space-y-6 pb-24 lg:pb-6'>
-      <header className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
-        <div>
-          <p className='text-sm font-medium text-ft-primary dark:text-ft-primary-dark'>Planificación</p>
-          <div className='mt-1 flex items-center gap-3'>
-            <span className='flex h-10 w-10 items-center justify-center rounded-ft-lg bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300'>
-              <SavingsIcon classIcon='h-6 w-6' />
-            </span>
-            <h1 className='text-2xl font-bold tracking-tight text-ft-text dark:text-ft-text-dark sm:text-3xl'>Ahorros</h1>
+    <PageContainer>
+      <PageHeader
+        title='Ahorros'
+        description='Organizá tus fondos, registrá movimientos y seguí tus objetivos por moneda.'
+        action={(
+          <div className='flex flex-wrap gap-2'>
+            <FloatingAction onClick={() => setShowCreate(true)}>Nueva wallet</FloatingAction>
+            <Button type='button' variant='secondary' onClick={() => { resetTransactionForm(); setShowTransfer(true) }}>
+              Transferir
+            </Button>
+            {selectedWallet && (
+              <Button type='button' variant='ghost' onClick={closeWallet}>Volver al listado</Button>
+            )}
           </div>
-          <p className='mt-2 max-w-xl text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
-            Organizá tus fondos, registrá movimientos y seguí tus objetivos por moneda.
-          </p>
-        </div>
-        <div className='flex flex-wrap gap-2'>
-          <Button type='button' className='flex-1 sm:flex-none' onClick={() => setShowCreate(true)}>Nueva wallet</Button>
-          <Button type='button' variant='secondary' onClick={() => { resetTransactionForm(); setShowTransfer(true) }}>
-            Transferir
-          </Button>
-          {selectedWallet && (
-            <Button type='button' variant='ghost' onClick={closeWallet}>Volver al listado</Button>
-          )}
-        </div>
-      </header>
+        )}
+      />
 
       {error && <ErrorState message={error} onRetry={refreshWallets} />}
 
@@ -401,6 +393,6 @@ export default function Savings () {
           onClick={() => setShow({ success: false, error: false })}
         />
       )}
-    </div>
+    </PageContainer>
   )
 }

@@ -1,7 +1,7 @@
 import { Popups } from '../Popups'
 import { CurrencyChangeConfirm } from '../CurrencySelector'
 import { ErrorState } from '../ui/ErrorState'
-import { Button } from '../ui/Button'
+import { FloatingAction, PageContainer, PageHeader } from '../ui/PageLayout'
 import { useMovementPage } from '../../hooks/useMovementPage'
 import { MovementForm } from './MovementForm'
 import { MovementList } from './MovementList'
@@ -89,22 +89,16 @@ export function MovementPageTemplate ({ movementType }: MovementPageTemplateProp
   const formattedTotal = hasTotal ? formatMoney(amountTotal, 'ARS') : '—'
 
   return (
-    <div className='mx-auto w-full max-w-6xl space-y-6 overflow-x-hidden pb-24 lg:pb-6'>
-      <header className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
-        <div>
-          <h1 className='m-0 text-2xl font-bold tracking-tight text-ft-text dark:text-ft-text-dark sm:text-3xl'>{config.title}</h1>
-          <p className='m-0 mt-2 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>{pageDescription}</p>
-        </div>
-        {canCreate && (
-          <Button
-            type='button'
-            className='fixed inset-x-4 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.75rem)] z-40 shadow-lg lg:static lg:inset-auto lg:z-auto lg:w-auto lg:shrink-0 lg:shadow-sm'
-            onClick={() => setVisible(true)}
-          >
+    <PageContainer>
+      <PageHeader
+        title={config.title}
+        description={pageDescription}
+        action={canCreate && (
+          <FloatingAction onClick={() => setVisible(true)}>
             Agregar {config.singular}
-          </Button>
+          </FloatingAction>
         )}
-      </header>
+      />
 
       <MovementSummary
         label={config.totalAmountLabel}
@@ -203,6 +197,6 @@ export function MovementPageTemplate ({ movementType }: MovementPageTemplateProp
           />
           )
         : null}
-    </div>
+    </PageContainer>
   )
 }

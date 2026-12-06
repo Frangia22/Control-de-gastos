@@ -13,7 +13,7 @@ Objective: apply the movements "ledger" UI/UX/A11y/responsive style to every oth
 
 ## Tasks
 - [x] T1 S2 inline: formatMoney everywhere (269 tests green)
-- [ ] T2 S3 inline: PageHeader/PageContainer/FloatingAction
+- [x] T2 S3 inline: PageHeader/PageContainer/FloatingAction (274 tests green; eyebrows and violet icon tile removed)
 - [ ] T3 S4 inline: ConfirmSheet + Notice
 - [ ] T4 S5 inline: error/retry gaps
 - [ ] T5 S6 inline: Savings + Account
