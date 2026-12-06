@@ -1,0 +1,24 @@
+# Ledger UI consistency across pages
+Objective: apply the movements "ledger" UI/UX/A11y/responsive style to every other app page. Branch: feat/ledger-ui-consistency. Delivery: ask-on-risk. Runner: `pnpm test` (vitest) in front/.
+
+## Specs
+- S1: "incorporar el mismo estilo de UI/UX/A11y que implementamos en ingresos y egresos al resto de pages para que queden todas iguales y que sean bien responsive"
+- S2: One money formatter (`formatMoney`, es-AR, tabular-nums) replaces local Intl/toLocaleString copies.
+- S3: Shared PageHeader, PageContainer, FloatingAction used by Dashboard, Budgets, Savings, AiConnections; content never hidden behind the bottom bar.
+- S4: ConfirmSheet replaces `window.confirm`; one Notice/toast using ft- tokens.
+- S5: Missing error states with retry (Dashboard categories, AiConnections, Account saveError, AiOAuthConsent loading).
+- S6: Savings and Account aligned (no icon tile, FloatingAction, sheets).
+- S7: Users and Config usable on mobile (h1, list, empty/error, 44px actions).
+- Out of scope for now: Auth (Sign, ForgotPassword), 403, 404, Home (user: "hacé del 1 al 6 primero").
+
+## Tasks
+- [x] T1 S2 inline: formatMoney everywhere (269 tests green)
+- [ ] T2 S3 inline: PageHeader/PageContainer/FloatingAction
+- [ ] T3 S4 inline: ConfirmSheet + Notice
+- [ ] T4 S5 inline: error/retry gaps
+- [ ] T5 S6 inline: Savings + Account
+- [ ] T6 S7 inline: Users + Config
+
+## Log
+- L1 (2026-12-05): "Deberiamos incorporar el mismo estilo de UI/UX/A11y que implementamos en ingresos y egresos al resto de pages para que queden todas iguales y que sean bien responsive. Ya que ahora las pages no son consistentes a nivel UI/UX/A11y"
+- L2 (2026-12-05): "Sí, hacé del 1 al 6 primero"

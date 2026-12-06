@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { formatMoney } from '../../helpers/movementFormat'
 import type { DashboardSummary } from '../../types/dashboard'
 
-function formatMoney (value: number) {
-  return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(value)
-}
+const formatWholeArs = (value: number) => formatMoney(value, 'ARS', undefined, { whole: true })
 
 interface SummaryItem {
   label: string
@@ -37,7 +36,7 @@ function SummaryFigure ({ item }: { item: SummaryItem }) {
         ? <p className='m-0 mt-1 text-sm text-ft-text dark:text-ft-text-dark'>{item.emptyHint}</p>
         : (
           <p className='m-0 mt-1 text-xl font-semibold tabular-nums tracking-tight text-ft-text dark:text-ft-text-dark'>
-            {formatMoney(item.value)}
+            {formatWholeArs(item.value)}
           </p>
           )}
       {showDelta && (
@@ -99,7 +98,7 @@ export function MonthlySummary ({ periodLabel, summary, savings, hasRecentMoveme
         Balance
       </h2>
       <p className='m-0 mt-1 text-4xl font-semibold tabular-nums tracking-tight text-ft-text dark:text-ft-text-dark sm:text-5xl'>
-        {formatMoney(summary.balanceArs)}
+        {formatWholeArs(summary.balanceArs)}
       </p>
       <p className='m-0 mt-3 max-w-xl text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
         Totales del mes, en pesos.

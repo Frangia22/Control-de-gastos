@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { formatMoney } from '../helpers/movementFormat'
 import { Button } from '../components/ui/Button'
 import { Calendar, Dropdown, InputText } from '../components/Input'
 import { Modal } from '../components/Modal'
@@ -266,8 +267,8 @@ export default function Savings () {
               {selectedWallet.balances?.map((entry) => (
                 <div key={entry.currencyCode} className='rounded-ft-lg bg-ft-surface-muted p-3 dark:bg-ft-surface-muted-dark'>
                   <p className='text-xs text-ft-text-muted dark:text-ft-text-muted-dark'>{entry.currencyCode}</p>
-                  <p className='text-lg font-semibold text-ft-text dark:text-ft-text-dark'>
-                    {Number(entry.amount).toLocaleString('es-AR')}
+                  <p className='text-lg font-semibold tabular-nums text-ft-text dark:text-ft-text-dark'>
+                    {formatMoney(entry.amount, entry.currencyCode)}
                   </p>
                 </div>
               ))}
@@ -275,7 +276,7 @@ export default function Savings () {
             {selectedWallet.conversionAvailable && selectedWallet.totalConvertedArs != null
               ? (
                 <p className='mt-4 font-medium text-ft-success dark:text-ft-success-dark'>
-                  Total convertido: $ {selectedWallet.totalConvertedArs.toLocaleString('es-AR')} ARS
+                  Total convertido: {formatMoney(selectedWallet.totalConvertedArs, 'ARS')}
                 </p>
                 )
               : (
@@ -299,8 +300,8 @@ export default function Savings () {
                     <p className='text-ft-text dark:text-ft-text-dark'>{tx.type === 'deposit' ? 'Depósito' : 'Retiro'}</p>
                     <p className='text-ft-text-muted dark:text-ft-text-muted-dark'>{String(tx.date).slice(0, 10)}</p>
                   </div>
-                  <p className={tx.type === 'deposit' ? 'font-medium text-ft-success dark:text-ft-success-dark' : 'font-medium text-ft-danger dark:text-ft-danger-dark'}>
-                    {tx.type === 'deposit' ? '+' : '-'}{tx.currencyCode} {Number(tx.amount).toLocaleString('es-AR')}
+                  <p className={tx.type === 'deposit' ? 'font-medium tabular-nums text-ft-success dark:text-ft-success-dark' : 'font-medium tabular-nums text-ft-danger dark:text-ft-danger-dark'}>
+                    {formatMoney(tx.amount, tx.currencyCode, tx.type === 'deposit' ? 'income' : 'expense')}
                   </p>
                 </div>
               ))}

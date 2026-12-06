@@ -7,14 +7,20 @@ export type MoneySign = 'expense' | 'income'
  * Formats an amount in es-AR for the given currency. With a sign, expenses get “−” and
  * incomes get “+”. A value that is not a number is returned as text, never as “NaN”.
  */
-export function formatMoney (amount: unknown, currencyCode = 'ARS', sign?: MoneySign): string {
+export interface FormatMoneyOptions {
+  /** Shows whole pesos (no cents) for ARS; other currencies keep their decimals. */
+  whole?: boolean
+}
+
+export function formatMoney (amount: unknown, currencyCode = 'ARS', sign?: MoneySign, options: FormatMoneyOptions = {}): string {
   if (amount === null || amount === undefined) return ''
   const value = Number(amount)
   if (!Number.isFinite(value)) return String(amount)
 
   const currency = SUPPORTED_CURRENCIES.includes(currencyCode) ? currencyCode : 'ARS'
   // ICU versions disagree on the euro sign in es-AR (“EUR” vs “€”); pin it.
-  const formatted = new Intl.NumberFormat('es-AR', { style: 'currency', currency }).format(Math.abs(value)).replace(/^EUR/, '€')
+  const digits = options.whole && currency === 'ARS' ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : {}
+  const formatted = new Intl.NumberFormat('es-AR', { style: 'currency', currency, ...digits }).format(Math.abs(value)).replace(/^EUR/, '€')
   if (sign === 'expense') return `−${formatted}`
   if (sign === 'income') return `+${formatted}`
   return value < 0 ? `−${formatted}` : formatted

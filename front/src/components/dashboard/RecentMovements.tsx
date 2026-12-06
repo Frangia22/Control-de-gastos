@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { formatMoney } from '../../helpers/movementFormat'
 import type { DashboardMovementItem } from '../../types/dashboard'
 interface RecentMovementsProps {
   incomes: DashboardMovementItem[]
@@ -11,17 +12,7 @@ function formatItemDate (iso: string) {
   return new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(year, month - 1, day))
 }
 
-function formatAmount (amount: number, currencyCode: string) {
-  try {
-    return new Intl.NumberFormat('es-AR', {
-      style: 'currency',
-      currency: currencyCode || 'ARS',
-      maximumFractionDigits: currencyCode === 'ARS' ? 0 : 2
-    }).format(amount)
-  } catch {
-    return `${amount.toLocaleString('es-AR')} ${currencyCode}`
-  }
-}
+const formatAmount = (amount: number, currencyCode: string) => formatMoney(amount, currencyCode, undefined, { whole: true })
 
 function PaymentBadge ({ paid }: { paid: boolean }) {
   const label = paid ? 'Pagado' : 'Por pagar'

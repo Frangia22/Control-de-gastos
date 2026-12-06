@@ -1,10 +1,11 @@
 import type { UserWallet } from '../../types/wallet'
+import { formatMoney } from '../../helpers/movementFormat'
 import { Card } from '../ui/Card'
 
 function formatBalances (wallet: UserWallet) {
   const parts = (wallet.balances || [])
     .filter((entry) => Number(entry.amount) !== 0)
-    .map((entry) => `${entry.currencyCode} ${Number(entry.amount).toLocaleString('es-AR')}`)
+    .map((entry) => formatMoney(entry.amount, entry.currencyCode))
   return parts.join(' · ') || 'Sin saldo'
 }
 
@@ -29,12 +30,12 @@ export function WalletCard ({ wallet, onSelect }: WalletCardProps) {
           </div>
           <span className='text-xl text-ft-text-muted transition-transform group-hover:translate-x-0.5 dark:text-ft-text-muted-dark' aria-hidden='true'>→</span>
         </div>
-        <p className='mt-5 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>{formatBalances(wallet)}</p>
+        <p className='mt-5 text-sm tabular-nums text-ft-text-muted dark:text-ft-text-muted-dark'>{formatBalances(wallet)}</p>
         <div className='mt-4 border-t border-ft-border pt-3 dark:border-ft-border-dark'>
           {wallet.conversionAvailable && wallet.totalConvertedArs != null
             ? (
-              <p className='text-sm font-semibold text-ft-success dark:text-ft-success-dark'>
-                ≈ $ {wallet.totalConvertedArs.toLocaleString('es-AR')} ARS
+              <p className='text-sm font-semibold tabular-nums text-ft-success dark:text-ft-success-dark'>
+                ≈ {formatMoney(wallet.totalConvertedArs, 'ARS')}
               </p>
               )
             : <p className='text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>Conversión no disponible</p>}

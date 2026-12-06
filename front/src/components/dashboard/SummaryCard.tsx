@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { formatMoney } from '../../helpers/movementFormat'
 import { Card } from '../ui/Card'
 
 interface SummaryCardProps {
@@ -16,11 +17,7 @@ const toneClasses = {
   violet: 'bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300'
 }
 
-const currencyFormatter = new Intl.NumberFormat('es-AR', {
-  style: 'currency',
-  currency: 'ARS',
-  maximumFractionDigits: 0
-})
+const formatWholeArs = (value: number) => formatMoney(value, 'ARS', undefined, { whole: true })
 
 export function SummaryCard ({ title, amount, percentage, icon, tone }: SummaryCardProps) {
   const hasPercentage = percentage != null
@@ -32,7 +29,7 @@ export function SummaryCard ({ title, amount, percentage, icon, tone }: SummaryC
         <div className='min-w-0'>
           <p className='text-sm font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>{title}</p>
           <p className='mt-2 truncate text-2xl font-bold tracking-tight text-ft-text dark:text-ft-text-dark'>
-            {amount == null ? 'Sin datos' : currencyFormatter.format(amount)}
+            {amount == null ? 'Sin datos' : formatWholeArs(amount)}
           </p>
         </div>
         <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-ft-lg ${toneClasses[tone]}`}>

@@ -1,4 +1,5 @@
 import ReactApexChart from 'react-apexcharts'
+import { formatMoney } from '../helpers/movementFormat'
 import tokens from '../design-system/tokens.json'
 import { Card } from './ui/Card'
 
@@ -41,7 +42,7 @@ export function ExpenseCategoryChart ({ data }) {
               show: true,
               label: 'Total',
               formatter: function (w) {
-                return w.globals.seriesTotals.reduce((a, b) => a + b, 0).toLocaleString('es-AR')
+                return formatMoney(w.globals.seriesTotals.reduce((a, b) => a + b, 0), 'ARS', undefined, { whole: true })
               }
             }
           }
@@ -64,18 +65,14 @@ export function ExpenseCategoryChart ({ data }) {
       theme: mode,
       y: {
         formatter: function (val) {
-          return '$ ' + val.toLocaleString('es-AR')
+          return formatMoney(val, 'ARS', undefined, { whole: true })
         }
       }
     }
   }
 
   const total = chartData.reduce((sum, item) => sum + Number(item.amount || 0), 0)
-  const formatArs = (amount) => new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-    maximumFractionDigits: 0
-  }).format(amount)
+  const formatArs = (amount) => formatMoney(amount, 'ARS', undefined, { whole: true })
 
   return (
     <Card className={`w-full p-4 ${chartData.length > 0 ? '' : 'min-h-[320px]'}`}>

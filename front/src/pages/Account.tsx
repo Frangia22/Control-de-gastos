@@ -8,6 +8,7 @@ import { SkeletonAccount } from '../components/skeletons/SkeletonAccount'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { ErrorState } from '../components/ui/ErrorState'
+import { formatMoney } from '../helpers/movementFormat'
 import { validateRequired } from '../helpers/validations'
 import { useAccountProfile } from '../hooks/useAccountProfile'
 import { useDashboardPreferences } from '../hooks/useDashboardPreferences'
@@ -167,7 +168,7 @@ export default function Account () {
                 Mostrar total ahorrado en el dashboard
                 {showSavingsTotal && savingsTotalArs != null && (
                   <span className='mt-1 block text-ft-text-muted dark:text-ft-text-muted-dark'>
-                    Total actual: $ {savingsTotalArs.toLocaleString('es-AR')} ARS
+                    Total actual: {formatMoney(savingsTotalArs, 'ARS')}
                   </span>
                 )}
                 {showSavingsTotal && conversionWarning && (
