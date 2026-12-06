@@ -13,6 +13,8 @@ export interface NavItemConfig {
   id: string
   path: string
   label: string
+  /** Shorter text for the 7-column bottom bar; the accessible name stays `label`. */
+  shortLabel?: string
   icon: NavIconName
   roles: string[]
   bottomBar: boolean

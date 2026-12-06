@@ -24,7 +24,7 @@ export function NavItem ({
         onClick={onClick}
         aria-label={item.label}
         aria-current={isActive ? 'page' : undefined}
-        className={`flex items-center justify-center gap-2 rounded-ft-lg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ft-primary min-h-touch ${
+        className={`flex min-w-0 items-center justify-center gap-2 rounded-ft-lg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ft-primary min-h-touch ${
           compact ? 'flex-col px-1 py-1' : 'px-3 py-2.5'
         } ${
           isActive
@@ -34,8 +34,8 @@ export function NavItem ({
       >
         <span className='shrink-0'>{renderNavIcon(item.icon, isActive)}</span>
         {showLabel && (
-          <span className={`truncate font-medium ${compact ? 'text-[10px] leading-tight sm:text-xs' : 'text-sm'}`}>
-            {compact && item.label === 'Conexiones IA' ? 'IA' : item.label}
+          <span className={`max-w-full truncate font-medium ${compact ? 'text-[10px] leading-tight sm:text-xs' : 'text-sm'}`}>
+            {compact && item.shortLabel ? item.shortLabel : item.label}
           </span>
         )}
       </NavLink>
