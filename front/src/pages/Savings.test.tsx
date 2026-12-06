@@ -68,6 +68,30 @@ describe('Savings page', () => {
     expect(screen.getByRole('button', { name: 'Nueva wallet' })).toBeInTheDocument()
   })
 
+  it('dentro del detalle de una wallet no flota "Nueva wallet" sobre las acciones', () => {
+    vi.mocked(useSavings).mockReturnValue({
+      ...vi.mocked(useSavings)(),
+      error: '',
+      selectedWallet: {
+        id: 9,
+        idUser: 1,
+        name: 'Lemon',
+        idWalletPreset: null,
+        balances: [],
+        totalConvertedArs: null,
+        conversionAvailable: false,
+        transactions: []
+      }
+    } as unknown as ReturnType<typeof useSavings>)
+    render(
+      <MemoryRouter>
+        <Savings />
+      </MemoryRouter>
+    )
+    expect(screen.queryByRole('button', { name: 'Nueva wallet' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Eliminar wallet' })).toBeInTheDocument()
+  })
+
   it('confirma en una hoja, nombrando la wallet, antes de eliminarla', async () => {
     const deleteWallet = vi.fn(() => Promise.resolve())
     vi.mocked(useSavings).mockReturnValue({

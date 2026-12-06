@@ -230,7 +230,7 @@ export default function Savings () {
         description='Organizá tus fondos, registrá movimientos y seguí tus objetivos por moneda.'
         action={(
           <div className='flex flex-wrap gap-2'>
-            <FloatingAction onClick={() => setShowCreate(true)}>Nueva wallet</FloatingAction>
+            {!selectedWallet && <FloatingAction onClick={() => setShowCreate(true)}>Nueva wallet</FloatingAction>}
             <Button type='button' variant='secondary' onClick={() => { resetTransactionForm(); setShowTransfer(true) }}>
               Transferir
             </Button>
@@ -254,12 +254,12 @@ export default function Savings () {
 
       {selectedWallet && (
         <section className='space-y-6'>
-          <Card className='p-5'>
+          <Card className='p-5 md:p-6'>
             <p className='text-xs font-semibold uppercase tracking-wide text-ft-text-muted dark:text-ft-text-muted-dark'>Wallet seleccionada</p>
             <h2 className='mt-1 text-xl font-bold text-ft-text dark:text-ft-text-dark'>{selectedWallet.name}</h2>
-            <div className='mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3'>
+            <div className='mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3'>
               {selectedWallet.balances?.map((entry) => (
-                <div key={entry.currencyCode} className='rounded-ft-lg bg-ft-surface-muted p-3 dark:bg-ft-surface-muted-dark'>
+                <div key={entry.currencyCode} className='rounded-ft-lg bg-ft-surface-muted p-4 dark:bg-ft-surface-muted-dark'>
                   <p className='text-xs text-ft-text-muted dark:text-ft-text-muted-dark'>{entry.currencyCode}</p>
                   <p className='text-lg font-semibold tabular-nums text-ft-text dark:text-ft-text-dark'>
                     {formatMoney(entry.amount, entry.currencyCode)}
@@ -278,14 +278,16 @@ export default function Savings () {
                   No se pudo calcular el total convertido a ARS en este momento.
                 </p>
                 )}
-            <div className='mt-5 flex flex-wrap gap-2'>
+            <div className='mt-6 flex flex-wrap gap-3'>
               <Button type='button' onClick={() => openTransactionModal('deposit')}>Depósito</Button>
               <Button type='button' variant='secondary' onClick={() => openTransactionModal('withdrawal')}>Retiro</Button>
+            </div>
+            <div className='mt-6 border-t border-ft-border pt-5 dark:border-ft-border-dark'>
               <Button type='button' variant='destructive' onClick={() => setConfirmDelete(true)} disabled={submitting}>Eliminar wallet</Button>
             </div>
           </Card>
 
-          <Card className='p-5'>
+          <Card className='p-5 md:p-6'>
             <h3 className='mb-4 text-lg font-semibold text-ft-text dark:text-ft-text-dark'>Historial</h3>
             <div className='space-y-2'>
               {(selectedWallet.transactions || []).map((tx) => (
