@@ -17,7 +17,7 @@ Objective: apply the movements "ledger" UI/UX/A11y/responsive style to every oth
 - [x] T3 S4 inline: ConfirmSheet + Notice (282 tests green; Popups got `tone`, auth pages keep className until deferred T7)
 - [x] T4 S5 inline: error/retry gaps (287 tests green; Account.saveError intentionally has no retry, it is a form submit error)
 - [x] T5 S6 inline: Savings + Account (289 tests green; Card is now shadow-free app-wide, Savings kept its Modal sheets since Modal is already a native dialog)
-- [ ] T6 S7 inline: Users + Config
+- [x] T6 S7 inline: Users + Config (302 tests green, build ok; legacy components/Card.jsx removed; Table/Filters kept, still used by MovementList)
 
 ## Log
 - L1 (2026-12-05): "Deberiamos incorporar el mismo estilo de UI/UX/A11y que implementamos en ingresos y egresos al resto de pages para que queden todas iguales y que sean bien responsive. Ya que ahora las pages no son consistentes a nivel UI/UX/A11y"
