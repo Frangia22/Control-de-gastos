@@ -15,7 +15,7 @@ Objective: apply the movements "ledger" UI/UX/A11y/responsive style to every oth
 - [x] T1 S2 inline: formatMoney everywhere (269 tests green)
 - [x] T2 S3 inline: PageHeader/PageContainer/FloatingAction (274 tests green; eyebrows and violet icon tile removed)
 - [x] T3 S4 inline: ConfirmSheet + Notice (282 tests green; Popups got `tone`, auth pages keep className until deferred T7)
-- [ ] T4 S5 inline: error/retry gaps
+- [x] T4 S5 inline: error/retry gaps (287 tests green; Account.saveError intentionally has no retry, it is a form submit error)
 - [ ] T5 S6 inline: Savings + Account
 - [ ] T6 S7 inline: Users + Config
 

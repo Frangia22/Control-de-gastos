@@ -13,7 +13,7 @@ import { useMcpConnections, type McpConnectionItem } from '../hooks/useMcpConnec
 import { formatPatSuffix } from '../utils/mcpConnectionDisplay'
 
 export default function AiConnections () {
-  const { connections, setup, loading, error, revoke, createPat } = useMcpConnections()
+  const { connections, setup, loading, error, refresh, revoke, createPat } = useMcpConnections()
   const [pendingRevoke, setPendingRevoke] = useState<McpConnectionItem | null>(null)
   const { visible, dismissed, steps, dismiss, showAgain } = useAiConnectionsOnboarding(connections)
   const [selectedClientId, setSelectedClientId] = useState('')
@@ -252,7 +252,7 @@ export default function AiConnections () {
       </Card>
 
       {loading && <LoadingSkeleton lines={4} />}
-      {error && <ErrorState message={error} />}
+      {error && <ErrorState message={error} onRetry={refresh} />}
 
       {!loading && connections.length === 0 && (
         <EmptyState

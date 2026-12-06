@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { DashboardEmpty } from '../components/dashboard/DashboardEmpty'
 import { MonthlySummary } from '../components/dashboard/MonthlySummary'
 import { PendingExpenses } from '../components/dashboard/PendingExpenses'
@@ -7,6 +7,7 @@ import { ExpenseCategoryChart } from '../components/ExpenseCategoryChart'
 import { DashboardSkeleton } from '../components/dashboard/DashboardSkeleton'
 import { useDashboardPreferences } from '../hooks/useDashboardPreferences'
 import { usePendingExpenses } from '../hooks/usePendingExpenses'
+import { ErrorState } from '../components/ui/ErrorState'
 import { PageContainer } from '../components/ui/PageLayout'
 import { useLastMovements } from '../hooks/useMovements'
 import { getExpensesByCategory } from '../services/movements'
@@ -41,12 +42,20 @@ export default function Dashboard () {
 
   const [expensesByCategory, setExpensesByCategory] = useState<unknown>([])
 
-  useEffect(() => {
+  const [categoriesFailed, setCategoriesFailed] = useState(false)
+
+  const loadCategories = useCallback(() => {
     const now = new Date()
+    setCategoriesFailed(false)
     getExpensesByCategory(now.getMonth() + 1, now.getFullYear())
       .then(setExpensesByCategory)
-      .catch(() => setExpensesByCategory([]))
+      .catch(() => {
+        setExpensesByCategory([])
+        setCategoriesFailed(true)
+      })
   }, [])
+
+  useEffect(() => { loadCategories() }, [loadCategories])
 
   const categories = categoryRows(expensesByCategory)
 
@@ -88,6 +97,12 @@ export default function Dashboard () {
 
       {viewModel.isEmpty && viewModel.emptyState && (
         <DashboardEmpty emptyState={viewModel.emptyState} />
+      )}
+
+      {showDetails && categoriesFailed && (
+        <div className='mt-10'>
+          <ErrorState message='No se pudieron cargar los gastos por categoría.' onRetry={loadCategories} />
+        </div>
       )}
 
       {showDetails && categories.length > 0 && (

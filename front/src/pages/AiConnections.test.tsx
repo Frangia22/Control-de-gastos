@@ -119,6 +119,18 @@ describe('AiConnections wizard', () => {
     expect(revoke).toHaveBeenCalledTimes(1)
   })
 
+  it('si falla la carga ofrece reintentar', () => {
+    const refresh = vi.fn()
+    vi.mocked(useMcpConnections).mockReturnValue({
+      ...vi.mocked(useMcpConnections)(),
+      error: 'No se pudieron cargar las conexiones.',
+      refresh
+    } as unknown as ReturnType<typeof useMcpConnections>)
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+    expect(refresh).toHaveBeenCalledTimes(1)
+  })
+
   it('no tiene violaciones axe serious o critical', async () => {
     const { container } = renderPage()
     const results = await axe(container)
