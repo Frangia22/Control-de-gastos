@@ -47,6 +47,8 @@ interface CalendarProps {
 }
 
 interface PasswordProps {
+  label?: string
+  autoComplete?: string
   error?: string
   value?: string
   onChange?: (event: ChangeEvent<HTMLInputElement>) => void
@@ -94,7 +96,7 @@ export function InputText ({
           inputMode={inputMode}
           enterKeyHint={enterKeyHint}
           autoComplete={autoComplete}
-          aria-invalid={Boolean(error)}
+          aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           className={`${fieldClass} ${inputClassName} ${icon ? 'pr-10' : ''} ${error ? 'border-ft-danger dark:border-ft-danger-dark' : 'border-ft-border dark:border-ft-border-dark'}`}
         />
@@ -129,7 +131,7 @@ export function Dropdown ({
         value={value}
         onChange={onChange}
         disabled={disabled}
-        aria-invalid={Boolean(error)}
+        aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
         className={`${fieldClass} ${error ? 'border-ft-danger dark:border-ft-danger-dark' : 'border-ft-border dark:border-ft-border-dark'}`}
       >
@@ -155,7 +157,7 @@ export function Calendar ({ name, placeholder, label, value = '', onChange, erro
         onChange={onChange}
         placeholder={placeholder}
         id={name}
-        aria-invalid={Boolean(error)}
+        aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
         className={`${fieldClass} ${error ? 'border-ft-danger dark:border-ft-danger-dark' : 'border-ft-border dark:border-ft-border-dark'}`}
       />
@@ -164,11 +166,11 @@ export function Calendar ({ name, placeholder, label, value = '', onChange, erro
   )
 }
 
-export function Password ({ error, value = '', onChange }: PasswordProps) {
+export function Password ({ label = 'Contraseña', autoComplete, error, value = '', onChange }: PasswordProps) {
   const [showPassword, setShowPassword] = useState(false)
   return (
     <div className='space-y-2'>
-      <label htmlFor='password' className='block text-sm font-semibold text-ft-text dark:text-ft-text-dark'>Contraseña</label>
+      <label htmlFor='password' className='block text-sm font-semibold text-ft-text dark:text-ft-text-dark'>{label}</label>
       <div className='relative'>
         <input
           type={showPassword ? 'text' : 'password'}
@@ -177,7 +179,8 @@ export function Password ({ error, value = '', onChange }: PasswordProps) {
           onChange={onChange}
           placeholder='********'
           id='password'
-          aria-invalid={Boolean(error)}
+          autoComplete={autoComplete}
+          aria-invalid={error ? true : undefined}
           aria-describedby={error ? 'password-error' : undefined}
           className={`${fieldClass} pr-12 ${error ? 'border-ft-danger dark:border-ft-danger-dark' : 'border-ft-border dark:border-ft-border-dark'}`}
         />

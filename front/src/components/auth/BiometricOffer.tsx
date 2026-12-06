@@ -54,10 +54,10 @@ export function BiometricOffer ({ onContinue }: BiometricOfferProps) {
 
   return (
     <section aria-labelledby='biometric-offer-title' className='max-w-full'>
-      <h2 id='biometric-offer-title' className='m-0 text-xl font-semibold text-slate-50'>
+      <h2 id='biometric-offer-title' className='m-0 text-xl font-semibold text-ft-text dark:text-ft-text-dark'>
         ¿Querés ingresar con tu huella la próxima vez?
       </h2>
-      <p className='m-0 mt-2 text-sm text-slate-300'>
+      <p className='m-0 mt-2 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
         También funciona con el rostro, el PIN o el patrón de este dispositivo.
       </p>
       <div className='mt-6 flex flex-col gap-3'>
@@ -69,7 +69,7 @@ export function BiometricOffer ({ onContinue }: BiometricOfferProps) {
         </Button>
       </div>
       {message && (
-        <p className='m-0 mt-4 text-sm text-red-300' role='alert'>{message}</p>
+        <p className='m-0 mt-4 text-sm text-ft-danger dark:text-ft-danger-dark' role='alert'>{message}</p>
       )}
     </section>
   )

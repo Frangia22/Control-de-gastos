@@ -63,7 +63,7 @@ export function BiometricSignInButton () {
         Ingresar con huella
       </Button>
       {error && (
-        <p className='m-0 mt-2 text-sm text-red-300' role='alert'>{error}</p>
+        <p className='m-0 mt-2 text-sm text-ft-danger dark:text-ft-danger-dark' role='alert'>{error}</p>
       )}
     </div>
   )

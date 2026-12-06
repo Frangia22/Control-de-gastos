@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, cleanup } from '@testing-library/react'
+import '@testing-library/jest-dom/vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AuthContext } from '../context/useAuth'
 import { useBiometricSupport } from '../hooks/useBiometricSupport'
@@ -55,6 +56,26 @@ describe('Sign password flow', () => {
 
   afterEach(() => {
     cleanup()
+  })
+
+  it('ayuda a los gestores de contraseñas con el autocompletado correcto', () => {
+    renderAt('/sign-in', 'Log in', '/sign-up')
+    expect(screen.getByLabelText('Email o username')).toHaveAttribute('autocomplete', 'username')
+    expect(screen.getByLabelText('Contraseña')).toHaveAttribute('autocomplete', 'current-password')
+    cleanup()
+    renderAt('/sign-up', 'Sign Up', '/sign-in')
+    expect(screen.getByLabelText('Contraseña')).toHaveAttribute('autocomplete', 'new-password')
+  })
+
+  it('usa los colores del tema y no fija el modo oscuro', () => {
+    const { container } = renderAt('/sign-in', 'Log in', '/sign-up')
+    expect(container.innerHTML).not.toMatch(/bg-slate-9|text-slate-50|bg-green-600|shadow-black|backdrop-blur/)
+  })
+
+  it('el acceso por contraseña vive en un form con h1 único', () => {
+    renderAt('/sign-in', 'Log in', '/sign-up')
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByRole('link', { name: 'Olvidé mi contraseña' })).toHaveAttribute('href', '/forgot-password')
   })
 
   it('ingresa con contraseña, guarda la sesión y va al dashboard', async () => {
