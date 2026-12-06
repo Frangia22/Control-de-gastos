@@ -7,6 +7,7 @@ import { Popups } from '../components/Popups'
 import { SavingsEmpty } from '../components/savings/SavingsEmpty'
 import { WalletCard } from '../components/savings/WalletCard'
 import { Card } from '../components/ui/Card'
+import { ConfirmSheet } from '../components/ui/ConfirmSheet'
 import { ErrorState } from '../components/ui/ErrorState'
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton'
 import { FloatingAction, PageContainer, PageHeader } from '../components/ui/PageLayout'
@@ -60,6 +61,7 @@ export default function Savings () {
   const [submitting, setSubmitting] = useState(false)
   const [show, setShow] = useState<PopupState>({ success: false, error: false })
   const [message, setMessage] = useState('')
+  const [confirmDelete, setConfirmDelete] = useState(false)
 
   const [walletName, setWalletName] = useState('')
   const [selectedPreset, setSelectedPreset] = useState('')
@@ -194,7 +196,7 @@ export default function Savings () {
 
   const handleDeleteWallet = async () => {
     if (!selectedWallet || submitting) return
-    if (!window.confirm(`¿Eliminar la wallet "${selectedWallet.name}"?`)) return
+    setConfirmDelete(false)
     setSubmitting(true)
     try {
       await deleteWallet(selectedWallet.id)
@@ -279,7 +281,7 @@ export default function Savings () {
             <div className='mt-5 flex flex-wrap gap-2'>
               <Button type='button' onClick={() => openTransactionModal('deposit')}>Depósito</Button>
               <Button type='button' variant='secondary' onClick={() => openTransactionModal('withdrawal')}>Retiro</Button>
-              <Button type='button' variant='destructive' onClick={handleDeleteWallet} disabled={submitting}>Eliminar wallet</Button>
+              <Button type='button' variant='destructive' onClick={() => setConfirmDelete(true)} disabled={submitting}>Eliminar wallet</Button>
             </div>
           </Card>
 
@@ -385,11 +387,21 @@ export default function Savings () {
         </Modal>
       )}
 
+      <ConfirmSheet
+        open={confirmDelete && selectedWallet !== null}
+        title='Eliminar wallet'
+        message={selectedWallet ? `¿Eliminar la wallet «${selectedWallet.name}»? Se pierden sus saldos y movimientos. No se puede deshacer.` : ''}
+        confirmLabel='Eliminar'
+        busy={submitting}
+        onConfirm={handleDeleteWallet}
+        onCancel={() => setConfirmDelete(false)}
+      />
+
       {(show.success || show.error) && (
         <Popups
           showMessage={show.success || show.error}
           message={message}
-          className={show.error ? 'bg-ft-danger/80 text-ft-text-dark' : 'bg-ft-success/80 text-ft-text-dark'}
+          tone={show.error ? 'error' : 'success'}
           onClick={() => setShow({ success: false, error: false })}
         />
       )}

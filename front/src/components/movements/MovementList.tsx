@@ -3,6 +3,7 @@ import { ButtonsTable } from '../ButtonsTable'
 import { Button } from '../ui/Button'
 import { Table } from '../Table'
 import { ModalView } from '../Modal'
+import { ConfirmSheet } from '../ui/ConfirmSheet'
 import { Card } from '../ui/Card'
 import { EmptyState } from '../ui/EmptyState'
 import { RowsSkeleton } from '../ui/RowsSkeleton'
@@ -271,24 +272,16 @@ export function MovementList ({
         </ModalView>
       </div>
 
-      <ModalView
-        header='Eliminar movimiento'
-        describedBy='delete-confirm-description'
+      <ConfirmSheet
         open={pendingDelete !== null}
-        onClose={() => setPendingDelete(null)}
-        footer={(
-          <div className='flex flex-col-reverse gap-3 sm:flex-row sm:justify-end'>
-            <Button type='button' variant='secondary' className='w-full sm:w-auto' data-autofocus onClick={() => setPendingDelete(null)}>Cancelar</Button>
-            <Button type='button' variant='destructive' className='w-full sm:w-auto' onClick={confirmDelete}>Eliminar</Button>
-          </div>
-        )}
-      >
-        <p id='delete-confirm-description' className='m-0 text-sm leading-6 text-ft-text dark:text-ft-text-dark'>
-          {pendingDelete
-            ? `¿Eliminar «${pendingDelete.detail}» por ${formatMoney(pendingDelete.amount, pendingDelete.currencyCode)}? No se puede deshacer.`
-            : ''}
-        </p>
-      </ModalView>
+        title='Eliminar movimiento'
+        message={pendingDelete
+          ? `¿Eliminar «${pendingDelete.detail}» por ${formatMoney(pendingDelete.amount, pendingDelete.currencyCode)}? No se puede deshacer.`
+          : ''}
+        confirmLabel='Eliminar'
+        onConfirm={confirmDelete}
+        onCancel={() => setPendingDelete(null)}
+      />
     </>
   )
 }

@@ -44,7 +44,7 @@ export function Config () {
           ? <SkeletonTable width='w-3/4' headers={[1, 2]} />
           : <Table title='Roles y permisos' width='w-3/4' headers={headersRol} dataRow={dataRols} />}
       </section>
-      {show && <Popups showMessage={show.success || show.error} message={message} className={show.error ? 'bg-red-500/70 text-slate-950 dark:text-slate-50' : 'bg-green-500/70 text-slate-950 dark:text-slate-50'} onClick={() => setShow(false)} />}
+      {show && <Popups showMessage={show.success || show.error} message={message} tone={show.error ? 'error' : 'success'} onClick={() => setShow(false)} />}
     </main>
   )
 }

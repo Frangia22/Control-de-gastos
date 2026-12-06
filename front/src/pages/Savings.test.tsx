@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { axe } from 'vitest-axe'
 import { MemoryRouter } from 'react-router-dom'
@@ -66,6 +66,37 @@ describe('Savings page', () => {
     expect(screen.getByRole('heading', { name: 'Ahorros' })).toBeInTheDocument()
     expect(screen.getByText(/organizá tus fondos/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Nueva wallet' })).toBeInTheDocument()
+  })
+
+  it('confirma en una hoja, nombrando la wallet, antes de eliminarla', async () => {
+    const deleteWallet = vi.fn(() => Promise.resolve())
+    vi.mocked(useSavings).mockReturnValue({
+      ...vi.mocked(useSavings)(),
+      error: '',
+      selectedWallet: {
+        id: 9,
+        idUser: 1,
+        name: 'Lemon',
+        idWalletPreset: null,
+        balances: [],
+        totalConvertedArs: null,
+        conversionAvailable: false,
+        transactions: []
+      },
+      deleteWallet
+    } as unknown as ReturnType<typeof useSavings>)
+    render(
+      <MemoryRouter>
+        <Savings />
+      </MemoryRouter>
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar wallet' }))
+    expect(deleteWallet).not.toHaveBeenCalled()
+    expect(screen.getByRole('dialog', { name: 'Eliminar wallet' })).toHaveTextContent('¿Eliminar la wallet «Lemon»?')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
+    await waitFor(() => expect(deleteWallet).toHaveBeenCalledWith(9))
   })
 
   it('no tiene violaciones axe serious o critical', async () => {

@@ -97,6 +97,28 @@ describe('AiConnections wizard', () => {
     expect(localStorage.getItem('ft:1:aiConnections.onboardingDismissed')).toBe('true')
   })
 
+  it('pide confirmación en una hoja antes de revocar y recién entonces revoca', () => {
+    const revoke = vi.fn()
+    vi.mocked(useMcpConnections).mockReturnValue({
+      ...vi.mocked(useMcpConnections)(),
+      connections: [{ connectionType: 'oauth', id: 7, clientLabel: 'Cursor', createdAt: '2026-01-02T10:00:00Z' }],
+      revoke
+    } as unknown as ReturnType<typeof useMcpConnections>)
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Revocar' }))
+    expect(revoke).not.toHaveBeenCalled()
+    const dialog = screen.getByRole('dialog', { name: 'Revocar conexión' })
+    expect(dialog).toHaveTextContent('¿Revocar «Cursor»?')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(revoke).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Revocar' }))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Revocar' }).at(-1) as HTMLElement)
+    expect(revoke).toHaveBeenCalledTimes(1)
+  })
+
   it('no tiene violaciones axe serious o critical', async () => {
     const { container } = renderPage()
     const results = await axe(container)

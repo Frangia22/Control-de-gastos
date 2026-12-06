@@ -61,7 +61,7 @@ export function Users() {
           ? <SkeletonTable width='w-3/4' actions headers={[1, 2, 3, 4, 5]} />
           : <Table title='Usuarios' width='w-3/4' actions headers={headers} actionsUsers dataRow={dataRow} onChangeStatusUser={handleStatusUserChange} onPageChange={handlePageChange} onChange={handleRowsChange} value={rows} onSearchChange={handleSearch} searchValue={search} currentPage={currentPage} totalPages={totalPages} />}
       </section>
-      {show && <Popups showMessage={show.success || show.error} message={message} className={show.error ? 'bg-red-500/70 text-slate-950 dark:text-slate-50' : 'bg-green-500/70 text-slate-950 dark:text-slate-50'} onClick={() => setShow(false)} />}
+      {show && <Popups showMessage={show.success || show.error} message={message} tone={show.error ? 'error' : 'success'} onClick={() => setShow(false)} />}
     </main>
   )
 }

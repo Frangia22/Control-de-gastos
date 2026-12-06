@@ -192,7 +192,7 @@ export default function Account () {
         <Popups
           showMessage={show.success || show.error}
           message={message}
-          className={show.error ? 'bg-ft-danger/80 text-ft-text-dark' : 'bg-ft-success/80 text-ft-text-dark'}
+          tone={show.error ? 'error' : 'success'}
           onClick={() => setShow({ error: false, success: false })}
         />
       )}
