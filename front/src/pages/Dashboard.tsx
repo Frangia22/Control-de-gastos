@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { DashboardEmpty } from '../components/dashboard/DashboardEmpty'
 import { MonthlySummary } from '../components/dashboard/MonthlySummary'
 import { PendingExpenses } from '../components/dashboard/PendingExpenses'
@@ -7,6 +7,8 @@ import { ExpenseCategoryChart } from '../components/ExpenseCategoryChart'
 import { DashboardSkeleton } from '../components/dashboard/DashboardSkeleton'
 import { useDashboardPreferences } from '../hooks/useDashboardPreferences'
 import { usePendingExpenses } from '../hooks/usePendingExpenses'
+import { ErrorState } from '../components/ui/ErrorState'
+import { PageContainer } from '../components/ui/PageLayout'
 import { useLastMovements } from '../hooks/useMovements'
 import { getExpensesByCategory } from '../services/movements'
 import { mapDashboardViewModel } from '../utils/mapDashboardViewModel'
@@ -40,12 +42,20 @@ export default function Dashboard () {
 
   const [expensesByCategory, setExpensesByCategory] = useState<unknown>([])
 
-  useEffect(() => {
+  const [categoriesFailed, setCategoriesFailed] = useState(false)
+
+  const loadCategories = useCallback(() => {
     const now = new Date()
+    setCategoriesFailed(false)
     getExpensesByCategory(now.getMonth() + 1, now.getFullYear())
       .then(setExpensesByCategory)
-      .catch(() => setExpensesByCategory([]))
+      .catch(() => {
+        setExpensesByCategory([])
+        setCategoriesFailed(true)
+      })
   }, [])
+
+  useEffect(() => { loadCategories() }, [loadCategories])
 
   const categories = categoryRows(expensesByCategory)
 
@@ -67,7 +77,7 @@ export default function Dashboard () {
   if (!ready) return <DashboardSkeleton />
 
   return (
-    <div className='mx-auto w-full max-w-7xl overflow-x-hidden pb-6'>
+    <PageContainer width='7xl' flow={false}>
       <MonthlySummary
         periodLabel={viewModel.period.label}
         summary={viewModel.summary}
@@ -89,6 +99,12 @@ export default function Dashboard () {
         <DashboardEmpty emptyState={viewModel.emptyState} />
       )}
 
+      {showDetails && categoriesFailed && (
+        <div className='mt-10'>
+          <ErrorState message='No se pudieron cargar los gastos por categoría.' onRetry={loadCategories} />
+        </div>
+      )}
+
       {showDetails && categories.length > 0 && (
         <div className='mt-10'>
           <ExpenseCategoryChart data={categories} />
@@ -101,6 +117,6 @@ export default function Dashboard () {
           expenses={viewModel.recentMovements.expenses}
         />
       )}
-    </div>
+    </PageContainer>
   )
 }

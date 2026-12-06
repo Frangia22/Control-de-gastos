@@ -72,6 +72,14 @@ describe('Account page', () => {
     expect(themeValue.setThemePreference).toHaveBeenCalledWith('dark')
   })
 
+  it('usa la cabecera de página común: un único h1 a la izquierda con descripción', async () => {
+    renderPage()
+    const title = await screen.findByRole('heading', { level: 1, name: 'Mi cuenta' })
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(title.className).not.toContain('text-center')
+    expect(screen.getByText(/tus datos, el tema y las preferencias/i)).toBeInTheDocument()
+  })
+
   it('muestra preferencia de dashboard', async () => {
     renderPage()
     expect(await screen.findByRole('checkbox', { name: /Mostrar total ahorrado en el dashboard/i })).toBeInTheDocument()

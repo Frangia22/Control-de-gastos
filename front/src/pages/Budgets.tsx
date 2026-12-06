@@ -7,6 +7,7 @@ import { Button } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorState } from '../components/ui/ErrorState'
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton'
+import { PageContainer, PageHeader } from '../components/ui/PageLayout'
 
 interface CategoryWithBudget {
   id: number
@@ -95,27 +96,20 @@ export default function Budgets () {
 
   if (loading) {
     return (
-      <div className='mx-auto w-full max-w-3xl'>
+      <PageContainer width='3xl'>
         <LoadingSkeleton lines={8} />
-      </div>
+      </PageContainer>
     )
   }
 
   return (
-    <div className='mx-auto w-full max-w-3xl space-y-6'>
-      <header>
-        <h1 className='m-0 text-2xl font-semibold tracking-tight text-ft-text dark:text-ft-text-dark'>
-          Presupuestos mensuales
-        </h1>
-        <p className='m-0 mt-1 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
-          Límites del mes, en pesos.
-        </p>
-        {hasAnyBudget && (
-          <p className='m-0 mt-1 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
-            {withLimit.length} con límite · {withoutLimit.length} sin definir
-          </p>
-        )}
-      </header>
+    <PageContainer width='3xl'>
+      <PageHeader
+        title='Presupuestos mensuales'
+        description={hasAnyBudget
+          ? `Límites del mes, en pesos. ${withLimit.length} con límite · ${withoutLimit.length} sin definir`
+          : 'Límites del mes, en pesos.'}
+      />
 
       {conversionWarning && (
         <p className='m-0 rounded-ft-lg border border-ft-border px-3 py-2 text-sm text-ft-text dark:border-ft-border-dark dark:text-ft-text-dark' role='status'>
@@ -161,7 +155,7 @@ export default function Budgets () {
           ))}
         </section>
       )}
-    </div>
+    </PageContainer>
   )
 }
 

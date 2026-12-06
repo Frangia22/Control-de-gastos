@@ -19,6 +19,12 @@ describe('formatMoney', () => {
     expect(norm(formatMoney(15000, 'ARS', 'income'))).toBe('+$ 15.000,00')
   })
 
+  it('con la opción whole muestra pesos enteros sin tocar el resto de las monedas', () => {
+    expect(norm(formatMoney(29118.4, 'ARS', undefined, { whole: true }))).toBe('$ 29.118')
+    expect(norm(formatMoney(-500, 'ARS', undefined, { whole: true }))).toBe('−$ 500')
+    expect(norm(formatMoney(1000.5, 'USD', undefined, { whole: true }))).toBe('US$ 1.000,50')
+  })
+
   it('con un valor no numérico devuelve el texto tal cual y nunca NaN', () => {
     expect(formatMoney('abc')).toBe('abc')
     expect(formatMoney(null)).toBe('')

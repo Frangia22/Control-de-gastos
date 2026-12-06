@@ -10,17 +10,18 @@ export const useRolAndPermissions = () => {
   const getDataRolsAndPermissions = async () => {
     try {
       setLoading(true)
+      setError(null)
       const rolsAndPermissions = await getRolsAndPermissions()
       const { dataRow } = rolsAndPermissions
       setDataRols(dataRow)
-      setLoading(false)
     } catch (error) {
       setError(error.message)
+    } finally {
+      setLoading(false)
     }
   }
   const getRolsAll = async () => {
     try {
-      setLoading(true)
       const rols = await getRols()
       setRols(rols)
     } catch (error) {
@@ -29,7 +30,6 @@ export const useRolAndPermissions = () => {
   }
   const getPermissionsAll = async () => {
     try {
-      setLoading(true)
       const permisions = await getPermisisons()
       setPermissions(permisions)
     } catch (error) {

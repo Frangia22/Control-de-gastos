@@ -1,67 +1,107 @@
 import { useCallback, useState } from 'react'
-import { SkeletonTable } from '../components/skeletons/SkeletonTable'
-import { Table } from '../components/Table'
-import { useUser } from '../hooks/useUser'
-import { useSearch } from '../hooks/useFilters'
 import debounce from 'just-debounce-it'
 import { Popups } from '../components/Popups'
-const headers = [
-  { key: 'username', name: 'Username' },
-  { key: 'email', name: 'Email' },
-  { key: 'Rol.rolName', name: 'Rol' },
-  { key: 'status', name: 'Estado' }
-]
-export function Users() {
-  const [rows, setRows] = useState(5)
+import Pagination from '../components/Pagination'
+import { InputText } from '../components/Input'
+import { Button } from '../components/ui/Button'
+import { EmptyState } from '../components/ui/EmptyState'
+import { ErrorState } from '../components/ui/ErrorState'
+import { PageContainer, PageHeader } from '../components/ui/PageLayout'
+import { RowsSkeleton } from '../components/ui/RowsSkeleton'
+import { useUser } from '../hooks/useUser'
+import { useSearch } from '../hooks/useFilters'
+
+const ROWS = 5
+
+function UserRow ({ user, onToggleStatus }) {
+  const isActive = user.status === 1
+  const role = user['Rol.rolName'] ?? user.Rol?.rolName ?? '—'
+
+  return (
+    <li className='flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between'>
+      <div className='min-w-0'>
+        <p className='m-0 truncate text-base font-semibold text-ft-text dark:text-ft-text-dark'>{user.username}</p>
+        <p className='m-0 truncate text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>{user.email}</p>
+        <p className='m-0 mt-1 text-xs font-semibold text-ft-text-muted dark:text-ft-text-muted-dark'>
+          <span>{role}</span> · <span>{isActive ? 'Activo' : 'Inactivo'}</span>
+        </p>
+      </div>
+      <Button
+        variant='secondary'
+        className='w-full sm:w-auto'
+        aria-label={`${isActive ? 'Desactivar' : 'Activar'} a ${user.username}`}
+        onClick={() => onToggleStatus(user.id, user.status)}
+      >
+        {isActive ? 'Desactivar' : 'Activar'}
+      </Button>
+    </li>
+  )
+}
+
+export function Users () {
   const { search, setSearch } = useSearch()
-  const [show, setShow] = useState({ error: false, success: false })
-  const [message, setMessage] = useState('')
-  const { dataRow, getUsers, updateUserStatus, currentPage, totalPages, loading } = useUser({ rows, search })
+  const [notice, setNotice] = useState(null)
+  const { dataRow, getUsers, updateUserStatus, currentPage, totalPages, loading, error } = useUser({ rows: ROWS, search })
+
   const debounceSearchData = useCallback(
-    debounce((rows, search) => {
-      getUsers(rows, search)
+    debounce((term) => {
+      getUsers(ROWS, term)
     }, 500), []
   )
+
   const handleSearch = (event) => {
-    const newSearch = event.target.value
-    debounceSearchData(rows, newSearch)
-    setSearch(newSearch)
+    const term = event.target.value
+    debounceSearchData(term)
+    setSearch(term)
   }
-  const handlePageChange = (newPage) => {
-    getUsers(rows, search, newPage)
-  }
-  const handleRowsChange = (event) => {
-    const newRows = event.target.value
-    setRows(newRows)
-    getUsers(newRows, search)
-  }
-  const handleStatusUserChange = (id, status) => {
-    status === 1
-      ? status = 0
-      : status = 1
-    const data = { status }
-    updateUserStatus(id, data)
+
+  const handleToggleStatus = (id, status) => {
+    const nextStatus = status === 1 ? 0 : 1
+    updateUserStatus(id, { status: nextStatus })
       .then((res) => {
         if (res) {
-          getUsers(rows)
-          setShow({ ...show, success: true })
-          setMessage(`Usuario ${status === 1 ? 'Activado' : 'Desactivado'} !!`)
+          getUsers(ROWS, search, currentPage)
+          setNotice({ tone: 'success', text: `Usuario ${nextStatus === 1 ? 'activado' : 'desactivado'}.` })
         }
       })
-      .catch((error) => {
-        console.error(error)
-        setShow({ ...show, error: true })
-        setMessage(`Error al activar/desactivar el usuario ${error.message}`)
+      .catch((err) => {
+        setNotice({ tone: 'error', text: `No se pudo cambiar el estado del usuario. ${err.message}` })
       })
   }
+
+  const users = Array.isArray(dataRow) ? dataRow : []
+
   return (
-    <main className='flex flex-col w-full justify-center'>
-      <section className='hidden lg:flex lg:flex-row justify-around'>
-        {loading
-          ? <SkeletonTable width='w-3/4' actions headers={[1, 2, 3, 4, 5]} />
-          : <Table title='Usuarios' width='w-3/4' actions headers={headers} actionsUsers dataRow={dataRow} onChangeStatusUser={handleStatusUserChange} onPageChange={handlePageChange} onChange={handleRowsChange} value={rows} onSearchChange={handleSearch} searchValue={search} currentPage={currentPage} totalPages={totalPages} />}
-      </section>
-      {show && <Popups showMessage={show.success || show.error} message={message} className={show.error ? 'bg-red-500/70 text-slate-950 dark:text-slate-50' : 'bg-green-500/70 text-slate-950 dark:text-slate-50'} onClick={() => setShow(false)} />}
-    </main>
+    <PageContainer width='3xl'>
+      <PageHeader title='Usuarios' description='Activá o desactivá el acceso de cada usuario.' />
+
+      <InputText
+        type='search'
+        label='Buscar usuario'
+        inputId='user-search'
+        placeholder='Nombre de usuario o email'
+        value={search}
+        onChange={handleSearch}
+        autoComplete='off'
+      />
+
+      {error && <ErrorState message={String(error)} onRetry={() => getUsers(ROWS, search, currentPage)} />}
+
+      {loading
+        ? <RowsSkeleton rows={ROWS} label='Cargando usuarios' />
+        : !error && users.length === 0
+            ? <EmptyState title='No hay usuarios para mostrar' description={search ? 'Probá con otra búsqueda.' : undefined} />
+            : users.length > 0 && (
+              <ul className='m-0 list-none divide-y divide-ft-border overflow-hidden rounded-ft-xl border border-ft-border bg-ft-surface p-0 dark:divide-ft-border-dark dark:border-ft-border-dark dark:bg-ft-surface-dark'>
+                {users.map((user) => <UserRow key={user.id} user={user} onToggleStatus={handleToggleStatus} />)}
+              </ul>
+              )}
+
+      <Pagination totalPages={totalPages} currentPage={currentPage} onPageChange={(page) => getUsers(ROWS, search, page)} />
+
+      {notice && (
+        <Popups showMessage message={notice.text} tone={notice.tone} onClick={() => setNotice(null)} />
+      )}
+    </PageContainer>
   )
 }

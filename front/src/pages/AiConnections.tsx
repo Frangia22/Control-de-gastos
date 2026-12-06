@@ -2,16 +2,19 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { OnboardingChecklist } from '../components/ai-connections/OnboardingChecklist'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
+import { ConfirmSheet } from '../components/ui/ConfirmSheet'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorState } from '../components/ui/ErrorState'
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton'
+import { PageContainer, PageHeader } from '../components/ui/PageLayout'
 import { Tabs } from '../components/ui/Tabs'
 import { useAiConnectionsOnboarding } from '../hooks/useAiConnectionsOnboarding'
 import { useMcpConnections, type McpConnectionItem } from '../hooks/useMcpConnections'
 import { formatPatSuffix } from '../utils/mcpConnectionDisplay'
 
 export default function AiConnections () {
-  const { connections, setup, loading, error, revoke, createPat } = useMcpConnections()
+  const { connections, setup, loading, error, refresh, revoke, createPat } = useMcpConnections()
+  const [pendingRevoke, setPendingRevoke] = useState<McpConnectionItem | null>(null)
   const { visible, dismissed, steps, dismiss, showAgain } = useAiConnectionsOnboarding(connections)
   const [selectedClientId, setSelectedClientId] = useState('')
   const [patLabel, setPatLabel] = useState('')
@@ -61,11 +64,14 @@ export default function AiConnections () {
     }
   }
 
-  const handleRevoke = async (item: McpConnectionItem) => {
-    const label = item.connectionType === 'oauth'
-      ? (item as { clientLabel: string }).clientLabel
-      : item.label
-    if (!window.confirm(`¿Revocar «${label}»?`)) return
+  const revokeLabel = (item: McpConnectionItem) => item.connectionType === 'oauth'
+    ? (item as { clientLabel: string }).clientLabel
+    : item.label
+
+  const handleConfirmRevoke = async () => {
+    const item = pendingRevoke
+    if (!item) return
+    setPendingRevoke(null)
     await revoke(item)
   }
 
@@ -182,14 +188,11 @@ export default function AiConnections () {
   ]
 
   return (
-    <section className='mx-auto w-full max-w-4xl space-y-6 pb-8'>
-      <header>
-        <p className='text-sm font-medium text-ft-primary dark:text-ft-primary-dark'>Integraciones</p>
-        <h1 className='mt-1 text-2xl font-bold tracking-tight text-ft-text dark:text-ft-text-dark sm:text-3xl'>Conexiones de IA</h1>
-        <p className='mt-2 max-w-2xl text-sm leading-6 text-ft-text-muted dark:text-ft-text-muted-dark'>
-          Conectá tu asistente en pocos pasos. Elegí OAuth desde la web o un token de acceso personal para clientes locales como Cursor.
-        </p>
-      </header>
+    <PageContainer width='4xl'>
+      <PageHeader
+        title='Conexiones de IA'
+        description='Conectá tu asistente en pocos pasos. Elegí OAuth desde la web o un token de acceso personal para clientes locales como Cursor.'
+      />
 
       <OnboardingChecklist
         visible={visible}
@@ -249,7 +252,7 @@ export default function AiConnections () {
       </Card>
 
       {loading && <LoadingSkeleton lines={4} />}
-      {error && <ErrorState message={error} />}
+      {error && <ErrorState message={error} onRetry={refresh} />}
 
       {!loading && connections.length === 0 && (
         <EmptyState
@@ -276,7 +279,7 @@ export default function AiConnections () {
                   <td className='px-4 py-3'>{connection.connectionType === 'oauth' ? 'OAuth' : 'Token'}</td>
                   <td className='px-4 py-3'>{new Date(connection.createdAt).toLocaleString('es-AR')}</td>
                   <td className='px-4 py-3'>
-                    <Button variant='destructive' onClick={() => handleRevoke(connection)}>
+                    <Button variant='destructive' onClick={() => setPendingRevoke(connection)}>
                       Revocar
                     </Button>
                   </td>
@@ -286,6 +289,15 @@ export default function AiConnections () {
           </table>
         </div>
       )}
-    </section>
+
+      <ConfirmSheet
+        open={pendingRevoke !== null}
+        title='Revocar conexión'
+        message={pendingRevoke ? `¿Revocar «${revokeLabel(pendingRevoke)}»? El asistente dejará de poder acceder a tus datos.` : ''}
+        confirmLabel='Revocar'
+        onConfirm={handleConfirmRevoke}
+        onCancel={() => setPendingRevoke(null)}
+      />
+    </PageContainer>
   )
 }

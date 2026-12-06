@@ -50,6 +50,7 @@ export const useUser = () => {
   const getUsers = async (rows, search, page) => {
     try {
       setLoading(true)
+      setError(null)
       const users = await getUsersAndRol(rows, search, page)
       const { dataRow, totalItems, totalPages, currentPage } = users
       setDataRow(dataRow)

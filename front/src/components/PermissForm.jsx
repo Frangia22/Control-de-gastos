@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useRolAndPermissions } from '../hooks/useRolAndPermissions'
 import { validateRequired } from '../helpers/validations'
 import { Dropdown } from './Input'
-import { Button } from './ButtonsTable'
+import { Button } from './ui/Button'
 
 export function PermissForm ({ title, action, rols, permissions, onSubmit, onDelete }) {
   const { assignedPermisison, deletedPermisison } = useRolAndPermissions()
@@ -54,13 +54,13 @@ export function PermissForm ({ title, action, rols, permissions, onSubmit, onDel
     }
   }
   return (
-    <div className='w-full md:w-1/4 bg-slate-50 dark:bg-slate-800 rounded-2xl px-4'>
-      <h1 className='text-center text-xl mb-0 mt-8 md:mt-2 py-2'>{title}</h1>
-      <form className='px-2' onSubmit={handleSubmit}>
-        <Dropdown optionLabel='Rol' value={role} error={errors.role} onChange={handleRoleChange} name='role' options={rols} />
-        <Dropdown optionLabel='Permiso' value={permission} error={errors.permission} onChange={handlePermissionChange} name={permission} options={permissions} />
-        <Button title={action} type='submit' buttonStyle='rounded-lg bg-green-500/90 border-green-600/95 text-slate-900 hover:text-stone-950 hover:font-bold my-2 py-1.5 px-3' />
+    <section className='rounded-ft-xl border border-ft-border bg-ft-surface p-4 dark:border-ft-border-dark dark:bg-ft-surface-dark'>
+      <h2 className='m-0 mb-4 text-lg font-semibold text-ft-text dark:text-ft-text-dark'>{title}</h2>
+      <form className='space-y-4' onSubmit={handleSubmit} noValidate>
+        <Dropdown optionLabel='Rol' value={role} error={errors.role} onChange={handleRoleChange} name={`role-${action}`} options={rols} />
+        <Dropdown optionLabel='Permiso' value={permission} error={errors.permission} onChange={handlePermissionChange} name={`permission-${action}`} options={permissions} />
+        <Button type='submit' variant={action === 'Quitar' ? 'secondary' : 'primary'} className='w-full sm:w-auto'>{action}</Button>
       </form>
-    </div>
+    </section>
   )
 }

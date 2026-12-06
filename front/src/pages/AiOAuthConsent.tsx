@@ -1,6 +1,8 @@
 import { useContext, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
+import { ErrorState } from '../components/ui/ErrorState'
+import { PageContainer, PageHeader } from '../components/ui/PageLayout'
 import { AuthContext } from '../context/useAuth'
 
 const API_URL = import.meta.env.VITE_API_URL
@@ -9,7 +11,7 @@ export default function AiOAuthConsent () {
   const [searchParams] = useSearchParams()
   const { token } = useContext(AuthContext)
   const [error, setError] = useState('')
-  const [pending, setPending] = useState(false)
+  const [pending, setPending] = useState<'approve' | 'deny' | null>(null)
 
   const clientId = searchParams.get('client_id') || ''
   const redirectUri = searchParams.get('redirect_uri') || ''
@@ -17,7 +19,7 @@ export default function AiOAuthConsent () {
   const state = searchParams.get('state') || ''
 
   const decide = async (approved: boolean) => {
-    setPending(true)
+    setPending(approved ? 'approve' : 'deny')
     setError('')
     try {
       const response = await fetch(`${API_URL}mcp/oauth/decision`, {
@@ -43,25 +45,25 @@ export default function AiOAuthConsent () {
     } catch {
       setError('No se pudo completar la autorización.')
     } finally {
-      setPending(false)
+      setPending(null)
     }
   }
 
   return (
-    <section className='mx-auto w-full max-w-lg space-y-4 pb-8'>
-      <h1 className='m-0 text-2xl font-bold text-ft-text dark:text-ft-text-dark'>Autorizar asistente</h1>
-      <p className='m-0 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
-        {clientId ? `«${clientId}»` : 'Este cliente'} va a poder consultar y registrar operaciones en tu cuenta.
-      </p>
-      {error && <p className='m-0 text-sm text-ft-danger dark:text-ft-danger-dark' role='alert'>{error}</p>}
-      <div className='flex flex-col gap-3 sm:flex-row'>
-        <Button type='button' variant='secondary' className='w-full sm:w-auto' disabled={pending} onClick={() => decide(false)}>
-          Denegar
+    <PageContainer width='2xl'>
+      <PageHeader
+        title='Autorizar asistente'
+        description={`${clientId ? `«${clientId}»` : 'Este cliente'} va a poder consultar y registrar operaciones en tu cuenta.`}
+      />
+      {error && <ErrorState title='No se pudo autorizar' message={error} />}
+      <div className='flex flex-col-reverse gap-3 sm:flex-row sm:justify-end'>
+        <Button type='button' variant='secondary' className='w-full sm:w-auto' disabled={pending !== null} onClick={() => decide(false)}>
+          {pending === 'deny' ? 'Denegando…' : 'Denegar'}
         </Button>
-        <Button type='button' className='w-full sm:w-auto' disabled={pending} onClick={() => decide(true)}>
-          {pending ? 'Autorizando…' : 'Autorizar'}
+        <Button type='button' className='w-full sm:w-auto' disabled={pending !== null} onClick={() => decide(true)}>
+          {pending === 'approve' ? 'Autorizando…' : 'Autorizar'}
         </Button>
       </div>
-    </section>
+    </PageContainer>
   )
 }

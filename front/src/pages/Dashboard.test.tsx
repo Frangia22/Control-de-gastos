@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { axe } from 'vitest-axe'
@@ -161,6 +161,28 @@ describe('Dashboard', () => {
     expect(screen.getByRole('link', { name: 'Ver egresos' })).toHaveAttribute('href', '/expense')
     expect(await screen.findByTestId('category-chart')).toBeInTheDocument()
     expect(screen.queryByText('Todavía no hay movimientos este mes')).not.toBeInTheDocument()
+  })
+
+  it('si fallan las categorías lo avisa con un reintento en lugar de callar', async () => {
+    mockMovements({
+      ...emptyMovements,
+      incomeTotal: 1000,
+      lastIncome: [{ id: 1, detail: 'Sueldo', date: '2026-08-01', amount: 1000, 'WayToPay.name': 'Efectivo' }],
+      lastExpense: []
+    })
+    vi.mocked(getExpensesByCategory).mockRejectedValueOnce(new Error('boom'))
+
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudieron cargar los gastos por categoría.')
+    vi.mocked(getExpensesByCategory).mockResolvedValueOnce([{ category: 'Comida', amount: 400 }])
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+    expect(await screen.findByTestId('category-chart')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('muestra el balance sin esperar a Por pagar y lo ubica antes de la grilla', () => {

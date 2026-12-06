@@ -1,4 +1,4 @@
-import { useContext, useState, type ChangeEvent, type ComponentType, type FormEvent, type SVGProps } from 'react'
+import { useContext, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthContext } from '../context/useAuth'
 import { validateEmail, validatePassword, validateRequired } from '../helpers/validations'
@@ -10,90 +10,15 @@ import { useBiometricSupport } from '../hooks/useBiometricSupport'
 import { BiometricOffer } from '../components/auth/BiometricOffer'
 import { BiometricSignInButton } from '../components/auth/BiometricSignInButton'
 import { Popups } from '../components/Popups'
-import {
-  EnvelopeIcon,
-  LockClosedIcon,
-  EyeIcon,
-  EyeSlashIcon,
-  ArrowRightIcon
-} from '@heroicons/react/24/outline'
-
-type IconComponent = ComponentType<SVGProps<SVGSVGElement>>
+import { InputText, Password } from '../components/Input'
+import { Button } from '../components/ui/Button'
 
 interface SignProps {
   title: string
   to: string
 }
 
-interface FieldProps {
-  id: string
-  label: string
-  type?: string
-  placeholder?: string
-  value: string
-  onChange: (event: ChangeEvent<HTMLInputElement>) => void
-  error?: string
-  icon?: IconComponent
-}
-
-const DarkInput = ({ id, label, type = 'text', placeholder, value, onChange, error, icon: Icon }: FieldProps) => (
-  <div className='mb-5'>
-    <label htmlFor={id} className='mb-1.5 block text-sm font-medium text-slate-300'>
-      {label}
-    </label>
-    <div className='relative'>
-      {Icon && (
-        <div className='pointer-events-none absolute left-3 top-1/2 -translate-y-1/2'>
-          <Icon className='h-4 w-4 text-slate-500' />
-        </div>
-      )}
-      <input
-        id={id}
-        type={type}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        className={`w-full rounded-xl border bg-slate-800/60 px-4 py-2.5 text-sm text-slate-50 outline-none transition-all duration-200 placeholder:text-slate-600 focus:border-green-500/60 focus:bg-slate-800 focus:ring-1 focus:ring-green-500/20 ${Icon ? 'pl-9' : ''} ${error ? 'border-red-500/50 focus:border-red-500/60 focus:ring-red-500/20' : 'border-white/10 hover:border-white/20'}`}
-      />
-    </div>
-    {error && <p className='m-0 mt-1.5 text-xs text-red-400'>{error}</p>}
-  </div>
-)
-
-const DarkPassword = ({ value, onChange, error }: { value: string, onChange: (event: ChangeEvent<HTMLInputElement>) => void, error?: string }) => {
-  const [show, setShow] = useState(false)
-  return (
-    <div className='mb-5'>
-      <label htmlFor='password' className='mb-1.5 block text-sm font-medium text-slate-300'>
-        Contraseña
-      </label>
-      <div className='relative'>
-        <div className='pointer-events-none absolute left-3 top-1/2 -translate-y-1/2'>
-          <LockClosedIcon className='h-4 w-4 text-slate-500' />
-        </div>
-        <input
-          id='password'
-          type={show ? 'text' : 'password'}
-          value={value}
-          onChange={onChange}
-          placeholder='••••••••'
-          className={`w-full rounded-xl border bg-slate-800/60 py-2.5 pl-9 pr-10 text-sm text-slate-50 outline-none transition-all duration-200 placeholder:text-slate-600 focus:border-green-500/60 focus:bg-slate-800 focus:ring-1 focus:ring-green-500/20 ${error ? 'border-red-500/50 focus:border-red-500/60 focus:ring-red-500/20' : 'border-white/10 hover:border-white/20'}`}
-        />
-        <button
-          type='button'
-          onClick={() => setShow((current) => !current)}
-          className='absolute right-3 top-1/2 w-auto -translate-y-1/2 border-none bg-transparent text-slate-500 transition-colors hover:text-slate-300'
-          aria-label={show ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-        >
-          {show
-            ? <EyeSlashIcon className='h-4 w-4' />
-            : <EyeIcon className='h-4 w-4' />}
-        </button>
-      </div>
-      {error && <p className='m-0 mt-1.5 text-xs text-red-400'>{error}</p>}
-    </div>
-  )
-}
+const linkClass = 'inline-flex min-h-touch items-center rounded-ft-lg px-2 text-sm font-medium text-ft-primary underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-primary dark:text-ft-primary-dark'
 
 export function Sign ({ title, to }: SignProps) {
   const navigate = useNavigate()
@@ -142,8 +67,8 @@ export function Sign ({ title, to }: SignProps) {
     event.preventDefault()
     if (!isFormValid()) {
       setErrors({
-        email: (validateRequired(email, 'Email'), validateEmail(email)),
-        password: (validateRequired(password, 'Contraseña'), validatePassword(password))
+        email: validateRequired(email, 'Email') || validateEmail(email),
+        password: validateRequired(password, 'Contraseña') || validatePassword(password)
       })
       return
     }
@@ -194,86 +119,70 @@ export function Sign ({ title, to }: SignProps) {
     }
   }
 
+  const title_ = isLogin ? 'Iniciar sesión' : 'Crear cuenta'
+
   return (
     <>
-      <div className='max-w-full rounded-2xl border border-white/10 bg-slate-900/70 p-8 shadow-2xl shadow-black/40 backdrop-blur-sm'>
-        {offerToken
-          ? <BiometricOffer onContinue={() => finishLogin(offerToken)} />
-          : (
-            <>
-              <div className='mb-7'>
-                <h1 className='m-0 text-2xl font-extrabold tracking-tight text-slate-50'>
-                  {isLogin ? 'Iniciar sesión' : 'Crear cuenta'}
-                </h1>
-                <p className='m-0 mt-1 text-sm text-slate-400'>
-                  {isLogin
-                    ? 'Bienvenido de vuelta. Ingresa tus credenciales.'
-                    : 'Completa tus datos para comenzar.'}
-                </p>
-              </div>
+      {offerToken
+        ? <BiometricOffer onContinue={() => finishLogin(offerToken)} />
+        : (
+          <>
+            <div className='mb-6'>
+              <h1 className='m-0 text-2xl font-bold tracking-tight text-ft-text dark:text-ft-text-dark'>{title_}</h1>
+              <p className='m-0 mt-1 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
+                {isLogin
+                  ? 'Bienvenido de vuelta. Ingresá tus credenciales.'
+                  : 'Completá tus datos para comenzar.'}
+              </p>
+            </div>
 
-              {isLogin && <BiometricSignInButton />}
+            {isLogin && <BiometricSignInButton />}
 
-              <form onSubmit={handleSubmit} noValidate>
-                <DarkInput
-                  id='email'
-                  label='Email o username'
-                  placeholder='ejemplo@correo.com'
-                  value={email}
-                  onChange={handleChangeEmail}
-                  error={errors.email}
-                  icon={EnvelopeIcon}
-                />
-                <DarkPassword
-                  value={password}
-                  onChange={handleChangePassword}
-                  error={errors.password}
-                />
+            <form onSubmit={handleSubmit} noValidate className='space-y-4'>
+              <InputText
+                label='Email o username'
+                inputId='email'
+                placeholder='ejemplo@correo.com'
+                autoComplete='username'
+                inputMode='email'
+                value={email}
+                onChange={handleChangeEmail}
+                error={errors.email}
+              />
+              <Password
+                autoComplete={isLogin ? 'current-password' : 'new-password'}
+                value={password}
+                onChange={handleChangePassword}
+                error={errors.password}
+              />
+              <Button type='submit' disabled={!isFormValid() || loading} className='mt-2 w-full'>
+                {loading ? (isLogin ? 'Ingresando…' : 'Creando cuenta…') : title_}
+              </Button>
+            </form>
 
-                <button
-                  type='submit'
-                  disabled={!isFormValid() || loading}
-                  className='mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-green-900/30 transition-all duration-200 hover:-translate-y-0.5 hover:bg-green-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-400 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:bg-green-600'
-                >
-                  {loading
-                    ? <span className='h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white' />
-                    : (
-                      <>
-                        {isLogin ? 'Iniciar sesión' : 'Crear cuenta'}
-                        <ArrowRightIcon className='h-4 w-4' />
-                      </>
-                      )}
-                </button>
-              </form>
-
-              <div className='mt-5 flex flex-col items-center gap-2'>
-                <Link
-                  to={to}
-                  className='text-sm text-slate-400 transition-colors duration-200 hover:text-green-400'
-                >
-                  {isLogin ? '¿No tenés cuenta? Registrate' : '¿Ya tenés cuenta? Iniciá sesión'}
+            <div className='mt-4 flex flex-col items-center'>
+              <Link to={to} className={linkClass}>
+                {isLogin ? '¿No tenés cuenta? Registrate' : '¿Ya tenés cuenta? Iniciá sesión'}
+              </Link>
+              {isLogin && (
+                <Link to='/forgot-password' className={linkClass}>
+                  Olvidé mi contraseña
                 </Link>
-                {isLogin && (
-                  <Link
-                    to='/forgot-password'
-                    className='text-xs text-slate-500 transition-colors duration-200 hover:text-slate-300'
-                  >
-                    Olvidé mi contraseña
-                  </Link>
-                )}
-              </div>
-            </>
-            )}
-      </div>
+              )}
+            </div>
+          </>
+          )}
 
-      {show && (
-        <Popups
-          showMessage={show.success || show.error}
-          message={message}
-          className={show.error ? 'bg-red-500/70 text-slate-950 dark:text-slate-50' : 'bg-green-500/70 text-slate-950 dark:text-slate-50'}
-          onClick={() => setShow({ error: false, success: false })}
-        />
-      )}
+      {show.success || show.error
+        ? (
+          <Popups
+            showMessage
+            message={message}
+            tone={show.error ? 'error' : 'success'}
+            onClick={() => setShow({ error: false, success: false })}
+          />
+          )
+        : null}
     </>
   )
 }

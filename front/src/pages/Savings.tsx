@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { formatMoney } from '../helpers/movementFormat'
 import { Button } from '../components/ui/Button'
 import { Calendar, Dropdown, InputText } from '../components/Input'
 import { Modal } from '../components/Modal'
@@ -6,14 +7,15 @@ import { Popups } from '../components/Popups'
 import { SavingsEmpty } from '../components/savings/SavingsEmpty'
 import { WalletCard } from '../components/savings/WalletCard'
 import { Card } from '../components/ui/Card'
+import { ConfirmSheet } from '../components/ui/ConfirmSheet'
 import { ErrorState } from '../components/ui/ErrorState'
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton'
+import { FloatingAction, PageContainer, PageHeader } from '../components/ui/PageLayout'
 import { useSavings } from '../hooks/useSavings'
 import { useCategories } from '../hooks/useCategories'
 import { useCurrencySelector } from '../hooks/useCurrencySelector'
 import { CurrencySelector } from '../components/CurrencySelector'
 import { getAllPayments } from '../services/wayToPay'
-import { SavingsIcon } from '../partials/Icons'
 import type {
   Category,
   Currency,
@@ -59,6 +61,7 @@ export default function Savings () {
   const [submitting, setSubmitting] = useState(false)
   const [show, setShow] = useState<PopupState>({ success: false, error: false })
   const [message, setMessage] = useState('')
+  const [confirmDelete, setConfirmDelete] = useState(false)
 
   const [walletName, setWalletName] = useState('')
   const [selectedPreset, setSelectedPreset] = useState('')
@@ -193,7 +196,7 @@ export default function Savings () {
 
   const handleDeleteWallet = async () => {
     if (!selectedWallet || submitting) return
-    if (!window.confirm(`¿Eliminar la wallet "${selectedWallet.name}"?`)) return
+    setConfirmDelete(false)
     setSubmitting(true)
     try {
       await deleteWallet(selectedWallet.id)
@@ -214,37 +217,29 @@ export default function Savings () {
 
   if (loading && wallets.length === 0 && !selectedWallet) {
     return (
-      <div className='mx-auto max-w-6xl p-4'>
+      <PageContainer>
         <LoadingSkeleton lines={6} />
-      </div>
+      </PageContainer>
     )
   }
 
   return (
-    <div className='mx-auto w-full max-w-6xl space-y-6 pb-24 lg:pb-6'>
-      <header className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
-        <div>
-          <p className='text-sm font-medium text-ft-primary dark:text-ft-primary-dark'>Planificación</p>
-          <div className='mt-1 flex items-center gap-3'>
-            <span className='flex h-10 w-10 items-center justify-center rounded-ft-lg bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300'>
-              <SavingsIcon classIcon='h-6 w-6' />
-            </span>
-            <h1 className='text-2xl font-bold tracking-tight text-ft-text dark:text-ft-text-dark sm:text-3xl'>Ahorros</h1>
+    <PageContainer>
+      <PageHeader
+        title='Ahorros'
+        description='Organizá tus fondos, registrá movimientos y seguí tus objetivos por moneda.'
+        action={(
+          <div className='flex flex-wrap gap-2'>
+            {!selectedWallet && <FloatingAction onClick={() => setShowCreate(true)}>Nueva wallet</FloatingAction>}
+            <Button type='button' variant='secondary' onClick={() => { resetTransactionForm(); setShowTransfer(true) }}>
+              Transferir
+            </Button>
+            {selectedWallet && (
+              <Button type='button' variant='ghost' onClick={closeWallet}>Volver al listado</Button>
+            )}
           </div>
-          <p className='mt-2 max-w-xl text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
-            Organizá tus fondos, registrá movimientos y seguí tus objetivos por moneda.
-          </p>
-        </div>
-        <div className='flex flex-wrap gap-2'>
-          <Button type='button' className='flex-1 sm:flex-none' onClick={() => setShowCreate(true)}>Nueva wallet</Button>
-          <Button type='button' variant='secondary' onClick={() => { resetTransactionForm(); setShowTransfer(true) }}>
-            Transferir
-          </Button>
-          {selectedWallet && (
-            <Button type='button' variant='ghost' onClick={closeWallet}>Volver al listado</Button>
-          )}
-        </div>
-      </header>
+        )}
+      />
 
       {error && <ErrorState message={error} onRetry={refreshWallets} />}
 
@@ -259,15 +254,15 @@ export default function Savings () {
 
       {selectedWallet && (
         <section className='space-y-6'>
-          <Card className='p-5'>
+          <Card className='p-5 md:p-6'>
             <p className='text-xs font-semibold uppercase tracking-wide text-ft-text-muted dark:text-ft-text-muted-dark'>Wallet seleccionada</p>
             <h2 className='mt-1 text-xl font-bold text-ft-text dark:text-ft-text-dark'>{selectedWallet.name}</h2>
-            <div className='mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3'>
+            <div className='mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3'>
               {selectedWallet.balances?.map((entry) => (
-                <div key={entry.currencyCode} className='rounded-ft-lg bg-ft-surface-muted p-3 dark:bg-ft-surface-muted-dark'>
+                <div key={entry.currencyCode} className='rounded-ft-lg bg-ft-surface-muted p-4 dark:bg-ft-surface-muted-dark'>
                   <p className='text-xs text-ft-text-muted dark:text-ft-text-muted-dark'>{entry.currencyCode}</p>
-                  <p className='text-lg font-semibold text-ft-text dark:text-ft-text-dark'>
-                    {Number(entry.amount).toLocaleString('es-AR')}
+                  <p className='text-lg font-semibold tabular-nums text-ft-text dark:text-ft-text-dark'>
+                    {formatMoney(entry.amount, entry.currencyCode)}
                   </p>
                 </div>
               ))}
@@ -275,7 +270,7 @@ export default function Savings () {
             {selectedWallet.conversionAvailable && selectedWallet.totalConvertedArs != null
               ? (
                 <p className='mt-4 font-medium text-ft-success dark:text-ft-success-dark'>
-                  Total convertido: $ {selectedWallet.totalConvertedArs.toLocaleString('es-AR')} ARS
+                  Total convertido: {formatMoney(selectedWallet.totalConvertedArs, 'ARS')}
                 </p>
                 )
               : (
@@ -283,14 +278,16 @@ export default function Savings () {
                   No se pudo calcular el total convertido a ARS en este momento.
                 </p>
                 )}
-            <div className='mt-5 flex flex-wrap gap-2'>
+            <div className='mt-6 flex flex-wrap gap-3'>
               <Button type='button' onClick={() => openTransactionModal('deposit')}>Depósito</Button>
               <Button type='button' variant='secondary' onClick={() => openTransactionModal('withdrawal')}>Retiro</Button>
-              <Button type='button' variant='destructive' onClick={handleDeleteWallet} disabled={submitting}>Eliminar wallet</Button>
+            </div>
+            <div className='mt-6 border-t border-ft-border pt-5 dark:border-ft-border-dark'>
+              <Button type='button' variant='destructive' onClick={() => setConfirmDelete(true)} disabled={submitting}>Eliminar wallet</Button>
             </div>
           </Card>
 
-          <Card className='p-5'>
+          <Card className='p-5 md:p-6'>
             <h3 className='mb-4 text-lg font-semibold text-ft-text dark:text-ft-text-dark'>Historial</h3>
             <div className='space-y-2'>
               {(selectedWallet.transactions || []).map((tx) => (
@@ -299,8 +296,8 @@ export default function Savings () {
                     <p className='text-ft-text dark:text-ft-text-dark'>{tx.type === 'deposit' ? 'Depósito' : 'Retiro'}</p>
                     <p className='text-ft-text-muted dark:text-ft-text-muted-dark'>{String(tx.date).slice(0, 10)}</p>
                   </div>
-                  <p className={tx.type === 'deposit' ? 'font-medium text-ft-success dark:text-ft-success-dark' : 'font-medium text-ft-danger dark:text-ft-danger-dark'}>
-                    {tx.type === 'deposit' ? '+' : '-'}{tx.currencyCode} {Number(tx.amount).toLocaleString('es-AR')}
+                  <p className={tx.type === 'deposit' ? 'font-medium tabular-nums text-ft-success dark:text-ft-success-dark' : 'font-medium tabular-nums text-ft-danger dark:text-ft-danger-dark'}>
+                    {formatMoney(tx.amount, tx.currencyCode, tx.type === 'deposit' ? 'income' : 'expense')}
                   </p>
                 </div>
               ))}
@@ -392,14 +389,24 @@ export default function Savings () {
         </Modal>
       )}
 
+      <ConfirmSheet
+        open={confirmDelete && selectedWallet !== null}
+        title='Eliminar wallet'
+        message={selectedWallet ? `¿Eliminar la wallet «${selectedWallet.name}»? Se pierden sus saldos y movimientos. No se puede deshacer.` : ''}
+        confirmLabel='Eliminar'
+        busy={submitting}
+        onConfirm={handleDeleteWallet}
+        onCancel={() => setConfirmDelete(false)}
+      />
+
       {(show.success || show.error) && (
         <Popups
           showMessage={show.success || show.error}
           message={message}
-          className={show.error ? 'bg-ft-danger/80 text-ft-text-dark' : 'bg-ft-success/80 text-ft-text-dark'}
+          tone={show.error ? 'error' : 'success'}
           onClick={() => setShow({ success: false, error: false })}
         />
       )}
-    </div>
+    </PageContainer>
   )
 }

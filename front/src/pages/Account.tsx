@@ -8,6 +8,8 @@ import { SkeletonAccount } from '../components/skeletons/SkeletonAccount'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { ErrorState } from '../components/ui/ErrorState'
+import { PageContainer, PageHeader } from '../components/ui/PageLayout'
+import { formatMoney } from '../helpers/movementFormat'
 import { validateRequired } from '../helpers/validations'
 import { useAccountProfile } from '../hooks/useAccountProfile'
 import { useDashboardPreferences } from '../hooks/useDashboardPreferences'
@@ -118,24 +120,22 @@ export default function Account () {
 
   if (loading) {
     return (
-      <div className='mx-auto grid w-full max-w-2xl place-items-center px-4 pb-24 lg:pb-6'>
+      <PageContainer width='2xl'>
         <SkeletonAccount />
-      </div>
+      </PageContainer>
     )
   }
 
   return (
-    <div className='mx-auto flex flex-col w-full max-w-2xl px-4 pb-24 lg:pb-6'>
+    <PageContainer width='2xl'>
+      <PageHeader title='Mi cuenta' description='Tus datos, el tema y las preferencias de la app.' />
+
       {profileError && (
-        <div className='mb-4 w-full'>
-          <ErrorState message={profileError} onRetry={reload} />
-        </div>
+        <ErrorState message={profileError} onRetry={reload} />
       )}
 
       <Card className='w-full p-4 md:p-6'>
-        <h1 className='mb-6 text-center text-2xl font-semibold text-ft-text dark:text-ft-text-dark'>Mi cuenta</h1>
-
-        {saveError && <ErrorState message={saveError} />}
+        {saveError && <div className='mb-4'><ErrorState message={saveError} /></div>}
 
         <form className='space-y-4' onSubmit={handleSubmit} noValidate>
           <InputText placeholder='Nombre' error={errors.firstname} label='Nombre' onChange={handleChangeFirstname} value={firstname} inputId='firstname' />
@@ -167,7 +167,7 @@ export default function Account () {
                 Mostrar total ahorrado en el dashboard
                 {showSavingsTotal && savingsTotalArs != null && (
                   <span className='mt-1 block text-ft-text-muted dark:text-ft-text-muted-dark'>
-                    Total actual: $ {savingsTotalArs.toLocaleString('es-AR')} ARS
+                    Total actual: {formatMoney(savingsTotalArs, 'ARS')}
                   </span>
                 )}
                 {showSavingsTotal && conversionWarning && (
@@ -179,22 +179,18 @@ export default function Account () {
         </div>
       </Card>
 
-      <div className='mt-6 w-full'>
-        <NotificationSettings />
-      </div>
+      <NotificationSettings />
 
-      <div className='mt-6 w-full'>
-        <BiometricSettings />
-      </div>
+      <BiometricSettings />
 
       {(show.success || show.error) && (
         <Popups
           showMessage={show.success || show.error}
           message={message}
-          className={show.error ? 'bg-ft-danger/80 text-ft-text-dark' : 'bg-ft-success/80 text-ft-text-dark'}
+          tone={show.error ? 'error' : 'success'}
           onClick={() => setShow({ error: false, success: false })}
         />
       )}
-    </div>
+    </PageContainer>
   )
 }

@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { Link } from 'react-router-dom'
+import { formatMoney as formatMoneyBase } from '../../helpers/movementFormat'
 import type { PendingExpensesData } from '../../types/dashboard'
 
 interface PendingExpensesProps {
@@ -23,17 +24,7 @@ function formatShortDate (iso: string) {
   return new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short' }).format(parseIsoDate(iso))
 }
 
-function formatMoney (amount: number, currencyCode: string) {
-  try {
-    return new Intl.NumberFormat('es-AR', {
-      style: 'currency',
-      currency: currencyCode || 'ARS',
-      maximumFractionDigits: currencyCode === 'ARS' ? 0 : 2
-    }).format(amount)
-  } catch {
-    return `${amount.toLocaleString('es-AR')} ${currencyCode}`
-  }
-}
+const formatMoney = (amount: number, currencyCode: string) => formatMoneyBase(amount, currencyCode, undefined, { whole: true })
 
 export function PendingExpenses ({ data, error, onRetry }: PendingExpensesProps) {
   const headingId = useId()

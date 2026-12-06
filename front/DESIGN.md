@@ -166,6 +166,15 @@ One bordered block: label, large total, a divider, helper text and the movement 
 ### Ledger list
 Rows grouped by day (`Hoy`, `Ayer`, `15 ago`). Left: detail (truncated) and payment method with a status chip for expenses. Right: signed amount. A just-saved row gets a teal tint for about four seconds and a screen-reader-only "Recién guardado".
 
+### Page layout
+Every page uses `PageContainer` (width, 24px rhythm, bottom padding so the fixed bar never covers content), `PageHeader` (the only `h1`, a one-line description, optional inline action) and `FloatingAction` for the single primary action (thumb zone on mobile, inline from `lg`). No eyebrows, icon tiles or centred titles.
+
+### Confirmation and notices
+Destructive actions open `ConfirmSheet` (plain-language message naming what is affected, focus on Cancelar); `window.confirm` is never used. Toasts use `Popups` with `tone` (`success` / `error`): hairline surface, coloured start edge, and a screen-reader prefix so the state is never colour alone. Load failures use `ErrorState` with a retry.
+
+### Money
+All amounts go through `formatMoney` (es-AR, row currency, tabular numerals). `{ whole: true }` hides cents for ARS in overview blocks only.
+
 ### Inputs
 Bordered 12px fields with visible labels. The amount field is first, large and numeric (`inputmode="decimal"`). Search is a single field with one leading icon.
 

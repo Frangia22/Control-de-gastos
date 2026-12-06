@@ -1,12 +1,12 @@
+import { formatMoney } from '../../helpers/movementFormat'
+
 interface BudgetProgressBarProps {
   spent: number
   limit: number
   label: string
 }
 
-function formatMoney (value: number) {
-  return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(value)
-}
+const formatWholeArs = (value: number) => formatMoney(value, 'ARS', undefined, { whole: true })
 
 export function BudgetProgressBar ({ spent, limit, label }: BudgetProgressBarProps) {
   const safeLimit = limit > 0 ? limit : 1
@@ -17,8 +17,8 @@ export function BudgetProgressBar ({ spent, limit, label }: BudgetProgressBarPro
   return (
     <div className='space-y-2'>
       <div className='flex justify-between text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
-        <span>Gastado: {formatMoney(spent)}</span>
-        <span>Límite: {formatMoney(limit)}</span>
+        <span>Gastado: {formatWholeArs(spent)}</span>
+        <span>Límite: {formatWholeArs(limit)}</span>
       </div>
       <div
         role='progressbar'
@@ -35,8 +35,8 @@ export function BudgetProgressBar ({ spent, limit, label }: BudgetProgressBarPro
       </div>
       <p className='text-sm text-ft-text dark:text-ft-text-dark'>
         {isOverBudget
-          ? `Te pasaste por ${formatMoney(Math.abs(remaining))}`
-          : `Te quedan ${formatMoney(remaining)} disponibles`}
+          ? `Te pasaste por ${formatWholeArs(Math.abs(remaining))}`
+          : `Te quedan ${formatWholeArs(remaining)} disponibles`}
       </p>
     </div>
   )
