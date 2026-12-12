@@ -41,7 +41,10 @@ const checkToken = async (req, res, next) => {
   let user
   try {
     const { User } = require('../models')
-    user = await User.findByPk(payload.idUser, { attributes: ['id', 'status'] })
+    user = await User.findByPk(payload.idUser, {
+      attributes: ['id', 'status'],
+      include: [{ model: Rol, attributes: ['rolName'] }]
+    })
   } catch (error) {
     // A database outage is not an invalid session: 401 would make clients drop it.
     return res.status(503).json({ error: 'Servicio no disponible' })
@@ -50,30 +53,37 @@ const checkToken = async (req, res, next) => {
   if (!active) {
     return res.status(401).json({ error: 'Token invalido' })
   }
-  req.user = payload
+  // The token only proves who the user is. The role comes from the database on
+  // every request, so a demotion applies immediately instead of when the token
+  // expires. Token permissions are dropped so nothing can read a stale copy.
+  const { permissions, ...claims } = payload
+  req.user = { ...claims, rol: user.Rol ? user.Rol.rolName : undefined }
   next()
 }
+// Whether the role currently holds the permission. Throws if the database fails.
+const roleHasPermission = async (rolName, permissionName) => {
+  const [rol, permission] = await Promise.all([
+    Rol.findOne({ attributes: ['id'], where: { rolName }, raw: true }),
+    Permission.findOne({ attributes: ['id'], where: { name: permissionName }, raw: true })
+  ])
+  if (!rol || !permission) return false
+  const allowed = await PermissionRol.findOne({
+    attributes: ['idRol'],
+    where: { idRol: rol.id, idPermission: permission.id },
+    raw: true
+  })
+  return Boolean(allowed)
+}
+
 const hasPermission = (permissionName) => {
   return async function hasPermission (req, res, next) {
     const { user } = req
     if (!user || !user.rol) {
       return res.status(401).json({ message: 'Unauthorized' })
     }
-    let rol
-    let permission
     let allowed
     try {
-      ;[rol, permission] = await Promise.all([
-        Rol.findOne({ attributes: ['id'], where: { rolName: user.rol }, raw: true }),
-        Permission.findOne({ attributes: ['id'], where: { name: permissionName }, raw: true })
-      ])
-      if (rol && permission) {
-        allowed = await PermissionRol.findOne({
-          attributes: ['idRol'],
-          where: { idRol: rol.id, idPermission: permission.id },
-          raw: true
-        })
-      }
+      allowed = await roleHasPermission(user.rol, permissionName)
     } catch (error) {
       // Async middleware that throws leaves the request hanging in Express 4.
       return res.status(503).json({ message: 'Servicio no disponible' })
@@ -111,4 +121,4 @@ const decodeToken = async (token) => {
   return jwt.decode(token, null)
 }
 
-module.exports = { generateToken, verifyToken, checkToken, decodeToken, hasPermission }
+module.exports = { generateToken, verifyToken, checkToken, decodeToken, hasPermission, roleHasPermission }

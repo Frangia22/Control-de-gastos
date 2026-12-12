@@ -1,4 +1,4 @@
-const { hasPermission } = require('./tokengenator')
+const { hasPermission, roleHasPermission } = require('./tokengenator')
 
 function allowSelfOrPermission (permissionName) {
   const gate = hasPermission(permissionName)
@@ -10,9 +10,15 @@ function allowSelfOrPermission (permissionName) {
   }
 }
 
-function stripPrivilegedUserFields (req, res, next) {
-  const permissions = req.user && Array.isArray(req.user.permissions) ? req.user.permissions : []
-  if (!permissions.includes('updateUser') && req.body && typeof req.body === 'object') {
+async function stripPrivilegedUserFields (req, res, next) {
+  let canUpdateUsers = false
+  try {
+    canUpdateUsers = Boolean(req.user && req.user.rol) &&
+      await roleHasPermission(req.user.rol, 'updateUser')
+  } catch (error) {
+    // Cannot confirm the permission: keep the safe default and strip the fields.
+  }
+  if (!canUpdateUsers && req.body && typeof req.body === 'object') {
     const body = { ...req.body }
     delete body.idRol
     delete body.status

@@ -12,7 +12,7 @@ Base URL: `/v1`
   - `200 OK`: `{ status: 'ok' }`
   - `503 Service Unavailable`: `{ status: 'error' }`
 
-Every authenticated route answers `503 { error: 'Servicio no disponible' }` (not `401`) when the database cannot be reached to confirm the session, so clients keep the session. `REDIS_URL` (for example `redis://127.0.0.1:6379`) shares auth and OAuth rate limits across processes. Without it, each process keeps its own counters. `PUBLIC_API_URL` is the public origin of this API (no trailing path). OAuth discovery uses it. In production a missing value responds 500 instead of trusting the `Host` header. `SMTP_ALLOW_INVALID_CERT=true` is the only way to accept an invalid SMTP certificate.
+The token only identifies the user: on every authenticated request the server reads the account status and the role from the database, so disabling a user or changing their role applies immediately instead of when the token expires. (The role and permissions claims inside the token are for the client UI only; the server ignores them.) Every authenticated route answers `503 { error: 'Servicio no disponible' }` (not `401`) when the database cannot be reached to confirm the session, so clients keep the session. `REDIS_URL` (for example `redis://127.0.0.1:6379`) shares auth and OAuth rate limits across processes. Without it, each process keeps its own counters. `PUBLIC_API_URL` is the public origin of this API (no trailing path). OAuth discovery uses it. In production a missing value responds 500 instead of trusting the `Host` header. `SMTP_ALLOW_INVALID_CERT=true` is the only way to accept an invalid SMTP certificate.
 
 ## Authentication (`/v1/auth`)
 

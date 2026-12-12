@@ -42,6 +42,29 @@ describe('checkToken availability', () => {
     expect(res.statusCode).toBe(401)
   })
 
+  it('uses the role stored in the database, not the one frozen in the token', async () => {
+    token = jwt.sign({ idUser: 4, rol: 'Admin', permissions: ['updateUser'] }, process.env.SESSION_SECRET)
+    vi.spyOn(User, 'findByPk').mockResolvedValue({ id: 4, status: true, Rol: { rolName: 'Cliente' } })
+    const req = { headers: { authorization: `Bearer ${token}` } }
+    const next = vi.fn()
+
+    await checkToken(req, buildRes(), next)
+
+    expect(next).toHaveBeenCalled()
+    expect(req.user.rol).toBe('Cliente')
+    expect(req.user).not.toHaveProperty('permissions')
+  })
+
+  it('leaves the role empty when the user no longer has one', async () => {
+    token = jwt.sign({ idUser: 4, rol: 'Admin' }, process.env.SESSION_SECRET)
+    vi.spyOn(User, 'findByPk').mockResolvedValue({ id: 4, status: true, Rol: null })
+    const req = { headers: { authorization: `Bearer ${token}` } }
+
+    await checkToken(req, buildRes(), vi.fn())
+
+    expect(req.user.rol).toBeUndefined()
+  })
+
   it('still answers 401 for a bad signature', async () => {
     token = jwt.sign({ idUser: 4 }, 'another-secret')
     const { res } = await call()
