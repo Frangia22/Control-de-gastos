@@ -12,4 +12,7 @@ function sendServiceError (res, error, fallback) {
   res.status(500).json({ error: fallback })
 }
 
-module.exports = { httpError, sendServiceError }
+// The database refused a repeated value on a unique index (two requests raced).
+const isUniqueViolation = (error) => Boolean(error) && error.name === 'SequelizeUniqueConstraintError'
+
+module.exports = { httpError, sendServiceError, isUniqueViolation }

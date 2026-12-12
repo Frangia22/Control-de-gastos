@@ -188,7 +188,7 @@ The token only identifies the user: on every authenticated request the server re
 
 - **URL**: `/:id`
 - **Method**: `PUT`
-- **Requires Auth**: Yes. A user may update only their own profile; updating another user requires the `updateUser` permission (`403` otherwise). `idRol` and `status` are ignored unless the token includes `updateUser`. A new password must satisfy the password policy. Changing `email` or `username` of your own account requires the current password in `password` (`400` if missing, `403` if wrong); an admin with `updateUser` editing another user does not need it. Sending `newPassword` always requires the target's current `password`. An `email` or `username` already used by another account (in either column) responds `409`.
+- **Requires Auth**: Yes. A user may update only their own profile; updating another user requires the `updateUser` permission (`403` otherwise). `idRol` and `status` are ignored unless the token includes `updateUser`. A new password must satisfy the password policy. Changing `email` or `username` of your own account requires the current password in `password` (`400` if missing, `403` if wrong); an admin with `updateUser` editing another user does not need it. Sending `newPassword` always requires the target's current `password`. An `email` or `username` already used by another account (in either column) responds `409`, including when two requests race and the database unique index rejects the second one.
 - **Description**: Updates user details.
 - **Params**:
   - `id` (integer): User ID.
@@ -747,6 +747,19 @@ Every `GET` under `/movements` answers `200` (some used to answer `201`).
   - `idPermission` (integer): Permission ID.
 
 ---
+
+## Unique accounts
+
+`Users.email` and `Users.username` each have a unique index (migration `20261212000001`), so the database, not only the code, refuses a repeated value when two requests arrive together. The columns use a case- and accent-insensitive collation: `Ana@x.com` and `ana@x.com` are the same value, as they already were at sign-in. Several `NULL` values are allowed. A request rejected by the index answers like the normal duplicate check: sign-up `400`, admin create `400`, profile edit `409`.
+
+The index covers each column on its own. A username equal to someone else's email is still blocked only by the code check, because sign-in looks accounts up by either column.
+
+The migration refuses to run while two accounts share a value and lists their ids; it never deletes or renames accounts. Check first with:
+
+```sql
+SELECT GROUP_CONCAT(id ORDER BY id) AS ids FROM Users GROUP BY email HAVING COUNT(*) > 1;
+SELECT GROUP_CONCAT(id ORDER BY id) AS ids FROM Users GROUP BY username HAVING COUNT(*) > 1;
+```
 
 ## Expired data cleanup
 

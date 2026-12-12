@@ -3,7 +3,7 @@ const { User, Rol } = require('../models')
 const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Op } = require('sequelize')
 const { validateUserData, validatePassword } = require('../helpers/validations')
-const { httpError } = require('../helpers/httpError')
+const { httpError, isUniqueViolation } = require('../helpers/httpError')
 
 const DELETE_USER_BATCH_MAX = 20
 
@@ -81,6 +81,8 @@ const createUser = async (userData) => {
     })
     return user
   } catch (error) {
+    // A request that raced this one took the email first: same answer as the check above.
+    if (isUniqueViolation(error)) return false
     throw new Error(error)
   }
 }
@@ -148,6 +150,7 @@ const updateUser = async (id, bodyData, actorId) => {
     return await User.update(userData, { where: { id } })
   } catch (error) {
     if (error.statusCode) throw error
+    if (isUniqueViolation(error)) throw httpError('El email o el usuario ya está registrado', 409)
     throw new Error(error)
   }
 }

@@ -5,7 +5,7 @@ const jwt = require('../helpers/tokengenator')
 const jsonWebToken = require('jsonwebtoken')
 const { generateResetToken, sendEmailReset, passwordStamp } = require('../utils/resetPassword')
 const { validatePassword } = require('../helpers/validations')
-const { httpError } = require('../helpers/httpError')
+const { httpError, isUniqueViolation } = require('../helpers/httpError')
 
 const EMAIL_ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const NEUTRAL_RESET = { success: true }
@@ -132,6 +132,7 @@ const signUp = async (user) => {
     })
     return user
   } catch (error) {
+    if (isUniqueViolation(error)) throw new Error('El email o username ya esta registrado')
     throw new Error(error)
   }
 }
