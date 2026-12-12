@@ -748,6 +748,21 @@ Every `GET` under `/movements` answers `200` (some used to answer `201`).
 
 ---
 
+## Expired data cleanup
+
+Not an endpoint: a job inside the server process (`services/purgeExpired.js`, started from `bin/www`) that runs 1 minute after start and every 6 hours. It deletes in batches of 500, at most 20 batches per table per run, and one table failing never stops the others (the failure is logged).
+
+| Table | Deleted when |
+|---|---|
+| `McpOAuthAuthorizationCodes` | expired more than 1 day ago |
+| `WebAuthnChallenges` | expired more than 1 day ago |
+| `McpOAuthTokens` | created more than 31 days ago (a refresh token lives 30 days from the row's creation) |
+| `McpPendingOperations` | not `confirmed` and expired more than 7 days ago |
+
+Confirmed pending operations are kept as the record of what the assistant changed. Revoked OAuth tokens are kept until the refresh lifetime is over, because they are what detects a replayed refresh token. After that a replayed token answers `invalid_grant` like any unknown one, but no longer revokes the authorization, and it could not be used anyway.
+
+Set `PURGE_EXPIRED_DATA=false` to turn the job off in an instance (for example, to run it from a cron on one instance only). Several instances running it is safe: deleting is idempotent.
+
 ## Projections (`/v1/projections`)
 
 ### Get Projections
