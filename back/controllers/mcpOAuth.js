@@ -8,6 +8,7 @@ const {
   listAuthorizations
 } = require('../services/mcpOAuth')
 const { getMcpMessage } = require('../helpers/mcpMessages')
+const { describeError } = require('../helpers/publicError')
 
 function getFrontBaseUrl () {
   const cors = process.env.CORS || 'http://localhost:5173'
@@ -159,7 +160,8 @@ const listConnections = async (req, res) => {
     const connections = await listAuthorizations(req.user.idUser)
     return res.json(connections)
   } catch (error) {
-    return res.status(500).json({ message: error.message })
+    const { status, message } = describeError(error, 'List OAuth connections')
+    return res.status(status).json({ message })
   }
 }
 
@@ -168,7 +170,8 @@ const revokeConnection = async (req, res) => {
     await revokeAuthorization(req.user.idUser, Number(req.params.authorizationId))
     return res.status(204).send()
   } catch (error) {
-    return res.status(error.statusCode || 500).json({ message: error.message })
+    const { status, message } = describeError(error, 'Revoke OAuth connection')
+    return res.status(status).json({ message })
   }
 }
 

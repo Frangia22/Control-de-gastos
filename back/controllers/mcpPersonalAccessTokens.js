@@ -3,6 +3,7 @@ const {
   listPersonalAccessTokens,
   revokePersonalAccessToken
 } = require('../services/mcpPersonalAccessTokens')
+const { describeError } = require('../helpers/publicError')
 
 const createToken = async (req, res) => {
   try {
@@ -14,7 +15,8 @@ const createToken = async (req, res) => {
     const result = await createPersonalAccessToken(req.user.idUser, label)
     return res.status(201).json(result)
   } catch (error) {
-    return res.status(error.statusCode || 500).json({ message: error.message })
+    const { status, message } = describeError(error, 'Create personal access token')
+    return res.status(status).json({ message })
   }
 }
 
@@ -23,7 +25,8 @@ const listTokens = async (req, res) => {
     const tokens = await listPersonalAccessTokens(req.user.idUser)
     return res.json(tokens)
   } catch (error) {
-    return res.status(500).json({ message: error.message })
+    const { status, message } = describeError(error, 'List personal access tokens')
+    return res.status(status).json({ message })
   }
 }
 
@@ -32,7 +35,8 @@ const revokeToken = async (req, res) => {
     await revokePersonalAccessToken(req.user.idUser, Number(req.params.tokenId))
     return res.status(204).send()
   } catch (error) {
-    return res.status(error.statusCode || 500).json({ message: error.message })
+    const { status, message } = describeError(error, 'Revoke personal access token')
+    return res.status(status).json({ message })
   }
 }
 

@@ -569,7 +569,7 @@ Every `GET` under `/movements` answers `200` (some used to answer `201`).
 - **URL**: `/wallets/:id`
 - **Method**: `DELETE`
 - **Requires Auth**: Yes
-- **Description**: Deletes wallet only if all currency balances are zero.
+- **Description**: Deletes wallet only if all currency balances are zero. The wallet row is locked while the balances are checked, so a deposit made at the same time cannot be lost.
 - **Response** `200 OK`: `{ "message": "Wallet eliminada correctamente." }`
 - **Error** `400`: wallet has non-zero balance.
 
@@ -603,6 +603,8 @@ Every `GET` under `/movements` answers `200` (some used to answer `201`).
   - `amount`, `currencyCode`, `date`, `notes` (optional fields to update)
   - `syncLinkedMovement` (boolean, optional): Propagate amount/currency to linked monthly movement.
 - **Response** `200 OK`: `{ transaction, wallet }`
+- **Error** `400`: the edit would leave a currency below zero. This covers lowering a deposit that later withdrawals depend on, moving a transaction to another currency, and raising a withdrawal past the balance. A balance that was already negative may stay as it is, but an edit cannot make it worse.
+- **Concurrency**: the wallet row is locked while the edit is checked, so two edits at once cannot both pass the balance check.
 
 ### Delete Wallet Transaction
 
@@ -611,6 +613,7 @@ Every `GET` under `/movements` answers `200` (some used to answer `201`).
 - **Requires Auth**: Yes
 - **Description**: Deletes transaction; cascades to linked monthly movement if present.
 - **Response** `200 OK`: `{ message, wallet }`
+- **Error** `400`: deleting a deposit would leave a currency below zero because later withdrawals depend on it. The wallet row is locked while this is checked.
 
 ### Transfer Between Wallets
 
@@ -1018,3 +1021,16 @@ Todas estas tools requieren `confirmWrite`. Un movimiento de otro usuario y uno 
 ## `sourceChannel` (Spec 003)
 
 Campos en `Movement` y `WalletTransaction`: `web` (default) | `mcp`. Escrituras vía `confirmWrite` persisten `mcp`.
+
+## Error answers
+
+- An error raised on purpose (validation, ownership, balance) answers with its own message and a `4xx` status.
+- An unexpected failure answers `500` with the generic message `Error interno del servidor`. The cause is written to the server log with the method and path (query string left out) and is never sent to the client. This applies to the personal access token routes, the MCP setup, the OAuth connections and `GET /auth/verify-token`.
+- A request from an origin that is not allowed answers `403 { "error": "Not allowed by CORS" }`.
+- A body that is not valid JSON answers `400 { "error": "El cuerpo de la solicitud no es un JSON válido" }`, and one over the size limit answers `413 { "error": "La solicitud es demasiado grande" }`.
+
+## MCP `confirmWrite` and push
+
+- `confirmWrite` reads the pending operation with a row lock and marks it confirmed in the same transaction. Confirming the same operation twice at the same time saves it once: the second call answers `already_confirmed`. If saving fails, the operation stays pending and can be retried. An expired operation is recorded as expired and answers `410`.
+  - **Known limit**: the save itself runs on its own database connection, not inside this transaction. If the database fails in the instant between the save committing and the operation being marked confirmed, the movement exists while the operation is still pending, and a retry would save it again. Each confirmation also holds one connection while the save uses a second, so as many simultaneous confirmations as the pool allows (5 by default) could wait on each other until the acquire timeout. Closing both gaps means passing one transaction through every write service.
+- When push notifications are sent, every stored subscription is checked again against the allowed push hosts. One that no longer passes (for example saved before that check existed) is deleted and never contacted. Each deletion is logged with the host only, never the full endpoint.

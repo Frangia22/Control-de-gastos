@@ -2,6 +2,7 @@ const webpush = require('web-push')
 const { PushSubscription } = require('../models')
 const { assertPushEndpoint } = require('../helpers/pushEndpoint')
 const { httpError } = require('../helpers/httpError')
+const logger = require('../utils/winstonLogger')
 
 let vapidInitialized = false
 
@@ -73,6 +74,14 @@ const unsubscribeFromPush = async (idUser, endpoint) => {
   }
 }
 
+const hostOf = (endpoint) => {
+  try {
+    return new URL(endpoint).hostname
+  } catch (error) {
+    return 'invalid endpoint'
+  }
+}
+
 const sendPushNotification = async (idUser, payload) => {
   if (!ensureVapidConfigured()) {
     return { message: 'Push notifications disabled' }
@@ -86,6 +95,17 @@ const sendPushNotification = async (idUser, payload) => {
     const payloadString = JSON.stringify(payload)
 
     const promises = subscriptions.map(sub => {
+      // Subscriptions saved before the endpoint check existed may point anywhere.
+      // The server must never post to them, so they are dropped instead of sent.
+      try {
+        assertPushEndpoint(sub.endpoint)
+      } catch (error) {
+        // The host is enough to trace a mistaken change of the allow-list; the
+        // full endpoint is a capability URL and stays out of the log.
+        logger.api.info(`Push subscription dropped, host not allowed: ${hostOf(sub.endpoint)}`)
+        return sub.destroy()
+      }
+
       const pushSubscription = {
         endpoint: sub.endpoint,
         keys: {

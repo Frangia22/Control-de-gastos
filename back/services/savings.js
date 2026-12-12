@@ -68,6 +68,20 @@ const loadWalletBalances = async (walletId, idUser, transaction, options = {}) =
   }
 }
 
+// An edit may only make a currency's balance worse if it still ends up covered.
+// Comparing the balances before and after (instead of re-checking one withdrawal)
+// also catches lowering or removing a deposit that later withdrawals depend on,
+// and moving a transaction to another currency.
+const assertNoNewOverdraft = (balancesBefore, balancesAfter, currencyCodes) => {
+  for (const code of new Set(currencyCodes)) {
+    const before = getBalanceForCurrency(balancesBefore, code)
+    const after = getBalanceForCurrency(balancesAfter, code)
+    if (after < 0 && after < before) {
+      throw createHttpError(`Saldo insuficiente en ${code}. El cambio dejaría la wallet en ${after}.`, 400)
+    }
+  }
+}
+
 const formatWalletResponse = async (walletContext, includeTransactions = false) => {
   const { wallet, balances, transactions } = walletContext
   const ratesResult = await getRatesForConversion()
@@ -192,7 +206,7 @@ const deleteWallet = async (req, walletId) => {
   const idUser = getAuthenticatedUserId(req)
 
   return sequelize.transaction(async (transaction) => {
-    const context = await loadWalletBalances(walletId, idUser, transaction)
+    const context = await loadWalletBalances(walletId, idUser, transaction, { lock: true })
     if (!isWalletEmpty(context.balances)) {
       throw createHttpError('No se puede eliminar una wallet con saldo. Vaciala antes de eliminarla.', 400)
     }
@@ -274,10 +288,18 @@ const updateWalletTransaction = async (req, transactionId, payload) => {
   const idUser = getAuthenticatedUserId(req)
 
   return sequelize.transaction(async (transaction) => {
-    const walletTransaction = await WalletTransaction.findOne({
+    const found = await WalletTransaction.findOne({
       where: { id: transactionId, idUser },
       transaction
     })
+    if (!found) {
+      throw createHttpError('Movimiento de ahorro no encontrado.', 404)
+    }
+
+    // Lock the wallet before deciding anything, and work on the row as the locked
+    // read sees it, so two edits at once cannot both pass the balance check.
+    const before = await loadWalletBalances(found.idUserWallet, idUser, transaction, { lock: true })
+    const walletTransaction = before.transactions.find((entry) => entry.id === found.id)
     if (!walletTransaction) {
       throw createHttpError('Movimiento de ahorro no encontrado.', 404)
     }
@@ -292,17 +314,9 @@ const updateWalletTransaction = async (req, transactionId, payload) => {
     if (payload.date !== undefined) updates.date = new Date(payload.date)
     if (payload.notes !== undefined) updates.notes = payload.notes
 
+    const previousCurrency = walletTransaction.currencyCode
     const nextAmount = updates.amount ?? walletTransaction.amount
     const nextCurrency = updates.currencyCode ?? walletTransaction.currencyCode
-
-    if (walletTransaction.type === 'withdrawal') {
-      const context = await loadWalletBalances(walletTransaction.idUserWallet, idUser, transaction)
-      const currentBalance = getBalanceForCurrency(context.balances, nextCurrency)
-      const adjustedBalance = currentBalance + Number(walletTransaction.amount)
-      if (nextAmount > adjustedBalance) {
-        throw createHttpError(`Saldo insuficiente en ${nextCurrency}. Disponible: ${adjustedBalance}.`, 400)
-      }
-    }
 
     await walletTransaction.update(updates, { transaction })
 
@@ -314,6 +328,7 @@ const updateWalletTransaction = async (req, transactionId, payload) => {
     }
 
     const context = await loadWalletBalances(walletTransaction.idUserWallet, idUser, transaction)
+    assertNoNewOverdraft(before.balances, context.balances, [previousCurrency, nextCurrency])
     return {
       transaction: walletTransaction,
       wallet: await formatWalletResponse(context)
@@ -325,18 +340,25 @@ const deleteWalletTransaction = async (req, transactionId) => {
   const idUser = getAuthenticatedUserId(req)
 
   return sequelize.transaction(async (transaction) => {
-    const walletTransaction = await WalletTransaction.findOne({
+    const found = await WalletTransaction.findOne({
       where: { id: transactionId, idUser },
       transaction
     })
+    if (!found) {
+      throw createHttpError('Movimiento de ahorro no encontrado.', 404)
+    }
+
+    const walletId = found.idUserWallet
+    const before = await loadWalletBalances(walletId, idUser, transaction, { lock: true })
+    const walletTransaction = before.transactions.find((entry) => entry.id === found.id)
     if (!walletTransaction) {
       throw createHttpError('Movimiento de ahorro no encontrado.', 404)
     }
 
-    const walletId = walletTransaction.idUserWallet
     await cascadeDeleteWalletTransaction(walletTransaction, transaction)
 
     const context = await loadWalletBalances(walletId, idUser, transaction)
+    assertNoNewOverdraft(before.balances, context.balances, [walletTransaction.currencyCode])
     return {
       message: 'Movimiento de ahorro eliminado.',
       wallet: await formatWalletResponse(context)

@@ -46,9 +46,10 @@ async function createProposal ({ idUser, operationType, payload, summaryEs }) {
   })
 }
 
-async function getPendingOperation (pendingOperationId, idUser) {
+async function getPendingOperation (pendingOperationId, idUser, options = {}) {
   const pending = await McpPendingOperation.findOne({
-    where: { id: pendingOperationId, idUser }
+    where: { id: pendingOperationId, idUser },
+    ...options
   })
   if (!pending) {
     throw createHttpError(getMcpMessage('OPERATION_NOT_FOUND'), 404, 'OPERATION_NOT_FOUND')
@@ -56,63 +57,82 @@ async function getPendingOperation (pendingOperationId, idUser) {
   return pending
 }
 
-async function markExpiredIfNeeded (pending) {
+async function markExpiredIfNeeded (pending, options = {}) {
   if (pending.status === 'pending' && pending.expiresAt <= new Date()) {
-    await pending.update({ status: 'expired' })
-    return pending.reload()
+    await pending.update({ status: 'expired' }, options)
+    return pending.reload(options)
   }
   return pending
 }
 
+// The operation is read with a row lock and marked confirmed in the same
+// transaction that decides whether to save it. Two confirmations of one operation
+// (a double tap, a retry of the assistant) queue up on the lock: the second one
+// finds it already confirmed instead of saving the movement again. If saving
+// fails the transaction rolls back and the operation stays pending, so it can be
+// retried. An expired operation is recorded as expired and answered after the
+// commit, because throwing inside the transaction would undo that record.
 async function confirmWrite ({ pendingOperationId, idUser, persistFn }) {
-  let pending = await getPendingOperation(pendingOperationId, idUser)
-  pending = await markExpiredIfNeeded(pending)
+  let failure = null
 
-  if (pending.status === 'confirmed') {
-    const storedRef = parseStoredJson(pending.resultRef)
-    const resultRef = storedRef.ok ? storedRef.value : null
+  const result = await McpPendingOperation.sequelize.transaction(async (transaction) => {
+    const writeOptions = { transaction }
+    const readOptions = transaction.LOCK ? { transaction, lock: transaction.LOCK.UPDATE } : writeOptions
+
+    let pending = await getPendingOperation(pendingOperationId, idUser, readOptions)
+    pending = await markExpiredIfNeeded(pending, writeOptions)
+
+    if (pending.status === 'confirmed') {
+      const storedRef = parseStoredJson(pending.resultRef)
+      const resultRef = storedRef.ok ? storedRef.value : null
+      return {
+        status: 'already_confirmed',
+        message: getMcpMessage('OPERATION_ALREADY_CONFIRMED'),
+        entity: resultRef?.entity,
+        id: resultRef?.id
+      }
+    }
+
+    if (pending.status !== 'pending') {
+      if (pending.status === 'expired') {
+        failure = createHttpError(getMcpMessage('OPERATION_EXPIRED'), 410, 'OPERATION_EXPIRED')
+        return null
+      }
+      if (pending.status === 'cancelled') {
+        throw createHttpError(getMcpMessage('PENDING_INVALIDATED'), 409, 'PENDING_INVALIDATED')
+      }
+      throw createHttpError(getMcpMessage('OPERATION_NOT_FOUND'), 404, 'OPERATION_NOT_FOUND')
+    }
+
+    if (pending.expiresAt <= new Date()) {
+      await pending.update({ status: 'expired' }, writeOptions)
+      failure = createHttpError(getMcpMessage('OPERATION_EXPIRED'), 410, 'OPERATION_EXPIRED')
+      return null
+    }
+
+    const storedPayload = parseStoredJson(pending.payload)
+    if (!storedPayload.ok) {
+      throw createHttpError(getMcpMessage('PAYLOAD_UNREADABLE'), 422, 'PAYLOAD_UNREADABLE')
+    }
+
+    const resultRef = await persistFn(storedPayload.value, pending.operationType)
+    await pending.update({
+      status: 'confirmed',
+      confirmedAt: new Date(),
+      resultRef
+    }, writeOptions)
+
     return {
-      status: 'already_confirmed',
-      message: getMcpMessage('OPERATION_ALREADY_CONFIRMED'),
-      entity: resultRef?.entity,
-      id: resultRef?.id
+      status: 'confirmed',
+      message: resultRef.message,
+      entity: resultRef.entity,
+      id: resultRef.id,
+      sourceChannel: 'mcp'
     }
-  }
-
-  if (pending.status !== 'pending') {
-    if (pending.status === 'expired') {
-      throw createHttpError(getMcpMessage('OPERATION_EXPIRED'), 410, 'OPERATION_EXPIRED')
-    }
-    if (pending.status === 'cancelled') {
-      throw createHttpError(getMcpMessage('PENDING_INVALIDATED'), 409, 'PENDING_INVALIDATED')
-    }
-    throw createHttpError(getMcpMessage('OPERATION_NOT_FOUND'), 404, 'OPERATION_NOT_FOUND')
-  }
-
-  if (pending.expiresAt <= new Date()) {
-    await pending.update({ status: 'expired' })
-    throw createHttpError(getMcpMessage('OPERATION_EXPIRED'), 410, 'OPERATION_EXPIRED')
-  }
-
-  const storedPayload = parseStoredJson(pending.payload)
-  if (!storedPayload.ok) {
-    throw createHttpError(getMcpMessage('PAYLOAD_UNREADABLE'), 422, 'PAYLOAD_UNREADABLE')
-  }
-
-  const resultRef = await persistFn(storedPayload.value, pending.operationType)
-  await pending.update({
-    status: 'confirmed',
-    confirmedAt: new Date(),
-    resultRef
   })
 
-  return {
-    status: 'confirmed',
-    message: resultRef.message,
-    entity: resultRef.entity,
-    id: resultRef.id,
-    sourceChannel: 'mcp'
-  }
+  if (failure) throw failure
+  return result
 }
 
 module.exports = {
