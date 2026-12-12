@@ -747,6 +747,25 @@ Every `GET` under `/movements` answers `200` (some used to answer `201`).
 
 ---
 
+## Projections (`/v1/projections`)
+
+### Get Projections
+
+- **URL**: `/`
+- **Method**: `GET`
+- **Requires Auth**: Yes
+- **Description**: Projects the balance for the next three months in ARS. The average monthly change is the net balance (income minus expense) of the last three full months divided by 3, added on top of the current accumulated balance. The database adds the amounts up per currency and type (`SUM ... GROUP BY`), so the work does not grow with the number of movements, and it takes two reads in total.
+- **Response** `200 OK`:
+  ```json
+  {
+    "conversionStatus": "ok",
+    "projections": [
+      { "month": "January 2027", "projectedBalance": 7700, "averageChange": 1700 }
+    ]
+  }
+  ```
+  When the rate APIs fail or there is no user: `{ "conversionStatus": "unavailable", "conversionMessage": "...", "projections": [] }`.
+
 ## Notifications (`/v1/notifications`)
 
 ### Get Notifications

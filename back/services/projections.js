@@ -1,4 +1,4 @@
-const { Movement } = require('../models')
+const { Movement, sequelize } = require('../models')
 const { Op } = require('sequelize')
 const moment = require('moment')
 const { convertMovementsAggregate } = require('../helpers/conversionContext')
@@ -9,17 +9,25 @@ const unavailableResult = (message) => ({
   projections: []
 })
 
-const sumNetBalanceArs = async (idUser, startDate, endDate) => {
-  const movements = await Movement.findAll({
+const FIRST_DAY = new Date('1970-01-01')
+
+// The database adds the amounts up per currency and type, so the service gets a
+// handful of rows instead of every movement the user ever registered. Converting
+// the sum is the same as converting each amount: the rate is a plain multiplier.
+const readSums = (idUser, startDate, endDate) => {
+  return Movement.findAll({
     where: {
       idUser,
       date: { [Op.between]: [startDate, endDate] }
     },
-    attributes: ['amount', 'currencyCode', 'idMovementType'],
+    attributes: [
+      'currencyCode',
+      'idMovementType',
+      [sequelize.fn('SUM', sequelize.col('amount')), 'amount']
+    ],
+    group: ['currencyCode', 'idMovementType'],
     raw: true
   })
-
-  return convertMovementsAggregate(movements)
 }
 
 const getProjections = async (req) => {
@@ -30,30 +38,31 @@ const getProjections = async (req) => {
     }
 
     const projections = []
-    let totalBalanceChange = 0
 
-    for (let i = 1; i <= 3; i++) {
-      const startOfMonth = moment().subtract(i, 'months').startOf('month').toDate()
-      const endOfMonth = moment().subtract(i, 'months').endOf('month').toDate()
-      const monthAggregate = await sumNetBalanceArs(idUser, startOfMonth, endOfMonth)
+    // The average monthly change is the net of the last three full months / 3, so
+    // one read over the whole range gives the same number as three separate ones.
+    const [recentSums, totalSums] = await Promise.all([
+      readSums(
+        idUser,
+        moment().subtract(3, 'months').startOf('month').toDate(),
+        moment().subtract(1, 'months').endOf('month').toDate()
+      ),
+      readSums(idUser, FIRST_DAY, moment().endOf('day').toDate())
+    ])
 
-      if (monthAggregate.conversionStatus === 'unavailable') {
-        return unavailableResult(monthAggregate.conversionMessage)
-      }
+    // One after the other on purpose: the first call fills the exchange rate cache
+    // and the second reads it, instead of both asking the rate APIs at once.
+    const recentAggregate = await convertMovementsAggregate(recentSums)
+    const totalAggregate = await convertMovementsAggregate(totalSums)
 
-      totalBalanceChange += Number(monthAggregate.balance) || 0
+    if (recentAggregate.conversionStatus === 'unavailable') {
+      return unavailableResult(recentAggregate.conversionMessage)
     }
-
-    const averageChange = totalBalanceChange / 3
-    const totalAggregate = await sumNetBalanceArs(
-      idUser,
-      new Date('1970-01-01'),
-      moment().endOf('day').toDate()
-    )
-
     if (totalAggregate.conversionStatus === 'unavailable') {
       return unavailableResult(totalAggregate.conversionMessage)
     }
+
+    const averageChange = (Number(recentAggregate.balance) || 0) / 3
 
     let currentBalance = Number(totalAggregate.balance) || 0
 
