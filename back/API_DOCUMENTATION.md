@@ -188,7 +188,7 @@ Every authenticated route answers `503 { error: 'Servicio no disponible' }` (not
 
 - **URL**: `/:id`
 - **Method**: `PUT`
-- **Requires Auth**: Yes. A user may update only their own profile; updating another user requires the `updateUser` permission (`403` otherwise). `idRol` and `status` are ignored unless the token includes `updateUser`. A new password must satisfy the password policy.
+- **Requires Auth**: Yes. A user may update only their own profile; updating another user requires the `updateUser` permission (`403` otherwise). `idRol` and `status` are ignored unless the token includes `updateUser`. A new password must satisfy the password policy. Changing `email` or `username` of your own account requires the current password in `password` (`400` if missing, `403` if wrong); an admin with `updateUser` editing another user does not need it. Sending `newPassword` always requires the target's current `password`. An `email` or `username` already used by another account (in either column) responds `409`.
 - **Description**: Updates user details.
 - **Params**:
   - `id` (integer): User ID.

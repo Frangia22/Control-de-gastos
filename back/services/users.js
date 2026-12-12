@@ -84,38 +84,68 @@ const createUser = async (userData) => {
     throw new Error(error)
   }
 }
-const updateUser = async (id, bodyData) => {
-  let { firstname, lastname, username, email, password = null, newPassword = null, status, idRol } = bodyData
-  let userData = {}
+const sameText = (left, right) => String(left || '').trim().toLowerCase() === String(right || '').trim().toLowerCase()
+
+// Sign-in and password recovery look an account up by email OR username, so a
+// new value must be free in both columns or two rows would answer to one login.
+async function assertIdentityAvailable (id, values) {
+  if (values.length === 0) return
+  const taken = await User.findOne({
+    attributes: ['id'],
+    where: {
+      id: { [Op.ne]: id },
+      [Op.or]: [{ email: { [Op.in]: values } }, { username: { [Op.in]: values } }]
+    }
+  })
+  if (taken) {
+    throw httpError('El email o el usuario ya está registrado', 409)
+  }
+}
+
+const updateUser = async (id, bodyData, actorId) => {
+  const { firstname, lastname, username, email, password = null, newPassword = null, status, idRol } = bodyData
   const errors = await validateUserData(bodyData, true)
   if (Object.keys(errors).length > 0) {
     throw new Error(JSON.stringify(errors))
   }
   try {
     const findUserExist = await User.findByPk(id)
-    if (findUserExist != null) {
-      if (password != null && newPassword != null) {
-        if (!validatePassword(newPassword)) {
-          throw httpError('La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un carácter especial', 400)
-        }
-        const matchPass = await comparePassword(password, findUserExist.password)
-        if (matchPass) {
-          password = await hashPassword(newPassword)
-          userData = withoutUndefined({ firstname, lastname, username, email, password, status, idRol })
-        } else {
-          throw new Error('Password incorrect value')
-        }
-      } else {
-        userData = withoutUndefined({ firstname, lastname, username, email, status, idRol })
-      }
-      const userUpdated = await User.update(userData, {
-        where: {
-          id
-        }
-      })
-      return userUpdated
+    if (findUserExist == null) return false
+
+    const changedIdentity = [
+      email !== undefined && !sameText(email, findUserExist.email) ? email : null,
+      username !== undefined && !sameText(username, findUserExist.username) ? username : null
+    ].filter(Boolean)
+    const isSelf = actorId == null || String(actorId) === String(id)
+
+    if (newPassword != null && !validatePassword(newPassword)) {
+      throw httpError('La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un carácter especial', 400)
     }
-    return false
+    await assertIdentityAvailable(id, changedIdentity)
+
+    // Changing who you sign in as (or the password) needs the current password,
+    // so a stolen session token alone cannot take the account over. An admin
+    // editing someone else's profile does not know that password.
+    const needsCurrentPassword = newPassword != null || (isSelf && changedIdentity.length > 0)
+    if (needsCurrentPassword) {
+      if (password == null || password === '') {
+        throw httpError('Ingresá tu contraseña actual para confirmar el cambio', 400)
+      }
+      if (!(await comparePassword(password, findUserExist.password))) {
+        throw httpError('La contraseña actual es incorrecta', 403)
+      }
+    }
+
+    const userData = withoutUndefined({
+      firstname,
+      lastname,
+      username,
+      email,
+      password: newPassword != null ? await hashPassword(newPassword) : undefined,
+      status,
+      idRol
+    })
+    return await User.update(userData, { where: { id } })
   } catch (error) {
     if (error.statusCode) throw error
     throw new Error(error)

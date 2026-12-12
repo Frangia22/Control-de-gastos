@@ -30,7 +30,7 @@ const createUser = async (req, res) => {
 }
 const updateUser = async (req, res) => {
   try {
-    const userUpdated = await userService.updateUser(req.params.id, req.body)
+    const userUpdated = await userService.updateUser(req.params.id, req.body, req.user.idUser)
     userUpdated
       ? res.status(200).json({ message: 'User updated' })
       : res.status(400).json({ message: 'User not found' })
