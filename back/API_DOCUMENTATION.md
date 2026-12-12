@@ -800,7 +800,7 @@ Set `PURGE_EXPIRED_DATA=false` to turn the job off in an instance (for example, 
 - **URL**: `/dispatch`
 - **Method**: `POST`
 - **Requires Auth**: Yes. Rate limited to 5 requests per minute per IP (`429` with `Retry-After`).
-- **Description**: Builds the same notifications and sends each one as a push to the caller's subscriptions, once. A notification is marked as sent **before** the push goes out, so two requests at the same time cannot both send it, and one already sent is skipped. The unique `(idUser, identifier)` index of migration `20261211000001` closes the remaining race; apply it before relying on this under concurrency. Without VAPID configured nothing is delivered.
+- **Description**: Builds the same notifications and sends each one as a push to the caller's subscriptions, once. A notification is marked as sent **before** the push goes out, so two requests at the same time cannot both send it, and one already sent is skipped. The unique `(idUser, identifier)` index of migration `20261211000001` closes the remaining race; apply it before relying on this under concurrency. Without VAPID configured nothing is delivered. The web app calls it at most once every 6 hours while the user is signed in, and only from a browser that has the push permission granted and a push subscription, because an alert is marked as sent the moment it goes out.
 - **Response** `200 OK`: `{ "sent": 2 }` (how many were newly sent).
 
 ## Push Notifications (`/v1/push`)
