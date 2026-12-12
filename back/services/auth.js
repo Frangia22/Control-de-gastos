@@ -38,6 +38,12 @@ const buildSessionForUser = async (user) => {
   return { token, decodedToken }
 }
 
+let dummyHash
+const getDummyHash = () => {
+  if (!dummyHash) dummyHash = hashPassword('not-a-real-password')
+  return dummyHash
+}
+
 const singIn = async (email, password) => {
   // eslint-disable-next-line no-useless-catch
   try {
@@ -58,18 +64,27 @@ const singIn = async (email, password) => {
     })
 
     if (!users || users.length === 0) {
+      // Same cost as a real check, so response time does not reveal which logins exist.
+      await comparePassword(password, await getDummyHash())
       throw new Error('User or password incorrect')
     }
 
-    const foundUser = users[0]
-
-    if (!foundUser.status) {
-      throw new Error('User disabled')
+    // Several rows can share a login (email and username are not unique). Use
+    // the one whose password matches instead of an arbitrary first row.
+    let foundUser = null
+    for (const candidate of users) {
+      if (await comparePassword(password, candidate.password)) {
+        foundUser = candidate
+        break
+      }
+    }
+    if (!foundUser) {
+      throw new Error('Password incorrect')
     }
 
-    const validPassword = await comparePassword(password, foundUser.password)
-    if (!validPassword) {
-      throw new Error('Password incorrect')
+    // Only someone who proved the password learns the account is disabled.
+    if (!foundUser.status) {
+      throw new Error('User disabled')
     }
 
     return buildSessionForUser(foundUser)

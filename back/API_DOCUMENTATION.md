@@ -27,7 +27,7 @@ Every authenticated route answers `503 { error: 'Servicio no disponible' }` (not
 - **Response**:
   - `200 OK`: Returns the token.
   - `401 Unauthorized`: `{ error: 'Usuario o contraseña incorrectos' }` for an unknown user or a wrong password. The two cases use the same response.
-  - `403 Forbidden`: User disabled.
+  - `403 Forbidden`: User disabled. Only returned when the password is correct, so a wrong password on a disabled account is the same generic `401`. If several accounts share the login, the one whose password matches is used.
   - `429 Too Many Requests`: 10 attempts per minute per IP, and 10 per 15 minutes per account and IP pair (so a third party cannot lock someone out of their own login). With `REDIS_URL` the counters are shared across processes; otherwise each process keeps its own. If Redis fails, the process falls back to its own in-memory counters and logs a warning; it never lets requests through unlimited.
 
 ### Sign Up
