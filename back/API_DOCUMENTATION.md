@@ -775,6 +775,7 @@ Not an endpoint: a job inside the server process (`services/purgeExpired.js`, st
 | `WebAuthnChallenges` | expired more than 1 day ago |
 | `McpOAuthTokens` | created more than 31 days ago (a refresh token lives 30 days from the row's creation) |
 | `McpPendingOperations` | not `confirmed` and expired more than 7 days ago |
+| `SentNotifications` | sent more than 62 days ago (an alert identifier carries its month or day, so an older mark can no longer stop a duplicate) |
 
 Confirmed pending operations are kept as the record of what the assistant changed. Revoked OAuth tokens are kept until the refresh lifetime is over, because they are what detects a replayed refresh token. After that a replayed token answers `invalid_grant` like any unknown one, but no longer revokes the authorization, and it could not be used anyway.
 
