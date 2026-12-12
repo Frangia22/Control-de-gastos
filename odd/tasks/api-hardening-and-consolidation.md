@@ -30,14 +30,14 @@ Objective: close the verified API holes in `docs/plans/api-hardening-and-consoli
 
 ## Tasks
 - [x] T1 S1-S7 inline: authorization holes, front auth headers, API docs. Back suite 342 tests, 3 failures fixed (mcpTools signature, mcpBudget ownership). Front createIncome/wayToPay/roles auth tests green.
-- [ ] T2 S8-S10, S12-S17 inline: auth abuse, except S11 (user decision)
-- [ ] T3 S18-S22, S24-S27 inline: OAuth/push, except shared store and issuer env name
-- [ ] T4 S28 done (pagination clamp). S29-S33 not started. Document status mismatch still open.
-- [x] T5 S36 inline: `getDate` includes day 31 (`back/__tests__/getDate.monthEnd.test.js`). S34-S35 and S37 blocked on spec 009.
-- [ ] T6 S38-S43, S45-S46 inline: performance that does not need a migration or a new dependency
-- [ ] T7 S48-S50 inline: concurrency
-- [ ] T8 S51-S54 inline: error contract on touched controllers
-- [ ] T9 S55-S59 blocked: ask before each deployment item
+- [x] T2 S8-S10, S12-S17 inline: auth abuse. Commits 33635cb, 24170d0, 2397a70, 3cf187d, 4fe1ea2. S11 resolved without refresh tokens: `checkToken` reads role and status from the database on every request (7296b1a).
+- [ ] T3 S18-S22, S24-S27 inline: OAuth/push. S18-S20 and S23 done (33635cb). Push SSRF, shared store and issuer env name still open.
+- [ ] T4 S28 done (pagination clamp). S32 done. S29-S31 and S33 not started. Document status mismatch still open.
+- [x] T5 S36 inline: `getDate` includes day 31 (`back/__tests__/getDate.monthEnd.test.js`). S34-S35 and S37 follow spec 009 (draft in `specs/009-finance-tracking-breakdown-contract/`).
+- [x] T6 S38-S43, S45-S46 inline: summary and compact latest-N (4ec93b9), dashboard on one request (bd454f7), notifications in fixed queries (98b6b4d), projections grouped in SQL (789c43e), exchange-rate timeout and single flight (7d69cda). Index and `compression` items still need the user.
+- [ ] T7 S48-S50 inline: concurrency. Last-admin check decided under a lock (90ce65a, 9ae300e) and rate-limit counters atomic (24170d0). Wallet row lock, linked-movement transaction and `confirmWrite` atomicity still open.
+- [ ] T8 S51-S54 inline: error contract. Only the touched paths answer 503 on a database failure (`checkToken`, `hasPermission`, `verify-token`). The global error middleware is still open.
+- [ ] T9 S55-S59 blocked: ask before each deployment item. Done with the user's go-ahead: Dockerfile, `.dockerignore`, lockfile (430d31c), expired-data purge (326c865), uniqueness migration `20261212000001` (500caf2, not applied). `docker-compose.yml` untouched.
 
 ## Log
 - L1 (2026-12-11): "Implementa @docs/plans/api-hardening-and-consolidation.md y reporta qué S# cubrio"
@@ -46,3 +46,4 @@ Objective: close the verified API holes in `docs/plans/api-hardening-and-consoli
 - L3 (2026-12-11): "1 creo que el access token corto con refresh puede funcionar mejor, caso contrario dimelo, 2 mismo cambio, colocando una tag o algo que indique que las rutas son legacy, 3 renombra como seria correcto y documenta la forma correcta, 4 si, 5 autorizo migracion teniendo precaucion de no romper nada, 6 si a lo que sugieres con los indices y busqueda por prefijo, 7 lo pasamos a redis, 8 solo health, chmod y borrar express-session y express-validator, si hay algo mas que consideras oportuno hacerlo puedes llevarlo a cabo"
 - Decision: S11 is not implemented. Recommendation: do not add refresh tokens yet. A short access token does not revoke one already issued, and login, WebAuthn and the front would have to store and rotate a second secret.
 - L4 (2026-12-11): Implemented S8–S10, S12–S20, S23, S32, health, chmod 600 on back/.env, removed express-session and express-validator, added ioredis. Migration `20261211000001` is written and not applied. Search is prefix. Phase 5 consolidation, push SSRF, wallet locks and the error middleware are still open.
+- L5 (2026-12-12): Reconciled the task list with the code and commits (PR #11 and the follow-up PR). Not applied anywhere but the dev database: migrations `20261211000001` and `20261212000001`. Open work: push SSRF, wallet locks and linked-movement transaction, global error middleware, spec 009 decision, removal of the legacy movement routes once the log shows no calls, and the production checks (backup, Admin permissions, `/health`, a push in a browser).
