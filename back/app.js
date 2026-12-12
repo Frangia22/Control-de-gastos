@@ -14,6 +14,7 @@ const v1Router = require('./v1/routes')
 
 // const config = require('./config/config')
 const validateEnv = require('./utils/validateEnv')
+const { notFoundHandler, errorHandler } = require('./helpers/errorHandler')
 
 const app = express()
 validateEnv.validate()
@@ -57,6 +58,18 @@ models.sequelize.authenticate()
     logger.api.error(err)
   })
 
+app.get('/health', async (req, res) => {
+  try {
+    await models.sequelize.authenticate()
+    res.status(200).json({ status: 'ok' })
+  } catch (error) {
+    logger.api.error('Health check failed')
+    res.status(503).json({ status: 'error' })
+  }
+})
+
 app.use('/v1', v1Router)
 app.use('/.well-known', require('./v1/routes/oauthMetadata'))
+app.use(notFoundHandler)
+app.use(errorHandler)
 module.exports = app

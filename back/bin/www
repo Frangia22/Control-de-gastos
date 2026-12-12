@@ -82,6 +82,11 @@ function onError(error) {
  */
 
 function onListening() {
+  // Expired codes, challenges and tokens pile up otherwise. Set
+  // PURGE_EXPIRED_DATA=false to run this somewhere else (a cron, one instance).
+  if (process.env.PURGE_EXPIRED_DATA !== 'false') {
+    require('../services/purgeExpired').startPurgeScheduler();
+  }
   var addr = server.address();
   var bind = typeof addr === 'string'
     ? 'pipe ' + addr

@@ -2,6 +2,18 @@
 
 Base URL: `/v1`
 
+## Health
+
+- **URL**: `/health`
+- **Method**: `GET`
+- **Auth**: public
+- **Description**: Checks that the process can reach the database.
+- **Response**:
+  - `200 OK`: `{ status: 'ok' }`
+  - `503 Service Unavailable`: `{ status: 'error' }`
+
+The token only identifies the user: on every authenticated request the server reads the account status and the role from the database, so disabling a user or changing their role applies immediately instead of when the token expires. (The role and permissions claims inside the token are for the client UI only; the server ignores them.) Every authenticated route answers `503 { error: 'Servicio no disponible' }` (not `401`) when the database cannot be reached to confirm the session, so clients keep the session. `REDIS_URL` (for example `redis://127.0.0.1:6379`) shares auth and OAuth rate limits across processes. Without it, each process keeps its own counters. `PUBLIC_API_URL` is the public origin of this API (no trailing path). OAuth discovery uses it. In production a missing value responds 500 instead of trusting the `Host` header. `SMTP_ALLOW_INVALID_CERT=true` is the only way to accept an invalid SMTP certificate.
+
 ## Authentication (`/v1/auth`)
 
 ### Sign In
@@ -14,15 +26,15 @@ Base URL: `/v1`
   - `password` (string, required): User's password.
 - **Response**:
   - `200 OK`: Returns the token.
-  - `404 Not Found`: User not found.
-  - `401 Unauthorized`: Incorrect password.
-  - `403 Forbidden`: User disabled.
+  - `401 Unauthorized`: `{ error: 'Usuario o contraseña incorrectos' }` for an unknown user or a wrong password. The two cases use the same response.
+  - `403 Forbidden`: User disabled. Only returned when the password is correct, so a wrong password on a disabled account is the same generic `401`. If several accounts share the login, the one whose password matches is used.
+  - `429 Too Many Requests`: 10 attempts per minute per IP, and 10 per 15 minutes per account and IP pair (so a third party cannot lock someone out of their own login). With `REDIS_URL` the counters are shared across processes; otherwise each process keeps its own. If Redis fails, the process falls back to its own in-memory counters and logs a warning; it never lets requests through unlimited. The in-memory counters hold up to 1000 keys; when full, the key hit the fewest times is dropped, so a flood of fake keys cannot reset the counter of an account under attack.
 
 ### Sign Up
 
-- **URL**: `/sing-up`
+- **URL**: `/sign-up` (`/sing-up` remains as an alias)
 - **Method**: `POST`
-- **Description**: Registers a new user.
+- **Description**: Registers a new user with the `Cliente` role. Email format and the password policy are required.
 - **Request Body**:
   - `firstname` (string): First name.
   - `lastname` (string): Last name.
@@ -37,28 +49,33 @@ Base URL: `/v1`
 
 - **URL**: `/verify-token`
 - **Method**: `GET`
-- **Description**: Verifies if the current token is valid.
-- **Headers**:
-  - `Authorization`: Bearer token (implied by typical usage, though controller calls service which might verify req/res directly).
+- **Description**: Verifies a session token. Send it in the `Authorization: Bearer` header. The `?token=` query still works for one release and should not be used for new clients. A password-reset token is rejected.
 - **Response**:
-  - `200 OK`: `{ message: 'User authenticado', decodedToken }`
+  - `200 OK`: `{ message: 'User authenticado', decodedToken }`. The account must still exist and be active.
+  - `401 { error: 'Token expirado' }`: the token expired (the web app listens for this one to end the session).
+  - `401 { error: 'Token invalido' }`: bad signature, a password-reset token, or an account that was disabled or deleted.
+  - `404 { error: 'No hay token' }`: no token sent.
+  - `503 { error: 'Servicio no disponible' }`: the database cannot be reached to confirm the account, so clients keep the session.
 
 ### Forgot Password
 
-- **URL**: `/reset-password`
+- **URL**: `/forgot-password`
 - **Method**: `POST`
-- **Description**: Sends a password reset email.
+- **Description**: Asks for a password-reset email. The response is the same whether or not the email exists.
 - **Request Body**:
   - `email` (string, required): User's email.
+- **Response**:
+  - `200 OK`: `{ success: true, message: 'Si el correo está registrado, vas a recibir instrucciones para restablecer la contraseña.' }`
+  - `429 Too Many Requests`: 5 requests per 15 minutes per IP and per email.
 
 ### Reset Password
 
-- **URL**: `/forgot-password`
+- **URL**: `/reset-password`
 - **Method**: `POST`
-- **Description**: Resets the password using a token.
+- **Description**: Sets a new password with a single-use token (`aud: password-reset`, 10 minutes). The token cannot be used as a session.
 - **Request Body**:
   - `token` (string, required): Reset token.
-  - `password` (string, required): New password.
+  - `password` (string, required): New password. Same policy as sign-up.
 
 ### WebAuthn config
 
@@ -150,21 +167,24 @@ Base URL: `/v1`
 - **URL**: `/`
 - **Method**: `GET`
 - **Requires Auth**: Yes (`viewUsers` permission)
-- **Description**: Retrieves a list of all users.
+- **Description**: Retrieves a list of all users. `page` and `size` use the same limits as movements (`size` max 100).
 
 ### Get One User
 
 - **URL**: `/:id`
 - **Method**: `GET`
+- **Requires Auth**: Yes. The caller may read their own id. Reading another user requires `viewUsers`.
 - **Description**: Retrieves a specific user by ID.
 - **Params**:
   - `id` (integer): User ID.
+- **Response** `404`: `{ "error": "Usuario no encontrado" }`.
 
 ### Create User
 
 - **URL**: `/`
 - **Method**: `POST`
-- **Description**: Creates a new user (admin function).
+- **Requires Auth**: Yes (`createUser` permission)
+- **Description**: Creates a new user (admin function). Duplicate emails are rejected.
 - **Request Body**:
   - Same as Sign Up, plus `idRol` (integer).
 
@@ -172,6 +192,7 @@ Base URL: `/v1`
 
 - **URL**: `/:id`
 - **Method**: `PUT`
+- **Requires Auth**: Yes. A user may update only their own profile; updating another user requires the `updateUser` permission (`403` otherwise). `idRol` and `status` are ignored unless the token includes `updateUser`. A new password must satisfy the password policy. Changing `email` or `username` of your own account requires the current password in `password` (`400` if missing, `403` if wrong); an admin with `updateUser` editing another user does not need it. Sending `newPassword` always requires the target's current `password`. An `email` or `username` already used by another account (in either column) responds `409`, including when two requests race and the database unique index rejects the second one.
 - **Description**: Updates user details.
 - **Params**:
   - `id` (integer): User ID.
@@ -183,17 +204,18 @@ Base URL: `/v1`
 - **URL**: `/status/:id`
 - **Method**: `PUT`
 - **Requires Auth**: Yes (`updateUser` permission)
-- **Description**: Updates user status (active/inactive).
+- **Description**: Updates user status (active/inactive). Disabling the last active Admin responds `400`; the same rule applies to a `PUT /users/:id` that disables an admin or sends an `idRol` (it is checked even when the role is unchanged, and passes as long as the account stays an active admin).
 - **Params**:
   - `id` (integer): User ID.
 - **Request Body**:
-  - `status` (boolean).
+  - `status` (boolean or `0`/`1`). Any other field is ignored.
 
 ### Delete User
 
 - **URL**: `/:id`
 - **Method**: `DELETE`
-- **Description**: Deletes a user.
+- **Requires Auth**: Yes (`deleteUser` permission)
+- **Description**: Deletes one or more users (`id` may be a comma-separated list, at most 20). Every id must be a positive integer. The caller cannot delete themselves or the last active Admin user (`400`). That check runs in a transaction that locks the active admins and decides from the rows as they are under the lock, so two admins deleting each other at the same time cannot both succeed.
 - **Params**:
   - `id` (integer): User ID.
 
@@ -231,12 +253,13 @@ Base URL: `/v1`
 - **Requires Auth**: Yes (`viewMovements` permission)
 - **Description**: Retrieves movements for the authenticated user. Each item includes `currencyCode` (original currency). Without `status`, the response shape, order (`date DESC`) and filters stay as before.
 - **Query**:
-  - `page` (integer, optional): page index, starting at 0.
-  - `size` (integer, optional): page size. Default `5`.
+  - `page` (integer, optional): page index, starting at 0. A non-integer or negative value falls back to `0`.
+  - `size` (integer, optional): page size. Default `5`. Values above `100` are clamped to `100`. A value below `1` or a non-integer falls back to `5`.
   - `search` (string, optional): matches `date` or `detail`.
   - `type` (integer, optional): `1` = income, `2` = expense. Default `1`.
   - `status` (string, optional): `pending` (`status = false`) or `paid` (`status = true`). `pending` orders by `date ASC` across every month. Any other value responds `400` and does not query the database.
-- **Response** `201` when the page has rows. With `status`, the body also includes `summary` computed over the full filtered set, not the page:
+  - `count` (string, optional): `false` returns only `{ "dataRow": [...] }` for a compact "latest N" read: no `COUNT` query, no `User`/`MovementType` joins, no `totalItems`/`totalPages`. Use `type`, `size` and `count=false` instead of `/last-income` and `/last-expense` (for example `GET /movements?type=2&size=5&count=false` for the five latest expenses). Any other value keeps the paginated response.
+- **Response** `200` when the page has rows (it used to be `201`). With `status`, the body also includes `summary` computed over the full filtered set, not the page:
   ```json
   {
     "dataRow": [{ "id": 41, "date": "2026-10-12", "detail": "Alquiler", "amount": 80000, "currencyCode": "ARS", "status": false }],
@@ -257,7 +280,9 @@ Base URL: `/v1`
 - **Response** `400`: `{ "error": "Estado inválido. Usá pending o paid." }`.
 - **Spec**: [specs/008-finance-tracking-dashboard-pending/spec.md](../specs/008-finance-tracking-dashboard-pending/spec.md).
 
-### Get Movement Totals and Quantity
+### Get Movement Totals and Quantity (legacy)
+
+> **Deprecated.** Use `GET /movements/summary`: its `totals.income` and `totals.expense` carry the same amount, quantity and percentage. The route still answers, with the headers `Deprecation: true`, `X-Legacy-Route` and `Link: <...>; rel="successor-version"`. Plan to remove it in a later release.
 
 - **URL**: `/movements-total-and-quantity`
 - **Method**: `GET`
@@ -275,6 +300,7 @@ Base URL: `/v1`
     "exchangeRates": { "USD": 1345.5, "EUR": 1460.2, "source": "dolarapi" }
   }
   ```
+- **Exchange rates**: cached for 15 minutes. Requests that arrive while the rates are being fetched share that one fetch, each upstream request times out after 4 seconds, and a failure is not cached, so the next request tries again.
 - **Response** (APIs de cotización caídas):
   ```json
   {
@@ -292,6 +318,7 @@ Base URL: `/v1`
 - **Method**: `GET`
 - **Requires Auth**: Yes
 - **Description**: Annual history with totals **per currency per month**. Does not convert to a unified ARS total.
+- **Query**: `year` (integer 2000-2100, optional): defaults to the current year. It reads the whole year in one query.
 - **Response** `200 OK`:
   ```json
   [
@@ -307,19 +334,14 @@ Base URL: `/v1`
   ]
   ```
 
-### Get Monthly Statistics
+### Get Summary
 
-- **URL**: `/monthly-stats`
+- **URL**: `/summary`
 - **Method**: `GET`
-- **Requires Auth**: Yes
-- **Description**: Returns statistics for the current month.
-
-### Get Balance
-
-- **URL**: `/balance`
-- **Method**: `GET`
-- **Requires Auth**: Yes
-- **Description**: Returns the current month balance (income, expense, balance) converted to ARS.
+- **Requires Auth**: Yes (`viewMovements` permission)
+- **Query**:
+  - `month` (integer 1-12) and `year` (integer 2000-2100), optional but only together. Without them it is the current month. The response compares with the month before the one asked for. One without the other, or a value out of range, responds `400 { "error": "..." }`.
+- **Description**: The month at a glance, converted to ARS: balance, income and expense, how many movements make up each, and how they compare with the previous month. One request replaces `/balance` plus one `/movements-total-and-quantity` per type.
 - **Response** `200 OK`:
   ```json
   {
@@ -328,15 +350,46 @@ Base URL: `/v1`
     "income": 850000,
     "expense": 30000,
     "percentageChange": "5.0",
+    "totals": {
+      "income": { "amount": 850000, "quantity": 4, "percentageChange": "12.5" },
+      "expense": { "amount": 30000, "quantity": 7, "percentageChange": "-3.0" }
+    },
     "exchangeRates": { "USD": 1345.5, "EUR": 1460.2 }
   }
   ```
+  When the rate APIs fail: `conversionStatus: "unavailable"`, `conversionMessage`, `balance`, `income`, `expense` and `percentageChange` are `null`, and `totals.income` and `totals.expense` still carry their `quantity` with `amount` and `percentageChange` in `null`.
+
+### Get Breakdown
+
+- **URL**: `/breakdown`
+- **Method**: `GET`
+- **Requires Auth**: Yes (`viewMovements` permission)
+- **Query**:
+  - `by` (string, optional): `category` (default) or `day`. Any other value responds `400`.
+  - `month`, `year` (optional): used by `by=category`; without them it is the current month.
+- **Description**: Expense breakdown. `by=category` answers what `/expenses-by-category` answered (`{ conversionStatus, data: [{ category, amount }], exchangeRates }`). `by=day` answers what `/monthly-stats` answered (`topCategory`, `topDay`, `savingsPercentage`, `categoryRanking`, `exchangeRates`). The two shapes differ on purpose to keep current clients working; unifying them is a contract change that needs its own spec.
+
+### Legacy movement routes
+
+These still answer with the `Deprecation: true`, `X-Legacy-Route` and `Link: <...>; rel="successor-version"` headers. The web app no longer calls them.
+
+| Legacy route | Use instead |
+|---|---|
+| `GET /movements/last-income` | `GET /movements?type=1&size=5&count=false` |
+| `GET /movements/last-expense` | `GET /movements?type=2&size=5&count=false` |
+| `GET /movements/balance` | `GET /movements/summary` |
+| `GET /movements/movements-total-and-quantity` | `GET /movements/summary` (`totals`) |
+| `GET /movements/expenses-by-category` | `GET /movements/breakdown?by=category` |
+| `GET /movements/monthly-stats` | `GET /movements/breakdown?by=day` |
+
+Every `GET` under `/movements` answers `200` (some used to answer `201`).
 
 ### Create Movement
 
 - **URL**: `/`
 - **Method**: `POST`
-- **Description**: Creates a new financial movement.
+- **Requires Auth**: Yes (`Authorization: Bearer`)
+- **Description**: Creates a new financial movement for the authenticated user. `idUser` in the body is ignored.
 - **Request Body**:
   - `date` (date): Date of movement.
   - `detail` (string): Description.
@@ -377,10 +430,10 @@ Base URL: `/v1`
 - **URL**: `/`
 - **Method**: `POST`
 - **Requires Auth**: Yes
-- **Description**: Creates a budget for a category.
+- **Description**: Creates or updates the caller's budget for a category (one row per user and category). Other body fields are ignored.
 - **Request Body**:
-  - `idCategory` (integer, required): Category ID.
-  - `amount` (float, required): Budget limit.
+  - `idCategory` (integer, required): Category ID. Must exist.
+  - `amount` (float, required): Budget limit, greater than 0.
 
 ### Get Budgets
 
@@ -418,7 +471,7 @@ Base URL: `/v1`
 - **URL**: `/:id`
 - **Method**: `PUT`
 - **Requires Auth**: Yes
-- **Description**: Updates a budget.
+- **Description**: Updates a budget owned by the authenticated user. Another user's budget responds `404`.
 - **Params**:
   - `id` (integer): Budget ID.
 - **Request Body**:
@@ -429,7 +482,7 @@ Base URL: `/v1`
 - **URL**: `/:id`
 - **Method**: `DELETE`
 - **Requires Auth**: Yes
-- **Description**: Deletes a budget.
+- **Description**: Deletes a budget owned by the authenticated user. Another user's budget responds `404`.
 
 ---
 
@@ -640,13 +693,36 @@ Base URL: `/v1`
 
 ---
 
+## Categories (`/v1/categories`)
+
+### Get Categories
+
+- **URL**: `/`
+- **Method**: `GET`
+- **Requires Auth**: Yes
+- **Description**: Shared category catalog. Requires a session.
+
+---
+
+## Way To Pay (`/v1/way-to-pay`)
+
+### Get Payment Methods
+
+- **URL**: `/`
+- **Method**: `GET`
+- **Requires Auth**: Yes
+- **Description**: Shared payment-method catalog. Requires a session.
+
+---
+
 ## Roles (`/v1/rols`)
 
 ### Get Roles
 
 - **URL**: `/`
 - **Method**: `GET`
-- **Description**: Retrieves all roles.
+- **Requires Auth**: Yes (`viewRols` permission)
+- **Description**: Retrieves all roles. `GET /permissions` requires `viewPermissions`. `GET /and-permissions` and `GET /:id` require `viewRols`. Creating a role requires `createRol`. Updating a role, assigning a permission, or `DELETE /:idRol/permissions/:idPermission` requires `updateRol`. Deleting a role requires `deleteRol`. A role that still has users cannot be deleted. Permissions cannot be removed from the Admin role while only one admin user exists.
 
 ### Create Role
 
@@ -661,12 +737,88 @@ Base URL: `/v1`
 
 - **URL**: `/assign-permission`
 - **Method**: `POST`
+- **Requires Auth**: Yes (`updateRol` permission)
 - **Description**: Assigns a permission to a role.
+
+### Remove Permission
+
+- **URL**: `/:idRol/permissions/:idPermission`
+- **Method**: `DELETE`
+- **Requires Auth**: Yes (`updateRol` permission)
+- **Description**: Removes a permission from a role.
 - **Request Body**:
   - `idRol` (integer): Role ID.
   - `idPermission` (integer): Permission ID.
 
 ---
+
+## Unique accounts
+
+`Users.email` and `Users.username` each have a unique index (migration `20261212000001`), so the database, not only the code, refuses a repeated value when two requests arrive together. The columns use a case- and accent-insensitive collation: `Ana@x.com` and `ana@x.com` are the same value, as they already were at sign-in. Several `NULL` values are allowed. A request rejected by the index answers like the normal duplicate check: sign-up `400`, admin create `400`, profile edit `409`.
+
+The index covers each column on its own. A username equal to someone else's email is still blocked only by the code check, because sign-in looks accounts up by either column.
+
+The migration refuses to run while two accounts share a value and lists their ids; it never deletes or renames accounts. Check first with:
+
+```sql
+SELECT GROUP_CONCAT(id ORDER BY id) AS ids FROM Users GROUP BY email HAVING COUNT(*) > 1;
+SELECT GROUP_CONCAT(id ORDER BY id) AS ids FROM Users GROUP BY username HAVING COUNT(*) > 1;
+```
+
+## Expired data cleanup
+
+Not an endpoint: a job inside the server process (`services/purgeExpired.js`, started from `bin/www`) that runs 1 minute after start and every 6 hours. It deletes in batches of 500, at most 20 batches per table per run, and one table failing never stops the others (the failure is logged).
+
+| Table | Deleted when |
+|---|---|
+| `McpOAuthAuthorizationCodes` | expired more than 1 day ago |
+| `WebAuthnChallenges` | expired more than 1 day ago |
+| `McpOAuthTokens` | created more than 31 days ago (a refresh token lives 30 days from the row's creation) |
+| `McpPendingOperations` | not `confirmed` and expired more than 7 days ago |
+
+Confirmed pending operations are kept as the record of what the assistant changed. Revoked OAuth tokens are kept until the refresh lifetime is over, because they are what detects a replayed refresh token. After that a replayed token answers `invalid_grant` like any unknown one, but no longer revokes the authorization, and it could not be used anyway.
+
+Set `PURGE_EXPIRED_DATA=false` to turn the job off in an instance (for example, to run it from a cron on one instance only). Several instances running it is safe: deleting is idempotent.
+
+## Projections (`/v1/projections`)
+
+### Get Projections
+
+- **URL**: `/`
+- **Method**: `GET`
+- **Requires Auth**: Yes
+- **Description**: Projects the balance for the next three months in ARS. The average monthly change is the net balance (income minus expense) of the last three full months divided by 3, added on top of the current accumulated balance. The database adds the amounts up per currency and type (`SUM ... GROUP BY`), so the work does not grow with the number of movements, and it takes two reads in total.
+- **Response** `200 OK`:
+  ```json
+  {
+    "conversionStatus": "ok",
+    "projections": [
+      { "month": "January 2027", "projectedBalance": 7700, "averageChange": 1700 }
+    ]
+  }
+  ```
+  When the rate APIs fail or there is no user: `{ "conversionStatus": "unavailable", "conversionMessage": "...", "projections": [] }`.
+
+## Notifications (`/v1/notifications`)
+
+### Get Notifications
+
+- **URL**: `/`
+- **Method**: `GET`
+- **Requires Auth**: Yes
+- **Description**: Alerts for the authenticated user. **Read only**: it never sends a push and never stores anything (it used to do both on every call). It runs a fixed number of queries however many categories exist.
+- **Response** `200 OK`: an array of `{ type, message, identifier, category }`:
+  - `budget_alert` (`type: alert`): a category whose spending grew more than 30% against last month. Both months are compared in ARS, so currencies are never added raw. If the exchange rates are unavailable these alerts are skipped and the rest still answer.
+  - `missing_income` (`type: warning`): an income of last month with no income of the same amount and category this month, once the day it used to arrive has passed.
+  - `pending_movements` (`type: info`): movements still pending after 30 days. Pending means any text the app stores for it (`Pendiente`, `No pagado`, `0`, `false`), not only `Pendiente`.
+
+### Dispatch Notifications
+
+- **URL**: `/dispatch`
+- **Method**: `POST`
+- **Requires Auth**: Yes. Rate limited to 5 requests per minute per IP (`429` with `Retry-After`).
+- **Description**: Builds the same notifications and sends each one as a push to the caller's subscriptions, once. A notification is marked as sent **before** the push goes out, so two requests at the same time cannot both send it, and one already sent is skipped. The unique `(idUser, identifier)` index of migration `20261211000001` closes the remaining race; apply it before relying on this under concurrency. Without VAPID configured nothing is delivered. The web app calls it at most once every 6 hours while the user is signed in, and only from a browser that has the push permission granted and a push subscription, because an alert is marked as sent the moment it goes out.
+- **Response** `200 OK`: `{ "sent": 2 }` (how many were newly sent).
 
 ## Push Notifications (`/v1/push`)
 

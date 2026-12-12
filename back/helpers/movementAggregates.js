@@ -1,4 +1,4 @@
-const { sumMovementsInArs } = require('./currencyConversion')
+const { sumMovementsInArs, convertAmountToArs } = require('./currencyConversion')
 const { SUPPORTED_CODES } = require('./currencyValidation')
 
 const buildEmptyCurrencyTotals = () => {
@@ -30,6 +30,18 @@ const sumMovementsByTypeInArs = (movements, rates, movementType) => {
   )
 }
 
+// Adds up the ARS value of each movement under the key keyOf() gives it.
+// Keys keep the order in which they first appear.
+const groupTotalsInArs = (movements, keyOf, rates) => {
+  const totals = {}
+  movements.forEach((movement) => {
+    const key = keyOf(movement)
+    const amountArs = convertAmountToArs(movement.amount, movement.currencyCode || 'ARS', rates)
+    totals[key] = (totals[key] || 0) + amountArs
+  })
+  return totals
+}
+
 const buildConvertedAggregate = (movements, rates) => {
   const income = sumMovementsByTypeInArs(movements, rates, 1)
   const expense = sumMovementsByTypeInArs(movements, rates, 2)
@@ -51,6 +63,7 @@ const buildUnavailableAggregate = (message = 'No se pudieron calcular los totale
 
 module.exports = {
   aggregateByCurrency,
+  groupTotalsInArs,
   sumMovementsByTypeInArs,
   buildConvertedAggregate,
   buildUnavailableAggregate,

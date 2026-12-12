@@ -1,5 +1,7 @@
 const webpush = require('web-push')
 const { PushSubscription } = require('../models')
+const { assertPushEndpoint } = require('../helpers/pushEndpoint')
+const { httpError } = require('../helpers/httpError')
 
 let vapidInitialized = false
 
@@ -29,6 +31,11 @@ const subscribeToPush = async (idUser, subscription) => {
     throw new Error('Push notifications no están configuradas (VAPID).')
   }
 
+  assertPushEndpoint(subscription && subscription.endpoint)
+  if (!subscription.keys || !subscription.keys.p256dh || !subscription.keys.auth) {
+    throw httpError('Faltan las claves de la suscripción', 400)
+  }
+
   try {
     const existing = await PushSubscription.findOne({
       where: {
@@ -52,6 +59,7 @@ const subscribeToPush = async (idUser, subscription) => {
 }
 
 const unsubscribeFromPush = async (idUser, endpoint) => {
+  if (!endpoint) throw httpError('Falta el endpoint', 400)
   try {
     await PushSubscription.destroy({
       where: {

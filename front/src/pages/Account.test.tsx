@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent, cleanup } from '@testing-library/react'
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { axe } from 'vitest-axe'
 import { MemoryRouter } from 'react-router-dom'
@@ -18,6 +18,7 @@ vi.mock('../services/users', () => ({
   updateDataUser: vi.fn()
 }))
 
+import { updateDataUser } from '../services/users'
 import { useAccountProfile } from '../hooks/useAccountProfile'
 import { useDashboardPreferences } from '../hooks/useDashboardPreferences'
 
@@ -94,6 +95,33 @@ describe('Account page', () => {
     })
     renderPage()
     expect(await screen.findByRole('alert')).toHaveTextContent('No hay sesión activa.')
+  })
+
+  it('no pide la contraseña actual mientras el email y el usuario no cambian', async () => {
+    renderPage()
+    await screen.findByDisplayValue('Fran')
+    expect(screen.queryByLabelText('Contraseña actual')).not.toBeInTheDocument()
+  })
+
+  it('guarda sin contraseña cuando solo cambia el nombre', async () => {
+    vi.mocked(updateDataUser).mockClear()
+    renderPage()
+    fireEvent.change(await screen.findByLabelText('Nombre'), { target: { value: 'Francisco' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() => expect(updateDataUser).toHaveBeenCalledTimes(1))
+    expect(vi.mocked(updateDataUser).mock.calls[0][0]).not.toHaveProperty('password')
+  })
+
+  it('pide la contraseña actual al cambiar el email y la envía', async () => {
+    vi.mocked(updateDataUser).mockClear()
+    renderPage()
+    fireEvent.change(await screen.findByLabelText('Email'), { target: { value: 'nuevo@test.com' } })
+    const password = await screen.findByLabelText('Contraseña actual')
+    expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeDisabled()
+    fireEvent.change(password, { target: { value: 'Secret1!' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() => expect(updateDataUser).toHaveBeenCalledTimes(1))
+    expect(vi.mocked(updateDataUser).mock.calls[0][0]).toMatchObject({ email: 'nuevo@test.com', password: 'Secret1!' })
   })
 
   it('no tiene violaciones axe serious o critical', async () => {

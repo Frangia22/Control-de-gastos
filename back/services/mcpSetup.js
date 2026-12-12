@@ -17,6 +17,8 @@ async function ensureDefaultClients () {
 }
 
 function buildBaseUrl (req) {
+  const configured = String(process.env.PUBLIC_API_URL || '').trim().replace(/\/$/, '')
+  if (configured) return configured
   return `${req.protocol}://${req.get('host')}`
 }
 

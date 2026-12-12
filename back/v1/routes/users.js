@@ -2,14 +2,13 @@ const express = require('express')
 const router = express.Router()
 const { userController } = require('../../controllers')
 const { checkToken, hasPermission } = require('../../helpers/tokengenator')
+const { allowSelfOrPermission, stripPrivilegedUserFields } = require('../../helpers/userAccess')
 
-/* GET users listing. */
 router.get('/', checkToken, hasPermission('viewUsers'), userController.getUsers)
-router.get('/:id', userController.getOneUser)
-router.get('/rols', userController.getRols)
-router.post('/', userController.createUser)
-router.put('/:id', userController.updateUser)
 router.put('/status/:id', checkToken, hasPermission('updateUser'), userController.updateStatusUser)
-router.delete('/:id', userController.deleteUser)
+router.get('/:id', checkToken, allowSelfOrPermission('viewUsers'), userController.getOneUser)
+router.post('/', checkToken, hasPermission('createUser'), userController.createUser)
+router.put('/:id', checkToken, allowSelfOrPermission('updateUser'), stripPrivilegedUserFields, userController.updateUser)
+router.delete('/:id', checkToken, hasPermission('deleteUser'), userController.deleteUser)
 
 module.exports = router

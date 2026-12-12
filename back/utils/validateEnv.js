@@ -18,6 +18,8 @@ module.exports = {
       WEBAUTHN_RP_ID: envalid.str({ default: '' }),
       WEBAUTHN_ORIGINS: envalid.str({ default: '' }),
       WEBAUTHN_RP_NAME: envalid.str({ default: 'Finance Tracking' }),
+      REDIS_URL: envalid.str({ default: '' }),
+      PUBLIC_API_URL: envalid.str({ default: '' }),
     });
   },
 };

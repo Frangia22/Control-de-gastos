@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { BiometricSettings } from '../components/account/BiometricSettings'
 import { ThemePreferenceField } from '../components/account/ThemePreferenceField'
 import { NotificationSettings } from '../components/NotificationSettings'
-import { InputText } from '../components/Input'
+import { InputText, Password } from '../components/Input'
 import { Popups } from '../components/Popups'
 import { SkeletonAccount } from '../components/skeletons/SkeletonAccount'
 import { Button } from '../components/ui/Button'
@@ -43,6 +43,7 @@ export default function Account () {
   const [lastname, setLastname] = useState('')
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
+  const [currentPassword, setCurrentPassword] = useState('')
   const [message, setMessage] = useState('')
   const [show, setShow] = useState({ error: false, success: false })
   const [errors, setErrors] = useState<FormErrors>(emptyErrors())
@@ -81,8 +82,15 @@ export default function Account () {
     setErrors((prev) => ({ ...prev, email: validateRequired(value, 'Email') }))
   }
 
+  // Changing the email or the username changes who signs in, so the server asks
+  // for the current password to confirm it.
+  const sameText = (left: string, right?: string) => left.trim().toLowerCase() === (right || '').trim().toLowerCase()
+  const identityChanged = Boolean(userData) &&
+    (!sameText(email, userData?.email) || !sameText(username, userData?.username))
+
   const isFormValid = () => {
     return !validateRequired(firstname) &&
+      (!identityChanged || currentPassword !== '') &&
       !validateRequired(lastname) &&
       !validateRequired(email) &&
       !validateRequired(username) &&
@@ -104,7 +112,10 @@ export default function Account () {
 
     setSaving(true)
     try {
-      await updateDataUser({ firstname, lastname, username, email })
+      await updateDataUser(identityChanged
+        ? { firstname, lastname, username, email, password: currentPassword }
+        : { firstname, lastname, username, email })
+      setCurrentPassword('')
       await reload()
       setShow({ error: false, success: true })
       setMessage('Perfil actualizado correctamente.')
@@ -142,6 +153,14 @@ export default function Account () {
           <InputText placeholder='Apellido' error={errors.lastname} label='Apellido' value={lastname} onChange={handleChangeLastname} inputId='lastname' />
           <InputText placeholder='usuario' error={errors.username} label='Nombre de usuario' value={username} onChange={handleChangeUsername} inputId='username' />
           <InputText placeholder='correo@ejemplo.com' error={errors.email} label='Email' onChange={handleChangeEmail} value={email} inputId='email' />
+          {identityChanged && (
+            <Password
+              label='Contraseña actual'
+              autoComplete='current-password'
+              value={currentPassword}
+              onChange={(event) => setCurrentPassword(event.target.value)}
+            />
+          )}
           <Button type='submit' disabled={!isFormValid() || saving} className='mt-4 w-full sm:w-auto'>
             {saving ? 'Guardando…' : 'Guardar cambios'}
           </Button>

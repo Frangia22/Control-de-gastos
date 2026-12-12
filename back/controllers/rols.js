@@ -1,11 +1,12 @@
 const { roleService } = require('../services')
+const { sendServiceError } = require('../helpers/httpError')
 
 const getRols = async (req, res) => {
   try {
     const rols = await roleService.getRols(req, res)
     res.json(rols)
   } catch (error) {
-    throw new Error(error)
+    res.status(500).json({ error: 'No se pudieron obtener los roles' })
   }
 }
 const getPermisisons = async (req, res) => {
@@ -13,7 +14,7 @@ const getPermisisons = async (req, res) => {
     const permisions = await roleService.getPermisisons(req, res)
     res.json(permisions)
   } catch (error) {
-    throw new Error(error)
+    res.status(500).json({ error: 'No se pudieron obtener los permisos' })
   }
 }
 const getRolsAndPermissions = async (req, res) => {
@@ -21,7 +22,7 @@ const getRolsAndPermissions = async (req, res) => {
     const rols = await roleService.getRolsAndPermissions(req, res)
     res.json(rols)
   } catch (error) {
-    throw new Error(error)
+    res.status(500).json({ error: 'No se pudieron obtener los roles' })
   }
 }
 const getOneRole = async (req, res) => {
@@ -29,7 +30,7 @@ const getOneRole = async (req, res) => {
     const role = await roleService.getOneRole(req.params.id)
     res.json(role)
   } catch (error) {
-    throw new Error(error)
+    res.status(500).json({ error: 'No se pudo obtener el rol' })
   }
 }
 const createRole = async (req, res) => {
@@ -71,7 +72,7 @@ const deleteRole = async (req, res) => {
       ? res.status(200).json({ message: 'Role/s deleted', count: deleteCount })
       : res.status(404).json({ error: 'Role/s deleted not found' })
   } catch (error) {
-    res.status(500).json({ error: 'Role/s not deleted' })
+    sendServiceError(res, error, 'Role/s not deleted')
   }
 }
 const deletePermission = async (req, res) => {
@@ -81,8 +82,7 @@ const deletePermission = async (req, res) => {
       ? res.status(201).json({ message: 'Permission deleted successfully' })
       : res.status(400).json({ error: 'Permission already deleted' })
   } catch (error) {
-    console.error(error)
-    res.status(500).json({ error: 'Permission not deleted' })
+    sendServiceError(res, error, 'Permission not deleted')
   }
 }
 module.exports = {

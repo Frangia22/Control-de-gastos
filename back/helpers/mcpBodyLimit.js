@@ -7,7 +7,7 @@ function isMcpTransport (path) {
 }
 
 const parseMcpJson = express.json({ limit: MCP_MAX_BODY_BYTES })
-const parseJson = express.json()
+const parseJson = express.json({ limit: '100kb' })
 
 function jsonParser (req, res, next) {
   const parser = isMcpTransport(req.path) ? parseMcpJson : parseJson

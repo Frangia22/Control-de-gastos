@@ -1,0 +1,17 @@
+# Never ship secrets or local state in the image
+.env
+.env.*
+node_modules
+logs
+.git
+.gitignore
+
+# Not needed to run the app
+__tests__
+coverage
+vitest.config.mjs
+*.md
+Dockerfile
+.dockerignore
+npm-debug.log*
+.DS_Store

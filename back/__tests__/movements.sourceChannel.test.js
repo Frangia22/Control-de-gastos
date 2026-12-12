@@ -35,7 +35,7 @@ describe('movements sourceChannel', () => {
       idCategory: 1,
       status: true,
       sourceChannel: 'mcp'
-    })
+    }, 7)
 
     expect(Movement.create).toHaveBeenCalledWith(expect.objectContaining({
       sourceChannel: 'mcp'

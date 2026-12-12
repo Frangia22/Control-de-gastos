@@ -48,8 +48,16 @@ describe('mcpOAuth', () => {
       }
       return storedCode
     })
+    vi.spyOn(McpOAuthAuthorizationCode, 'update').mockImplementation(async (patch, { where }) => {
+      if (!storedCode || storedCode.usedAt) return [0]
+      if (where.codeHash !== storedCode.codeHash) return [0]
+      if (where.clientId !== storedCode.clientId) return [0]
+      if (where.redirectUri !== storedCode.redirectUri) return [0]
+      storedCode.usedAt = patch.usedAt
+      return [1]
+    })
     vi.spyOn(McpOAuthAuthorizationCode, 'findOne').mockImplementation(async ({ where }) => {
-      if (!storedCode || storedCode.usedAt || where.codeHash !== storedCode.codeHash) return null
+      if (!storedCode || where.codeHash !== storedCode.codeHash) return null
       return storedCode
     })
 
@@ -62,10 +70,18 @@ describe('mcpOAuth', () => {
       redirectUri: 'http://localhost/callback'
     })
 
+    await expect(exchangeCodeForTokens({
+      code,
+      codeVerifier,
+      clientId: 'cursor-desktop',
+      redirectUri: 'https://evil.example/callback'
+    })).rejects.toThrow(/no son válidos/)
+
     const tokens = await exchangeCodeForTokens({
       code,
       codeVerifier,
-      clientId: 'cursor-desktop'
+      clientId: 'cursor-desktop',
+      redirectUri: 'http://localhost/callback'
     })
 
     expect(tokens.access_token).toBeTruthy()
@@ -78,7 +94,8 @@ describe('mcpOAuth', () => {
     await expect(exchangeCodeForTokens({
       code,
       codeVerifier,
-      clientId: 'cursor-desktop'
+      clientId: 'cursor-desktop',
+      redirectUri: 'http://localhost/callback'
     })).rejects.toThrow(/no son válidos/)
   })
 
@@ -126,7 +143,13 @@ describe('mcpOAuth', () => {
         Object.assign(stored, patch)
       })
     }
-    vi.spyOn(McpOAuthToken, 'findOne').mockImplementation(async () => (stored.revokedAt ? null : stored))
+    vi.spyOn(McpOAuthToken, 'findOne').mockImplementation(async ({ where }) => {
+      const lookingForRevoked = where && where.revokedAt != null
+      if (lookingForRevoked) return stored.revokedAt ? stored : null
+      if (stored.revokedAt) return null
+      return stored
+    })
+    vi.spyOn(McpOAuthAuthorization, 'update').mockResolvedValue([1])
     vi.spyOn(McpOAuthToken, 'create').mockResolvedValue({ id: 11 })
 
     const first = await refreshAccessToken({ refreshToken: 'refresh-1', clientId: 'cursor-desktop' })

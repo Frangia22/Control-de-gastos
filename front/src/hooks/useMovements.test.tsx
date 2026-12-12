@@ -4,18 +4,19 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 const getIncomes = vi.fn()
 const getTotals = vi.fn()
 const getPayments = vi.fn()
+const getSummary = vi.fn()
 vi.mock('../services/movements', () => ({
   getIncomes: (...args: unknown[]) => getIncomes(...args),
-  getBalance: vi.fn(),
-  getHistoryMovements: vi.fn(),
-  getLastExpense: vi.fn(),
-  getLastIncome: vi.fn(),
+  getSummary: (...args: unknown[]) => getSummary(...args),
+  getHistoryMovements: vi.fn(() => Promise.resolve([])),
+  getLastExpense: vi.fn(() => Promise.resolve({ dataRow: [] })),
+  getLastIncome: vi.fn(() => Promise.resolve({ dataRow: [] })),
   getMovementsTotalAndQuantity: (...args: unknown[]) => getTotals(...args),
   getMonthlyStats: vi.fn()
 }))
 vi.mock('../services/wayToPay', () => ({ getAllPayments: () => getPayments() }))
 
-import { useMovements, useMovementsTotalAndQuantity } from './useMovements'
+import { useLastMovements, useMovements, useMovementsTotalAndQuantity } from './useMovements'
 
 const page = { dataRow: [{ id: 1 }], totalItems: 1, totalPages: 1, currentPage: 0 }
 
@@ -111,5 +112,70 @@ describe('useMovementsTotalAndQuantity', () => {
     expect(result.current.amountTotal).toBeNull()
     expect(result.current.payments).toEqual([{ id: 1, name: 'Efectivo' }])
     expect(result.current.totalsError).toBe(false)
+  })
+})
+
+describe('useLastMovements', () => {
+  beforeEach(() => {
+    getSummary.mockReset()
+    getTotals.mockReset()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+  })
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+  })
+
+  it('loads income, expense and balance with a single summary request', async () => {
+    getSummary.mockResolvedValue({
+      conversionStatus: 'ok',
+      balance: 60,
+      percentageChange: 5,
+      totals: {
+        income: { amount: 100, quantity: 2, percentageChange: 10 },
+        expense: { amount: 40, quantity: 1, percentageChange: -20 }
+      }
+    })
+    const { result } = renderHook(() => useLastMovements())
+
+    await waitFor(() => expect(result.current.ready).toBe(true))
+    expect(getSummary).toHaveBeenCalledTimes(1)
+    expect(getTotals).not.toHaveBeenCalled()
+    expect(result.current).toMatchObject({
+      incomeTotal: 100,
+      incomePercentage: 10,
+      expenseTotal: 40,
+      expensePercentage: -20,
+      balance: 60,
+      balancePercentage: 5
+    })
+  })
+
+  it('shows the conversion warning and empty totals when the rates are unavailable', async () => {
+    getSummary.mockResolvedValue({
+      conversionStatus: 'unavailable',
+      conversionMessage: 'No se pudieron calcular los totales convertidos.',
+      balance: null,
+      totals: {
+        income: { amount: null, quantity: 2, percentageChange: null },
+        expense: { amount: null, quantity: 1, percentageChange: null }
+      }
+    })
+    const { result } = renderHook(() => useLastMovements())
+
+    await waitFor(() => expect(result.current.ready).toBe(true))
+    expect(result.current.incomeTotal).toBeNull()
+    expect(result.current.expenseTotal).toBeNull()
+    expect(result.current.balance).toBeNull()
+    expect(result.current.conversionWarning).toBe('No se pudieron calcular los totales convertidos.')
+  })
+
+  it('leaves the totals empty and still becomes ready when the summary fails', async () => {
+    getSummary.mockRejectedValue(new Error('network down'))
+    const { result } = renderHook(() => useLastMovements())
+
+    await waitFor(() => expect(result.current.ready).toBe(true))
+    expect(result.current.incomeTotal).toBeNull()
+    expect(result.current.balance).toBeNull()
   })
 })

@@ -1,21 +1,26 @@
 const nodemailer = require('nodemailer')
 const jwt = require('jsonwebtoken')
 const crypto = require('crypto')
+const logger = require('./winstonLogger')
+
+function passwordStamp (passwordHash) {
+  return crypto.createHmac('sha256', process.env.SESSION_SECRET).update(String(passwordHash)).digest('hex')
+}
+
 const sendEmailReset = async (email, token) => {
-  const transporter = nodemailer.createTransport({
-    // service: 'hotmail',
+  const transport = {
     host: process.env.HOST_EMAIL,
     port: process.env.PORT_EMAIL,
-    secure: false, // Use `true` for port 465, `false` for all other ports
+    secure: false,
     auth: {
       user: process.env.EMAIL_ADDRESS,
       pass: process.env.EMAIL_PASSWORD
-    },
-    tls: {
-      rejectUnauthorized: false
-      // ciphers: 'SSLv3' --> Usando hotmail
     }
-  })
+  }
+  if (process.env.SMTP_ALLOW_INVALID_CERT === 'true') {
+    transport.tls = { rejectUnauthorized: false }
+  }
+  const transporter = nodemailer.createTransport(transport)
   const mailOptions = {
     from: process.env.EMAIL_ADDRESS_FROM,
     to: email,
@@ -25,21 +30,23 @@ const sendEmailReset = async (email, token) => {
   try {
     await transporter.sendMail(mailOptions)
   } catch (error) {
-    console.log(error)
-    throw new Error(error)
+    logger.api.error('No se pudo enviar el correo de restablecimiento')
+    throw new Error('No se pudo enviar el correo')
   }
 }
-const generateResetToken = async (email) => {
+const generateResetToken = (user) => {
   return jwt.sign(
     {
-      token: crypto.randomBytes(16).toString('hex'),
-      email
+      email: user.email,
+      stamp: passwordStamp(user.password)
     }, process.env.SESSION_SECRET,
     {
-      expiresIn: '10m'
+      expiresIn: '10m',
+      audience: 'password-reset'
     })
 }
 module.exports = {
   sendEmailReset,
-  generateResetToken
+  generateResetToken,
+  passwordStamp
 }

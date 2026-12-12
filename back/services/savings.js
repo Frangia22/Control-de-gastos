@@ -36,19 +36,21 @@ const createHttpError = (message, statusCode) => {
   return error
 }
 
-const loadWalletRecord = async (walletId, idUser, transaction) => {
-  const wallet = await UserWallet.findOne({
+const loadWalletRecord = async (walletId, idUser, transaction, options = {}) => {
+  const query = {
     where: { id: walletId, idUser },
     transaction
-  })
+  }
+  if (options.lock && transaction && transaction.LOCK) query.lock = transaction.LOCK.UPDATE
+  const wallet = await UserWallet.findOne(query)
   if (!wallet) {
     throw createHttpError('Wallet no encontrada.', 404)
   }
   return wallet
 }
 
-const loadWalletBalances = async (walletId, idUser, transaction) => {
-  const wallet = await loadWalletRecord(walletId, idUser, transaction)
+const loadWalletBalances = async (walletId, idUser, transaction, options = {}) => {
+  const wallet = await loadWalletRecord(walletId, idUser, transaction, options)
   const initialBalances = await WalletInitialBalance.findAll({
     where: { idUserWallet: walletId },
     transaction
@@ -219,10 +221,14 @@ const registerTransaction = async (req, walletId, payload) => {
   const amount = validatePositiveAmount(payload.amount)
   const currencyCode = validateCurrencyCode(payload.currencyCode)
   const date = payload.date ? new Date(payload.date) : new Date()
+  if (Number.isNaN(date.getTime())) throw createHttpError('La fecha no es válida', 400)
+  if (payload.notes && String(payload.notes).length > 255) {
+    throw createHttpError('Las notas no pueden superar 255 caracteres', 400)
+  }
   validateLinkMonthlyFlow(payload)
 
   return sequelize.transaction(async (transaction) => {
-    const context = await loadWalletBalances(walletId, idUser, transaction)
+    const context = await loadWalletBalances(walletId, idUser, transaction, { lock: true })
 
     if (type === 'withdrawal') {
       assertSufficientBalance(context.balances, currencyCode, amount)
@@ -345,6 +351,7 @@ const transferBetweenWallets = async (req, payload) => {
   const amount = validatePositiveAmount(payload.amount)
   const currencyCode = validateCurrencyCode(payload.currencyCode)
   const date = payload.date ? new Date(payload.date) : new Date()
+  if (Number.isNaN(date.getTime())) throw createHttpError('La fecha no es válida', 400)
   validateLinkMonthlyFlow({
     linkMonthlyFlow: payload.linkMonthlyFlow,
     idCategory: payload.idCategoryExpense || payload.idCategory,
@@ -356,8 +363,13 @@ const transferBetweenWallets = async (req, payload) => {
   }
 
   return sequelize.transaction(async (transaction) => {
-    const fromContext = await loadWalletBalances(fromWalletId, idUser, transaction)
-    const toContext = await loadWalletBalances(toWalletId, idUser, transaction)
+    const orderedIds = [fromWalletId, toWalletId].sort((left, right) => left - right)
+    const locked = {}
+    for (const walletId of orderedIds) {
+      locked[walletId] = await loadWalletBalances(walletId, idUser, transaction, { lock: true })
+    }
+    const fromContext = locked[fromWalletId]
+    const toContext = locked[toWalletId]
     assertSufficientBalance(fromContext.balances, currencyCode, amount)
 
     const transferGroupId = crypto.randomUUID()

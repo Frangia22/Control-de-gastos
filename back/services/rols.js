@@ -1,4 +1,5 @@
-const { Rol, Permission, PermissionRol } = require('../models')
+const { Rol, Permission, PermissionRol, User } = require('../models')
+const { httpError } = require('../helpers/httpError')
 const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Op } = require('sequelize')
 const getRols = async () => {
@@ -127,9 +128,13 @@ const updateRole = async (id, roleData) => {
     throw new Error(error)
   }
 }
-const deleteRole = async (req, res) => {
+const deleteRole = async (idsParam) => {
+  const ids = String(idsParam).split(',')
+  const assigned = await User.count({ where: { idRol: ids } })
+  if (assigned > 0) {
+    throw httpError('No se puede eliminar un rol que todavía tiene usuarios', 409)
+  }
   try {
-    const ids = req.split(',')
     const deleteCount = await Rol.destroy({
       where: {
         id: ids
@@ -137,6 +142,7 @@ const deleteRole = async (req, res) => {
     })
     return deleteCount
   } catch (error) {
+    if (error.statusCode) throw error
     throw new Error(error)
   }
 }
@@ -165,6 +171,12 @@ const deletePermission = async (req, res) => {
       }
     })
     if (!findPermissionAndRolExisting) return false
+    if (findRoleExists.rolName === 'Admin') {
+      const adminCount = await User.count({ where: { idRol: findRoleExists.id } })
+      if (adminCount === 1) {
+        throw httpError('No se puede quitar permisos del último administrador', 409)
+      }
+    }
     const deletedRoleAndPermission = await PermissionRol.destroy({
       where: {
         [Op.and]: [
@@ -174,6 +186,7 @@ const deletePermission = async (req, res) => {
     })
     return deletedRoleAndPermission
   } catch (error) {
+    if (error.statusCode) throw error
     throw new Error(error)
   }
 }

@@ -62,7 +62,7 @@ describe('mcpTools integration', () => {
     expect(result.status).toBe('confirmed')
     expect(movementsService.createMovement).toHaveBeenCalledWith(expect.objectContaining({
       sourceChannel: 'mcp'
-    }))
+    }), 7)
   })
 
   it('proposeIncome sin status guarda true y no dice pendiente', async () => {
@@ -174,7 +174,7 @@ describe('mcpTools integration', () => {
       reference: 'Factura 0001-123',
       notes: 'Vence el 10',
       sourceChannel: 'mcp'
-    }))
+    }), 7)
   })
 
   it('confirmWrite de un payload viejo sin status persiste Pagado', async () => {

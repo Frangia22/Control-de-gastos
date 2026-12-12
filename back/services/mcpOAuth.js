@@ -108,23 +108,32 @@ async function createAuthorizationCode ({
   return { code, authorization }
 }
 
-async function exchangeCodeForTokens ({ code, codeVerifier, clientId }) {
-  const entry = code
-    ? await McpOAuthAuthorizationCode.findOne({
-      where: { codeHash: hashToken(code), usedAt: null }
-    })
-    : null
-  if (!entry || new Date(entry.expiresAt) < new Date()) {
+async function exchangeCodeForTokens ({ code, codeVerifier, clientId, redirectUri }) {
+  if (!code || !codeVerifier || !clientId || !redirectUri) {
     throw createHttpError('El código de autorización o el verifier PKCE no son válidos.', 400, 'INVALID_PKCE')
   }
-  if (entry.clientId !== clientId) {
-    throw createHttpError('El cliente OAuth no es válido.', 400, 'INVALID_CLIENT')
-  }
-  if (!verifyPkce(codeVerifier, entry.codeChallenge)) {
+  const codeHash = hashToken(code)
+  const consumedAt = new Date()
+  const updated = await McpOAuthAuthorizationCode.update(
+    { usedAt: consumedAt },
+    {
+      where: {
+        codeHash,
+        usedAt: null,
+        clientId,
+        redirectUri,
+        expiresAt: { [Op.gt]: consumedAt }
+      }
+    }
+  )
+  const affected = Array.isArray(updated) ? updated[0] : updated
+  if (!affected) {
     throw createHttpError('El código de autorización o el verifier PKCE no son válidos.', 400, 'INVALID_PKCE')
   }
-
-  await entry.update({ usedAt: new Date() })
+  const entry = await McpOAuthAuthorizationCode.findOne({ where: { codeHash } })
+  if (!entry || !verifyPkce(codeVerifier, entry.codeChallenge)) {
+    throw createHttpError('El código de autorización o el verifier PKCE no son válidos.', 400, 'INVALID_PKCE')
+  }
 
   const authorization = await McpOAuthAuthorization.findOne({
     where: { id: entry.authorizationId, status: 'active' }
@@ -231,8 +240,9 @@ async function refreshAccessToken ({ refreshToken, clientId }) {
     throw createHttpError('El refresh token no es válido.', 400, 'INVALID_GRANT')
   }
 
+  const refreshHash = hashToken(refreshToken)
   const tokenRecord = await McpOAuthToken.findOne({
-    where: { refreshTokenHash: hashToken(refreshToken), revokedAt: null },
+    where: { refreshTokenHash: refreshHash, revokedAt: null },
     include: [{
       model: McpOAuthAuthorization,
       where: { status: 'active', clientId },
@@ -240,6 +250,16 @@ async function refreshAccessToken ({ refreshToken, clientId }) {
     }]
   })
   if (!tokenRecord) {
+    const reused = await McpOAuthToken.findOne({
+      where: { refreshTokenHash: refreshHash, revokedAt: { [Op.ne]: null } }
+    })
+    if (reused) {
+      await McpOAuthAuthorization.update({ status: 'revoked' }, { where: { id: reused.authorizationId } })
+    }
+    throw createHttpError('El refresh token no es válido.', 400, 'INVALID_GRANT')
+  }
+  const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000
+  if (tokenRecord.createdAt && Date.now() - new Date(tokenRecord.createdAt).getTime() > REFRESH_TTL_MS) {
     throw createHttpError('El refresh token no es válido.', 400, 'INVALID_GRANT')
   }
 

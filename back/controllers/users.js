@@ -1,4 +1,5 @@
 const { userService } = require('../services')
+const { sendServiceError } = require('../helpers/httpError')
 
 const getUsers = async (req, res) => {
   try {
@@ -11,18 +12,10 @@ const getUsers = async (req, res) => {
 const getOneUser = async (req, res) => {
   try {
     const user = await userService.getOneUser(req.params.id)
+    if (!user) return res.status(404).json({ error: 'Usuario no encontrado' })
     res.json(user)
-    return user
   } catch (error) {
-    throw new Error(error)
-  }
-}
-const getRols = async (req, res) => {
-  try {
-    const rols = await userService.getRols(req, res)
-    res.json(rols)
-  } catch (error) {
-    throw new Error(error)
+    res.status(500).json({ error: 'No se pudo obtener el usuario' })
   }
 }
 const createUser = async (req, res) => {
@@ -37,13 +30,12 @@ const createUser = async (req, res) => {
 }
 const updateUser = async (req, res) => {
   try {
-    const userUpdated = await userService.updateUser(req.params.id, req.body)
+    const userUpdated = await userService.updateUser(req.params.id, req.body, req.user.idUser)
     userUpdated
       ? res.status(200).json({ message: 'User updated' })
       : res.status(400).json({ message: 'User not found' })
   } catch (error) {
-    console.error(error.message)
-    res.status(500).json({ error: 'User not updated' })
+    sendServiceError(res, error, 'User not updated')
   }
 }
 const updateStatusUser = async (req, res) => {
@@ -53,24 +45,22 @@ const updateStatusUser = async (req, res) => {
       ? res.status(200).json({ message: 'User updated' })
       : res.status(400).json({ message: 'User not found' })
   } catch (error) {
-    console.error(error.message)
-    res.status(500).json({ error: 'User not updated' })
+    sendServiceError(res, error, 'User not updated')
   }
 }
 const deleteUser = async (req, res) => {
   try {
-    const deleteCount = await userService.deleteUser(req.params.id)
+    const deleteCount = await userService.deleteUser(req.params.id, req.user.idUser)
     deleteCount > 0
       ? res.status(200).json({ message: 'User/s deleted', count: deleteCount })
       : res.status(404).json({ error: 'User/s not found' })
   } catch (error) {
-    res.status(500).json({ error: 'User/s not deleted' })
+    sendServiceError(res, error, 'User/s not deleted')
   }
 }
 module.exports = {
   getUsers,
   getOneUser,
-  getRols,
   createUser,
   updateUser,
   updateStatusUser,

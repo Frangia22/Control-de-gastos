@@ -34,12 +34,12 @@ async function persistPendingOperation (req, payload, operationType) {
     case 'expense': {
       let movement
       try {
+        const userId = req.mcpUser?.idUser || req.user?.idUser
         movement = await movementsService.createMovement({
           date: payload.date,
           detail: payload.detail,
           amount: payload.amount,
           currencyCode: payload.currencyCode,
-          idUser: req.mcpUser?.idUser || req.user?.idUser,
           idMovementType: operationType === 'income' ? 1 : 2,
           idWayToPay: payload.idWayToPay,
           idCategory: payload.idCategory,
@@ -47,7 +47,7 @@ async function persistPendingOperation (req, payload, operationType) {
           reference: payload.reference,
           notes: payload.notes,
           sourceChannel: 'mcp'
-        })
+        }, userId)
       } catch (error) {
         throw createHttpError(movementErrorMessage(error), 400, 'INVALID_MOVEMENT')
       }

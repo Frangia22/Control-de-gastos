@@ -32,7 +32,7 @@ const getMonth = () => {
 }
 const getDate = (month, year = new Date().getFullYear()) => {
   const startOfDayMonth = new Date(year, month - 1, 1)
-  const endOfDayMonth = new Date(year, month, -1, 23, 59, 59, 999)
+  const endOfDayMonth = new Date(year, month, 0, 23, 59, 59, 999)
 
   return { startOfDayMonth, endOfDayMonth }
 }
@@ -54,8 +54,34 @@ const getPreviousMonth = () => {
   return { startOfPreviousMonth, endOfPreviousMonth }
 }
 
+// The month a request asks for (query month 1-12 and year) with the month before
+// it. Without either value it is the current month. One without the other, or a
+// value out of range, is a 400.
+const resolvePeriod = (query = {}) => {
+  const { month, year } = query
+  if (month === undefined && year === undefined) {
+    return { ...getMonth(), ...getPreviousMonth() }
+  }
+  const parsedMonth = Number(month)
+  const parsedYear = Number(year)
+  const valid = month !== undefined && year !== undefined &&
+    Number.isInteger(parsedMonth) && parsedMonth >= 1 && parsedMonth <= 12 &&
+    Number.isInteger(parsedYear) && parsedYear >= 2000 && parsedYear <= 2100
+  if (!valid) {
+    const error = new Error('El período tiene que ser un mes (1 a 12) y un año válidos.')
+    error.statusCode = 400
+    throw error
+  }
+  const startOfMonth = new Date(parsedYear, parsedMonth - 1, 1)
+  const endOfMonth = new Date(parsedYear, parsedMonth, 0, 23, 59, 59, 999)
+  const startOfPreviousMonth = new Date(parsedYear, parsedMonth - 2, 1)
+  const endOfPreviousMonth = new Date(parsedYear, parsedMonth - 1, 0, 23, 59, 59, 999)
+  return { startOfMonth, endOfMonth, startOfPreviousMonth, endOfPreviousMonth }
+}
+
 module.exports = {
   getMonth,
   getDate,
-  getPreviousMonth
+  getPreviousMonth,
+  resolvePeriod
 }

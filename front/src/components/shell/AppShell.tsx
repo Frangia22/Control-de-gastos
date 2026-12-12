@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
+import { AuthContext } from '../../context/useAuth'
+import { useNotificationDispatch } from '../../hooks/useNotificationDispatch'
 import { Sidebar } from './Sidebar'
 import { MobileTopBar } from './MobileTopBar'
 import { MobileBottomBar } from './MobileBottomBar'
@@ -8,6 +10,9 @@ interface AppShellProps {
 }
 
 export function AppShell ({ children }: AppShellProps) {
+  const { token } = useContext(AuthContext)
+  useNotificationDispatch(token)
+
   return (
     <div className='ft-app flex min-h-screen bg-ft-surface-muted text-ft-text dark:bg-ft-surface-muted-dark dark:text-ft-text-dark'>
       <Sidebar />

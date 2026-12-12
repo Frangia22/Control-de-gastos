@@ -28,3 +28,18 @@ export const getNotifications = () => {
     })
     .catch(() => [])
 }
+
+// Asks the server to send the user's alerts as push notifications. Reading them
+// (getNotifications) never sends anything.
+export const dispatchNotifications = async () => {
+  const response = await fetch(`${API_URL}notifications/dispatch`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
+    }
+  })
+  if (!response.ok) {
+    throw new Error('No se pudieron enviar las notificaciones')
+  }
+  return response.json()
+}

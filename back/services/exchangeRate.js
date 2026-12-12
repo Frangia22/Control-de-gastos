@@ -6,23 +6,34 @@
  */
 
 const CACHE_TTL_MS = 15 * 60 * 1000
+// A hung rate API must not hold every request that needs a conversion.
+const REQUEST_TIMEOUT_MS = 4000
 
 const DOLAR_API_USD = 'https://dolarapi.com/v1/dolares/blue'
 const DOLAR_API_EUR = 'https://dolarapi.com/v1/cotizaciones/eur'
 const BLUELYTICS_LATEST = 'https://api.bluelytics.com.ar/v2/latest'
 
 let cache = null
+// Requests that arrive while the rates are being fetched share that one fetch.
+let inFlight = null
 
 const resetExchangeRateCache = () => {
   cache = null
+  inFlight = null
 }
 
 const fetchJson = async (url) => {
-  const response = await fetch(url)
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`)
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+  try {
+    const response = await fetch(url, { signal: controller.signal })
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`)
+    }
+    return await response.json()
+  } finally {
+    clearTimeout(timer)
   }
-  return response.json()
 }
 
 const fetchFromDolarApi = async () => {
@@ -48,17 +59,7 @@ const fetchFromBluelytics = async () => {
   return { USD, EUR }
 }
 
-const getExchangeRates = async ({ forceRefresh = false } = {}) => {
-  if (!forceRefresh && cache && Date.now() < cache.expiresAt) {
-    return {
-      ...cache.rates,
-      cachedAt: cache.cachedAt,
-      expiresAt: cache.expiresAt,
-      source: cache.source,
-      fromCache: true
-    }
-  }
-
+const fetchFreshRates = async () => {
   let rates
   let source
   try {
@@ -88,8 +89,29 @@ const getExchangeRates = async ({ forceRefresh = false } = {}) => {
   }
 }
 
+const getExchangeRates = async ({ forceRefresh = false } = {}) => {
+  if (!forceRefresh && cache && Date.now() < cache.expiresAt) {
+    return {
+      ...cache.rates,
+      cachedAt: cache.cachedAt,
+      expiresAt: cache.expiresAt,
+      source: cache.source,
+      fromCache: true
+    }
+  }
+
+  if (!inFlight) {
+    // Cleared when it settles, success or failure, so a failure is never kept.
+    inFlight = fetchFreshRates().finally(() => {
+      inFlight = null
+    })
+  }
+  return inFlight
+}
+
 module.exports = {
   getExchangeRates,
   resetExchangeRateCache,
-  CACHE_TTL_MS
+  CACHE_TTL_MS,
+  REQUEST_TIMEOUT_MS
 }

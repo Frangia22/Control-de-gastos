@@ -2,15 +2,15 @@ const { Op, Sequelize } = require('sequelize')
 const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Movement, User, WayToPay, MovementType, Category } = require('../models')
 const { validateMovementData } = require('../helpers/validations')
-const { getMonth, getDate, getPreviousMonth } = require('../utils/getMonth')
+const { getMonth, getPreviousMonth, resolvePeriod } = require('../utils/getMonth')
 const { getAuthenticatedUserId } = require('../helpers/tenant')
 const { assertMovementOwnership } = require('../helpers/movementOwnership')
 const { resolveCurrencyCode } = require('../helpers/currencyValidation')
 const { convertMovementsAggregate } = require('../helpers/conversionContext')
-const { aggregateByCurrency, sumMovementsByTypeInArs } = require('../helpers/movementAggregates')
-const { convertAmountToArs } = require('../helpers/currencyConversion')
+const { aggregateByCurrency, sumMovementsByTypeInArs, groupTotalsInArs } = require('../helpers/movementAggregates')
 const { getRatesForConversion } = require('../helpers/conversionContext')
 const { paidStatusClause, pendingStatusClause } = require('../helpers/movementStatus')
+const { movementSearchClause } = require('../helpers/movementSearch')
 const {
   calculateSavingsPercentage,
   calculatePercentageChange
@@ -95,39 +95,34 @@ const getAllMovements = async (req, res) => {
   try {
     const userId = getAuthenticatedUserId(req)
     const { limit, offset } = await getPagination(page, size)
-    const condition = search ? { [Op.or]: [{ date: { [Op.substring]: `${search}` } }, { detail: { [Op.like]: `%${search}%` } }] } : null
+    const condition = movementSearchClause(search)
     const condition2 = type ? { [Op.and]: [{ idMovementType: { [Op.eq]: `${type}` } }, { idUser: { [Op.eq]: userId } }] } : { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: userId } }] }
     const andClauses = [condition, condition2]
     if (statusFilter !== null) andClauses.push(statusFilter ? paidStatusClause() : pendingStatusClause())
     const where = { [Op.and]: andClauses }
-    const movementsPromise = Movement.findAndCountAll(
-      {
-        attributes: ['id', 'date', 'detail', 'amount', 'currencyCode', 'status', 'reference'],
-        include: [
-          {
-            model: User,
-            attributes: ['id', 'username']
-          },
-          {
-            model: MovementType,
-            attributes: ['id', 'name']
-          },
-          {
-            model: WayToPay,
-            attributes: ['id', 'name']
-          },
-          {
-            model: Category,
-            attributes: ['id', 'name', 'type']
-          }
-        ],
-        where,
-        limit,
-        offset,
-        order: [['date', statusFilter === false ? 'ASC' : 'DESC']],
-        raw: true
-      }
-    )
+    const withCount = String(req.query.count) !== 'false'
+    const listOptions = {
+      attributes: ['id', 'date', 'detail', 'amount', 'currencyCode', 'status', 'reference'],
+      include: [
+        // The compact "latest N" read does not need who or what type it is.
+        ...(withCount
+          ? [
+              { model: User, attributes: ['id', 'username'] },
+              { model: MovementType, attributes: ['id', 'name'] }
+            ]
+          : []),
+        { model: WayToPay, attributes: ['id', 'name'] },
+        { model: Category, attributes: ['id', 'name', 'type'] }
+      ],
+      where,
+      limit,
+      offset,
+      order: [['date', statusFilter === false ? 'ASC' : 'DESC']],
+      raw: true
+    }
+    const movementsPromise = withCount
+      ? Movement.findAndCountAll(listOptions)
+      : Movement.findAll(listOptions).then((rows) => ({ rows }))
     const summaryPromise = statusFilter === null
       ? Promise.resolve(null)
       : Movement.findAll({
@@ -136,7 +131,9 @@ const getAllMovements = async (req, res) => {
         raw: true
       })
     const [movements, summaryRows] = await Promise.all([movementsPromise, summaryPromise])
-    const pageResult = await PaginateData(movements, page, limit)
+    const pageResult = withCount
+      ? await PaginateData(movements, page, limit)
+      : { dataRow: movements.rows }
     if (summaryRows) {
       pageResult.summary = await buildStatusSummary(summaryRows, statusFilter)
     }
@@ -256,16 +253,24 @@ const getLastExpense = async (req, res) => {
   return lastExpense
 }
 
+const countByType = (movements, movementType) => {
+  return movements.filter((movement) => movement.idMovementType === movementType).length
+}
+
+// The month at a glance: balance, income and expense, with how many movements
+// make up each and how they compare with the month before. One request replaces
+// what used to take balance plus one totals request per movement type.
 const getBalance = async (req, res) => {
   const userId = getAuthenticatedUserId(req)
-  const { startOfMonth, endOfMonth } = getMonth()
-  const { startOfPreviousMonth, endOfPreviousMonth } = getPreviousMonth()
+  const { startOfMonth, endOfMonth, startOfPreviousMonth, endOfPreviousMonth } = resolvePeriod(req.query)
 
   try {
     const [currentMovements, previousMovements] = await Promise.all([
       fetchMovementsInRange(userId, startOfMonth, endOfMonth),
       fetchMovementsInRange(userId, startOfPreviousMonth, endOfPreviousMonth)
     ])
+    const incomeQuantity = countByType(currentMovements, 1)
+    const expenseQuantity = countByType(currentMovements, 2)
 
     const currentAggregate = await convertMovementsAggregate(currentMovements)
     if (currentAggregate.conversionStatus === 'unavailable') {
@@ -275,7 +280,11 @@ const getBalance = async (req, res) => {
         balance: null,
         income: null,
         expense: null,
-        percentageChange: null
+        percentageChange: null,
+        totals: {
+          income: { amount: null, quantity: incomeQuantity, percentageChange: null },
+          expense: { amount: null, quantity: expenseQuantity, percentageChange: null }
+        }
       }
     }
 
@@ -290,6 +299,18 @@ const getBalance = async (req, res) => {
       income: currentAggregate.income,
       expense: currentAggregate.expense,
       percentageChange: calculatePercentageChange(currentAggregate.balance, balancePrevious, { useAbsDenominator: true }),
+      totals: {
+        income: {
+          amount: currentAggregate.income,
+          quantity: incomeQuantity,
+          percentageChange: calculatePercentageChange(currentAggregate.income, previousIncome)
+        },
+        expense: {
+          amount: currentAggregate.expense,
+          quantity: expenseQuantity,
+          percentageChange: calculatePercentageChange(currentAggregate.expense, previousExpense)
+        }
+      },
       exchangeRates: currentAggregate.exchangeRates
     }
   } catch (error) {
@@ -299,28 +320,40 @@ const getBalance = async (req, res) => {
 
 const getTotalAmountForMonth = async (req, res) => {
   const userId = getAuthenticatedUserId(req)
+  const parsedYear = Number(req.query && req.query.year)
+  const year = Number.isInteger(parsedYear) && parsedYear >= 2000 && parsedYear <= 2100
+    ? parsedYear
+    : new Date().getFullYear()
   try {
     const months = [
       'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
       'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
     ]
-    const historyAmountMovements = []
-    for (let month = 0; month < 12; month++) {
-      const { startOfDayMonth, endOfDayMonth } = getDate(month + 1)
-      const monthMovements = await fetchMovementsInRange(userId, startOfDayMonth, endOfDayMonth)
-      const byCurrency = aggregateByCurrency(monthMovements)
-      historyAmountMovements.push({
-        Mes: months[month],
-        year: new Date().getFullYear(),
-        byCurrency
-      })
-    }
-    return historyAmountMovements
+    const movements = await fetchMovementsInRange(
+      userId,
+      new Date(year, 0, 1),
+      new Date(year, 11, 31, 23, 59, 59, 999)
+    )
+    const buckets = Array.from({ length: 12 }, () => [])
+    movements.forEach((movement) => {
+      const month = new Date(movement.date).getMonth()
+      if (month >= 0 && month < 12) buckets[month].push(movement)
+    })
+    return buckets.map((monthMovements, month) => ({
+      Mes: months[month],
+      year,
+      byCurrency: aggregateByCurrency(monthMovements)
+    }))
   } catch (error) {
     throw new Error(error)
   }
 }
-const createMovement = async (movementData) => {
+const createMovement = async (movementData, userId) => {
+  if (userId == null) {
+    const error = new Error('Unauthorized')
+    error.statusCode = 401
+    throw error
+  }
   const errors = await validateMovementData(movementData)
   if (Object.keys(errors).length > 0) {
     throw new Error(JSON.stringify(errors))
@@ -332,7 +365,7 @@ const createMovement = async (movementData) => {
       detail: movementData.detail,
       amount: movementData.amount,
       currencyCode,
-      idUser: movementData.idUser,
+      idUser: userId,
       idMovementType: movementData.idMovementType,
       idWayToPay: movementData.idWayToPay,
       reference: movementData.reference,
@@ -418,16 +451,11 @@ const getExpensesByCategory = async (req, res) => {
       }
     }
 
-    const totalsByCategory = {}
-    movements.forEach((movement) => {
-      const category = movement.Category?.name || 'Sin categoría'
-      const amountArs = convertAmountToArs(
-        movement.amount,
-        movement.currencyCode || 'ARS',
-        ratesResult.rates
-      )
-      totalsByCategory[category] = (totalsByCategory[category] || 0) + amountArs
-    })
+    const totalsByCategory = groupTotalsInArs(
+      movements,
+      (movement) => movement.Category?.name || 'Sin categoría',
+      ratesResult.rates
+    )
 
     const data = Object.entries(totalsByCategory).map(([category, amount]) => ({
       category,
@@ -473,27 +501,16 @@ const getMonthlyStats = async (req, res) => {
     const income = sumMovementsByTypeInArs(movements, ratesResult.rates, 1)
     const expense = sumMovementsByTypeInArs(movements, ratesResult.rates, 2)
 
-    const categoryTotals = {}
-    expenses.forEach((movement) => {
-      const categoryName = movement.Category?.name || 'Sin categoría'
-      const amountArs = convertAmountToArs(
-        movement.amount,
-        movement.currencyCode || 'ARS',
-        ratesResult.rates
-      )
-      categoryTotals[categoryName] = (categoryTotals[categoryName] || 0) + amountArs
-    })
-
-    const dayTotals = {}
-    expenses.forEach((movement) => {
-      const dayKey = new Date(movement.date).toISOString().split('T')[0]
-      const amountArs = convertAmountToArs(
-        movement.amount,
-        movement.currencyCode || 'ARS',
-        ratesResult.rates
-      )
-      dayTotals[dayKey] = (dayTotals[dayKey] || 0) + amountArs
-    })
+    const categoryTotals = groupTotalsInArs(
+      expenses,
+      (movement) => movement.Category?.name || 'Sin categoría',
+      ratesResult.rates
+    )
+    const dayTotals = groupTotalsInArs(
+      expenses,
+      (movement) => new Date(movement.date).toISOString().split('T')[0],
+      ratesResult.rates
+    )
 
     const categoryRanking = Object.entries(categoryTotals)
       .map(([categoryName, totalAmount]) => ({ categoryName, totalAmount }))

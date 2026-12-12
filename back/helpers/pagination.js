@@ -4,11 +4,18 @@
  * @param { Number } [size = 5]  - size of pages
  * @returns { Object } - {limit, offset}
  */
-const getPagination = async (page, size) => {
-  const limit = size ? +size : 5 // default value
-  const offset = page ? page * limit : 0 // page 0 is default
+const DEFAULT_PAGE_SIZE = 5
+const MAX_PAGE_SIZE = 100
 
-  return { limit, offset }
+const getPagination = async (page, size) => {
+  const parsedSize = Number(size)
+  const parsedPage = Number(page)
+  const limit = Number.isInteger(parsedSize) && parsedSize >= 1
+    ? Math.min(parsedSize, MAX_PAGE_SIZE)
+    : DEFAULT_PAGE_SIZE
+  const safePage = Number.isInteger(parsedPage) && parsedPage >= 0 ? parsedPage : 0
+
+  return { limit, offset: safePage * limit }
 }
 
 /**

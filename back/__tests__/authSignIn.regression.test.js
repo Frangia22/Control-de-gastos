@@ -88,11 +88,11 @@ describe('password sign-in regression', () => {
     }))
   })
 
-  it('responde 404 Usuario no encontrado cuando no hay usuario', async () => {
+  it('responde 401 genérico cuando no hay usuario', async () => {
     User.findAll.mockResolvedValue([])
     const http = await postAuth({ email: 'nadie@test.com', password: PASSWORD })
-    expect(http.status).toBe(404)
-    expect(http.payload).toEqual({ error: 'Usuario no encontrado' })
+    expect(http.status).toBe(401)
+    expect(http.payload).toEqual({ error: 'Usuario o contraseña incorrectos' })
   })
 
   it('responde 403 Usuario deshabilitado', async () => {
@@ -100,6 +100,30 @@ describe('password sign-in regression', () => {
     const http = await postAuth({ email: 'fran@test.com', password: PASSWORD })
     expect(http.status).toBe(403)
     expect(http.payload).toEqual({ error: 'Usuario deshabilitado' })
+  })
+
+  it('responde 401 genérico para una cuenta deshabilitada si la contraseña es incorrecta', async () => {
+    User.findAll.mockResolvedValue([buildUser({ status: false })])
+    const http = await postAuth({ email: 'fran@test.com', password: 'Wrong1!a' })
+    expect(http.status).toBe(401)
+    expect(http.payload).toEqual({ error: 'Usuario o contraseña incorrectos' })
+  })
+
+  it('entra con la fila cuya contraseña coincide cuando varias filas comparten el login', async () => {
+    const other = bcrypt.hashSync('Other1!pass', 4)
+    User.findAll.mockResolvedValue([
+      buildUser({ id: 99, password: other }),
+      buildUser({ id: 7 })
+    ])
+    const session = await singIn('fran@test.com', PASSWORD)
+    expect(session.decodedToken.idUser).toBe(7)
+  })
+
+  it('compara contra un hash aunque el usuario no exista, para no revelarlo por tiempo', async () => {
+    User.findAll.mockResolvedValue([])
+    const compare = vi.spyOn(bcrypt, 'compare')
+    await expect(singIn('nadie@test.com', PASSWORD)).rejects.toThrow('User or password incorrect')
+    expect(compare).toHaveBeenCalledTimes(1)
   })
 
   it('responde 401 Usuario o contraseña incorrectos', async () => {
