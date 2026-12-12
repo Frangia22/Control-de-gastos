@@ -44,3 +44,21 @@ describe('rate limit en memoria', () => {
     expect(limiter.consume('b').allowed).toBe(true)
   })
 })
+
+describe('eviction when the map is full', () => {
+  it('drops a key that was hit once before one that is being hammered, so a flood of fake keys cannot reset a real counter', () => {
+    const { createFixedWindowLimiter } = require('../helpers/rateLimit')
+    const time = 0
+    const limiter = createFixedWindowLimiter({ windowMs: 60_000, max: 3, now: () => time, maxKeys: 3 })
+
+    // The victim account is being attacked: two attempts already counted.
+    limiter.consume('victim')
+    limiter.consume('victim')
+    // The attacker floods fresh keys, far more than the map holds.
+    for (let index = 0; index < 20; index += 1) limiter.consume(`fake-${index}`)
+
+    // The victim's counter survived the flood: the third attempt is the last allowed.
+    expect(limiter.consume('victim')).toEqual({ allowed: true })
+    expect(limiter.consume('victim').allowed).toBe(false)
+  })
+})

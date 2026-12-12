@@ -58,7 +58,9 @@ const verifyToken = async (req, res) => {
     const decodedToken = await authService.verifyToken(req, res)
     res.status(200).json({ message: 'User authenticado', decodedToken })
   } catch (error) {
-    if (error.message === 'Token not provided') {
+    if (error.statusCode && error.statusCode < 600) {
+      res.status(error.statusCode).json({ error: error.message })
+    } else if (error.message === 'Token not provided') {
       res.status(404).json({ error: 'No hay token' })
     } else if (error.message === 'TokenExpiredError: jwt expired') {
       res.status(401).json({ error: 'Token expirado' })

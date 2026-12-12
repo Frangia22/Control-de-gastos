@@ -154,16 +154,28 @@ const verifyToken = async (req, res) => {
   if (!token) {
     throw new Error('Token not provided')
   }
+  let decoded
   try {
-    const decoded = await jsonWebToken.verify(token, process.env.SESSION_SECRET)
-    if (decoded.aud === 'password-reset') {
-      throw new Error('Token not valid')
-    }
-    return decoded
+    decoded = await jsonWebToken.verify(token, process.env.SESSION_SECRET)
   } catch (error) {
-    if (error.message === 'Token not valid') throw error
-    throw new Error(error)
+    // The app listens for this exact message to end an expired session.
+    if (error.name === 'TokenExpiredError') throw new Error(error)
+    throw httpError('Token invalido', 401)
   }
+  if (decoded.aud === 'password-reset') {
+    throw httpError('Token invalido', 401)
+  }
+  // A signed token is not enough: the account must still exist and be active.
+  let user
+  try {
+    user = await User.findByPk(decoded.idUser, { attributes: ['id', 'status'] })
+  } catch (error) {
+    throw httpError('Servicio no disponible', 503)
+  }
+  if (!user || !user.status) {
+    throw httpError('Token invalido', 401)
+  }
+  return decoded
 }
 const sendEmailResetPassword = async (email) => {
   const user = await User.findOne({ where: { email } })

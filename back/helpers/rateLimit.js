@@ -19,6 +19,19 @@ function createFixedWindowLimiter ({
     }
   }
 
+  function evictLeastHit () {
+    let leastKey
+    let leastCount = Infinity
+    for (const [storedKey, bucket] of buckets) {
+      if (bucket.count < leastCount) {
+        leastKey = storedKey
+        leastCount = bucket.count
+        if (leastCount === 1) break
+      }
+    }
+    buckets.delete(leastKey)
+  }
+
   return {
     consume (key) {
       const time = now()
@@ -27,8 +40,10 @@ function createFixedWindowLimiter ({
       if (!current || time - current.start >= windowMs) {
         if (!buckets.has(key) && buckets.size >= maxKeys) {
           // Never reject unknown keys because the map is full: a flood of fake
-          // keys would lock every real user out. Drop the oldest entry instead.
-          buckets.delete(buckets.keys().next().value)
+          // keys would lock every real user out. Make room instead, dropping the
+          // key hit the fewest times (the oldest of those): a flood of one-hit fake
+          // keys then evicts itself and cannot reset the counter of a key under attack.
+          evictLeastHit()
         }
         buckets.set(key, { start: time, count: 1 })
         return { allowed: true }
