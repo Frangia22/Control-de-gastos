@@ -15,7 +15,7 @@ const getAllMovements = async (req, res) => {
   try {
     const movements = await movementsService.getAllMovements(req, res)
     if (movements.dataRow.length > 0) {
-      return res.status(201).json(movements)
+      return res.status(200).json(movements)
     }
     const emptyBody = { message: 'there are no movements', dataRow: [] }
     if (movements.summary) emptyBody.summary = movements.summary
@@ -45,7 +45,7 @@ const getOneMovement = async (req, res) => {
 const getMovementTotalAndQuantity = async (req, res) => {
   try {
     const incomes = await movementsService.getMovementTotalAndQuantity(req, res)
-    res.status(201).json(incomes)
+    res.status(200).json(incomes)
   } catch (error) {
     if (handleAuthError(error, res)) return
     res.status(404).json({ error: 'Movements not found' })
@@ -54,8 +54,11 @@ const getMovementTotalAndQuantity = async (req, res) => {
 const getBalance = async (req, res) => {
   try {
     const balance = await movementsService.getBalance(req, res)
-    res.status(201).json(balance)
+    res.status(200).json(balance)
   } catch (error) {
+    if (error.statusCode === 400) {
+      return res.status(400).json({ error: error.message })
+    }
     if (handleAuthError(error, res)) return
     res.status(404).json({ error: 'Sorry, balance cannot calculate' })
   }
@@ -63,7 +66,7 @@ const getBalance = async (req, res) => {
 const getHistoryMovements = async (req, res) => {
   try {
     const historyAmountMovements = await movementsService.getTotalAmountForMonth(req, res)
-    res.status(201).json(historyAmountMovements)
+    res.status(200).json(historyAmountMovements)
   } catch (error) {
     if (handleAuthError(error, res)) return
     res.status(404).json({ error: 'Sorry, balance cannot calculate' })
@@ -73,7 +76,7 @@ const getLastIncome = async (req, res) => {
   try {
     const lastIncome = await movementsService.getLastIncome(req, res)
     lastIncome.length > 0
-      ? res.status(201).json(lastIncome)
+      ? res.status(200).json(lastIncome)
       : res.status(200).json({ message: 'there are no movements', dataRow: [] })
   } catch (error) {
     if (handleAuthError(error, res)) return
@@ -84,7 +87,7 @@ const getLastExpense = async (req, res) => {
   try {
     const lastExpense = await movementsService.getLastExpense(req, res)
     lastExpense.length > 0
-      ? res.status(201).json(lastExpense)
+      ? res.status(200).json(lastExpense)
       : res.status(200).json({ message: 'there are no movements', dataRow: [] })
   } catch (error) {
     if (handleAuthError(error, res)) return

@@ -254,7 +254,8 @@ The token only identifies the user: on every authenticated request the server re
   - `search` (string, optional): matches `date` or `detail`.
   - `type` (integer, optional): `1` = income, `2` = expense. Default `1`.
   - `status` (string, optional): `pending` (`status = false`) or `paid` (`status = true`). `pending` orders by `date ASC` across every month. Any other value responds `400` and does not query the database.
-- **Response** `201` when the page has rows. With `status`, the body also includes `summary` computed over the full filtered set, not the page:
+  - `count` (string, optional): `false` returns only `{ "dataRow": [...] }` for a compact "latest N" read: no `COUNT` query, no `User`/`MovementType` joins, no `totalItems`/`totalPages`. Use `type`, `size` and `count=false` instead of `/last-income` and `/last-expense` (for example `GET /movements?type=2&size=5&count=false` for the five latest expenses). Any other value keeps the paginated response.
+- **Response** `200` when the page has rows (it used to be `201`). With `status`, the body also includes `summary` computed over the full filtered set, not the page:
   ```json
   {
     "dataRow": [{ "id": 41, "date": "2026-10-12", "detail": "Alquiler", "amount": 80000, "currencyCode": "ARS", "status": false }],
@@ -275,7 +276,9 @@ The token only identifies the user: on every authenticated request the server re
 - **Response** `400`: `{ "error": "Estado inválido. Usá pending o paid." }`.
 - **Spec**: [specs/008-finance-tracking-dashboard-pending/spec.md](../specs/008-finance-tracking-dashboard-pending/spec.md).
 
-### Get Movement Totals and Quantity
+### Get Movement Totals and Quantity (legacy)
+
+> **Deprecated.** Use `GET /movements/summary`: its `totals.income` and `totals.expense` carry the same amount, quantity and percentage. The route still answers, with the headers `Deprecation: true`, `X-Legacy-Route` and `Link: <...>; rel="successor-version"`. Plan to remove it in a later release.
 
 - **URL**: `/movements-total-and-quantity`
 - **Method**: `GET`
@@ -310,6 +313,7 @@ The token only identifies the user: on every authenticated request the server re
 - **Method**: `GET`
 - **Requires Auth**: Yes
 - **Description**: Annual history with totals **per currency per month**. Does not convert to a unified ARS total.
+- **Query**: `year` (integer 2000-2100, optional): defaults to the current year. It reads the whole year in one query.
 - **Response** `200 OK`:
   ```json
   [
@@ -325,19 +329,14 @@ The token only identifies the user: on every authenticated request the server re
   ]
   ```
 
-### Get Monthly Statistics
+### Get Summary
 
-- **URL**: `/monthly-stats`
+- **URL**: `/summary`
 - **Method**: `GET`
-- **Requires Auth**: Yes
-- **Description**: Returns statistics for the current month.
-
-### Get Balance
-
-- **URL**: `/balance`
-- **Method**: `GET`
-- **Requires Auth**: Yes
-- **Description**: Returns the current month balance (income, expense, balance) converted to ARS.
+- **Requires Auth**: Yes (`viewMovements` permission)
+- **Query**:
+  - `month` (integer 1-12) and `year` (integer 2000-2100), optional but only together. Without them it is the current month. The response compares with the month before the one asked for. One without the other, or a value out of range, responds `400 { "error": "..." }`.
+- **Description**: The month at a glance, converted to ARS: balance, income and expense, how many movements make up each, and how they compare with the previous month. One request replaces `/balance` plus one `/movements-total-and-quantity` per type.
 - **Response** `200 OK`:
   ```json
   {
@@ -346,9 +345,39 @@ The token only identifies the user: on every authenticated request the server re
     "income": 850000,
     "expense": 30000,
     "percentageChange": "5.0",
+    "totals": {
+      "income": { "amount": 850000, "quantity": 4, "percentageChange": "12.5" },
+      "expense": { "amount": 30000, "quantity": 7, "percentageChange": "-3.0" }
+    },
     "exchangeRates": { "USD": 1345.5, "EUR": 1460.2 }
   }
   ```
+  When the rate APIs fail: `conversionStatus: "unavailable"`, `conversionMessage`, `balance`, `income`, `expense` and `percentageChange` are `null`, and `totals.income` and `totals.expense` still carry their `quantity` with `amount` and `percentageChange` in `null`.
+
+### Get Breakdown
+
+- **URL**: `/breakdown`
+- **Method**: `GET`
+- **Requires Auth**: Yes (`viewMovements` permission)
+- **Query**:
+  - `by` (string, optional): `category` (default) or `day`. Any other value responds `400`.
+  - `month`, `year` (optional): used by `by=category`; without them it is the current month.
+- **Description**: Expense breakdown. `by=category` answers what `/expenses-by-category` answered (`{ conversionStatus, data: [{ category, amount }], exchangeRates }`). `by=day` answers what `/monthly-stats` answered (`topCategory`, `topDay`, `savingsPercentage`, `categoryRanking`, `exchangeRates`). The two shapes differ on purpose to keep current clients working; unifying them is a contract change that needs its own spec.
+
+### Legacy movement routes
+
+These still answer with the `Deprecation: true`, `X-Legacy-Route` and `Link: <...>; rel="successor-version"` headers. The web app no longer calls them.
+
+| Legacy route | Use instead |
+|---|---|
+| `GET /movements/last-income` | `GET /movements?type=1&size=5&count=false` |
+| `GET /movements/last-expense` | `GET /movements?type=2&size=5&count=false` |
+| `GET /movements/balance` | `GET /movements/summary` |
+| `GET /movements/movements-total-and-quantity` | `GET /movements/summary` (`totals`) |
+| `GET /movements/expenses-by-category` | `GET /movements/breakdown?by=category` |
+| `GET /movements/monthly-stats` | `GET /movements/breakdown?by=day` |
+
+Every `GET` under `/movements` answers `200` (some used to answer `201`).
 
 ### Create Movement
 
