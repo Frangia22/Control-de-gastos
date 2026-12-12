@@ -31,7 +31,7 @@ const corsOptions = {
       callback(null, true)
     } else {
       logger.api.error('Not allowed by CORS', { origin })
-      callback(new Error('Not allowed by CORS'))
+      callback(Object.assign(new Error('Not allowed by CORS'), { statusCode: 403 }))
     }
   }
 }
