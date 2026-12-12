@@ -97,3 +97,22 @@ describe('GET /auth/verify-token', () => {
     expect(res.statusCode).toBe(404)
   })
 })
+
+describe('verify-token keeps a trace of why the database failed', () => {
+  it('logs the original error before answering 503', async () => {
+    process.env.SESSION_SECRET = 'test-secret'
+    vi.resetModules()
+    const logger = require('../utils/winstonLogger')
+    const authController = require('../controllers/auth')
+    const error = vi.spyOn(logger.api, 'error').mockImplementation(() => {})
+    vi.spyOn(User, 'findByPk').mockRejectedValue(new TypeError('x is not a function'))
+    const token = jwt.sign({ idUser: 4 }, process.env.SESSION_SECRET)
+    const res = buildRes()
+
+    await authController.verifyToken({ headers: { authorization: `Bearer ${token}` }, query: {} }, res)
+
+    expect(res.statusCode).toBe(503)
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('x is not a function'))
+    vi.restoreAllMocks()
+  })
+})

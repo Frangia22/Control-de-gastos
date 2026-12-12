@@ -204,7 +204,7 @@ The token only identifies the user: on every authenticated request the server re
 - **URL**: `/status/:id`
 - **Method**: `PUT`
 - **Requires Auth**: Yes (`updateUser` permission)
-- **Description**: Updates user status (active/inactive). Disabling the last active Admin responds `400`; the same rule applies to a `PUT /users/:id` that disables an admin or changes their role (`idRol`).
+- **Description**: Updates user status (active/inactive). Disabling the last active Admin responds `400`; the same rule applies to a `PUT /users/:id` that disables an admin or sends an `idRol` (it is checked even when the role is unchanged, and passes as long as the account stays an active admin).
 - **Params**:
   - `id` (integer): User ID.
 - **Request Body**:
@@ -215,7 +215,7 @@ The token only identifies the user: on every authenticated request the server re
 - **URL**: `/:id`
 - **Method**: `DELETE`
 - **Requires Auth**: Yes (`deleteUser` permission)
-- **Description**: Deletes one or more users (`id` may be a comma-separated list, at most 20). Every id must be a positive integer. The caller cannot delete themselves or the last active Admin user (`400`). That check runs in a transaction that locks the active admins, so two admins deleting each other at the same time cannot both succeed.
+- **Description**: Deletes one or more users (`id` may be a comma-separated list, at most 20). Every id must be a positive integer. The caller cannot delete themselves or the last active Admin user (`400`). That check runs in a transaction that locks the active admins and decides from the rows as they are under the lock, so two admins deleting each other at the same time cannot both succeed.
 - **Params**:
   - `id` (integer): User ID.
 

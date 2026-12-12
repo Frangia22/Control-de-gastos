@@ -64,11 +64,41 @@ describe('the last active administrator cannot be removed', () => {
     expect(User.update).not.toHaveBeenCalled()
   })
 
-  it('an admin editing their own profile with the same role is not blocked', async () => {
+  it('an admin editing their own profile with the same role is not blocked, even as the only admin', async () => {
     await usersService.updateUser(1, { ...profile, idRol: 1, status: true }, 1)
 
+    expect(User.update).toHaveBeenCalledWith(expect.any(Object), { where: { id: 1 }, transaction: transactionStub })
+  })
+
+  it('decides inside the lock, not from the earlier read: a stale "already inactive" snapshot cannot skip the guard', async () => {
+    // The first read (before the transaction) says the account is inactive; by the
+    // time the lock is held another request enabled it. Disabling it now removes
+    // the last active admin.
+    User.findByPk.mockImplementation(async (id, options) => (
+      options && options.transaction
+        ? { id: 1, idRol: 1, status: true }
+        : { id: 1, idRol: 1, status: false, email: 'a@x.com', username: 'admin1', password: 'x' }
+    ))
+
+    await expect(usersService.updateUser(1, { ...profile, status: false }, 9)).rejects.toThrow(LAST_ADMIN)
+    expect(User.update).not.toHaveBeenCalled()
+  })
+
+  it('reads the target row with the lock inside the transaction', async () => {
+    adminRows = [{ id: 1 }, { id: 2 }]
+
+    await usersService.updateUser(1, { ...profile, status: false }, 9)
+
+    expect(User.findByPk).toHaveBeenCalledWith(1, expect.objectContaining({
+      lock: 'UPDATE',
+      transaction: transactionStub
+    }))
+  })
+
+  it('a role change to another admin role keeps the account counted as an admin', async () => {
+    await usersService.updateUser(1, { ...profile, idRol: 1 }, 9)
+
     expect(User.update).toHaveBeenCalled()
-    expect(User.sequelize.transaction).not.toHaveBeenCalled()
   })
 
   it('locks the admin rows inside the transaction, so two admins removing each other cannot both pass', async () => {

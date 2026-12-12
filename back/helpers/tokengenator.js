@@ -1,6 +1,7 @@
 require('dotenv').config()
 const jwt = require('jsonwebtoken')
 const { Permission, Rol, PermissionRol } = require('../models')
+const logger = require('../utils/winstonLogger')
 
 const generateToken = async (user) => {
   const { idUser, username, rol, permissions } = user
@@ -47,6 +48,8 @@ const checkToken = async (req, res, next) => {
     })
   } catch (error) {
     // A database outage is not an invalid session: 401 would make clients drop it.
+    // Keep the cause: a bug here must not look like an outage with no trace.
+    logger.api.error(`checkToken could not read the account: ${error && error.message}`)
     return res.status(503).json({ error: 'Servicio no disponible' })
   }
   const active = user && (user.status === true || user.status === 1 || user.status === '1')

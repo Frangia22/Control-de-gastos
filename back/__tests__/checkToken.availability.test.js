@@ -78,3 +78,20 @@ describe('checkToken availability', () => {
     expect(res.statusCode).toBeNull()
   })
 })
+
+describe('checkToken keeps a trace of why the database failed', () => {
+  it('logs the original error before answering 503', async () => {
+    process.env.SESSION_SECRET = 'test-secret'
+    const logger = require('../utils/winstonLogger')
+    const { checkToken } = require('../helpers/tokengenator')
+    const error = vi.spyOn(logger.api, 'error').mockImplementation(() => {})
+    vi.spyOn(User, 'findByPk').mockRejectedValue(new TypeError('x is not a function'))
+    const res = buildRes()
+
+    await checkToken({ headers: { authorization: `Bearer ${jwt.sign({ idUser: 4 }, process.env.SESSION_SECRET)}` } }, res, vi.fn())
+
+    expect(res.statusCode).toBe(503)
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('x is not a function'))
+    vi.restoreAllMocks()
+  })
+})

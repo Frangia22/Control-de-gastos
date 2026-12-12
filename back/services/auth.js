@@ -6,6 +6,7 @@ const jsonWebToken = require('jsonwebtoken')
 const { generateResetToken, sendEmailReset, passwordStamp } = require('../utils/resetPassword')
 const { validatePassword } = require('../helpers/validations')
 const { httpError, isUniqueViolation } = require('../helpers/httpError')
+const logger = require('../utils/winstonLogger')
 
 const EMAIL_ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const NEUTRAL_RESET = { success: true }
@@ -170,6 +171,8 @@ const verifyToken = async (req, res) => {
   try {
     user = await User.findByPk(decoded.idUser, { attributes: ['id', 'status'] })
   } catch (error) {
+    // Keep the cause: a bug here must not look like an outage with no trace.
+    logger.api.error(`verifyToken could not read the account: ${error && error.message}`)
     throw httpError('Servicio no disponible', 503)
   }
   if (!user || !user.status) {
