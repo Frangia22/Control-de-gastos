@@ -12,7 +12,7 @@ Base URL: `/v1`
   - `200 OK`: `{ status: 'ok' }`
   - `503 Service Unavailable`: `{ status: 'error' }`
 
-`REDIS_URL` (for example `redis://127.0.0.1:6379`) shares auth and OAuth rate limits across processes. Without it, each process keeps its own counters. `PUBLIC_API_URL` is the public origin of this API (no trailing path). OAuth discovery uses it. In production a missing value responds 500 instead of trusting the `Host` header. `SMTP_ALLOW_INVALID_CERT=true` is the only way to accept an invalid SMTP certificate.
+Every authenticated route answers `503 { error: 'Servicio no disponible' }` (not `401`) when the database cannot be reached to confirm the session, so clients keep the session. `REDIS_URL` (for example `redis://127.0.0.1:6379`) shares auth and OAuth rate limits across processes. Without it, each process keeps its own counters. `PUBLIC_API_URL` is the public origin of this API (no trailing path). OAuth discovery uses it. In production a missing value responds 500 instead of trusting the `Host` header. `SMTP_ALLOW_INVALID_CERT=true` is the only way to accept an invalid SMTP certificate.
 
 ## Authentication (`/v1/auth`)
 
@@ -28,7 +28,7 @@ Base URL: `/v1`
   - `200 OK`: Returns the token.
   - `401 Unauthorized`: `{ error: 'Usuario o contraseña incorrectos' }` for an unknown user or a wrong password. The two cases use the same response.
   - `403 Forbidden`: User disabled.
-  - `429 Too Many Requests`: 10 attempts per minute per IP, and 10 per 15 minutes per account. With `REDIS_URL` the counters are shared across processes; otherwise each process keeps its own. A Redis failure allows the request through.
+  - `429 Too Many Requests`: 10 attempts per minute per IP, and 10 per 15 minutes per account and IP pair (so a third party cannot lock someone out of their own login). With `REDIS_URL` the counters are shared across processes; otherwise each process keeps its own. If Redis fails, the process falls back to its own in-memory counters and logs a warning; it never lets requests through unlimited.
 
 ### Sign Up
 
@@ -188,7 +188,7 @@ Base URL: `/v1`
 
 - **URL**: `/:id`
 - **Method**: `PUT`
-- **Requires Auth**: Yes. A user may update their own profile. `idRol` and `status` are ignored unless the token includes `updateUser`. A new password must satisfy the password policy.
+- **Requires Auth**: Yes. A user may update only their own profile; updating another user requires the `updateUser` permission (`403` otherwise). `idRol` and `status` are ignored unless the token includes `updateUser`. A new password must satisfy the password policy.
 - **Description**: Updates user details.
 - **Params**:
   - `id` (integer): User ID.

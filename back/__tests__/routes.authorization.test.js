@@ -43,7 +43,7 @@ describe('autorización de rutas', () => {
   it('exige sesión en usuarios y no publica el alta ni el borrado', () => {
     expect(handlerNames(usersRouter, 'get', '/:id')).toEqual(expect.arrayContaining(['checkToken', 'allowSelfOrPermission']))
     expect(handlerNames(usersRouter, 'post', '/')).toEqual(expect.arrayContaining(['checkToken', 'hasPermission']))
-    expect(handlerNames(usersRouter, 'put', '/:id')).toEqual(expect.arrayContaining(['checkToken', 'stripPrivilegedUserFields']))
+    expect(handlerNames(usersRouter, 'put', '/:id')).toEqual(expect.arrayContaining(['checkToken', 'allowSelfOrPermission', 'stripPrivilegedUserFields']))
     expect(handlerNames(usersRouter, 'put', '/status/:id')).toEqual(expect.arrayContaining(['checkToken', 'hasPermission']))
     expect(handlerNames(usersRouter, 'delete', '/:id')).toEqual(expect.arrayContaining(['checkToken', 'hasPermission']))
     expect(routePaths(usersRouter, 'get')).not.toContain('/rols')

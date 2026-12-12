@@ -26,7 +26,9 @@ function createFixedWindowLimiter ({
       const current = buckets.get(key)
       if (!current || time - current.start >= windowMs) {
         if (!buckets.has(key) && buckets.size >= maxKeys) {
-          return { allowed: false, retryAfterSeconds: Math.max(1, Math.ceil(windowMs / 1000)) }
+          // Never reject unknown keys because the map is full: a flood of fake
+          // keys would lock every real user out. Drop the oldest entry instead.
+          buckets.delete(buckets.keys().next().value)
         }
         buckets.set(key, { start: time, count: 1 })
         return { allowed: true }
@@ -45,14 +47,26 @@ function createFixedWindowLimiter ({
   }
 }
 
+// One round trip and one atomic step: count the hit and make sure the key
+// always has an expiry (also repairs a key that lost it), so a crash between
+// two commands can never leave a permanent block.
+const RATE_LIMIT_SCRIPT = `
+local count = redis.call('INCR', KEYS[1])
+local ttl = redis.call('PTTL', KEYS[1])
+if count == 1 or ttl < 0 then
+  redis.call('PEXPIRE', KEYS[1], ARGV[1])
+  ttl = tonumber(ARGV[1])
+end
+return { count, ttl }
+`
+
 function createRedisFixedWindowLimiter ({ redis, windowMs, max, prefix }) {
   return {
     async consume (key) {
-      const redisKey = `${prefix}:${key}`
-      const count = await redis.incr(redisKey)
-      if (count === 1) await redis.pexpire(redisKey, windowMs)
+      const result = await redis.eval(RATE_LIMIT_SCRIPT, 1, `${prefix}:${key}`, windowMs)
+      const count = Number(result[0])
+      const ttl = Number(result[1])
       if (count > max) {
-        const ttl = await redis.pttl(redisKey)
         const wait = ttl > 0 ? ttl : windowMs
         return { allowed: false, retryAfterSeconds: Math.max(1, Math.ceil(wait / 1000)) }
       }
@@ -72,6 +86,20 @@ function applyDecision (decision, res, next, message) {
   return next()
 }
 
+const WARN_EVERY_MS = 60 * 1000
+let lastFallbackWarning = 0
+
+function warnFallback () {
+  const time = Date.now()
+  if (time - lastFallbackWarning < WARN_EVERY_MS) return
+  lastFallbackWarning = time
+  try {
+    require('../utils/winstonLogger').api.warn('Rate limit: Redis no responde, se usa el limitador en memoria')
+  } catch (error) {
+    // Logging must never break a request.
+  }
+}
+
 function consumeAndApply (limiter, key, res, next, message) {
   let outcome
   try {
@@ -86,8 +114,22 @@ function consumeAndApply (limiter, key, res, next, message) {
 }
 
 function createLimiter ({ windowMs, max, now, redis, prefix }) {
-  if (redis) return createRedisFixedWindowLimiter({ redis, windowMs, max, prefix })
-  return createFixedWindowLimiter({ windowMs, max, now })
+  const local = createFixedWindowLimiter({ windowMs, max, now })
+  if (!redis) return local
+  const remote = createRedisFixedWindowLimiter({ redis, windowMs, max, prefix })
+  return {
+    async consume (key) {
+      try {
+        return await remote.consume(key)
+      } catch (error) {
+        warnFallback()
+        return local.consume(key)
+      }
+    },
+    reset () {
+      local.reset()
+    }
+  }
 }
 
 function createIpRateLimit ({ windowMs, max, message, now, redis, prefix = 'rl:ip' }) {
@@ -107,7 +149,9 @@ function createAccountRateLimit ({ windowMs, max, message, now, redis, prefix = 
   function accountRateLimit (req, res, next) {
     const raw = keyFromReq(req)
     if (raw == null || String(raw).trim() === '') return next()
-    const key = `acct:${String(raw).trim().toLowerCase().slice(0, 320)}`
+    // Keyed by account AND ip: a per-account key alone lets anyone lock a
+    // victim out of their own login by failing 10 times on purpose.
+    const key = `acct:${String(raw).trim().toLowerCase().slice(0, 320)}|${req.ip || 'unknown'}`
     return consumeAndApply(limiter, key, res, next, message)
   }
 
@@ -116,6 +160,7 @@ function createAccountRateLimit ({ windowMs, max, message, now, redis, prefix = 
 }
 
 module.exports = {
+  RATE_LIMIT_SCRIPT,
   createFixedWindowLimiter,
   createRedisFixedWindowLimiter,
   createIpRateLimit,

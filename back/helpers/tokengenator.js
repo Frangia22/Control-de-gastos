@@ -29,21 +29,28 @@ const checkToken = async (req, res, next) => {
     return res.status(401).json({ error: 'No hay token' })
   }
   const token = req.headers.authorization.split(' ')[1]
+  let payload
   try {
-    const payload = jwt.verify(token, process.env.SESSION_SECRET)
-    if (payload.aud === 'password-reset') {
-      return res.status(401).json({ error: 'Token invalido' })
-    }
-    const { User } = require('../models')
-    const user = await User.findByPk(payload.idUser, { attributes: ['id', 'status'] })
-    const active = user && (user.status === true || user.status === 1 || user.status === '1')
-    if (!active) {
-      return res.status(401).json({ error: 'Token invalido' })
-    }
-    req.user = payload
+    payload = jwt.verify(token, process.env.SESSION_SECRET)
   } catch (error) {
     return res.status(401).json({ error: 'Token invalido' })
   }
+  if (payload.aud === 'password-reset') {
+    return res.status(401).json({ error: 'Token invalido' })
+  }
+  let user
+  try {
+    const { User } = require('../models')
+    user = await User.findByPk(payload.idUser, { attributes: ['id', 'status'] })
+  } catch (error) {
+    // A database outage is not an invalid session: 401 would make clients drop it.
+    return res.status(503).json({ error: 'Servicio no disponible' })
+  }
+  const active = user && (user.status === true || user.status === 1 || user.status === '1')
+  if (!active) {
+    return res.status(401).json({ error: 'Token invalido' })
+  }
+  req.user = payload
   next()
 }
 const hasPermission = (permissionName) => {
@@ -52,24 +59,25 @@ const hasPermission = (permissionName) => {
     if (!user || !user.rol) {
       return res.status(401).json({ message: 'Unauthorized' })
     }
-    const rol = await Rol.findOne({
-      attributes: ['id'],
-      where: { rolName: user.rol },
-      raw: true
-    })
-    const permission = await Permission.findOne({
-      attributes: ['id'],
-      where: { name: permissionName },
-      raw: true
-    })
-    if (!rol || !permission) {
-      return res.status(403).json({ message: 'Forbidden' })
+    let rol
+    let permission
+    let allowed
+    try {
+      ;[rol, permission] = await Promise.all([
+        Rol.findOne({ attributes: ['id'], where: { rolName: user.rol }, raw: true }),
+        Permission.findOne({ attributes: ['id'], where: { name: permissionName }, raw: true })
+      ])
+      if (rol && permission) {
+        allowed = await PermissionRol.findOne({
+          attributes: ['idRol'],
+          where: { idRol: rol.id, idPermission: permission.id },
+          raw: true
+        })
+      }
+    } catch (error) {
+      // Async middleware that throws leaves the request hanging in Express 4.
+      return res.status(503).json({ message: 'Servicio no disponible' })
     }
-    const allowed = await PermissionRol.findOne({
-      attributes: ['idRol'],
-      where: { idRol: rol.id, idPermission: permission.id },
-      raw: true
-    })
     if (!allowed) {
       return res.status(403).json({ message: 'Forbidden' })
     }
