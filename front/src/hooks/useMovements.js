@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getBalance, getHistoryMovements, getIncomes, getLastExpense, getLastIncome, getMovementsTotalAndQuantity, getMonthlyStats } from '../services/movements'
+import { getSummary, getHistoryMovements, getIncomes, getLastExpense, getLastIncome, getMovementsTotalAndQuantity, getMonthlyStats } from '../services/movements'
 import { getAllPayments } from '../services/wayToPay'
 // const API_URL = 'http://localhost:4001/v1/'
 
@@ -98,42 +98,28 @@ export function useLastMovements () {
     const requests = [
       getLastIncome().then((data) => setLastIncome(asMovementRows(data))).catch(() => setLastIncome([])),
       getLastExpense().then((data) => setLastExpense(asMovementRows(data))).catch(() => setLastExpense([])),
-      getMovementsTotalAndQuantity(1).then((data) => {
+      getSummary().then((data) => {
         if (data.conversionStatus === 'unavailable') {
           setIncomeTotal(null)
           setIncomePercentage(null)
-          setConversionWarning(data.conversionMessage || 'No se pudieron calcular los totales convertidos.')
-        } else {
-          setIncomeTotal(data.amountTotal)
-          setIncomePercentage(data.percentageChange)
-        }
-      }).catch(() => {
-        setIncomeTotal(null)
-        setIncomePercentage(null)
-      }),
-      getMovementsTotalAndQuantity(2).then((data) => {
-        if (data.conversionStatus === 'unavailable') {
           setExpenseTotal(null)
           setExpensePercentage(null)
-          setConversionWarning(data.conversionMessage || 'No se pudieron calcular los totales convertidos.')
-        } else {
-          setExpenseTotal(data.amountTotal)
-          setExpensePercentage(data.percentageChange)
-        }
-      }).catch(() => {
-        setExpenseTotal(null)
-        setExpensePercentage(null)
-      }),
-      getBalance().then((data) => {
-        if (data.conversionStatus === 'unavailable') {
           setBalance(null)
           setBalancePercentage(null)
           setConversionWarning(data.conversionMessage || 'No se pudieron calcular los totales convertidos.')
         } else {
+          setIncomeTotal(data.totals.income.amount)
+          setIncomePercentage(data.totals.income.percentageChange)
+          setExpenseTotal(data.totals.expense.amount)
+          setExpensePercentage(data.totals.expense.percentageChange)
           setBalance(data.balance)
           setBalancePercentage(data.percentageChange)
         }
       }).catch(() => {
+        setIncomeTotal(null)
+        setIncomePercentage(null)
+        setExpenseTotal(null)
+        setExpensePercentage(null)
         setBalance(null)
         setBalancePercentage(null)
       }),

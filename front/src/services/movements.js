@@ -3,7 +3,7 @@ import { authFetch } from './authFetch'
 const API_URL = import.meta.env.VITE_API_URL
 const token = window.localStorage.getItem('token')
 export const getIncomes = (rows, search, type, page) => {
-  return fetch(`${API_URL}movements/?size=${rows || 5}&search=${search || ''}&page=${page || 0}&user=${window.localStorage.getItem('idUser')}&type=${type || 1}`, {
+  return fetch(`${API_URL}movements/?size=${rows || 5}&search=${search || ''}&page=${page || 0}&type=${type || 1}`, {
     headers: {
       Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
     }
@@ -14,49 +14,43 @@ export const getIncomes = (rows, search, type, page) => {
       return { dataRow, totalItems, totalPages, currentPage }
     })
 }
-export const getMovementsTotalAndQuantity = (type) => {
-  return fetch(`${API_URL}movements/movements-total-and-quantity?type=${type || 1}&user=${window.localStorage.getItem('idUser')}`, {
-    headers: {
-      Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
-    }
-  })
+const bearer = () => ({ Authorization: `Bearer ${window.localStorage.getItem('token') || token}` })
+
+// The month at a glance: balance, income and expense with quantities and how
+// they compare with the month before. One request feeds the dashboard and the
+// income and expense cards.
+export const getSummary = async () => {
+  const response = await fetch(`${API_URL}movements/summary`, { headers: bearer() })
+  if (!response.ok) {
+    throw new Error('No pudimos cargar el resumen')
+  }
+  return response.json()
+}
+
+// Same shape the cards always used, now read from the summary instead of a
+// second endpoint that repeated the same month queries.
+export const getMovementsTotalAndQuantity = async (type) => {
+  const data = await getSummary()
+  const isExpense = [2, '2', 'expense'].includes(type)
+  const totals = (data.totals && data.totals[isExpense ? 'expense' : 'income']) || {}
+  return {
+    conversionStatus: data.conversionStatus,
+    conversionMessage: data.conversionMessage,
+    quantityTotal: totals.quantity,
+    amountTotal: totals.amount,
+    percentageChange: totals.percentageChange,
+    exchangeRates: data.exchangeRates
+  }
+}
+
+const getLatest = (type) => {
+  return fetch(`${API_URL}movements/?type=${type}&size=5&count=false`, { headers: bearer() })
     .then((response) => response.json())
 }
-export const getLastIncome = () => {
-  return fetch(`${API_URL}movements/last-income?user=${window.localStorage.getItem('idUser')}`, {
-    headers: {
-      Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
-    }
-  })
-    .then((response) => response.json())
-    .then((data) => {
-      return data
-    })
-}
-export const getLastExpense = () => {
-  return fetch(`${API_URL}movements/last-expense?user=${window.localStorage.getItem('idUser')}`, {
-    headers: {
-      Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
-    }
-  })
-    .then((response) => response.json())
-    .then((data) => {
-      return data
-    })
-}
-export const getBalance = () => {
-  return fetch(`${API_URL}movements/summary?user=${window.localStorage.getItem('idUser')}`, {
-    headers: {
-      Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
-    }
-  })
-    .then((response) => response.json())
-    .then((data) => {
-      return data
-    })
-}
+export const getLastIncome = () => getLatest(1)
+export const getLastExpense = () => getLatest(2)
 export const getHistoryMovements = () => {
-  return fetch(`${API_URL}movements/history-movements?user=${window.localStorage.getItem('idUser')}`, {
+  return fetch(`${API_URL}movements/history-movements`, {
     headers: {
       Authorization: `Bearer ${window.localStorage.getItem('token')}`
     }
@@ -124,7 +118,7 @@ export const updateIncome = async (id, data) => {
 
 export const getExpensesByCategory = async (month, year) => {
   try {
-    const res = await fetch(`${API_URL}movements/breakdown?by=category&user=${window.localStorage.getItem('idUser')}&month=${month}&year=${year}`, {
+    const res = await fetch(`${API_URL}movements/breakdown?by=category&month=${month}&year=${year}`, {
       headers: {
         Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
       }
@@ -137,7 +131,7 @@ export const getExpensesByCategory = async (month, year) => {
 
 export const getMonthlyStats = async () => {
   try {
-    const res = await fetch(`${API_URL}movements/breakdown?by=day&user=${window.localStorage.getItem('idUser')}`, {
+    const res = await fetch(`${API_URL}movements/breakdown?by=day`, {
       headers: {
         Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
       }
