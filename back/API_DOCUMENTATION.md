@@ -296,6 +296,7 @@ The token only identifies the user: on every authenticated request the server re
     "exchangeRates": { "USD": 1345.5, "EUR": 1460.2, "source": "dolarapi" }
   }
   ```
+- **Exchange rates**: cached for 15 minutes. Requests that arrive while the rates are being fetched share that one fetch, each upstream request times out after 4 seconds, and a failure is not cached, so the next request tries again.
 - **Response** (APIs de cotización caídas):
   ```json
   {
