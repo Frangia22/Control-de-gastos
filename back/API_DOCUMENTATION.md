@@ -371,7 +371,7 @@ The token only identifies the user: on every authenticated request the server re
 
 ### Legacy movement routes
 
-These still answer with the `Deprecation: true`, `X-Legacy-Route` and `Link: <...>; rel="successor-version"` headers. The web app no longer calls them.
+These still answer with the `Deprecation: true`, `X-Legacy-Route` and `Link: <...>; rel="successor-version"` headers. The web app no longer calls them. Every use is logged as `Legacy route used: <METHOD> <path> (use <successor>) client=<user agent>` (query string left out), so they can be removed once the log shows nobody calls them. The removal checklist is in `docs/plans/api-hardening-and-consolidation.md`.
 
 | Legacy route | Use instead |
 |---|---|
