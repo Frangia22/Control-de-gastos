@@ -1,6 +1,7 @@
-const API_URL = import.meta.env.VITE_API_URL
+import { authFetch } from './authFetch'
+
 export const getAllPayments = () => {
-  return fetch(`${API_URL}way-to-pay`)
+  return authFetch('way-to-pay')
     .then((response) => response.json())
     .then((data) => {
       return data

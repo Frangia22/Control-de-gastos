@@ -1,7 +1,6 @@
 require('dotenv').config()
 const jwt = require('jsonwebtoken')
 const { Permission, Rol, PermissionRol } = require('../models')
-const { Op } = require('sequelize')
 
 const generateToken = async (user) => {
   const { idUser, username, rol, permissions } = user
@@ -32,6 +31,15 @@ const checkToken = async (req, res, next) => {
   const token = req.headers.authorization.split(' ')[1]
   try {
     const payload = jwt.verify(token, process.env.SESSION_SECRET)
+    if (payload.aud === 'password-reset') {
+      return res.status(401).json({ error: 'Token invalido' })
+    }
+    const { User } = require('../models')
+    const user = await User.findByPk(payload.idUser, { attributes: ['id', 'status'] })
+    const active = user && (user.status === true || user.status === 1 || user.status === '1')
+    if (!active) {
+      return res.status(401).json({ error: 'Token invalido' })
+    }
     req.user = payload
   } catch (error) {
     return res.status(401).json({ error: 'Token invalido' })
@@ -39,29 +47,28 @@ const checkToken = async (req, res, next) => {
   next()
 }
 const hasPermission = (permissionName) => {
-  return async (req, res, next) => {
+  return async function hasPermission (req, res, next) {
     const { user } = req
     if (!user || !user.rol) {
       return res.status(401).json({ message: 'Unauthorized' })
     }
-    const rols = await Rol.findAll({
-      attributes: ['id', 'rolName'],
-      where: [{ rolName: { [Op.eq]: `${user.rol}` } }],
+    const rol = await Rol.findOne({
+      attributes: ['id'],
+      where: { rolName: user.rol },
       raw: true
     })
-    const permissions = await Permission.findAll({
-      attributes: ['id', 'name'],
-      where: [{ name: { [Op.eq]: `${permissionName}` } }],
+    const permission = await Permission.findOne({
+      attributes: ['id'],
+      where: { name: permissionName },
       raw: true
     })
-
-    if (!rols.length || !permissions.length) {
+    if (!rol || !permission) {
       return res.status(403).json({ message: 'Forbidden' })
     }
-
-    const permissionsAndRol = await PermissionRol.findAll()
-    const allowed = permissionsAndRol.some((permission) => {
-      return permission.idRol === rols[0].id && permission.idPermission === permissions[0].id
+    const allowed = await PermissionRol.findOne({
+      attributes: ['idRol'],
+      where: { idRol: rol.id, idPermission: permission.id },
+      raw: true
     })
     if (!allowed) {
       return res.status(403).json({ message: 'Forbidden' })

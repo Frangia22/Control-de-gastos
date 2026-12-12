@@ -2,7 +2,7 @@ const { Op, Sequelize } = require('sequelize')
 const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Movement, User, WayToPay, MovementType, Category } = require('../models')
 const { validateMovementData } = require('../helpers/validations')
-const { getMonth, getDate, getPreviousMonth } = require('../utils/getMonth')
+const { getMonth, getPreviousMonth } = require('../utils/getMonth')
 const { getAuthenticatedUserId } = require('../helpers/tenant')
 const { assertMovementOwnership } = require('../helpers/movementOwnership')
 const { resolveCurrencyCode } = require('../helpers/currencyValidation')
@@ -11,6 +11,7 @@ const { aggregateByCurrency, sumMovementsByTypeInArs } = require('../helpers/mov
 const { convertAmountToArs } = require('../helpers/currencyConversion')
 const { getRatesForConversion } = require('../helpers/conversionContext')
 const { paidStatusClause, pendingStatusClause } = require('../helpers/movementStatus')
+const { movementSearchClause } = require('../helpers/movementSearch')
 const {
   calculateSavingsPercentage,
   calculatePercentageChange
@@ -95,7 +96,7 @@ const getAllMovements = async (req, res) => {
   try {
     const userId = getAuthenticatedUserId(req)
     const { limit, offset } = await getPagination(page, size)
-    const condition = search ? { [Op.or]: [{ date: { [Op.substring]: `${search}` } }, { detail: { [Op.like]: `%${search}%` } }] } : null
+    const condition = movementSearchClause(search)
     const condition2 = type ? { [Op.and]: [{ idMovementType: { [Op.eq]: `${type}` } }, { idUser: { [Op.eq]: userId } }] } : { [Op.and]: [{ idMovementType: { [Op.eq]: 1 } }, { idUser: { [Op.eq]: userId } }] }
     const andClauses = [condition, condition2]
     if (statusFilter !== null) andClauses.push(statusFilter ? paidStatusClause() : pendingStatusClause())
@@ -299,28 +300,40 @@ const getBalance = async (req, res) => {
 
 const getTotalAmountForMonth = async (req, res) => {
   const userId = getAuthenticatedUserId(req)
+  const parsedYear = Number(req.query && req.query.year)
+  const year = Number.isInteger(parsedYear) && parsedYear >= 2000 && parsedYear <= 2100
+    ? parsedYear
+    : new Date().getFullYear()
   try {
     const months = [
       'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
       'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
     ]
-    const historyAmountMovements = []
-    for (let month = 0; month < 12; month++) {
-      const { startOfDayMonth, endOfDayMonth } = getDate(month + 1)
-      const monthMovements = await fetchMovementsInRange(userId, startOfDayMonth, endOfDayMonth)
-      const byCurrency = aggregateByCurrency(monthMovements)
-      historyAmountMovements.push({
-        Mes: months[month],
-        year: new Date().getFullYear(),
-        byCurrency
-      })
-    }
-    return historyAmountMovements
+    const movements = await fetchMovementsInRange(
+      userId,
+      new Date(year, 0, 1),
+      new Date(year, 11, 31, 23, 59, 59, 999)
+    )
+    const buckets = Array.from({ length: 12 }, () => [])
+    movements.forEach((movement) => {
+      const month = new Date(movement.date).getMonth()
+      if (month >= 0 && month < 12) buckets[month].push(movement)
+    })
+    return buckets.map((monthMovements, month) => ({
+      Mes: months[month],
+      year,
+      byCurrency: aggregateByCurrency(monthMovements)
+    }))
   } catch (error) {
     throw new Error(error)
   }
 }
-const createMovement = async (movementData) => {
+const createMovement = async (movementData, userId) => {
+  if (userId == null) {
+    const error = new Error('Unauthorized')
+    error.statusCode = 401
+    throw error
+  }
   const errors = await validateMovementData(movementData)
   if (Object.keys(errors).length > 0) {
     throw new Error(JSON.stringify(errors))
@@ -332,7 +345,7 @@ const createMovement = async (movementData) => {
       detail: movementData.detail,
       amount: movementData.amount,
       currencyCode,
-      idUser: movementData.idUser,
+      idUser: userId,
       idMovementType: movementData.idMovementType,
       idWayToPay: movementData.idWayToPay,
       reference: movementData.reference,

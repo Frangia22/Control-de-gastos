@@ -2,6 +2,18 @@
 
 Base URL: `/v1`
 
+## Health
+
+- **URL**: `/health`
+- **Method**: `GET`
+- **Auth**: public
+- **Description**: Checks that the process can reach the database.
+- **Response**:
+  - `200 OK`: `{ status: 'ok' }`
+  - `503 Service Unavailable`: `{ status: 'error' }`
+
+`REDIS_URL` (for example `redis://127.0.0.1:6379`) shares auth and OAuth rate limits across processes. Without it, each process keeps its own counters. `PUBLIC_API_URL` is the public origin of this API (no trailing path). OAuth discovery uses it. In production a missing value responds 500 instead of trusting the `Host` header. `SMTP_ALLOW_INVALID_CERT=true` is the only way to accept an invalid SMTP certificate.
+
 ## Authentication (`/v1/auth`)
 
 ### Sign In
@@ -14,15 +26,15 @@ Base URL: `/v1`
   - `password` (string, required): User's password.
 - **Response**:
   - `200 OK`: Returns the token.
-  - `404 Not Found`: User not found.
-  - `401 Unauthorized`: Incorrect password.
+  - `401 Unauthorized`: `{ error: 'Usuario o contraseña incorrectos' }` for an unknown user or a wrong password. The two cases use the same response.
   - `403 Forbidden`: User disabled.
+  - `429 Too Many Requests`: 10 attempts per minute per IP, and 10 per 15 minutes per account. With `REDIS_URL` the counters are shared across processes; otherwise each process keeps its own. A Redis failure allows the request through.
 
 ### Sign Up
 
-- **URL**: `/sing-up`
+- **URL**: `/sign-up` (`/sing-up` remains as an alias)
 - **Method**: `POST`
-- **Description**: Registers a new user.
+- **Description**: Registers a new user with the `Cliente` role. Email format and the password policy are required.
 - **Request Body**:
   - `firstname` (string): First name.
   - `lastname` (string): Last name.
@@ -37,28 +49,29 @@ Base URL: `/v1`
 
 - **URL**: `/verify-token`
 - **Method**: `GET`
-- **Description**: Verifies if the current token is valid.
-- **Headers**:
-  - `Authorization`: Bearer token (implied by typical usage, though controller calls service which might verify req/res directly).
+- **Description**: Verifies a session token. Send it in the `Authorization: Bearer` header. The `?token=` query still works for one release and should not be used for new clients. A password-reset token is rejected.
 - **Response**:
   - `200 OK`: `{ message: 'User authenticado', decodedToken }`
 
 ### Forgot Password
 
-- **URL**: `/reset-password`
+- **URL**: `/forgot-password`
 - **Method**: `POST`
-- **Description**: Sends a password reset email.
+- **Description**: Asks for a password-reset email. The response is the same whether or not the email exists.
 - **Request Body**:
   - `email` (string, required): User's email.
+- **Response**:
+  - `200 OK`: `{ success: true, message: 'Si el correo está registrado, vas a recibir instrucciones para restablecer la contraseña.' }`
+  - `429 Too Many Requests`: 5 requests per 15 minutes per IP and per email.
 
 ### Reset Password
 
-- **URL**: `/forgot-password`
+- **URL**: `/reset-password`
 - **Method**: `POST`
-- **Description**: Resets the password using a token.
+- **Description**: Sets a new password with a single-use token (`aud: password-reset`, 10 minutes). The token cannot be used as a session.
 - **Request Body**:
   - `token` (string, required): Reset token.
-  - `password` (string, required): New password.
+  - `password` (string, required): New password. Same policy as sign-up.
 
 ### WebAuthn config
 
@@ -150,21 +163,24 @@ Base URL: `/v1`
 - **URL**: `/`
 - **Method**: `GET`
 - **Requires Auth**: Yes (`viewUsers` permission)
-- **Description**: Retrieves a list of all users.
+- **Description**: Retrieves a list of all users. `page` and `size` use the same limits as movements (`size` max 100).
 
 ### Get One User
 
 - **URL**: `/:id`
 - **Method**: `GET`
+- **Requires Auth**: Yes. The caller may read their own id. Reading another user requires `viewUsers`.
 - **Description**: Retrieves a specific user by ID.
 - **Params**:
   - `id` (integer): User ID.
+- **Response** `404`: `{ "error": "Usuario no encontrado" }`.
 
 ### Create User
 
 - **URL**: `/`
 - **Method**: `POST`
-- **Description**: Creates a new user (admin function).
+- **Requires Auth**: Yes (`createUser` permission)
+- **Description**: Creates a new user (admin function). Duplicate emails are rejected.
 - **Request Body**:
   - Same as Sign Up, plus `idRol` (integer).
 
@@ -172,6 +188,7 @@ Base URL: `/v1`
 
 - **URL**: `/:id`
 - **Method**: `PUT`
+- **Requires Auth**: Yes. A user may update their own profile. `idRol` and `status` are ignored unless the token includes `updateUser`. A new password must satisfy the password policy.
 - **Description**: Updates user details.
 - **Params**:
   - `id` (integer): User ID.
@@ -187,13 +204,14 @@ Base URL: `/v1`
 - **Params**:
   - `id` (integer): User ID.
 - **Request Body**:
-  - `status` (boolean).
+  - `status` (boolean or `0`/`1`). Any other field is ignored.
 
 ### Delete User
 
 - **URL**: `/:id`
 - **Method**: `DELETE`
-- **Description**: Deletes a user.
+- **Requires Auth**: Yes (`deleteUser` permission)
+- **Description**: Deletes one or more users (`id` may be a comma-separated list, at most 20). Every id must be a positive integer. The caller cannot delete themselves or the last Admin user.
 - **Params**:
   - `id` (integer): User ID.
 
@@ -231,8 +249,8 @@ Base URL: `/v1`
 - **Requires Auth**: Yes (`viewMovements` permission)
 - **Description**: Retrieves movements for the authenticated user. Each item includes `currencyCode` (original currency). Without `status`, the response shape, order (`date DESC`) and filters stay as before.
 - **Query**:
-  - `page` (integer, optional): page index, starting at 0.
-  - `size` (integer, optional): page size. Default `5`.
+  - `page` (integer, optional): page index, starting at 0. A non-integer or negative value falls back to `0`.
+  - `size` (integer, optional): page size. Default `5`. Values above `100` are clamped to `100`. A value below `1` or a non-integer falls back to `5`.
   - `search` (string, optional): matches `date` or `detail`.
   - `type` (integer, optional): `1` = income, `2` = expense. Default `1`.
   - `status` (string, optional): `pending` (`status = false`) or `paid` (`status = true`). `pending` orders by `date ASC` across every month. Any other value responds `400` and does not query the database.
@@ -336,7 +354,8 @@ Base URL: `/v1`
 
 - **URL**: `/`
 - **Method**: `POST`
-- **Description**: Creates a new financial movement.
+- **Requires Auth**: Yes (`Authorization: Bearer`)
+- **Description**: Creates a new financial movement for the authenticated user. `idUser` in the body is ignored.
 - **Request Body**:
   - `date` (date): Date of movement.
   - `detail` (string): Description.
@@ -377,10 +396,10 @@ Base URL: `/v1`
 - **URL**: `/`
 - **Method**: `POST`
 - **Requires Auth**: Yes
-- **Description**: Creates a budget for a category.
+- **Description**: Creates or updates the caller's budget for a category (one row per user and category). Other body fields are ignored.
 - **Request Body**:
-  - `idCategory` (integer, required): Category ID.
-  - `amount` (float, required): Budget limit.
+  - `idCategory` (integer, required): Category ID. Must exist.
+  - `amount` (float, required): Budget limit, greater than 0.
 
 ### Get Budgets
 
@@ -418,7 +437,7 @@ Base URL: `/v1`
 - **URL**: `/:id`
 - **Method**: `PUT`
 - **Requires Auth**: Yes
-- **Description**: Updates a budget.
+- **Description**: Updates a budget owned by the authenticated user. Another user's budget responds `404`.
 - **Params**:
   - `id` (integer): Budget ID.
 - **Request Body**:
@@ -429,7 +448,7 @@ Base URL: `/v1`
 - **URL**: `/:id`
 - **Method**: `DELETE`
 - **Requires Auth**: Yes
-- **Description**: Deletes a budget.
+- **Description**: Deletes a budget owned by the authenticated user. Another user's budget responds `404`.
 
 ---
 
@@ -640,13 +659,36 @@ Base URL: `/v1`
 
 ---
 
+## Categories (`/v1/categories`)
+
+### Get Categories
+
+- **URL**: `/`
+- **Method**: `GET`
+- **Requires Auth**: Yes
+- **Description**: Shared category catalog. Requires a session.
+
+---
+
+## Way To Pay (`/v1/way-to-pay`)
+
+### Get Payment Methods
+
+- **URL**: `/`
+- **Method**: `GET`
+- **Requires Auth**: Yes
+- **Description**: Shared payment-method catalog. Requires a session.
+
+---
+
 ## Roles (`/v1/rols`)
 
 ### Get Roles
 
 - **URL**: `/`
 - **Method**: `GET`
-- **Description**: Retrieves all roles.
+- **Requires Auth**: Yes (`viewRols` permission)
+- **Description**: Retrieves all roles. `GET /permissions` requires `viewPermissions`. `GET /and-permissions` and `GET /:id` require `viewRols`. Creating a role requires `createRol`. Updating a role, assigning a permission, or `DELETE /:idRol/permissions/:idPermission` requires `updateRol`. Deleting a role requires `deleteRol`. A role that still has users cannot be deleted. Permissions cannot be removed from the Admin role while only one admin user exists.
 
 ### Create Role
 
@@ -661,7 +703,15 @@ Base URL: `/v1`
 
 - **URL**: `/assign-permission`
 - **Method**: `POST`
+- **Requires Auth**: Yes (`updateRol` permission)
 - **Description**: Assigns a permission to a role.
+
+### Remove Permission
+
+- **URL**: `/:idRol/permissions/:idPermission`
+- **Method**: `DELETE`
+- **Requires Auth**: Yes (`updateRol` permission)
+- **Description**: Removes a permission from a role.
 - **Request Body**:
   - `idRol` (integer): Role ID.
   - `idPermission` (integer): Permission ID.

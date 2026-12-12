@@ -1,7 +1,8 @@
-const API_URL = import.meta.env.VITE_API_URL
+import { authFetch } from './authFetch'
+
 export const getRolsAndPermissions = async () => {
   try {
-    const res = await fetch(`${API_URL}rols/and-permissions`)
+    const res = await authFetch('rols/and-permissions')
     return res.json()
   } catch (error) {
     throw new Error(error)
@@ -9,7 +10,7 @@ export const getRolsAndPermissions = async () => {
 }
 export const getRols = async () => {
   try {
-    const res = await fetch(`${API_URL}rols`)
+    const res = await authFetch('rols')
     return res.json()
   } catch (error) {
     throw new Error(error)
@@ -17,7 +18,7 @@ export const getRols = async () => {
 }
 export const getPermisisons = async () => {
   try {
-    const res = await fetch(`${API_URL}rols/permissions`)
+    const res = await authFetch('rols/permissions')
     return res.json()
   } catch (error) {
     throw new Error(error)
@@ -25,7 +26,7 @@ export const getPermisisons = async () => {
 }
 export const assignPermission = async (data) => {
   try {
-    const res = await fetch(`${API_URL}rols/assign-permission`, {
+    const res = await authFetch('rols/assign-permission', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -39,7 +40,7 @@ export const assignPermission = async (data) => {
 }
 export const deletePermission = async (data) => {
   try {
-    const res = await fetch(`${API_URL}rols/delete-permission/${data.idRol}&${data.idPermission}`, {
+    const res = await authFetch(`rols/${data.idRol}/permissions/${data.idPermission}`, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json'

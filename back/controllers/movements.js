@@ -93,11 +93,13 @@ const getLastExpense = async (req, res) => {
 }
 const createMovement = async (req, res) => {
   try {
-    const movement = await movementsService.createMovement(req.body)
+    const userId = getAuthenticatedUserId(req)
+    const movement = await movementsService.createMovement(req.body, userId)
     if (movement) {
       res.status(200).json({ message: 'Movement created' })
     }
   } catch (error) {
+    if (handleAuthError(error, res)) return
     res.status(500).json({ error: 'Movement creation error' })
   }
 }
@@ -136,6 +138,12 @@ const getExpensesByCategory = async (req, res) => {
   }
 }
 
+const getBreakdown = async (req, res) => {
+  const by = req.query.by || 'category'
+  if (by === 'day') return getMonthlyStats(req, res)
+  if (by === 'category') return getExpensesByCategory(req, res)
+  return res.status(400).json({ error: 'El desglose tiene que ser category o day.' })
+}
 const getMonthlyStats = async (req, res) => {
   try {
     const stats = await movementsService.getMonthlyStats(req, res)
@@ -158,5 +166,6 @@ module.exports = {
   updateMovement,
   deleteMovement,
   getExpensesByCategory,
-  getMonthlyStats
+  getMonthlyStats,
+  getBreakdown
 }

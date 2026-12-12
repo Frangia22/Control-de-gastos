@@ -110,5 +110,6 @@ function validateEmail (value) {
 module.exports = {
   validateMovementData,
   validateUserData,
+  validatePassword,
   MOVEMENT_OPTIONAL_TEXT_MAX
 }

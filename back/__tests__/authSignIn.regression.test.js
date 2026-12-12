@@ -88,11 +88,11 @@ describe('password sign-in regression', () => {
     }))
   })
 
-  it('responde 404 Usuario no encontrado cuando no hay usuario', async () => {
+  it('responde 401 genérico cuando no hay usuario', async () => {
     User.findAll.mockResolvedValue([])
     const http = await postAuth({ email: 'nadie@test.com', password: PASSWORD })
-    expect(http.status).toBe(404)
-    expect(http.payload).toEqual({ error: 'Usuario no encontrado' })
+    expect(http.status).toBe(401)
+    expect(http.payload).toEqual({ error: 'Usuario o contraseña incorrectos' })
   })
 
   it('responde 403 Usuario deshabilitado', async () => {

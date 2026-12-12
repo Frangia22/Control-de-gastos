@@ -3,14 +3,22 @@ const { Op } = require('sequelize')
 const moment = require('moment')
 const { getRatesForConversion } = require('../helpers/conversionContext')
 const { convertAmountToArs } = require('../helpers/currencyConversion')
+const { httpError } = require('../helpers/httpError')
 
-const createBudget = async (budgetData) => {
-  try {
-    const newBudget = await Budget.create(budgetData)
-    return newBudget
-  } catch (error) {
-    throw new Error(error)
+const createBudget = async (idUser, input) => {
+  const amount = Number(input && input.amount)
+  const idCategory = Number(input && input.idCategory)
+  if (!Number.isInteger(idCategory) || idCategory <= 0) {
+    throw httpError('La categoría es inválida', 400)
   }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw httpError('El monto debe ser mayor a 0', 400)
+  }
+  const category = await Category.findByPk(idCategory)
+  if (!category) {
+    throw httpError('La categoría no existe', 400)
+  }
+  return upsertBudgetForUser(idUser, idCategory, amount)
 }
 
 const getBudgets = async (req) => {
@@ -26,30 +34,22 @@ const getBudgets = async (req) => {
   }
 }
 
-const updateBudget = async (id, budgetData) => {
-  try {
-    const [updated] = await Budget.update(budgetData, {
-      where: { id }
-    })
-    if (updated) {
-      const updatedBudget = await Budget.findOne({ where: { id } })
-      return updatedBudget
-    }
-    return null
-  } catch (error) {
-    throw new Error(error)
+const updateBudget = async (id, idUser, budgetData) => {
+  const amount = Number(budgetData && budgetData.amount)
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw httpError('El monto debe ser mayor a 0', 400)
   }
+  const [updated] = await Budget.update({ amount }, {
+    where: { id, idUser }
+  })
+  if (!updated) return null
+  return Budget.findOne({ where: { id, idUser } })
 }
 
-const deleteBudget = async (id) => {
-  try {
-    const deleted = await Budget.destroy({
-      where: { id }
-    })
-    return deleted
-  } catch (error) {
-    throw new Error(error)
-  }
+const deleteBudget = async (id, idUser) => {
+  return Budget.destroy({
+    where: { id, idUser }
+  })
 }
 
 const getBudgetsStatus = async (req) => {

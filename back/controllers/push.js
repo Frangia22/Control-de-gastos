@@ -17,6 +17,9 @@ const subscribe = async (req, res) => {
     await pushService.subscribeToPush(idUser, subscription)
     res.status(201).json({ message: 'Subscribed successfully' })
   } catch (error) {
+    if (error.statusCode && error.statusCode < 500) {
+      return res.status(error.statusCode).json({ error: error.message })
+    }
     res.status(500).json({ error: 'Error subscribing to push' })
   }
 }
@@ -24,10 +27,13 @@ const subscribe = async (req, res) => {
 const unsubscribe = async (req, res) => {
   try {
     const { idUser } = req.user
-    const { endpoint } = req.body
+    const { endpoint } = req.body || {}
     await pushService.unsubscribeFromPush(idUser, endpoint)
     res.status(200).json({ message: 'Unsubscribed successfully' })
   } catch (error) {
+    if (error.statusCode && error.statusCode < 500) {
+      return res.status(error.statusCode).json({ error: error.message })
+    }
     res.status(500).json({ error: 'Error unsubscribing from push' })
   }
 }

@@ -38,7 +38,7 @@ module.exports = (sequelize, DataTypes) => {
     idMovementType: DataTypes.INTEGER,
     idWayToPay: DataTypes.INTEGER,
     idCategory: DataTypes.INTEGER,
-    status: DataTypes.BOOLEAN,
+    status: DataTypes.STRING,
     reference: DataTypes.STRING,
     notes: DataTypes.STRING,
     sourceChannel: {

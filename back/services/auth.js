@@ -3,7 +3,12 @@ const { User, Rol, Permission } = require('../models')
 const { Op } = require('sequelize')
 const jwt = require('../helpers/tokengenator')
 const jsonWebToken = require('jsonwebtoken')
-const { generateResetToken, sendEmailReset } = require('../utils/resetPassword')
+const { generateResetToken, sendEmailReset, passwordStamp } = require('../utils/resetPassword')
+const { validatePassword } = require('../helpers/validations')
+const { httpError } = require('../helpers/httpError')
+
+const EMAIL_ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const NEUTRAL_RESET = { success: true }
 
 const buildSessionForUser = async (user) => {
   if (!user?.Rol?.id) {
@@ -74,11 +79,21 @@ const singIn = async (email, password) => {
 }
 const signUp = async (user) => {
   const { email, password } = user
-  if (email === '') {
+  if (!email) {
     throw new Error('Username or email empty')
   }
-  if (password === '') {
+  if (!password) {
     throw new Error('Password empty')
+  }
+  if (!EMAIL_ADDRESS.test(email)) {
+    throw httpError('Ingrese un correo electrónico válido', 400)
+  }
+  if (!validatePassword(password)) {
+    throw httpError('La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un carácter especial', 400)
+  }
+  const defaultRole = await Rol.findOne({ where: { rolName: 'Cliente' }, attributes: ['id'] })
+  if (!defaultRole) {
+    throw new Error('Default role missing')
   }
   const userExists = await User.findOne({
     where: {
@@ -98,7 +113,7 @@ const signUp = async (user) => {
       email,
       password: hashedPassword,
       status: true,
-      idRol: 2
+      idRol: defaultRole.id
     })
     return user
   } catch (error) {
@@ -117,43 +132,46 @@ const signUp = async (user) => {
   }
 } */
 const verifyToken = async (req, res) => {
-  const { token } = req.query
-  if (token === '') {
+  const header = req.headers && req.headers.authorization
+  const bearer = header && header.startsWith('Bearer ') ? header.slice('Bearer '.length).trim() : ''
+  const token = bearer || (req.query && req.query.token)
+  if (!token) {
     throw new Error('Token not provided')
   }
   try {
     const decoded = await jsonWebToken.verify(token, process.env.SESSION_SECRET)
+    if (decoded.aud === 'password-reset') {
+      throw new Error('Token not valid')
+    }
     return decoded
   } catch (error) {
+    if (error.message === 'Token not valid') throw error
     throw new Error(error)
   }
 }
 const sendEmailResetPassword = async (email) => {
-  try {
-    const user = await User.findOne({ where: { email } })
-    if (!user) {
-      throw new Error('El correo electrónico proporcionado no está asociado a ninguna cuenta')
-    }
-    const token = await generateResetToken(email)
-    await sendEmailReset(email, token)
-    return { success: true }
-  } catch (error) {
-    throw new Error(error.message)
-  }
+  const user = await User.findOne({ where: { email } })
+  if (!user) return NEUTRAL_RESET
+  const token = generateResetToken(user)
+  await sendEmailReset(email, token)
+  return NEUTRAL_RESET
 }
 const resetPassword = async (token, password) => {
   if (token === '') {
     throw new Error('Token not provided')
   }
   try {
-    const decoded = await jsonWebToken.verify(token, process.env.SESSION_SECRET)
-    if (!decoded) {
+    const decoded = await jsonWebToken.verify(token, process.env.SESSION_SECRET, { audience: 'password-reset' })
+    if (!decoded || !decoded.email || !decoded.stamp) {
       throw new Error('Token not valid')
+    }
+    if (!validatePassword(password)) {
+      throw httpError('La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un carácter especial', 400)
     }
     const { email } = decoded
     const user = await User.findOne({ where: { email } })
-    if (!user) {
-      throw new Error('El correo electrónico proporcionado no está asociado a ninguna cuenta.')
+    if (!user || passwordStamp(user.password) !== decoded.stamp) {
+      throw new Error('Token not valid')
     }
     const hashedPassword = await hashPassword(password)
     const updatedPassword = await User.update(
@@ -165,11 +183,12 @@ const resetPassword = async (token, password) => {
       })
     return updatedPassword
   } catch (error) {
-    if (error.message === 'jwt expired') {
-      throw new Error('Token expired')
-    } else {
-      throw new Error('No se pudo restablecer la contraseña. Inténtelo de nuevo más tarde.')
+    if (error.statusCode) throw error
+    if (error.message === 'jwt expired') throw new Error('Token expired')
+    if (error.message === 'Token not valid' || error.name === 'JsonWebTokenError' || error.name === 'NotBeforeError') {
+      throw new Error('Token not valid')
     }
+    throw new Error('No se pudo restablecer la contraseña. Inténtelo de nuevo más tarde.')
   }
 }
 module.exports = {

@@ -2,7 +2,20 @@ const { hashPassword, comparePassword } = require('../helpers/hash')
 const { User, Rol } = require('../models')
 const { getPagination, PaginateData } = require('../helpers/pagination')
 const { Op } = require('sequelize')
-const { validateUserData } = require('../helpers/validations')
+const { validateUserData, validatePassword } = require('../helpers/validations')
+const { httpError } = require('../helpers/httpError')
+
+const DELETE_USER_BATCH_MAX = 20
+
+function statusValue (value) {
+  if (value === true || value === 1 || value === '1') return true
+  if (value === false || value === 0 || value === '0') return false
+  return null
+}
+
+function withoutUndefined (fields) {
+  return Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined))
+}
 const getUsers = async (req, res) => {
   try {
     const { page, size, search } = req.query
@@ -44,16 +57,6 @@ const getOneUser = async (id) => {
     throw new Error(error)
   }
 }
-const getRols = async (req, res) => {
-  try {
-    const rols = await Rol.findAll({
-      attributes: ['id', 'rolName']
-    })
-    return rols
-  } catch (error) {
-    throw new Error(error)
-  }
-}
 const createUser = async (userData) => {
   const errors = await validateUserData(userData)
   if (Object.keys(errors).length > 0) {
@@ -65,7 +68,7 @@ const createUser = async (userData) => {
         email: userData.email
       }
     })
-    if (findEmailExists.lenght > 0) return false
+    if (findEmailExists.length > 0) return false
     const hashedPassword = await hashPassword(userData.password)
     const user = await User.create({
       firstname: userData.firstname,
@@ -92,15 +95,18 @@ const updateUser = async (id, bodyData) => {
     const findUserExist = await User.findByPk(id)
     if (findUserExist != null) {
       if (password != null && newPassword != null) {
+        if (!validatePassword(newPassword)) {
+          throw httpError('La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un carácter especial', 400)
+        }
         const matchPass = await comparePassword(password, findUserExist.password)
         if (matchPass) {
           password = await hashPassword(newPassword)
-          userData = { firstname, lastname, username, email, password, status, idRol }
+          userData = withoutUndefined({ firstname, lastname, username, email, password, status, idRol })
         } else {
           throw new Error('Password incorrect value')
         }
       } else {
-        userData = { firstname, lastname, username, email, status, idRol }
+        userData = withoutUndefined({ firstname, lastname, username, email, status, idRol })
       }
       const userUpdated = await User.update(userData, {
         where: {
@@ -111,14 +117,19 @@ const updateUser = async (id, bodyData) => {
     }
     return false
   } catch (error) {
+    if (error.statusCode) throw error
     throw new Error(error)
   }
 }
 const updateStatusUser = async (id, bodyData) => {
+  const status = statusValue(bodyData && bodyData.status)
+  if (status === null) {
+    throw httpError('El estado es inválido', 400)
+  }
   try {
     const findUserExist = await User.findByPk(id)
     if (findUserExist != null) {
-      const userUpdated = await User.update(bodyData, {
+      const userUpdated = await User.update({ status }, {
         where: {
           id
         }
@@ -127,26 +138,39 @@ const updateStatusUser = async (id, bodyData) => {
     }
     return false
   } catch (error) {
+    if (error.statusCode) throw error
     throw new Error(error)
   }
 }
-const deleteUser = async (req, res) => {
-  try {
-    const ids = req.split(',')
-    const deleteCount = await User.destroy({
-      where: {
-        id: ids
-      }
-    })
-    return deleteCount
-  } catch (error) {
-    throw new Error(error)
+const deleteUser = async (idsParam, actorId) => {
+  const raw = String(idsParam).split(',').map((part) => part.trim()).filter(Boolean)
+  if (raw.length === 0 || raw.length > DELETE_USER_BATCH_MAX) {
+    throw httpError('La cantidad de usuarios a eliminar no es válida', 400)
   }
+  const ids = raw.map((part) => Number(part))
+  if (ids.some((id) => !Number.isInteger(id) || id <= 0)) {
+    throw httpError('Cada id debe ser un entero positivo', 400)
+  }
+  if (ids.includes(Number(actorId))) {
+    throw httpError('No podés eliminar tu propio usuario', 400)
+  }
+  const adminRole = await Rol.findOne({ where: { rolName: 'Admin' }, attributes: ['id'] })
+  if (adminRole) {
+    const admins = await User.findAll({
+      where: { idRol: adminRole.id },
+      attributes: ['id'],
+      raw: true
+    })
+    const remaining = admins.filter((admin) => !ids.includes(Number(admin.id)))
+    if (admins.length > 0 && remaining.length === 0) {
+      throw httpError('No se puede eliminar al último administrador', 400)
+    }
+  }
+  return User.destroy({ where: { id: ids } })
 }
 module.exports = {
   getUsers,
   getOneUser,
-  getRols,
   createUser,
   updateUser,
   updateStatusUser,

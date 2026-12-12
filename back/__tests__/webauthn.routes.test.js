@@ -5,6 +5,7 @@ process.env.SESSION_SECRET = 'route-test-secret'
 
 const webauthnRouter = require('../v1/routes/webauthn')
 const webauthnService = require('../services/webauthn')
+const { User } = require('../models')
 
 const VERIFY_MESSAGE = 'No pudimos verificar tu huella. Ingresá con tu contraseña.'
 const LIMIT_MESSAGE = 'Ya tenés 5 dispositivos con huella. Quitá uno desde Cuenta para agregar otro.'
@@ -49,6 +50,7 @@ describe('webauthn routes', () => {
   })
 
   beforeEach(() => {
+    vi.spyOn(User, 'findByPk').mockResolvedValue({ id: 7, status: true })
     webauthnRouter.authenticationRateLimit.reset()
     vi.spyOn(webauthnService, 'getConfig').mockReturnValue({
       enabled: true,

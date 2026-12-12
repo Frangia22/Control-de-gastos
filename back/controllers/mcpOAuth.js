@@ -73,6 +73,13 @@ const decide = async (req, res) => {
     }
     assertRedirectAllowed(client, redirectUri)
 
+    if (approved === true && !codeChallenge) {
+      return res.status(400).json({
+        error: 'INVALID_REQUEST',
+        message: 'Falta el code challenge PKCE.'
+      })
+    }
+
     if (approved !== true) {
       const redirect = new URL(redirectUri)
       redirect.searchParams.set('error', 'access_denied')
@@ -134,7 +141,8 @@ const token = async (req, res) => {
     const result = await exchangeCodeForTokens({
       code: req.body.code,
       codeVerifier: req.body.code_verifier,
-      clientId: req.body.client_id
+      clientId: req.body.client_id,
+      redirectUri: req.body.redirect_uri
     })
 
     return res.json(result)

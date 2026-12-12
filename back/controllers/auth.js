@@ -6,12 +6,10 @@ const signIn = async (req, res) => {
     const token = await authService.singIn(email, password)
     res.status(200).json(token)
   } catch (error) {
-    if (error.message === 'User or password incorrect') {
-      res.status(404).json({ error: 'Usuario no encontrado' })
+    if (error.message === 'User or password incorrect' || error.message === 'Password incorrect') {
+      res.status(401).json({ error: 'Usuario o contraseña incorrectos' })
     } else if (error.message === 'User disabled') {
       res.status(403).json({ error: 'Usuario deshabilitado' })
-    } else if (error.message === 'Password incorrect') {
-      res.status(401).json({ error: 'Usuario o contraseña incorrectos' })
     } else if (error.message === 'User role not configured') {
       res.status(500).json({ error: 'El usuario no tiene un rol asignado. Contactá al administrador.' })
     } else {
@@ -26,12 +24,16 @@ const singUp = async (req, res) => {
       res.status(200).json({ message: 'User created' })
     }
   } catch (error) {
-    if (error.message === 'Username or email empty') {
-      res.status(404).json({ error: 'Usuario no encontrado' })
+    if (error.statusCode && error.statusCode < 500) {
+      res.status(error.statusCode).json({ error: error.message })
+    } else if (error.message === 'Username or email empty') {
+      res.status(400).json({ error: 'Ingrese un correo electrónico válido' })
     } else if (error.message === 'Password empty') {
-      res.status(403).json({ error: 'Usuario deshabilitado' })
+      res.status(400).json({ error: 'La contraseña no puede estar vacía' })
+    } else if (error.message === 'El email o username ya esta registrado') {
+      res.status(400).json({ error: error.message })
     } else {
-      res.status(500).json({ error: error.message })
+      res.status(500).json({ error: 'No se pudo crear el usuario' })
     }
   }
 }
@@ -69,16 +71,13 @@ const verifyToken = async (req, res) => {
 const sendEmailResetPassword = async (req, res) => {
   const { email } = req.body
   try {
-    const sendEmailResetPassword = await authService.sendEmailResetPassword(email)
-    if (sendEmailResetPassword) {
-      res.status(200).json({ success: true, message: 'Correo de reestablecimiento enviado' })
-    }
+    await authService.sendEmailResetPassword(email)
+    res.status(200).json({
+      success: true,
+      message: 'Si el correo está registrado, vas a recibir instrucciones para restablecer la contraseña.'
+    })
   } catch (error) {
-    if (error.message === 'El correo electrónico proporcionado no está asociado a ninguna cuenta') {
-      res.status(404).json({ error: 'El correo electrónico proporcionado no está asociado a ninguna cuenta' })
-    } else {
-      res.status(500).json({ error: 'Error interno del servidor' })
-    }
+    res.status(500).json({ error: 'Error interno del servidor' })
   }
 }
 const resetPassword = async (req, res) => {
@@ -89,7 +88,9 @@ const resetPassword = async (req, res) => {
       res.status(200).json({ success: true, message: 'Contraseña reestablecida con exito' })
     }
   } catch (error) {
-    if (error.message === 'Token not provided') {
+    if (error.statusCode && error.statusCode < 500) {
+      res.status(error.statusCode).json({ error: error.message })
+    } else if (error.message === 'Token not provided') {
       res.status(400).json({ error: 'Token not provided' })
     } else if (error.message === 'Token not valid') {
       res.status(403).json({ error: 'Token not valid' })

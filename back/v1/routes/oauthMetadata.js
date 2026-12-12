@@ -3,11 +3,19 @@ const express = require('express')
 const router = express.Router()
 
 function buildIssuer (req) {
-  return `${req.protocol}://${req.get('host')}`
+  const configured = String(process.env.PUBLIC_API_URL || '').trim().replace(/\/$/, '')
+  if (configured) return configured
+  if (process.env.ENVIRONMENT !== 'production') {
+    return `${req.protocol}://${req.get('host')}`
+  }
+  return ''
 }
 
 router.get('/oauth-authorization-server', (req, res) => {
   const issuer = buildIssuer(req)
+  if (!issuer) {
+    return res.status(500).json({ error: 'PUBLIC_API_URL no está configurada' })
+  }
   res.json({
     issuer,
     authorization_endpoint: `${issuer}/v1/mcp/oauth/authorize`,

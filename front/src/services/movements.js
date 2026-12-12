@@ -1,4 +1,5 @@
 import { normalizePaymentStatus } from '../utils/paymentStatus'
+import { authFetch } from './authFetch'
 const API_URL = import.meta.env.VITE_API_URL
 const token = window.localStorage.getItem('token')
 export const getIncomes = (rows, search, type, page) => {
@@ -44,7 +45,7 @@ export const getLastExpense = () => {
     })
 }
 export const getBalance = () => {
-  return fetch(`${API_URL}movements/balance?user=${window.localStorage.getItem('idUser')}`, {
+  return fetch(`${API_URL}movements/summary?user=${window.localStorage.getItem('idUser')}`, {
     headers: {
       Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
     }
@@ -67,7 +68,7 @@ export const getHistoryMovements = () => {
 }
 export const createIncome = async (data) => {
   try {
-    const res = await fetch(`${API_URL}movements`, {
+    const res = await authFetch('movements', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -123,7 +124,7 @@ export const updateIncome = async (id, data) => {
 
 export const getExpensesByCategory = async (month, year) => {
   try {
-    const res = await fetch(`${API_URL}movements/expenses-by-category?user=${window.localStorage.getItem('idUser')}&month=${month}&year=${year}`, {
+    const res = await fetch(`${API_URL}movements/breakdown?by=category&user=${window.localStorage.getItem('idUser')}&month=${month}&year=${year}`, {
       headers: {
         Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
       }
@@ -136,7 +137,7 @@ export const getExpensesByCategory = async (month, year) => {
 
 export const getMonthlyStats = async () => {
   try {
-    const res = await fetch(`${API_URL}movements/monthly-stats?user=${window.localStorage.getItem('idUser')}`, {
+    const res = await fetch(`${API_URL}movements/breakdown?by=day&user=${window.localStorage.getItem('idUser')}`, {
       headers: {
         Authorization: `Bearer ${window.localStorage.getItem('token') || token}`
       }

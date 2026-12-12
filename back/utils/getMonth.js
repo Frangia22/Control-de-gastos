@@ -32,7 +32,7 @@ const getMonth = () => {
 }
 const getDate = (month, year = new Date().getFullYear()) => {
   const startOfDayMonth = new Date(year, month - 1, 1)
-  const endOfDayMonth = new Date(year, month, -1, 23, 59, 59, 999)
+  const endOfDayMonth = new Date(year, month, 0, 23, 59, 59, 999)
 
   return { startOfDayMonth, endOfDayMonth }
 }

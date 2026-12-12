@@ -115,11 +115,11 @@ describe('Sign password flow', () => {
   })
 
   it('muestra el error del servidor al ingresar', async () => {
-    vi.mocked(signIn).mockResolvedValue({ error: 'Usuario no encontrado' })
+    vi.mocked(signIn).mockResolvedValue({ error: 'Usuario o contraseña incorrectos' })
     renderAt('/sign-in', 'Log in', '/sign-up')
     await fillCredentials()
     fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
-    expect(await screen.findByText('Error al ingresar, Usuario no encontrado')).toBeInTheDocument()
+    expect(await screen.findByText('Error al ingresar, Usuario o contraseña incorrectos')).toBeInTheDocument()
     expect(login).not.toHaveBeenCalled()
   })
 

@@ -1,11 +1,13 @@
 const { budgetsService } = require('../services')
+const { getAuthenticatedUserId } = require('../helpers/tenant')
+const { sendServiceError } = require('../helpers/httpError')
 
 const createBudget = async (req, res) => {
   try {
-    const budget = await budgetsService.createBudget({ ...req.body, idUser: req.user.idUser })
+    const budget = await budgetsService.createBudget(getAuthenticatedUserId(req), req.body)
     res.status(201).json(budget)
   } catch (error) {
-    res.status(500).json({ error: 'Error creating budget' })
+    sendServiceError(res, error, 'Error creating budget')
   }
 }
 
@@ -20,27 +22,27 @@ const getBudgets = async (req, res) => {
 
 const updateBudget = async (req, res) => {
   try {
-    const budget = await budgetsService.updateBudget(req.params.id, req.body)
+    const budget = await budgetsService.updateBudget(req.params.id, getAuthenticatedUserId(req), req.body)
     if (budget) {
       res.status(200).json(budget)
     } else {
       res.status(404).json({ error: 'Budget not found' })
     }
   } catch (error) {
-    res.status(500).json({ error: 'Error updating budget' })
+    sendServiceError(res, error, 'Error updating budget')
   }
 }
 
 const deleteBudget = async (req, res) => {
   try {
-    const count = await budgetsService.deleteBudget(req.params.id)
+    const count = await budgetsService.deleteBudget(req.params.id, getAuthenticatedUserId(req))
     if (count > 0) {
       res.status(200).json({ message: 'Budget deleted' })
     } else {
       res.status(404).json({ error: 'Budget not found' })
     }
   } catch (error) {
-    res.status(500).json({ error: 'Error deleting budget' })
+    sendServiceError(res, error, 'Error deleting budget')
   }
 }
 

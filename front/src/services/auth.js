@@ -1,7 +1,7 @@
 const API_URL = import.meta.env.VITE_API_URL
 export const signUp = async (user) => {
   try {
-    const res = await fetch(`${API_URL}auth/sing-up`, {
+    const res = await fetch(`${API_URL}auth/sign-up`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -43,9 +43,10 @@ export const signIn = async (user) => {
 } */
 export const verifyToken = async (token) => {
   try {
-    const res = await fetch(`${API_URL}auth/verify-token/?token=${token}`, {
+    const res = await fetch(`${API_URL}auth/verify-token`, {
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
       }
     })
     return res.json()
@@ -55,7 +56,7 @@ export const verifyToken = async (token) => {
 }
 export const sendEmailResetPass = async (email) => {
   try {
-    const res = await fetch(`${API_URL}auth/reset-password`, {
+    const res = await fetch(`${API_URL}auth/forgot-password`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -69,7 +70,7 @@ export const sendEmailResetPass = async (email) => {
 }
 export const resetPass = async (token, password) => {
   try {
-    const res = await fetch(`${API_URL}auth/forgot-password`, {
+    const res = await fetch(`${API_URL}auth/reset-password`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'

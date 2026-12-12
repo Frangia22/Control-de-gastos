@@ -93,16 +93,16 @@ describe('presupuestos REST', () => {
     vi.restoreAllMocks()
   })
 
-  it('updateBudget y deleteBudget siguen filtrando solo por id', async () => {
+  it('updateBudget y deleteBudget filtran por id e idUser', async () => {
     vi.spyOn(Budget, 'update').mockResolvedValue([1])
     vi.spyOn(Budget, 'findOne').mockResolvedValue({ id: 9 })
     vi.spyOn(Budget, 'destroy').mockResolvedValue(1)
 
-    await updateBudget(9, { amount: 50 })
-    await deleteBudget(9)
+    await updateBudget(9, 7, { amount: 50 })
+    await deleteBudget(9, 7)
 
-    expect(Budget.update).toHaveBeenCalledWith({ amount: 50 }, { where: { id: 9 } })
-    expect(Budget.destroy).toHaveBeenCalledWith({ where: { id: 9 } })
+    expect(Budget.update).toHaveBeenCalledWith({ amount: 50 }, { where: { id: 9, idUser: 7 } })
+    expect(Budget.destroy).toHaveBeenCalledWith({ where: { id: 9, idUser: 7 } })
   })
 })
 
