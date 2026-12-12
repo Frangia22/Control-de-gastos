@@ -53,7 +53,7 @@ The token only identifies the user: on every authenticated request the server re
 - **Response**:
   - `200 OK`: `{ message: 'User authenticado', decodedToken }`. The account must still exist and be active.
   - `401 { error: 'Token expirado' }`: the token expired (the web app listens for this one to end the session).
-  - `401 { error: 'Token invalido' }`: bad signature, a password-reset token, or an account that was disabled or deleted.
+  - `401 { error: 'Token invalido' }`: bad signature, a password-reset token, or an account that was disabled or deleted. The web app ends the session on this and on `Token expirado`, and keeps it on any other answer (a `503` or a failed request).
   - `404 { error: 'No hay token' }`: no token sent.
   - `503 { error: 'Servicio no disponible' }`: the database cannot be reached to confirm the account, so clients keep the session.
 

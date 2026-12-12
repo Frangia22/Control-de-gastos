@@ -3,6 +3,11 @@ import { verifyToken } from '../services/auth.js'
 import { clearSessionStorage } from '../storage/clearSessionStorage'
 
 export const AuthContext = createContext()
+// What the server answers when it no longer accepts the session: the token
+// expired, or it is not valid any more (bad signature, disabled or deleted
+// account). Anything else, such as "Servicio no disponible", is not a verdict on
+// the session, so it is kept.
+const REJECTED_SESSION_ERRORS = ['Token expirado', 'Token invalido']
 export function AuthProvider ({ children }) {
   const [user, setUser] = useState(() => {
     const newUser = window.localStorage.getItem('username')
@@ -25,7 +30,7 @@ export function AuthProvider ({ children }) {
   const verifyExpirationToken = useCallback(async (tokenToCheck) => {
     try {
       const isValidToken = await verifyToken(tokenToCheck)
-      if (isValidToken?.error !== 'Token expirado') return true
+      if (!REJECTED_SESSION_ERRORS.includes(isValidToken?.error)) return true
       if (window.localStorage.getItem('token') !== tokenToCheck) return false
       setUser({ username: null, rol: null, permissions: null })
       setToken(null)
