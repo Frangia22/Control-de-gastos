@@ -1,4 +1,5 @@
 const webpush = require('web-push')
+const logger = require('../utils/winstonLogger')
 const { PushSubscription } = require('../models')
 const { sendPushNotification } = require('../services/push')
 
@@ -36,6 +37,19 @@ describe('sendPushNotification', () => {
     expect(internal.destroy).toHaveBeenCalledOnce()
     expect(lookalike.destroy).toHaveBeenCalledOnce()
     expect(legit.destroy).not.toHaveBeenCalled()
+  })
+
+  it('leaves a trace of each subscription it drops, with the host and never the full endpoint', async () => {
+    vi.spyOn(logger.api, 'info').mockImplementation(() => {})
+    const internal = subscription('http://169.254.169.254/latest/meta-data/secret-token')
+    vi.spyOn(PushSubscription, 'findAll').mockResolvedValue([internal])
+
+    await sendPushNotification(7, { title: 'Hola' })
+
+    expect(logger.api.info).toHaveBeenCalledOnce()
+    const [message] = logger.api.info.mock.calls[0]
+    expect(message).toContain('169.254.169.254')
+    expect(message).not.toContain('secret-token')
   })
 
   it('still forgets a subscription the push service reports as gone', async () => {
