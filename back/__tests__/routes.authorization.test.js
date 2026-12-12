@@ -61,3 +61,14 @@ describe('autorización de rutas', () => {
     expect(handlerNames(wayToPayRouter, 'get', '/')).toContain('checkToken')
   })
 })
+
+describe('autorización de notificaciones', () => {
+  const notificationsRouter = require('../v1/routes/notifications')
+
+  it('lee con sesión y envía solo con sesión y límite de pedidos', () => {
+    expect(handlerNames(notificationsRouter, 'get', '/')).toContain('checkToken')
+    const dispatch = handlerNames(notificationsRouter, 'post', '/dispatch')
+    expect(dispatch).toContain('checkToken')
+    expect(dispatch).toContain('ipRateLimit')
+  })
+})

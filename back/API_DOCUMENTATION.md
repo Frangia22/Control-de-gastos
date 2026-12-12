@@ -747,6 +747,27 @@ Every `GET` under `/movements` answers `200` (some used to answer `201`).
 
 ---
 
+## Notifications (`/v1/notifications`)
+
+### Get Notifications
+
+- **URL**: `/`
+- **Method**: `GET`
+- **Requires Auth**: Yes
+- **Description**: Alerts for the authenticated user. **Read only**: it never sends a push and never stores anything (it used to do both on every call). It runs a fixed number of queries however many categories exist.
+- **Response** `200 OK`: an array of `{ type, message, identifier, category }`:
+  - `budget_alert` (`type: alert`): a category whose spending grew more than 30% against last month. Both months are compared in ARS, so currencies are never added raw. If the exchange rates are unavailable these alerts are skipped and the rest still answer.
+  - `missing_income` (`type: warning`): an income of last month with no income of the same amount and category this month, once the day it used to arrive has passed.
+  - `pending_movements` (`type: info`): movements still pending after 30 days. Pending means any text the app stores for it (`Pendiente`, `No pagado`, `0`, `false`), not only `Pendiente`.
+
+### Dispatch Notifications
+
+- **URL**: `/dispatch`
+- **Method**: `POST`
+- **Requires Auth**: Yes. Rate limited to 5 requests per minute per IP (`429` with `Retry-After`).
+- **Description**: Builds the same notifications and sends each one as a push to the caller's subscriptions, once. A notification is marked as sent **before** the push goes out, so two requests at the same time cannot both send it, and one already sent is skipped. The unique `(idUser, identifier)` index of migration `20261211000001` closes the remaining race; apply it before relying on this under concurrency. Without VAPID configured nothing is delivered.
+- **Response** `200 OK`: `{ "sent": 2 }` (how many were newly sent).
+
 ## Push Notifications (`/v1/push`)
 
 ### Subscribe
