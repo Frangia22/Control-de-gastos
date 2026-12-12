@@ -72,132 +72,166 @@ const STEPS = [
   },
 ]
 
+// ─── Session-aware calls to action ────────────────────────────────────────────
+
+// Someone already signed in has no use for "Iniciar sesión" or "Crear cuenta":
+// every call to action becomes a way into the app instead.
+const useSignedIn = () => Boolean(useContext(AuthContext).token)
+
+const PANEL_PATH = '/dashboard'
+
 // ─── Navbar ───────────────────────────────────────────────────────────────────
 
-const Navbar = () => (
-  <header className='fixed top-0 inset-x-0 z-50'>
-    <div className='mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8'>
-      <nav className='mt-4 flex items-center justify-between rounded-2xl border border-white/10 bg-slate-900/75 backdrop-blur-xl px-5 py-3 shadow-lg shadow-black/20'>
-        <Link to='/' className='flex items-center gap-2.5 group'>
-          <div className='relative'>
-            <div className='absolute inset-0 rounded-lg bg-green-500/20 blur-md group-hover:bg-green-500/35 transition-all duration-300' />
-            <img src='/wallet.svg' alt='FinanceTracking logo' className='relative w-8 h-8' />
-          </div>
-          <span className='font-bold text-slate-50 text-lg tracking-tight'>
-            Finance<span className='text-green-400'>Tracking</span>
-          </span>
-        </Link>
+const Navbar = () => {
+  const signedIn = useSignedIn()
+  const primaryClass = 'flex items-center gap-1.5 rounded-xl bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-lg shadow-green-900/30 hover:bg-green-500 hover:-translate-y-0.5 transition-all duration-200 sm:px-4'
 
-        <div className='hidden md:flex items-center gap-8'>
-          <a href='#features' className='text-sm text-slate-400 hover:text-slate-50 transition-colors duration-200'>
-            Características
-          </a>
-          <a href='#how-it-works' className='text-sm text-slate-400 hover:text-slate-50 transition-colors duration-200'>
-            Cómo funciona
-          </a>
-          <Link to='/sign-in' className='text-sm text-slate-400 hover:text-slate-50 transition-colors duration-200'>
-            Iniciar sesión
+  return (
+    <header className='fixed top-0 inset-x-0 z-50'>
+      <div className='mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8'>
+        <nav className='mt-4 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-slate-900/75 backdrop-blur-xl px-4 py-3 shadow-lg shadow-black/20 sm:px-5'>
+          <Link to='/' className='flex shrink-0 items-center gap-2.5 group'>
+            <div className='relative'>
+              <div className='absolute inset-0 rounded-lg bg-green-500/20 blur-md group-hover:bg-green-500/35 transition-all duration-300' />
+              <img src='/wallet.svg' alt='FinanceTracking logo' className='relative w-8 h-8' />
+            </div>
+            {/* The wordmark leaves room for both buttons on narrow phones. */}
+            <span className='hidden min-[480px]:inline font-bold text-slate-50 text-lg tracking-tight'>
+              Finance<span className='text-green-400'>Tracking</span>
+            </span>
           </Link>
-        </div>
 
-        <Link
-          to='/sign-up'
-          className='flex items-center gap-1.5 rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-green-900/30 hover:bg-green-500 hover:-translate-y-0.5 transition-all duration-200'
-        >
-          Crear cuenta
-          <ArrowRightIcon className='w-3.5 h-3.5' />
-        </Link>
-      </nav>
-    </div>
-  </header>
-)
+          <div className='hidden md:flex items-center gap-8'>
+            <a href='#features' className='text-sm text-slate-400 hover:text-slate-50 transition-colors duration-200'>
+              Características
+            </a>
+            <a href='#how-it-works' className='text-sm text-slate-400 hover:text-slate-50 transition-colors duration-200'>
+              Cómo funciona
+            </a>
+          </div>
+
+          {signedIn
+            ? (
+              <Link to={PANEL_PATH} className={primaryClass}>
+                Ir al panel
+                <ArrowRightIcon className='w-3.5 h-3.5' />
+              </Link>
+              )
+            : (
+              <div className='flex items-center gap-3 sm:gap-4'>
+                <Link to='/sign-in' className='whitespace-nowrap text-sm text-slate-300 hover:text-slate-50 transition-colors duration-200'>
+                  Iniciar sesión
+                </Link>
+                <Link to='/sign-up' className={`${primaryClass} whitespace-nowrap`}>
+                  Crear cuenta
+                  <ArrowRightIcon className='hidden sm:block w-3.5 h-3.5' />
+                </Link>
+              </div>
+              )}
+        </nav>
+      </div>
+    </header>
+  )
+}
 
 // ─── Hero ─────────────────────────────────────────────────────────────────────
 
-const HeroSection = () => (
-  <section className='relative overflow-hidden pt-24'>
-    {/* Background */}
-    <div className='absolute inset-0 bg-slate-950'>
-      <div
-        className='absolute inset-0 opacity-30'
-        style={{
-          backgroundImage: 'radial-gradient(rgba(148,163,184,0.12) 1px, transparent 1px)',
-          backgroundSize: '28px 28px',
-        }}
-      />
-      <div className='absolute top-1/4 right-1/4 w-96 h-96 rounded-full bg-green-500/10 blur-3xl pointer-events-none' />
-      <div className='absolute bottom-1/3 left-1/4 w-80 h-80 rounded-full bg-emerald-600/5 blur-3xl pointer-events-none' />
-    </div>
+const HeroSection = () => {
+  const signedIn = useSignedIn()
 
-    <div className='relative mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 py-16 lg:py-24 w-full'>
-      <div className='flex w-full min-w-0 flex-col items-center gap-12 lg:grid lg:grid-cols-2 lg:gap-16'>
-        {/* Copy */}
-        <div className='w-full min-w-0 max-w-xl'>
-          <div className='inline-flex items-center gap-2 rounded-full border border-green-500/30 bg-green-500/10 px-3 py-1.5 mb-6'>
-            <SparklesIcon className='w-3.5 h-3.5 text-green-400' />
-            <span className='text-xs font-semibold text-green-400 tracking-widest uppercase'>
-              Control financiero personal
-            </span>
-          </div>
+  return (
+    <section className='relative overflow-hidden pt-24'>
+      {/* Background */}
+      <div className='absolute inset-0 bg-slate-950'>
+        <div
+          className='absolute inset-0 opacity-30'
+          style={{
+            backgroundImage: 'radial-gradient(rgba(148,163,184,0.12) 1px, transparent 1px)',
+            backgroundSize: '28px 28px',
+          }}
+        />
+        <div className='absolute top-1/4 right-1/4 w-96 h-96 rounded-full bg-green-500/10 blur-3xl pointer-events-none' />
+        <div className='absolute bottom-1/3 left-1/4 w-80 h-80 rounded-full bg-emerald-600/5 blur-3xl pointer-events-none' />
+      </div>
 
-          <h1 className='text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.1] tracking-tight text-slate-50 mb-6'>
-            Toma el control de{' '}
-            <span className='bg-gradient-to-r from-green-400 to-emerald-300 bg-clip-text text-transparent'>
-              tus finanzas
-            </span>
-          </h1>
-
-          <p className='m-0 mb-6 text-lg text-slate-200 leading-relaxed'>
-            Pesos y dólares, ahorros y presupuestos del mes. Entrá con tu huella y conectá Grok por MCP.
-          </p>
-
-          <div className='mb-8 flex max-w-full flex-wrap gap-2'>
-            {FEATURES.map(({ title }) => (
-              <span key={title} className='rounded-full border border-white/15 px-3 py-1.5 text-sm text-slate-50'>
-                {title}
+      <div className='relative mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 py-16 lg:py-24 w-full'>
+        <div className='flex w-full min-w-0 flex-col items-center gap-12 lg:grid lg:grid-cols-2 lg:gap-16'>
+          {/* Copy */}
+          <div className='w-full min-w-0 max-w-xl'>
+            <div className='inline-flex items-center gap-2 rounded-full border border-green-500/30 bg-green-500/10 px-3 py-1.5 mb-6'>
+              <SparklesIcon className='w-3.5 h-3.5 text-green-400' />
+              <span className='text-xs font-semibold text-green-400 tracking-widest uppercase'>
+                Control financiero personal
               </span>
-            ))}
+            </div>
+
+            <h1 className='text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.1] tracking-tight text-slate-50 mb-6'>
+              Toma el control de{' '}
+              <span className='bg-gradient-to-r from-green-400 to-emerald-300 bg-clip-text text-transparent'>
+                tus finanzas
+              </span>
+            </h1>
+
+            <p className='m-0 mb-6 text-lg text-slate-200 leading-relaxed'>
+              Pesos y dólares, ahorros y presupuestos del mes. Entrá con tu huella y conectá Grok por MCP.
+            </p>
+
+            <div className='mb-8 flex max-w-full flex-wrap gap-2'>
+              {FEATURES.map(({ title }) => (
+                <span key={title} className='rounded-full border border-white/15 px-3 py-1.5 text-sm text-slate-50'>
+                  {title}
+                </span>
+              ))}
+            </div>
+
+            <div className='flex flex-col sm:flex-row gap-3'>
+              <Link
+                to={signedIn ? PANEL_PATH : '/sign-up'}
+                className='flex items-center justify-center gap-2 rounded-xl bg-green-600 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-green-900/40 hover:bg-green-500 hover:-translate-y-0.5 transition-all duration-200'
+              >
+                {signedIn ? 'Ir al panel' : 'Comenzar gratis'}
+                <ArrowRightIcon className='w-4 h-4' />
+              </Link>
+              <a
+                href='#how-it-works'
+                className='flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/50 px-6 py-3.5 text-sm font-semibold text-slate-300 hover:border-slate-600 hover:text-slate-50 transition-all duration-200'
+              >
+                Ver cómo funciona
+              </a>
+            </div>
+            {!signedIn && (
+              <p className='m-0 mt-4 text-sm text-slate-400'>
+                ¿Ya tenés cuenta?{' '}
+                <Link to='/sign-in' className='font-semibold text-green-400 underline underline-offset-4 hover:text-green-300'>
+                  Iniciar sesión
+                </Link>
+              </p>
+            )}
           </div>
 
-          <div className='flex flex-col sm:flex-row gap-3'>
-            <Link
-              to='/sign-up'
-              className='flex items-center justify-center gap-2 rounded-xl bg-green-600 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-green-900/40 hover:bg-green-500 hover:-translate-y-0.5 transition-all duration-200'
-            >
-              Comenzar gratis
-              <ArrowRightIcon className='w-4 h-4' />
-            </Link>
-            <a
-              href='#how-it-works'
-              className='flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/50 px-6 py-3.5 text-sm font-semibold text-slate-300 hover:border-slate-600 hover:text-slate-50 transition-all duration-200'
-            >
-              Ver cómo funciona
-            </a>
-          </div>
-        </div>
-
-        {/* Dashboard preview */}
-        <div className='relative lg:h-[480px] flex items-center justify-center'>
-          <div className='absolute inset-0 rounded-3xl bg-green-500/10 blur-3xl scale-90 pointer-events-none' />
-          <div className='relative rounded-2xl p-px bg-gradient-to-br from-green-500/40 via-emerald-500/20 to-transparent shadow-2xl shadow-green-900/30'>
-            <div className='rounded-2xl overflow-hidden bg-slate-900'>
-              <img
-                src='/img/dash.webp'
-                alt='Dashboard balance - vista previa de ingresos y egresos'
-                className='w-full h-full object-cover block'
-                fetchpriority='high'
-                width='800'
-                height='500'
-              />
+          {/* Dashboard preview */}
+          <div className='relative lg:h-[480px] flex items-center justify-center'>
+            <div className='absolute inset-0 rounded-3xl bg-green-500/10 blur-3xl scale-90 pointer-events-none' />
+            <div className='relative rounded-2xl p-px bg-gradient-to-br from-green-500/40 via-emerald-500/20 to-transparent shadow-2xl shadow-green-900/30'>
+              <div className='rounded-2xl overflow-hidden bg-slate-900'>
+                <img
+                  src='/img/dash.webp'
+                  alt='Dashboard balance - vista previa de ingresos y egresos'
+                  className='w-full h-full object-cover block'
+                  fetchpriority='high'
+                  width='800'
+                  height='500'
+                />
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div className='absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-slate-950 to-transparent pointer-events-none' />
-  </section>
-)
+      <div className='absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-slate-950 to-transparent pointer-events-none' />
+    </section>
+  )
+}
 
 // ─── Features ─────────────────────────────────────────────────────────────────
 
@@ -409,38 +443,53 @@ const CtaSection = () => (
 
 // ─── Footer ───────────────────────────────────────────────────────────────────
 
-const Footer = () => (
-  <footer className='border-t border-white/5 bg-slate-950 py-10'>
-    <div className='mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8'>
-      <div className='flex flex-col sm:flex-row items-center justify-between gap-6'>
-        <Link to='/' className='flex items-center gap-2'>
-          <img src='/wallet.svg' alt='FinanceTracking logo' className='w-7 h-7' />
-          <span className='font-bold text-slate-300 tracking-tight'>
-            Finance<span className='text-green-400'>Tracking</span>
-          </span>
-        </Link>
+const Footer = () => {
+  const signedIn = useSignedIn()
 
-        <nav className='flex items-center gap-6'>
-          <Link to='/sign-in' className='text-sm text-slate-500 hover:text-slate-300 transition-colors'>
-            Iniciar sesión
+  return (
+    <footer className='border-t border-white/5 bg-slate-950 py-10'>
+      <div className='mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8'>
+        <div className='flex flex-col sm:flex-row items-center justify-between gap-6'>
+          <Link to='/' className='flex items-center gap-2'>
+            <img src='/wallet.svg' alt='FinanceTracking logo' className='w-7 h-7' />
+            <span className='font-bold text-slate-300 tracking-tight'>
+              Finance<span className='text-green-400'>Tracking</span>
+            </span>
           </Link>
-          <Link to='/sign-up' className='text-sm text-slate-500 hover:text-slate-300 transition-colors'>
-            Crear cuenta
-          </Link>
-        </nav>
 
-        <p className='text-sm text-slate-600'>
-          &copy; {new Date().getFullYear()} FinanceTracking. Todos los derechos reservados.
-        </p>
+          <nav className='flex items-center gap-6'>
+            {signedIn
+              ? (
+                <Link to={PANEL_PATH} className='text-sm text-slate-500 hover:text-slate-300 transition-colors'>
+                  Ir al panel
+                </Link>
+                )
+              : (
+                <>
+                  <Link to='/sign-in' className='text-sm text-slate-500 hover:text-slate-300 transition-colors'>
+                    Iniciar sesión
+                  </Link>
+                  <Link to='/sign-up' className='text-sm text-slate-500 hover:text-slate-300 transition-colors'>
+                    Crear cuenta
+                  </Link>
+                </>
+                )}
+          </nav>
+
+          <p className='text-sm text-slate-600'>
+            &copy; {new Date().getFullYear()} FinanceTracking. Todos los derechos reservados.
+          </p>
+        </div>
       </div>
-    </div>
-  </footer>
-)
+    </footer>
+  )
+}
 
 // ─── Home (Orquestador) ───────────────────────────────────────────────────────
 
 export function Home() {
   const { token, verifyExpirationToken } = useContext(AuthContext)
+  const signedIn = Boolean(token)
 
   useEffect(() => {
     if (token) verifyExpirationToken(token)
@@ -453,7 +502,7 @@ export function Home() {
       <FeaturesSection />
       <HowItWorksSection />
       <PreviewSection />
-      <CtaSection />
+      {!signedIn && <CtaSection />}
       <Footer />
     </div>
   )
