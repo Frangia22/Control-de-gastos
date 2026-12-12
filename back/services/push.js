@@ -86,6 +86,14 @@ const sendPushNotification = async (idUser, payload) => {
     const payloadString = JSON.stringify(payload)
 
     const promises = subscriptions.map(sub => {
+      // Subscriptions saved before the endpoint check existed may point anywhere.
+      // The server must never post to them, so they are dropped instead of sent.
+      try {
+        assertPushEndpoint(sub.endpoint)
+      } catch (error) {
+        return sub.destroy()
+      }
+
       const pushSubscription = {
         endpoint: sub.endpoint,
         keys: {
