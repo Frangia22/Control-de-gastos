@@ -53,7 +53,7 @@ The token only identifies the user: on every authenticated request the server re
 - **Response**:
   - `200 OK`: `{ message: 'User authenticado', decodedToken }`. The account must still exist and be active.
   - `401 { error: 'Token expirado' }`: the token expired (the web app listens for this one to end the session).
-  - `401 { error: 'Token invalido' }`: bad signature, a password-reset token, or an account that was disabled or deleted.
+  - `401 { error: 'Token invalido' }`: bad signature, a password-reset token, or an account that was disabled or deleted. The web app ends the session on this and on `Token expirado`, and keeps it on any other answer (a `503` or a failed request).
   - `404 { error: 'No hay token' }`: no token sent.
   - `503 { error: 'Servicio no disponible' }`: the database cannot be reached to confirm the account, so clients keep the session.
 
@@ -371,7 +371,7 @@ The token only identifies the user: on every authenticated request the server re
 
 ### Legacy movement routes
 
-These still answer with the `Deprecation: true`, `X-Legacy-Route` and `Link: <...>; rel="successor-version"` headers. The web app no longer calls them.
+These still answer with the `Deprecation: true`, `X-Legacy-Route` and `Link: <...>; rel="successor-version"` headers. The web app no longer calls them. Every use is logged as `Legacy route used: <METHOD> <path> (use <successor>) client=<user agent>` (query string left out), so they can be removed once the log shows nobody calls them. The removal checklist is in `docs/plans/api-hardening-and-consolidation.md`.
 
 | Legacy route | Use instead |
 |---|---|
@@ -775,6 +775,7 @@ Not an endpoint: a job inside the server process (`services/purgeExpired.js`, st
 | `WebAuthnChallenges` | expired more than 1 day ago |
 | `McpOAuthTokens` | created more than 31 days ago (a refresh token lives 30 days from the row's creation) |
 | `McpPendingOperations` | not `confirmed` and expired more than 7 days ago |
+| `SentNotifications` | sent more than 62 days ago (an alert identifier carries its month or day, so an older mark can no longer stop a duplicate) |
 
 Confirmed pending operations are kept as the record of what the assistant changed. Revoked OAuth tokens are kept until the refresh lifetime is over, because they are what detects a replayed refresh token. After that a replayed token answers `invalid_grant` like any unknown one, but no longer revokes the authorization, and it could not be used anyway.
 

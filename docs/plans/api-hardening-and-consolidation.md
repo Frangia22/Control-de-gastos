@@ -213,3 +213,26 @@ Conventional Commits, reviewable slices (~400 changed lines), tests and docs alo
 - New tests fail first, then pass; full `back` suite green (`pnpm test` in `/back`); front tests and `pnpm build` green when the front changed.
 - `back/API_DOCUMENTATION.md` updated for every changed route.
 - Report any skipped or failing check honestly.
+
+## Retiring the legacy movement routes
+
+The six deprecated routes under `/v1/movements` answer with `Deprecation`, `X-Legacy-Route` and `Link`, and every use is logged as `Legacy route used: <METHOD> <path> (use <successor>) client=<user agent>`. Remove them in a later release, once the log shows no calls for a full release cycle. Search the production logs for `Legacy route used` before deleting anything. The web app and the MCP do not call them (checked by search).
+
+**Delete** (verified: nothing else references them, and no test refers to these functions by name):
+
+| Where | What |
+|---|---|
+| `back/v1/routes/movements.js` | the six `router.get(..., legacyRoute(...), ...)` lines: `/movements-total-and-quantity`, `/balance`, `/last-income`, `/last-expense`, `/expenses-by-category`, `/monthly-stats` |
+| `back/controllers/movements.js` and `back/services/movements.js` | `getMovementTotalAndQuantity`, `getLastIncome`, `getLastExpense` (controller and service, and their `module.exports` entries) |
+| `back/helpers/legacyRoute.js` and `back/__tests__/legacyRoute.test.js` | the whole helper, once the last legacy route is gone |
+| `back/API_DOCUMENTATION.md` | the "Get Movement Totals and Quantity (legacy)" section and the "Legacy movement routes" table |
+| this plan | the legacy rows of the consolidation table |
+
+**Keep** (the replacements reuse them):
+
+- `getBalance` (controller and service): it serves `GET /movements/summary`. Only its `/balance` route goes.
+- `getExpensesByCategory`: it serves `GET /movements/breakdown?by=category`. Only its `/expenses-by-category` route goes.
+
+**Depends on spec 009:** `getMonthlyStats` (controller and service) and the `by=day` branch of `getBreakdown` are deleted together with the `/monthly-stats` route only if spec 009 decision D-1 is "retire `by=day`". Until that spec is decided, leave them.
+
+**Check after deleting:** the back test suite, a search for each removed name, and that `GET /movements/summary`, `GET /movements?type=1&size=5&count=false` and `GET /movements/breakdown?by=category` still answer as documented.

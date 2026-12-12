@@ -9,6 +9,7 @@ La **spec activa para el MCP** es `specs/007-finance-tracking-mcp-v3/`, que exti
 | Spec | Estado | Alcance |
 |------|--------|---------|
 | `specs/008-finance-tracking-dashboard-pending/` | **ACTIVA** | Dashboard: bloque «Por pagar» mobile-first, skeleton y A11y |
+| `specs/009-finance-tracking-breakdown-contract/` | **BORRADOR** | Un solo contrato para el desglose de gastos por categoría; retira `by=day` (pendiente de aprobación) |
 | `specs/007-finance-tracking-mcp-v3/` | **ACTIVA** | MCP v3: corregir, saldar y borrar movimientos; desglose por categoría; presupuestos y wallets |
 | `specs/006-finance-tracking-mcp-v2/` | **ACTIVA** | MCP v2: confirmación, consultas históricas, catálogo y OAuth usable |
 | `specs/005-finance-tracking-biometric-sign-in/` | **ACTIVA** | Ingreso con biometría (WebAuthn) |

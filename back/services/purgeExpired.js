@@ -3,6 +3,7 @@ const {
   McpOAuthAuthorizationCode,
   McpOAuthToken,
   McpPendingOperation,
+  SentNotification,
   WebAuthnChallenge
 } = require('../models')
 const logger = require('../utils/winstonLogger')
@@ -25,6 +26,10 @@ const REFRESH_RETENTION_MS = 31 * DAY_MS
 // Confirmed ones are kept: they are the record of what the assistant changed.
 const UNCONFIRMED_OPERATION_GRACE_MS = 7 * DAY_MS
 
+// A "sent" mark only matters inside the month (or day) its alert identifier names,
+// so after two months it can never stop a duplicate; keeping it only grows the table.
+const SENT_MARK_RETENTION_MS = 62 * DAY_MS
+
 const before = (now, ms) => new Date(now.getTime() - ms)
 
 const PURGES = [
@@ -42,6 +47,11 @@ const PURGES = [
     name: 'oauthTokens',
     model: McpOAuthToken,
     where: (now) => ({ createdAt: { [Op.lt]: before(now, REFRESH_RETENTION_MS) } })
+  },
+  {
+    name: 'sentNotifications',
+    model: SentNotification,
+    where: (now) => ({ sentAt: { [Op.lt]: before(now, SENT_MARK_RETENTION_MS) } })
   },
   {
     name: 'pendingOperations',
@@ -107,5 +117,6 @@ module.exports = {
   startPurgeScheduler,
   BATCH_SIZE,
   MAX_BATCHES,
-  REFRESH_RETENTION_MS
+  REFRESH_RETENTION_MS,
+  SENT_MARK_RETENTION_MS
 }
