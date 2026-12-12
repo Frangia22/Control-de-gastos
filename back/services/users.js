@@ -6,6 +6,31 @@ const { validateUserData, validatePassword } = require('../helpers/validations')
 const { httpError, isUniqueViolation } = require('../helpers/httpError')
 
 const DELETE_USER_BATCH_MAX = 20
+const LAST_ADMIN_MESSAGE = 'No se puede eliminar, deshabilitar ni quitar el rol al último administrador activo'
+
+// Runs `work` in a transaction that first locks the active administrators and
+// checks that one of them stays. The lock is what makes this safe: two admins
+// removing each other at the same moment queue up instead of both passing the
+// check. Only active admins count, because a disabled one cannot sign in.
+async function keepingAnAdmin (leavingIds, work) {
+  return User.sequelize.transaction(async (transaction) => {
+    const adminRole = await Rol.findOne({ where: { rolName: 'Admin' }, attributes: ['id'], transaction })
+    if (adminRole) {
+      const admins = await User.findAll({
+        where: { idRol: adminRole.id, status: true },
+        attributes: ['id'],
+        raw: true,
+        lock: transaction.LOCK.UPDATE,
+        transaction
+      })
+      const remaining = admins.filter((admin) => !leavingIds.includes(Number(admin.id)))
+      if (admins.length > 0 && remaining.length === 0) {
+        throw httpError(LAST_ADMIN_MESSAGE, 400)
+      }
+    }
+    return work(transaction)
+  })
+}
 
 function statusValue (value) {
   if (value === true || value === 1 || value === '1') return true
@@ -147,6 +172,12 @@ const updateUser = async (id, bodyData, actorId) => {
       status,
       idRol
     })
+    const removesAdminPower =
+      (statusValue(status) === false && Boolean(findUserExist.status)) ||
+      (idRol != null && Number(idRol) !== Number(findUserExist.idRol))
+    if (removesAdminPower) {
+      return await keepingAnAdmin([Number(id)], (transaction) => User.update(userData, { where: { id }, transaction }))
+    }
     return await User.update(userData, { where: { id } })
   } catch (error) {
     if (error.statusCode) throw error
@@ -162,12 +193,10 @@ const updateStatusUser = async (id, bodyData) => {
   try {
     const findUserExist = await User.findByPk(id)
     if (findUserExist != null) {
-      const userUpdated = await User.update({ status }, {
-        where: {
-          id
-        }
-      })
-      return userUpdated
+      if (status === false) {
+        return await keepingAnAdmin([Number(id)], (transaction) => User.update({ status }, { where: { id }, transaction }))
+      }
+      return await User.update({ status }, { where: { id } })
     }
     return false
   } catch (error) {
@@ -187,19 +216,7 @@ const deleteUser = async (idsParam, actorId) => {
   if (ids.includes(Number(actorId))) {
     throw httpError('No podés eliminar tu propio usuario', 400)
   }
-  const adminRole = await Rol.findOne({ where: { rolName: 'Admin' }, attributes: ['id'] })
-  if (adminRole) {
-    const admins = await User.findAll({
-      where: { idRol: adminRole.id },
-      attributes: ['id'],
-      raw: true
-    })
-    const remaining = admins.filter((admin) => !ids.includes(Number(admin.id)))
-    if (admins.length > 0 && remaining.length === 0) {
-      throw httpError('No se puede eliminar al último administrador', 400)
-    }
-  }
-  return User.destroy({ where: { id: ids } })
+  return keepingAnAdmin(ids, (transaction) => User.destroy({ where: { id: ids }, transaction }))
 }
 module.exports = {
   getUsers,

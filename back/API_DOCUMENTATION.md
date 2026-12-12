@@ -28,7 +28,7 @@ The token only identifies the user: on every authenticated request the server re
   - `200 OK`: Returns the token.
   - `401 Unauthorized`: `{ error: 'Usuario o contraseña incorrectos' }` for an unknown user or a wrong password. The two cases use the same response.
   - `403 Forbidden`: User disabled. Only returned when the password is correct, so a wrong password on a disabled account is the same generic `401`. If several accounts share the login, the one whose password matches is used.
-  - `429 Too Many Requests`: 10 attempts per minute per IP, and 10 per 15 minutes per account and IP pair (so a third party cannot lock someone out of their own login). With `REDIS_URL` the counters are shared across processes; otherwise each process keeps its own. If Redis fails, the process falls back to its own in-memory counters and logs a warning; it never lets requests through unlimited.
+  - `429 Too Many Requests`: 10 attempts per minute per IP, and 10 per 15 minutes per account and IP pair (so a third party cannot lock someone out of their own login). With `REDIS_URL` the counters are shared across processes; otherwise each process keeps its own. If Redis fails, the process falls back to its own in-memory counters and logs a warning; it never lets requests through unlimited. The in-memory counters hold up to 1000 keys; when full, the key hit the fewest times is dropped, so a flood of fake keys cannot reset the counter of an account under attack.
 
 ### Sign Up
 
@@ -51,7 +51,11 @@ The token only identifies the user: on every authenticated request the server re
 - **Method**: `GET`
 - **Description**: Verifies a session token. Send it in the `Authorization: Bearer` header. The `?token=` query still works for one release and should not be used for new clients. A password-reset token is rejected.
 - **Response**:
-  - `200 OK`: `{ message: 'User authenticado', decodedToken }`
+  - `200 OK`: `{ message: 'User authenticado', decodedToken }`. The account must still exist and be active.
+  - `401 { error: 'Token expirado' }`: the token expired (the web app listens for this one to end the session).
+  - `401 { error: 'Token invalido' }`: bad signature, a password-reset token, or an account that was disabled or deleted.
+  - `404 { error: 'No hay token' }`: no token sent.
+  - `503 { error: 'Servicio no disponible' }`: the database cannot be reached to confirm the account, so clients keep the session.
 
 ### Forgot Password
 
@@ -200,7 +204,7 @@ The token only identifies the user: on every authenticated request the server re
 - **URL**: `/status/:id`
 - **Method**: `PUT`
 - **Requires Auth**: Yes (`updateUser` permission)
-- **Description**: Updates user status (active/inactive).
+- **Description**: Updates user status (active/inactive). Disabling the last active Admin responds `400`; the same rule applies to a `PUT /users/:id` that disables an admin or changes their role (`idRol`).
 - **Params**:
   - `id` (integer): User ID.
 - **Request Body**:
@@ -211,7 +215,7 @@ The token only identifies the user: on every authenticated request the server re
 - **URL**: `/:id`
 - **Method**: `DELETE`
 - **Requires Auth**: Yes (`deleteUser` permission)
-- **Description**: Deletes one or more users (`id` may be a comma-separated list, at most 20). Every id must be a positive integer. The caller cannot delete themselves or the last Admin user.
+- **Description**: Deletes one or more users (`id` may be a comma-separated list, at most 20). Every id must be a positive integer. The caller cannot delete themselves or the last active Admin user (`400`). That check runs in a transaction that locks the active admins, so two admins deleting each other at the same time cannot both succeed.
 - **Params**:
   - `id` (integer): User ID.
 

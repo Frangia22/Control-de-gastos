@@ -11,12 +11,15 @@ const validUser = {
   idRol: 2
 }
 
+const transaction = { LOCK: { UPDATE: 'UPDATE' } }
+
 describe('guardas de usuarios', () => {
   let usersService
 
   beforeEach(() => {
     vi.resetModules()
     usersService = require('../services/users')
+    vi.spyOn(User.sequelize, 'transaction').mockImplementation(async (work) => work(transaction))
   })
 
   afterEach(() => {
@@ -51,10 +54,12 @@ describe('guardas de usuarios', () => {
   it('actualiza el estado solo con { status }', async () => {
     vi.spyOn(User, 'findByPk').mockResolvedValue({ id: 3 })
     vi.spyOn(User, 'update').mockResolvedValue([1])
+    vi.spyOn(Rol, 'findOne').mockResolvedValue({ id: 1 })
+    vi.spyOn(User, 'findAll').mockResolvedValue([{ id: 1 }, { id: 3 }])
 
     await usersService.updateStatusUser(3, { status: 0, idRol: 1, password: 'Secret1!' })
 
-    expect(User.update).toHaveBeenCalledWith({ status: false }, { where: { id: 3 } })
+    expect(User.update).toHaveBeenCalledWith({ status: false }, { where: { id: 3 }, transaction })
   })
 
   it('no deja borrar ids inválidos, el lote entero ni al propio usuario', async () => {
