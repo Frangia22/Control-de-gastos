@@ -142,7 +142,7 @@ export function MovementList ({
 
   return (
     <>
-      <div className='hidden lg:block'>
+      <div className='movement-desktop hidden lg:block'>
         <Table
           title={title}
           width='w-full'
@@ -162,7 +162,7 @@ export function MovementList ({
         />
       </div>
 
-      <div className='lg:hidden'>
+      <div className='movement-mobile lg:hidden'>
         <Card className='overflow-hidden p-0'>
           <h2 className='sr-only'>{`Listado de ${title.toLowerCase()}`}</h2>
           <div className='px-4 pt-4'>
@@ -221,7 +221,7 @@ export function MovementList ({
                                   {showStatusInDetail && Boolean(item.status) && <ButtonsTable value={String(item.status)} />}
                                 </span>
                               </span>
-                              <span className={`shrink-0 text-base font-semibold tabular-nums ${amountTone[movementType]}`}>
+                              <span className={`movement-amount shrink-0 text-base font-semibold tabular-nums ${amountTone[movementType]}`}>
                                 {formatMoney(item.amount, String(item.currencyCode ?? 'ARS'), movementType)}
                               </span>
                             </button>

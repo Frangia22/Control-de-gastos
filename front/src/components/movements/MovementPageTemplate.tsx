@@ -1,3 +1,4 @@
+import './movements.css'
 import { Popups } from '../Popups'
 import { CurrencyChangeConfirm } from '../CurrencySelector'
 import { ErrorState } from '../ui/ErrorState'
@@ -89,7 +90,7 @@ export function MovementPageTemplate ({ movementType }: MovementPageTemplateProp
   const formattedTotal = hasTotal ? formatMoney(amountTotal, 'ARS') : '—'
 
   return (
-    <PageContainer>
+    <PageContainer className={'movement-page movement-' + movementType}>
       <PageHeader
         title={config.title}
         description={pageDescription}
@@ -101,6 +102,7 @@ export function MovementPageTemplate ({ movementType }: MovementPageTemplateProp
       />
 
       <MovementSummary
+        movementType={movementType}
         label={config.totalAmountLabel}
         value={formattedTotal}
         helper={totalsError ? 'No se pudo cargar el total.' : hasTotal ? 'Acumulado del período actual' : 'Sin cotización disponible para convertir'}
