@@ -256,12 +256,12 @@ export default function Savings () {
         <section className='space-y-6'>
           <Card className='p-5 md:p-6'>
             <p className='text-xs font-semibold uppercase tracking-wide text-ft-text-muted dark:text-ft-text-muted-dark'>Wallet seleccionada</p>
-            <h2 className='mt-1 text-xl font-bold text-ft-text dark:text-ft-text-dark'>{selectedWallet.name}</h2>
+            <h2 className='m-0 mt-1 break-words text-2xl font-semibold tracking-tight text-ft-text dark:text-ft-text-dark'>{selectedWallet.name}</h2>
             <div className='mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3'>
               {selectedWallet.balances?.map((entry) => (
-                <div key={entry.currencyCode} className='rounded-ft-lg bg-ft-surface-muted p-4 dark:bg-ft-surface-muted-dark'>
+                <div key={entry.currencyCode} className='min-w-0 break-words rounded-ft-xl bg-ft-surface-muted p-4 dark:bg-ft-surface-muted-dark'>
                   <p className='text-xs text-ft-text-muted dark:text-ft-text-muted-dark'>{entry.currencyCode}</p>
-                  <p className='text-lg font-semibold tabular-nums text-ft-text dark:text-ft-text-dark'>
+                  <p className='m-0 mt-1 text-xl font-semibold tabular-nums tracking-tight text-ft-text dark:text-ft-text-dark'>
                     {formatMoney(entry.amount, entry.currencyCode)}
                   </p>
                 </div>
@@ -269,7 +269,7 @@ export default function Savings () {
             </div>
             {selectedWallet.conversionAvailable && selectedWallet.totalConvertedArs != null
               ? (
-                <p className='mt-4 font-medium text-ft-success dark:text-ft-success-dark'>
+                <p className='m-0 mt-4 text-lg font-semibold tabular-nums text-ft-success dark:text-ft-success-dark'>
                   Total convertido: {formatMoney(selectedWallet.totalConvertedArs, 'ARS')}
                 </p>
                 )

@@ -28,13 +28,13 @@ export function WalletCard ({ wallet, onSelect }: WalletCardProps) {
             <p className='text-xs font-semibold uppercase tracking-wide text-ft-text-muted dark:text-ft-text-muted-dark'>Wallet</p>
             <h2 className='mt-1 truncate text-lg font-semibold text-ft-text dark:text-ft-text-dark'>{wallet.name}</h2>
           </div>
-          <span className='text-xl text-ft-text-muted dark:text-ft-text-muted-dark' aria-hidden='true'>→</span>
+          <span className='grid size-9 shrink-0 place-items-center rounded-full bg-[var(--mint)] text-lg text-ft-primary dark:text-ft-primary-dark' aria-hidden='true'>→</span>
         </div>
-        <p className='mt-5 text-sm tabular-nums text-ft-text-muted dark:text-ft-text-muted-dark'>{formatBalances(wallet)}</p>
+        <p className='m-0 mt-5 break-words text-xl font-semibold tabular-nums tracking-tight text-ft-text dark:text-ft-text-dark'>{formatBalances(wallet)}</p>
         <div className='mt-4 border-t border-ft-border pt-3 dark:border-ft-border-dark'>
           {wallet.conversionAvailable && wallet.totalConvertedArs != null
             ? (
-              <p className='text-sm font-semibold tabular-nums text-ft-success dark:text-ft-success-dark'>
+              <p className='m-0 text-sm font-semibold tabular-nums text-ft-success dark:text-ft-success-dark'>
                 ≈ {formatMoney(wallet.totalConvertedArs, 'ARS')}
               </p>
               )
