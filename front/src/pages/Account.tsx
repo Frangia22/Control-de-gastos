@@ -145,7 +145,8 @@ export default function Account () {
         <ErrorState message={profileError} onRetry={reload} />
       )}
 
-      <Card className='w-full p-4 md:p-6'>
+      <Card className='w-full p-5 md:p-6'>
+        <h2 className='m-0 mb-5 text-lg font-semibold tracking-tight'>Datos personales</h2>
         {saveError && <div className='mb-4'><ErrorState message={saveError} /></div>}
 
         <form className='space-y-4' onSubmit={handleSubmit} noValidate>
@@ -170,7 +171,7 @@ export default function Account () {
           <ThemePreferenceField />
 
           <section aria-labelledby='dashboard-prefs-heading'>
-            <h2 id='dashboard-prefs-heading' className='text-sm font-semibold text-ft-text dark:text-ft-text-dark'>
+            <h2 id='dashboard-prefs-heading' className='m-0 mb-3 text-lg font-semibold text-ft-text dark:text-ft-text-dark'>
               Preferencias del dashboard
             </h2>
             <label htmlFor='dashboard-savings-total' className='mt-3 flex min-h-touch items-start gap-3 text-sm text-ft-text dark:text-ft-text-dark'>
