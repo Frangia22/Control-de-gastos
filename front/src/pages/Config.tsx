@@ -1,3 +1,4 @@
+import type { AdminNotice, AdminRoleRow } from '../types/adminView'
 import { useState } from 'react'
 import { useRolAndPermissions } from '../hooks/useRolAndPermissions'
 import { Popups } from '../components/Popups'
@@ -6,13 +7,13 @@ import { ErrorState } from '../components/ui/ErrorState'
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton'
 import { PageContainer, PageHeader } from '../components/ui/PageLayout'
 
-function RoleRow ({ role }) {
+function RoleRow ({ role }: { role: AdminRoleRow }) {
   const names = (role.Permissions || []).map((permission) => permission.name)
 
   return (
-    <li className='px-4 py-3'>
-      <p className='m-0 text-base font-semibold text-ft-text dark:text-ft-text-dark'>{role.rolName}</p>
-      <p className='m-0 mt-1 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
+    <li className='px-5 py-4'>
+      <p className='m-0 inline-flex rounded-ft-md bg-[var(--mint)] px-2 py-1 text-sm font-semibold text-ft-text dark:text-ft-text-dark'>{role.rolName}</p>
+      <p className='m-0 mt-2 break-words text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
         {names.length > 0 ? names.join(', ') : 'Sin permisos'}
       </p>
     </li>
@@ -21,9 +22,9 @@ function RoleRow ({ role }) {
 
 export function Config () {
   const { dataRols, rols, permissions, getDataRolsAndPermissions, loading, error } = useRolAndPermissions()
-  const [notice, setNotice] = useState(null)
+  const [notice, setNotice] = useState<AdminNotice | null>(null)
 
-  const handleResult = (res, { success, failure }) => {
+  const handleResult = (res: { error?: unknown }, { success, failure }: { success: string; failure: string }) => {
     if (!res.error) {
       getDataRolsAndPermissions()
       setNotice({ tone: 'success', text: success })
@@ -32,12 +33,12 @@ export function Config () {
     }
   }
 
-  const handlePermissionSubmit = (res) => handleResult(res, {
+  const handlePermissionSubmit = (res: { error?: unknown }) => handleResult(res, {
     success: 'Permiso asignado.',
     failure: 'El permiso ya está asignado.'
   })
 
-  const handlePermissionDelete = (res) => handleResult(res, {
+  const handlePermissionDelete = (res: { error?: unknown }) => handleResult(res, {
     success: 'Permiso quitado.',
     failure: 'El permiso ya fue quitado.'
   })
@@ -60,7 +61,7 @@ export function Config () {
         : roles.length > 0 && (
           <section aria-labelledby='roles-heading'>
             <h2 id='roles-heading' className='m-0 mb-3 text-lg font-semibold text-ft-text dark:text-ft-text-dark'>Permisos por rol</h2>
-            <ul className='m-0 list-none divide-y divide-ft-border overflow-hidden rounded-ft-xl border border-ft-border bg-ft-surface p-0 dark:divide-ft-border-dark dark:border-ft-border-dark dark:bg-ft-surface-dark'>
+            <ul className='ft-panel m-0 list-none divide-y divide-ft-border overflow-hidden rounded-ft-xl border border-ft-border bg-ft-surface p-0 dark:divide-ft-border-dark dark:border-ft-border-dark dark:bg-ft-surface-dark'>
               {roles.map((role) => <RoleRow key={role.id ?? role.rolName} role={role} />)}
             </ul>
           </section>
