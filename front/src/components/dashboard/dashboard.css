@@ -1,7 +1,8 @@
 .finance-overview {
   container-type: inline-size;
   color: var(--ink);
-  font: 400 .875rem/1.5 'Geist Sans', Geist, system-ui, sans-serif;
+  font-size: .875rem;
+  line-height: 1.5;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
   padding-block: var(--gap);
@@ -12,7 +13,7 @@
   grid-template-columns: minmax(0,1fr);
 }
 .finance-overview .month-grid > :is(header, p, .metrics) { grid-column: 1 / -1; }
-.finance-overview header p, .finance-overview .ledger p + p { color: var(--secondary); }
+.finance-overview header p, .finance-overview .ledger p + p { color: var(--ft-secondary); }
 .finance-overview header h1 {
   color: var(--ink);
   margin: 0;
@@ -33,7 +34,7 @@
 .finance-overview .ledger h2 { margin: 0; font-size: 1.125rem; font-weight: 600; }
 .finance-overview .month-grid { margin: 0; }
 .finance-overview .month-grid > section li { border-color: var(--rule); color: var(--ink); }
-.finance-overview .month-grid > p { margin: 0; max-width: none; color: var(--secondary); }
+.finance-overview .month-grid > p { margin: 0; max-width: none; color: var(--ft-secondary); }
 .finance-overview .ledger li p { color: var(--ink); }
 .finance-overview .month-grid > section ul { margin-bottom: 0; }
 .finance-overview .month-grid > section a > p:last-child:not(:only-of-type),
@@ -45,7 +46,7 @@
   justify-content: center;
   padding: clamp(1.25rem,4cqi,2rem);
   border-radius: 18px;
-  background: linear-gradient(115deg,#103d33,#105d4b);
+  background: var(--balance-surface);
   color: white;
 }
 .finance-overview .net-balance > * { color: inherit; margin: 0; }
@@ -76,7 +77,7 @@
 .finance-overview .expense .direction { color: var(--debit); background: rgb(223 107 112 / 13%); }
 .finance-overview .metrics a[href='/savings'] svg { color: var(--ink); background: var(--canvas); }
 .finance-overview .metrics h2 + p { margin-top: .75rem; }
-.finance-overview .metrics p + p { color: var(--secondary); }
+.finance-overview .metrics p + p { color: var(--ft-secondary); }
 .finance-overview .activity-grid:not(:empty) { margin-top: var(--gap); align-items: start; }
 .finance-overview .activity-grid > :only-child { grid-column: 1 / -1; }
 .finance-overview .ledger { padding: 1.25rem 1.25rem .5rem; }

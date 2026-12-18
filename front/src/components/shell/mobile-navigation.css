@@ -18,7 +18,7 @@
   padding: 4px 0;
   width: 100%;
   gap: 3px;
-  color: var(--secondary);
+  color: var(--ft-secondary);
   background: transparent;
   text-decoration: none;
 }
@@ -49,7 +49,7 @@
   .ft-app .ft-dialog:has(.mobile-destinations) > div { border-radius: 20px; }
 }
 .ft-app .ft-dialog:has(.mobile-destinations) > div > div:first-child > span {
-  background: var(--secondary);
+  background: var(--ft-secondary);
   opacity: .5;
 }
 .ft-app .ft-dialog:has(.mobile-destinations) header {
@@ -64,7 +64,7 @@
 }
 .ft-app .ft-dialog:has(.mobile-destinations) header button {
   background: var(--canvas);
-  color: var(--secondary);
+  color: var(--ft-secondary);
   border-radius: 50%;
   padding: 0;
   width: 44px;
@@ -102,8 +102,8 @@
   margin-left: auto;
   width: 8px;
   height: 8px;
-  border-right: 1.5px solid var(--secondary);
-  border-top: 1.5px solid var(--secondary);
+  border-right: 1.5px solid var(--ft-secondary);
+  border-top: 1.5px solid var(--ft-secondary);
   transform: rotate(45deg);
 }
 .ft-app .mobile-destinations a:is(:hover,:active,[aria-current=page]) {

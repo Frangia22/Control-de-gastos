@@ -2224,3 +2224,35 @@ a[aria-busy=true],button[aria-busy=true],input[type=button][aria-busy=true],inpu
     border: 3px solid #fff;
    } 
   }
+/* Shared aliases for the Tailwind palette and non-utility components. */
+:root {
+  --canvas: theme('colors.ft.surface.muted');
+  --paper: theme('colors.ft.surface.DEFAULT');
+  --ink: theme('colors.ft.text.DEFAULT');
+  --ft-secondary: theme('colors.ft.text.muted');
+  --rule: theme('colors.ft.border.DEFAULT');
+  --credit: theme('colors.ft.primary.DEFAULT');
+  --debit: theme('colors.ft.danger.DEFAULT');
+  --mint: #e2f3ec;
+  --gap: 1rem;
+  --radius: theme('borderRadius.ft-xl');
+  --balance-surface: linear-gradient(115deg,#103d33,#105d4b);
+}
+:root.dark {
+  --canvas: theme('colors.ft.surface.muted-dark');
+  --paper: theme('colors.ft.surface.dark');
+  --ink: theme('colors.ft.text.dark');
+  --ft-secondary: theme('colors.ft.text.muted-dark');
+  --rule: theme('colors.ft.border.dark');
+  --credit: theme('colors.ft.primary.dark');
+  --debit: theme('colors.ft.danger.dark');
+  --mint: #1d4036;
+}
+.ft-app {
+  @apply font-ft;
+  font-variant-numeric: tabular-nums;
+  --color: var(--ink);
+  --muted-color: var(--ft-secondary);
+  --primary: var(--credit);
+}
+:where(.ft-app) :is(h1,h2,h3,p,li,small,label) { color: inherit; }

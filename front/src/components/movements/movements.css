@@ -1,10 +1,5 @@
-.ft-app:has(main .movement-page), .ft-app main:has(.movement-page) {
-  background: var(--canvas);
-  color: var(--ink);
-}
 .movement-page {
   --direction: var(--credit);
-  font-family: 'Geist Sans', Geist, system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   padding-top: var(--gap);
 }
@@ -15,7 +10,7 @@
   letter-spacing: -.03em;
   color: var(--ink);
 }
-.movement-page header p { color: var(--secondary); }
+.movement-page header p { color: var(--ft-secondary); }
 .movement-page header button {
   background: var(--credit);
   color: var(--paper);
@@ -23,7 +18,7 @@
   min-height: 44px;
 }
 .movement-page .movement-summary {
-  background: linear-gradient(115deg, #103d33, #105d4b);
+  background: var(--balance-surface);
   border: none;
   border-radius: 18px;
   padding: clamp(1.25rem, 3vw, 2rem);
@@ -58,7 +53,7 @@
   font-size: .75rem;
   font-weight: 600;
   background: var(--canvas);
-  color: var(--secondary);
+  color: var(--ft-secondary);
   border-color: var(--rule);
 }
 .movement-page .movement-desktop tbody td {
