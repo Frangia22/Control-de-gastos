@@ -19,6 +19,24 @@ describe('useApi', () => {
     vi.unstubAllGlobals()
   })
 
+  it('envía el token al crear un movimiento', async () => {
+    const { result } = renderHook(() => useApi())
+
+    await act(async () => {
+      await result.current.createData({ amount: '100' })
+    })
+
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('movements'),
+      expect.objectContaining({
+        method: 'POST',
+        headers: expect.objectContaining({
+          Authorization: 'Bearer jwt-session'
+        })
+      })
+    )
+  })
+
   it('envía el token al editar un movimiento', async () => {
     const { result } = renderHook(() => useApi())
 

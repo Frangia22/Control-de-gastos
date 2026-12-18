@@ -15,7 +15,8 @@ export function useApi () {
       const res = await fetch(`${API_URL}movements`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${window.localStorage.getItem('token')}`
         },
         body: JSON.stringify(data)
       })
