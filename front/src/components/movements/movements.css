@@ -2,6 +2,7 @@
   --direction: var(--credit);
   font-variant-numeric: tabular-nums;
 }
+.movement-page.movement-expense { --direction: var(--debit); }
 .movement-page .movement-summary {
   background: var(--balance-surface);
   border: none;
