@@ -45,15 +45,15 @@
   padding: 14px 12px;
   border-bottom: 1px solid var(--rule);
 }
-.finance-sidebar .sidebar-heading strong {
+.finance-brand {
   display: flex;
   align-items: center;
   white-space: nowrap;
   font-size: 16px;
   letter-spacing: -.035em;
 }
-.finance-sidebar .sidebar-heading strong svg { width: 28px; margin-right: 8px; }
-.finance-sidebar .sidebar-heading :is(span,strong svg) { color: var(--credit); }
+.finance-brand svg { width: 28px; margin-right: 8px; }
+.finance-brand :is(span,svg) { color: var(--credit); }
 .finance-sidebar .sidebar-groups { flex: 1; padding: 24px 12px; }
 .finance-sidebar .sidebar-groups > div + div { margin-top: 24px; }
 .finance-sidebar .sidebar-caption {

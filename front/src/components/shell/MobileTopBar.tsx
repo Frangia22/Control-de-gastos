@@ -1,3 +1,5 @@
+import { FinanceBrand } from './FinanceBrand'
+import './mobile-navigation.css'
 import { useContext, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AuthContext } from '../../context/useAuth'
@@ -15,9 +17,9 @@ export function MobileTopBar () {
   }
 
   return (
-    <header className='fixed top-0 left-0 right-0 z-50 flex h-16 items-center justify-between border-b border-ft-border bg-ft-surface px-4 dark:border-ft-border-dark dark:bg-ft-surface-dark lg:hidden'>
+    <header className='mobile-heading fixed top-0 left-0 right-0 z-50 flex h-16 items-center justify-between border-b border-ft-border bg-ft-surface px-4 dark:border-ft-border-dark dark:bg-ft-surface-dark lg:hidden'>
       <Link to='/dashboard' className='text-lg font-semibold text-ft-text dark:text-ft-text-dark'>
-        Finance<span className='text-ft-primary dark:text-ft-primary-dark'>Tracking</span>
+        <FinanceBrand />
       </Link>
       <div className='relative'>
         <button

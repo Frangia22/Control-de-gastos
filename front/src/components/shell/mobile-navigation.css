@@ -1,0 +1,37 @@
+.ft-app :is(.mobile-heading, .mobile-tabs, .mobile-heading > div > div) {
+  background: var(--paper);
+  border-color: var(--rule);
+  color: var(--ink);
+}
+.ft-app .mobile-heading :is(a, p) { color: var(--ink); text-decoration: none; }
+.ft-app .mobile-heading button[aria-expanded] {
+  background: var(--mint);
+  color: var(--credit);
+  border: 1px solid var(--rule);
+}
+.ft-app .mobile-heading div > div > button { color: var(--debit); }
+.ft-app .mobile-tabs ul { margin: 0 auto; max-width: 42rem; padding: 0 4px; }
+.ft-app .mobile-tabs li { padding: 0; display: flex; }
+.ft-app .mobile-tabs a {
+  margin: 0;
+  padding: 4px 0;
+  width: 100%;
+  gap: 3px;
+  color: var(--secondary);
+  background: transparent;
+  text-decoration: none;
+}
+.ft-app .mobile-tabs a > span:first-child {
+  display: grid;
+  place-items: center;
+  width: min(100%, 44px);
+  height: 30px;
+  border-radius: 12px;
+}
+.ft-app .mobile-tabs svg { width: 20px; height: 20px; }
+.ft-app .mobile-tabs a[aria-current=page] { color: var(--credit); font-weight: 600; }
+.ft-app .mobile-tabs a[aria-current=page] > span:first-child { background: var(--mint); }
+.ft-app :is(.mobile-tabs,.mobile-heading) :focus-visible { outline: 2px solid var(--credit); outline-offset: -2px; }
+@media (max-width: 1023px) {
+  .ft-app main { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+}
