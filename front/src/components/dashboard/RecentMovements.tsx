@@ -26,52 +26,40 @@ function PaymentBadge ({ paid }: { paid: boolean }) {
   )
 }
 
-function MovementList ({ title, items, type }: { title: string; items: DashboardMovementItem[]; type: 'income' | 'expense' }) {
+export function RecentMovements ({ incomes, expenses }: RecentMovementsProps) {
+  const items = [
+    ...incomes.slice(0, 5).map(item => ({ ...item, type: 'income' })),
+    ...expenses.slice(0, 5).map(item => ({ ...item, type: 'expense' }))
+  ].sort((a, b) => b.date.localeCompare(a.date))
+
   return (
-    <div className='bg-ft-surface px-5 py-4 dark:bg-ft-surface-dark'>
-      <div className='flex items-center justify-between gap-3'>
-        <h3 className='m-0 text-sm font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>{title}</h3>
-        <Link
-          to={type === 'income' ? '/income' : '/expense'}
-          className='inline-flex min-h-touch items-center text-sm font-medium text-ft-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-primary dark:text-ft-primary-dark'
-        >
-          {type === 'income' ? 'Ver ingresos' : 'Ver egresos'}
-        </Link>
-      </div>
-      <ul className='m-0 mt-1 list-none p-0'>
-        {items.length === 0 && (
-          <li className='py-3 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>Sin movimientos recientes.</li>
-        )}
-        {items.slice(0, 5).map((item) => (
-          <li key={`${type}-${item.id}`} className='flex items-center justify-between gap-4 border-b border-ft-border py-3 last:border-0 dark:border-ft-border-dark'>
+    <section className='ledger' aria-labelledby='recent-movements-heading'>
+      <h2 id='recent-movements-heading'>Últimos movimientos</h2>
+      <ul className='m-0 list-none p-0'>
+        {items.length === 0 && <li>Sin movimientos recientes.</li>}
+        {items.map(({ type, ...item }) => (
+          <li key={type + item.id} className={type}>
+            <span aria-hidden='true' className='direction'>{type === 'income' ? '↙' : '↗'}</span>
             <div className='min-w-0'>
-              <p className='m-0 truncate text-sm font-medium text-ft-text dark:text-ft-text-dark'>{item.detail}</p>
-              <p className='m-0 mt-0.5 text-xs text-ft-text-muted dark:text-ft-text-muted-dark'>
+              <p className='m-0 font-medium'>{item.detail}</p>
+              <p className='m-0 text-xs'>
                 <time dateTime={item.date.slice(0, 10)}>{formatItemDate(item.date)}</time>
-                {item.wayToPay ? ` · ${item.wayToPay}` : ''}
+                {item.wayToPay ? ' · ' + item.wayToPay : ''}
               </p>
               {type === 'expense' && typeof item.status === 'boolean' && <PaymentBadge paid={item.status} />}
             </div>
-            <p className='m-0 shrink-0 text-sm tabular-nums text-ft-text dark:text-ft-text-dark'>
+            <strong>
+              <span className='sr-only'>{type === 'income' ? 'Ingreso' : 'Egreso'}</span>
+              <span aria-hidden='true'>{type === 'income' ? '+ ' : '− '}</span>
               {formatAmount(item.amount, item.currencyCode)}
-            </p>
+            </strong>
           </li>
         ))}
       </ul>
-    </div>
-  )
-}
-
-export function RecentMovements ({ incomes, expenses }: RecentMovementsProps) {
-  return (
-    <section className='mt-10' aria-labelledby='recent-movements-heading'>
-      <h2 id='recent-movements-heading' className='m-0 text-sm font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>
-        Últimos movimientos
-      </h2>
-      <div className='mt-3 grid grid-cols-1 divide-y divide-ft-border overflow-hidden rounded-2xl border border-ft-border bg-ft-surface dark:divide-ft-border-dark dark:border-ft-border-dark dark:bg-ft-surface-dark lg:grid-cols-2 lg:divide-x lg:divide-y-0'>
-        <MovementList title='Ingresos' items={incomes} type='income' />
-        <MovementList title='Egresos' items={expenses} type='expense' />
-      </div>
+      <footer className='flex flex-wrap justify-between gap-x-4'>
+        <Link to='/income'>Ver ingresos</Link>
+        <Link to='/expense'>Ver egresos</Link>
+      </footer>
     </section>
   )
 }

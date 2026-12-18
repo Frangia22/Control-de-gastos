@@ -2,13 +2,22 @@ import { useContext, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AuthContext } from '../../context/useAuth'
 import { useNavigation } from '../../hooks/useNavigation'
-import { BurgerIcon, LogoutIcon } from '../../partials/Icons'
-import { ItemUser } from '../../partials/ItemLink'
+import { ChevronDoubleLeftIcon, ChevronDoubleRightIcon } from '@heroicons/react/24/outline'
+import { LogoutIcon } from '../../partials/Icons'
+import './sidebar.css'
 import { NavItem } from './NavItem'
+
+const sectionNames = ['Finanzas', 'Personal', 'Administración'] as const
+
+function sectionFor (id: string) {
+  if (id === 'users' || id === 'config') return 'Administración'
+  if (id === 'account' || id === 'ai-connections') return 'Personal'
+  return 'Finanzas'
+}
 
 export function Sidebar () {
   const { user, logout } = useContext(AuthContext)
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useState(true)
   const navigate = useNavigate()
   const { sidebarItems, isActive } = useNavigation()
 
@@ -22,32 +31,58 @@ export function Sidebar () {
   return (
     <nav
       aria-label='Navegación principal'
-      className={`hidden lg:flex lg:fixed lg:z-50 lg:h-screen lg:flex-col lg:border-r lg:border-ft-border lg:bg-ft-surface-muted dark:lg:border-ft-border-dark dark:lg:bg-ft-surface-muted-dark ${expanded ? 'lg:w-48' : 'lg:w-16'}`}
+      data-expanded={expanded}
+      className='finance-sidebar hidden lg:flex'
     >
-      <ul className='flex flex-1 flex-col gap-1 p-2 list-none'>
-        <li className='hidden lg:flex lg:justify-end'>
-          <button
-            type='button'
-            aria-label={expanded ? 'Colapsar menú' : 'Expandir menú'}
-            className='min-h-touch min-w-touch rounded-ft-lg p-2 text-ft-text dark:text-ft-text-dark'
-            onClick={() => setExpanded((v) => !v)}
-          >
-            <BurgerIcon />
-          </button>
-        </li>
-        {sidebarItems.map((item) => (
-          <NavItem
-            key={item.id}
-            item={item}
-            isActive={isActive(item.path)}
-            showLabel={expanded}
-          />
-        ))}
-      </ul>
-      <div className='border-t border-ft-border p-2 dark:border-ft-border-dark'>
-        <ItemUser sidebar={expanded} username={user?.username} initialWordUser={initialWordUser} />
+      <div className='sidebar-heading'>
+        {expanded && (
+          <strong>
+            <svg aria-hidden='true' viewBox='0 0 28 28' fill='none'>
+              <rect width='28' height='28' rx='8' fill='currentColor' />
+              <path d='M8 20V9h13M8 15h9' stroke='var(--paper)' strokeWidth='3' strokeLinecap='round' />
+            </svg>
+            Finance<span>Tracking</span>
+          </strong>
+        )}
         <button
           type='button'
+          aria-expanded={expanded}
+          aria-label={expanded ? 'Colapsar menú' : 'Expandir menú'}
+          onClick={() => setExpanded((v) => !v)}
+        >
+          {expanded ? <ChevronDoubleLeftIcon aria-hidden='true' /> : <ChevronDoubleRightIcon aria-hidden='true' />}
+        </button>
+      </div>
+      <div className='sidebar-groups'>
+        {sectionNames.map(name => {
+          const items = sidebarItems.filter(item => sectionFor(item.id) === name)
+          if (!items.length) return null
+          return (
+            <div key={name}>
+              {expanded && <div className='sidebar-caption' aria-hidden='true'>{name}</div>}
+              <ul aria-label={name}>
+                {items.map(item => (
+                  <NavItem
+                    key={item.id}
+                    item={item}
+                    isActive={isActive(item.path)}
+                    showLabel={expanded}
+                  />
+                ))}
+              </ul>
+            </div>
+          )
+        })}
+      </div>
+      <div className='sidebar-footer'>
+        <div className='sidebar-profile'>
+          <span>{initialWordUser}</span>
+          {expanded && <strong className='truncate'>{user?.username}</strong>}
+        </div>
+        <button
+          type='button'
+          aria-label='Cerrar sesión'
+          title='Cerrar sesión'
           onClick={handleLogout}
           className='mt-2 flex w-full min-h-touch items-center justify-center gap-2 rounded-ft-lg px-3 py-2 text-sm text-ft-danger dark:text-ft-danger-dark'
         >

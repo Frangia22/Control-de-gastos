@@ -1,3 +1,4 @@
+import '../components/dashboard/dashboard.css'
 import { useCallback, useEffect, useState } from 'react'
 import { DashboardEmpty } from '../components/dashboard/DashboardEmpty'
 import { MonthlySummary } from '../components/dashboard/MonthlySummary'
@@ -78,45 +79,49 @@ export default function Dashboard () {
 
   return (
     <PageContainer width='7xl' flow={false}>
-      <MonthlySummary
-        periodLabel={viewModel.period.label}
-        summary={viewModel.summary}
-        hasRecentMovements={viewModel.recentMovements.incomes.length + viewModel.recentMovements.expenses.length > 0}
-        savings={{
-          amount: showSavingsTotal ? savingsTotalArs : null,
-          warning: showSavingsTotal ? savingsConversionWarning : ''
-        }}
-        pending={(
-          <PendingExpenses
-            data={pendingExpenses.data}
-            error={pendingExpenses.error}
-            onRetry={pendingExpenses.retry}
+      <div className='finance-overview'>
+        <MonthlySummary
+          periodLabel={viewModel.period.label}
+          summary={viewModel.summary}
+          hasRecentMovements={viewModel.recentMovements.incomes.length + viewModel.recentMovements.expenses.length > 0}
+          savings={{
+            amount: showSavingsTotal ? savingsTotalArs : null,
+            warning: showSavingsTotal ? savingsConversionWarning : ''
+          }}
+          pending={(
+            <PendingExpenses
+              data={pendingExpenses.data}
+              error={pendingExpenses.error}
+              onRetry={pendingExpenses.retry}
+            />
+          )}
+        />
+
+        {viewModel.isEmpty && viewModel.emptyState && (
+          <DashboardEmpty emptyState={viewModel.emptyState} />
+        )}
+
+        <div className='activity-grid'>
+        {showDetails && categoriesFailed && (
+          <div className='category-panel'>
+            <ErrorState message='No se pudieron cargar los gastos por categoría.' onRetry={loadCategories} />
+          </div>
+        )}
+
+        {showDetails && categories.length > 0 && (
+          <div className='category-panel'>
+            <ExpenseCategoryChart data={categories} />
+          </div>
+        )}
+
+        {showDetails && (
+          <RecentMovements
+            incomes={viewModel.recentMovements.incomes}
+            expenses={viewModel.recentMovements.expenses}
           />
         )}
-      />
-
-      {viewModel.isEmpty && viewModel.emptyState && (
-        <DashboardEmpty emptyState={viewModel.emptyState} />
-      )}
-
-      {showDetails && categoriesFailed && (
-        <div className='mt-10'>
-          <ErrorState message='No se pudieron cargar los gastos por categoría.' onRetry={loadCategories} />
         </div>
-      )}
-
-      {showDetails && categories.length > 0 && (
-        <div className='mt-10'>
-          <ExpenseCategoryChart data={categories} />
-        </div>
-      )}
-
-      {showDetails && (
-        <RecentMovements
-          incomes={viewModel.recentMovements.incomes}
-          expenses={viewModel.recentMovements.expenses}
-        />
-      )}
+      </div>
     </PageContainer>
   )
 }

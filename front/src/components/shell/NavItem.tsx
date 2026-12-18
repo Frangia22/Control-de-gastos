@@ -21,6 +21,7 @@ export function NavItem ({
     <li className={compact ? 'min-w-0 flex-1' : 'w-full px-2'}>
       <NavLink
         to={item.path}
+        title={showLabel ? undefined : item.label}
         onClick={onClick}
         aria-label={item.label}
         aria-current={isActive ? 'page' : undefined}
