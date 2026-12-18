@@ -1,3 +1,4 @@
+import { Total } from '../ui/TotalVisibility'
 import type { UserWallet } from '../../types/wallet'
 import { formatMoney } from '../../helpers/movementFormat'
 import { Card } from '../ui/Card'
@@ -30,12 +31,12 @@ export function WalletCard ({ wallet, onSelect }: WalletCardProps) {
           </div>
           <span className='grid size-9 shrink-0 place-items-center rounded-full bg-[var(--mint)] text-lg text-ft-primary dark:text-ft-primary-dark' aria-hidden='true'>→</span>
         </div>
-        <p className='m-0 mt-5 break-words text-xl font-semibold tabular-nums tracking-tight text-ft-text dark:text-ft-text-dark'>{formatBalances(wallet)}</p>
+        <p className='m-0 mt-5 break-words text-xl font-semibold tabular-nums tracking-tight text-ft-text dark:text-ft-text-dark'><Total>{formatBalances(wallet)}</Total></p>
         <div className='mt-4 border-t border-ft-border pt-3 dark:border-ft-border-dark'>
           {wallet.conversionAvailable && wallet.totalConvertedArs != null
             ? (
               <p className='m-0 text-sm font-semibold tabular-nums text-ft-success dark:text-ft-success-dark'>
-                ≈ {formatMoney(wallet.totalConvertedArs, 'ARS')}
+                ≈ <Total>{formatMoney(wallet.totalConvertedArs, 'ARS')}</Total>
               </p>
               )
             : <p className='text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>Conversión no disponible</p>}

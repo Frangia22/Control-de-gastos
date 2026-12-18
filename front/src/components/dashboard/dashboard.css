@@ -50,7 +50,7 @@
   color: white;
 }
 .finance-overview .net-balance > * { color: inherit; margin: 0; }
-.finance-overview .net-balance h2 + p {
+.finance-overview .net-balance > div + p {
   font-size: clamp(1.625rem,5cqi,2.25rem);
   line-height: 1.35;
   margin: .5rem 0;

@@ -1,3 +1,4 @@
+import { useTotalsHidden } from './ui/TotalVisibility'
 import ReactApexChart from 'react-apexcharts'
 import { formatMoney } from '../helpers/movementFormat'
 import tokens from '../design-system/tokens.json'
@@ -8,24 +9,29 @@ function resolveChartMode () {
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
 }
 
-export function ExpenseCategoryChart ({ data }) {
+type Category = { category?: string; amount?: number }
+
+export function ExpenseCategoryChart ({ data }: { data: Category[] | { data?: Category[] } }) {
+  const hidden = useTotalsHidden()
   const chartData = Array.isArray(data) ? data : (data?.data || [])
   const series = chartData.map(item => Number(item.amount))
-  const labels = chartData.map(item => item.category)
+  const labels = chartData.map(item => item.category ?? '')
   const mode = resolveChartMode()
   const palette = mode === 'dark' ? tokens.chart.paletteDark : tokens.chart.palette
   const textColor = mode === 'dark' ? tokens.color.text.dark : tokens.color.text.light
 
+  const total = series.reduce((sum, value) => sum + (value || 0), 0)
+  const formatArs = (amount: number) => hidden ? '••••••' : formatMoney(amount, 'ARS', undefined, { whole: true })
   const options = {
     chart: {
-      type: 'donut',
+      type: 'donut' as const,
       background: 'transparent'
     },
     labels,
     colors: palette,
     title: {
       text: 'Gastos por categoría',
-      align: 'center',
+      align: 'center' as const,
       style: {
         fontSize: '16px',
         fontWeight: 'bold',
@@ -37,26 +43,24 @@ export function ExpenseCategoryChart ({ data }) {
         donut: {
           size: '70%',
           labels: {
-            show: true,
+            show: !hidden,
             total: {
               show: true,
               label: 'Total',
-              formatter: function (w) {
-                return formatMoney(w.globals.seriesTotals.reduce((a, b) => a + b, 0), 'ARS', undefined, { whole: true })
-              }
+              formatter: () => formatArs(total)
             }
           }
         }
       }
     },
     theme: {
-      mode
+      mode: mode as 'light' | 'dark'
     },
     dataLabels: {
       enabled: false
     },
     legend: {
-      position: 'bottom',
+      position: 'bottom' as const,
       labels: {
         colors: textColor
       }
@@ -64,15 +68,10 @@ export function ExpenseCategoryChart ({ data }) {
     tooltip: {
       theme: mode,
       y: {
-        formatter: function (val) {
-          return formatMoney(val, 'ARS', undefined, { whole: true })
-        }
+        formatter: formatArs
       }
     }
   }
-
-  const total = chartData.reduce((sum, item) => sum + Number(item.amount || 0), 0)
-  const formatArs = (amount) => formatMoney(amount, 'ARS', undefined, { whole: true })
 
   return (
     <Card className={`w-full p-4 ${chartData.length > 0 ? '' : 'min-h-[320px]'}`}>
@@ -81,6 +80,7 @@ export function ExpenseCategoryChart ({ data }) {
         ? (
           <>
             <ReactApexChart
+              key={hidden ? 'masked' : 'visible'}
               options={options}
               series={series}
               type='donut'

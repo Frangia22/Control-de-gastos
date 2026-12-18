@@ -1,3 +1,4 @@
+import { Total, TotalVisibility } from '../ui/TotalVisibility'
 import { ArrowDownLeftIcon, ArrowUpRightIcon, WalletIcon } from '@heroicons/react/24/outline'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
@@ -38,7 +39,7 @@ function SummaryFigure ({ item }: { item: SummaryItem }) {
         ? <p className='m-0 mt-1 text-sm text-ft-text dark:text-ft-text-dark'>{item.emptyHint}</p>
         : (
           <p className='m-0 mt-1 text-xl font-semibold tabular-nums tracking-tight text-ft-text dark:text-ft-text-dark'>
-            {formatWholeArs(item.value)}
+            <Total>{formatWholeArs(item.value)}</Total>
           </p>
           )}
       {showDelta && (
@@ -100,11 +101,12 @@ export function MonthlySummary ({ periodLabel, summary, savings, hasRecentMoveme
         </h1>
       </header>
       <div className='net-balance'>
-        <h2 className='m-0 mt-6 text-sm font-medium text-ft-text-muted dark:text-ft-text-muted-dark'>
-          Balance
-        </h2>
+        <div className='flex w-full items-center justify-between'>
+          <h2 className='m-0 text-sm font-medium text-white'>Balance</h2>
+          <TotalVisibility />
+        </div>
         <p className='m-0 mt-1 text-4xl font-semibold tabular-nums tracking-tight text-ft-text dark:text-ft-text-dark sm:text-5xl'>
-          {formatWholeArs(summary.balanceArs)}
+          <Total>{formatWholeArs(summary.balanceArs)}</Total>
         </p>
         <p className='m-0 mt-3 max-w-xl text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
           Totales del mes, en pesos.

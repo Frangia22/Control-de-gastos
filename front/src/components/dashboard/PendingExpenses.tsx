@@ -1,3 +1,4 @@
+import { Total } from '../ui/TotalVisibility'
 import { useId } from 'react'
 import { Link } from 'react-router-dom'
 import { formatMoney as formatMoneyBase } from '../../helpers/movementFormat'
@@ -85,7 +86,7 @@ export function PendingExpenses ({ data, error, onRetry }: PendingExpensesProps)
             <>
               {showTotal && summary.totalArs != null && (
                 <p className='m-0 mt-2 text-3xl font-semibold tabular-nums tracking-tight'>
-                  {formatMoney(summary.totalArs, 'ARS')}
+                  <Total>{formatMoney(summary.totalArs, 'ARS')}</Total>
                 </p>
               )}
               <p className='m-0 mt-1 text-sm'>{phrase}</p>

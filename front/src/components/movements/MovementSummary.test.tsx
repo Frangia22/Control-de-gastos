@@ -47,7 +47,18 @@ describe('MovementSummary', () => {
 
   it('sin error no muestra ningún botón de reintento', () => {
     render(<MovementSummary label='Total en pesos' value='$ 1,00' helper='Acumulado' count={1} loading={false} />)
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Reintentar total' })).not.toBeInTheDocument()
   })
 })
 
+it('oculta solo la cifra y recuerda la preferencia', () => {
+  const view = render(<MovementSummary {...props} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Ocultar totales' }))
+  expect(screen.queryByText(props.value)).toBeNull()
+  expect(screen.getByText('3 movimientos')).toBeTruthy()
+  view.unmount()
+  render(<MovementSummary {...props} />)
+  expect(screen.queryByText(props.value)).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar totales' }))
+  expect(screen.getByText(props.value)).toBeTruthy()
+})

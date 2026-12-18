@@ -156,6 +156,10 @@ describe('Dashboard', () => {
     )
 
     expect(await screen.findByText('Sueldo')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Ocultar totales' }))
+    expect(screen.getByRole('link', { name: /Ingresos/ })).toHaveTextContent('Total oculto')
+    expect(screen.getByText('Super').closest('li')).toHaveTextContent('400')
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar totales' }))
     expect(screen.getByText('Super')).toBeInTheDocument()
     expect(screen.getByText('Super').closest('ul')).toBe(screen.getByText('Sueldo').closest('ul'))
     expect(screen.getByRole('link', { name: 'Ver ingresos' })).toHaveAttribute('href', '/income')

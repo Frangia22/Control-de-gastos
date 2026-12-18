@@ -10,7 +10,7 @@
   padding: clamp(1.25rem, 3vw, 2rem);
 }
 .movement-page .movement-summary :is(p,span,button) { color: white; border-color: rgb(255 255 255 / 24%); }
-.movement-page .movement-summary p + p:not(:last-child) {
+.movement-page .movement-summary > div + p:not(:last-child) {
   font-size: clamp(1.625rem, 4vw, 2.25rem);
   line-height: 1.3;
 }
