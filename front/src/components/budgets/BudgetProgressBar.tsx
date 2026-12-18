@@ -16,7 +16,7 @@ export function BudgetProgressBar ({ spent, limit, label }: BudgetProgressBarPro
 
   return (
     <div className='space-y-2'>
-      <div className='flex justify-between text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
+      <div className='flex flex-wrap justify-between gap-2 tabular-nums text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
         <span>Gastado: {formatWholeArs(spent)}</span>
         <span>Límite: {formatWholeArs(limit)}</span>
       </div>
@@ -26,14 +26,14 @@ export function BudgetProgressBar ({ spent, limit, label }: BudgetProgressBarPro
         aria-valuemin={0}
         aria-valuemax={limit}
         aria-valuenow={spent}
-        className='h-3 w-full overflow-hidden rounded-full bg-ft-surface-muted dark:bg-ft-surface-muted-dark'
+        className='h-2 w-full overflow-hidden rounded-full bg-ft-surface-muted dark:bg-ft-surface-muted-dark'
       >
         <div
           className={`h-full rounded-full ${isOverBudget ? 'bg-ft-danger dark:bg-ft-danger-dark' : 'bg-ft-primary dark:bg-ft-primary-dark'}`}
           style={{ width: `${percentage}%` }}
         />
       </div>
-      <p className='text-sm text-ft-text dark:text-ft-text-dark'>
+      <p className={`m-0 text-sm font-semibold tabular-nums ${isOverBudget ? 'text-ft-danger dark:text-ft-danger-dark' : 'text-ft-text dark:text-ft-text-dark'}`}>
         {isOverBudget
           ? `Te pasaste por ${formatWholeArs(Math.abs(remaining))}`
           : `Te quedan ${formatWholeArs(remaining)} disponibles`}

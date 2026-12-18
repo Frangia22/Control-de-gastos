@@ -192,13 +192,13 @@ function BudgetRow ({
   }
 
   return (
-    <div className='px-4 py-4'>
+    <div className='p-5 sm:p-6'>
       <div className='flex items-start justify-between gap-3'>
-        <h2 id={headingId} className='m-0 text-base font-semibold text-ft-text dark:text-ft-text-dark'>
+        <h2 id={headingId} className='m-0 min-w-0 break-words text-lg font-semibold text-ft-text dark:text-ft-text-dark'>
           {category.name}
         </h2>
         {category.budget && (
-          <p className={`m-0 text-sm font-medium ${isOverBudget ? 'text-ft-danger dark:text-ft-danger-dark' : 'text-ft-text dark:text-ft-text-dark'}`}>
+          <p className={`m-0 shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${isOverBudget ? 'bg-ft-danger/10 text-ft-danger dark:bg-ft-danger-dark/10 dark:text-ft-danger-dark' : 'bg-[var(--mint)] text-ft-primary dark:text-ft-primary-dark'}`}>
             {isOverBudget ? 'Excedido' : 'En rango'}
           </p>
         )}
