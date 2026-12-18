@@ -1,3 +1,4 @@
+import { ThemeToggle } from './ThemeToggle'
 import { FinanceBrand } from './FinanceBrand'
 import './mobile-navigation.css'
 import { useContext, useState } from 'react'
@@ -21,7 +22,8 @@ export function MobileTopBar () {
       <Link to='/dashboard' className='text-lg font-semibold text-ft-text dark:text-ft-text-dark'>
         <FinanceBrand />
       </Link>
-      <div className='relative'>
+      <div className='relative flex items-center gap-1'>
+        <ThemeToggle />
         <button
           type='button'
           onClick={() => setIsMenuOpen((open) => !open)}

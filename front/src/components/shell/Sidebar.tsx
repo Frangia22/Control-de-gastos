@@ -1,3 +1,4 @@
+import { ThemeToggle } from './ThemeToggle'
 import { FinanceBrand } from './FinanceBrand'
 import { useContext, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -70,6 +71,7 @@ export function Sidebar () {
         })}
       </div>
       <div className='sidebar-footer'>
+        <ThemeToggle showLabel={expanded} />
         <div className='sidebar-profile'>
           <span>{initialWordUser}</span>
           {expanded && <strong className='truncate'>{user?.username}</strong>}
