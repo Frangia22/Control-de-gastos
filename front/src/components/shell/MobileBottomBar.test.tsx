@@ -1,4 +1,4 @@
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, fireEvent, render } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -26,27 +26,23 @@ function renderBottomBar (rol = 'User') {
 afterEach(cleanup)
 
 describe('MobileBottomBar', () => {
-  it('renderiza 7 enlaces de navegación', () => {
-    const { getAllByRole } = renderBottomBar()
-    const links = getAllByRole('link')
-    expect(links).toHaveLength(7)
+  it('mantiene cuatro accesos frecuentes y cierra Más al elegir otro destino', () => {
+    const { getAllByRole, getByRole, queryByRole } = renderBottomBar()
+    expect(getAllByRole('link').map(link => link.textContent)).toEqual(['Inicio', 'Ingresos', 'Egresos', 'Ahorros'])
+    fireEvent.click(getByRole('button', { name: 'Más' }))
+    expect(getByRole('link', { name: 'Presupuestos' })).toHaveAttribute('href', '/budgets')
+    expect(getByRole('link', { name: 'Cuenta' })).toHaveAttribute('href', '/account')
+    expect(queryByRole('link', { name: 'Usuarios' })).toBeNull()
+    fireEvent.click(getByRole('link', { name: 'Conexiones IA' }))
+    expect(queryByRole('dialog')).toBeNull()
+    expect(getByRole('button', { name: 'Más' })).toHaveAttribute('data-active', 'true')
   })
 
-  it('cada rótulo visible entra en un ancho de 7 columnas (≤ 8 caracteres) y no se pisan', () => {
-    const { getAllByRole } = renderBottomBar()
-    for (const link of getAllByRole('link')) {
-      const visible = (link.textContent ?? '').trim()
-      expect(visible.length).toBeLessThanOrEqual(8)
-      const label = link.querySelector('span:not(:first-child)') as HTMLElement
-      expect(label.className).toContain('max-w-full')
-      expect(label.className).toContain('truncate')
-    }
-  })
-
-  it('mantiene el nombre accesible completo aunque el rótulo visible sea corto', () => {
-    const { getByRole } = renderBottomBar()
-    expect(getByRole('link', { name: 'Presupuestos' })).toHaveTextContent('Presup.')
-    expect(getByRole('link', { name: 'Conexiones IA' })).toHaveTextContent('IA')
+  it('incluye administración para administradores', () => {
+    const { getByRole } = renderBottomBar('Admin')
+    fireEvent.click(getByRole('button', { name: 'Más' }))
+    expect(getByRole('link', { name: 'Usuarios' })).toHaveAttribute('href', '/users')
+    expect(getByRole('link', { name: 'Configuración' })).toHaveAttribute('href', '/config')
   })
 
   it('marca dashboard como página actual', () => {
