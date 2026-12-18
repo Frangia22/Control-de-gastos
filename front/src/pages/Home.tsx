@@ -1,3 +1,5 @@
+import { DashboardPreview } from '../components/DashboardPreview'
+import { FinanceBrand } from '../components/shell/FinanceBrand'
 import { useContext, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { AuthContext } from '../context/useAuth'
@@ -84,28 +86,21 @@ const PANEL_PATH = '/dashboard'
 
 const Navbar = () => {
   const signedIn = useSignedIn()
-  const primaryClass = 'flex items-center gap-1.5 rounded-xl bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-lg shadow-green-900/30 hover:bg-green-500 hover:-translate-y-0.5 transition-all duration-200 sm:px-4'
+  const primaryClass = 'flex items-center gap-1.5 rounded-xl ft-primary bg-ft-primary px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 hover:-translate-y-0.5 transition-all duration-200 sm:px-4'
 
   return (
     <header className='fixed top-0 inset-x-0 z-50'>
       <div className='mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8'>
-        <nav className='mt-4 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-slate-900/75 backdrop-blur-xl px-4 py-3 shadow-lg shadow-black/20 sm:px-5'>
+        <nav className='mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[var(--rule)] bg-[var(--paper)] backdrop-blur-xl px-4 py-3 shadow-sm sm:px-5'>
           <Link to='/' className='flex shrink-0 items-center gap-2.5 group'>
-            <div className='relative'>
-              <div className='absolute inset-0 rounded-lg bg-green-500/20 blur-md group-hover:bg-green-500/35 transition-all duration-300' />
-              <img src='/wallet.svg' alt='FinanceTracking logo' className='relative w-8 h-8' />
-            </div>
-            {/* The wordmark leaves room for both buttons on narrow phones. */}
-            <span className='hidden min-[480px]:inline font-bold text-slate-50 text-lg tracking-tight'>
-              Finance<span className='text-green-400'>Tracking</span>
-            </span>
+            <FinanceBrand />
           </Link>
 
           <div className='hidden md:flex items-center gap-8'>
-            <a href='#features' className='text-sm text-slate-400 hover:text-slate-50 transition-colors duration-200'>
+            <a href='#features' className='text-sm text-[var(--ft-secondary)] hover:text-[var(--ink)] transition-colors duration-200'>
               Características
             </a>
-            <a href='#how-it-works' className='text-sm text-slate-400 hover:text-slate-50 transition-colors duration-200'>
+            <a href='#how-it-works' className='text-sm text-[var(--ft-secondary)] hover:text-[var(--ink)] transition-colors duration-200'>
               Cómo funciona
             </a>
           </div>
@@ -119,7 +114,7 @@ const Navbar = () => {
               )
             : (
               <div className='flex items-center gap-3 sm:gap-4'>
-                <Link to='/sign-in' className='whitespace-nowrap text-sm text-slate-300 hover:text-slate-50 transition-colors duration-200'>
+                <Link to='/sign-in' className='whitespace-nowrap text-sm text-[var(--ink)] hover:text-[var(--ink)] transition-colors duration-200'>
                   Iniciar sesión
                 </Link>
                 <Link to='/sign-up' className={`${primaryClass} whitespace-nowrap`}>
@@ -142,7 +137,7 @@ const HeroSection = () => {
   return (
     <section className='relative overflow-hidden pt-24'>
       {/* Background */}
-      <div className='absolute inset-0 bg-slate-950'>
+      <div className='absolute inset-0 bg-[var(--canvas)]'>
         <div
           className='absolute inset-0 opacity-30'
           style={{
@@ -159,26 +154,26 @@ const HeroSection = () => {
           {/* Copy */}
           <div className='w-full min-w-0 max-w-xl'>
             <div className='inline-flex items-center gap-2 rounded-full border border-green-500/30 bg-green-500/10 px-3 py-1.5 mb-6'>
-              <SparklesIcon className='w-3.5 h-3.5 text-green-400' />
-              <span className='text-xs font-semibold text-green-400 tracking-widest uppercase'>
+              <SparklesIcon className='w-3.5 h-3.5 text-[var(--credit)]' />
+              <span className='text-xs font-semibold text-[var(--credit)] tracking-widest uppercase'>
                 Control financiero personal
               </span>
             </div>
 
-            <h1 className='text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.1] tracking-tight text-slate-50 mb-6'>
+            <h1 className='text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight text-[var(--ink)] mb-6'>
               Toma el control de{' '}
-              <span className='bg-gradient-to-r from-green-400 to-emerald-300 bg-clip-text text-transparent'>
+              <span className='text-[var(--credit)]'>
                 tus finanzas
               </span>
             </h1>
 
-            <p className='m-0 mb-6 text-lg text-slate-200 leading-relaxed'>
+            <p className='m-0 mb-6 text-lg text-[var(--ink)] leading-relaxed'>
               Pesos y dólares, ahorros y presupuestos del mes. Entrá con tu huella y conectá Grok por MCP.
             </p>
 
             <div className='mb-8 flex max-w-full flex-wrap gap-2'>
               {FEATURES.map(({ title }) => (
-                <span key={title} className='rounded-full border border-white/15 px-3 py-1.5 text-sm text-slate-50'>
+                <span key={title} className='rounded-full border border-[var(--rule)] px-3 py-1.5 text-sm text-[var(--ink)]'>
                   {title}
                 </span>
               ))}
@@ -187,22 +182,22 @@ const HeroSection = () => {
             <div className='flex flex-col sm:flex-row gap-3'>
               <Link
                 to={signedIn ? PANEL_PATH : '/sign-up'}
-                className='flex items-center justify-center gap-2 rounded-xl bg-green-600 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-green-900/40 hover:bg-green-500 hover:-translate-y-0.5 transition-all duration-200'
+                className='flex items-center justify-center gap-2 rounded-xl ft-primary bg-ft-primary px-6 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-green-500 hover:-translate-y-0.5 transition-all duration-200'
               >
                 {signedIn ? 'Ir al panel' : 'Comenzar gratis'}
                 <ArrowRightIcon className='w-4 h-4' />
               </Link>
               <a
                 href='#how-it-works'
-                className='flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/50 px-6 py-3.5 text-sm font-semibold text-slate-300 hover:border-slate-600 hover:text-slate-50 transition-all duration-200'
+                className='flex items-center justify-center gap-2 rounded-xl border border-[var(--rule)] bg-[var(--rule)] px-6 py-3.5 text-sm font-semibold text-[var(--ink)] hover:border-[var(--rule)] hover:text-[var(--ink)] transition-all duration-200'
               >
                 Ver cómo funciona
               </a>
             </div>
             {!signedIn && (
-              <p className='m-0 mt-4 text-sm text-slate-400'>
+              <p className='m-0 mt-4 text-sm text-[var(--ft-secondary)]'>
                 ¿Ya tenés cuenta?{' '}
-                <Link to='/sign-in' className='font-semibold text-green-400 underline underline-offset-4 hover:text-green-300'>
+                <Link to='/sign-in' className='font-semibold text-[var(--credit)] underline underline-offset-4 hover:text-[var(--credit)]'>
                   Iniciar sesión
                 </Link>
               </p>
@@ -210,25 +205,18 @@ const HeroSection = () => {
           </div>
 
           {/* Dashboard preview */}
-          <div className='relative lg:h-[480px] flex items-center justify-center'>
+          <div className='relative w-full lg:h-[480px] flex items-center justify-center'>
             <div className='absolute inset-0 rounded-3xl bg-green-500/10 blur-3xl scale-90 pointer-events-none' />
-            <div className='relative rounded-2xl p-px bg-gradient-to-br from-green-500/40 via-emerald-500/20 to-transparent shadow-2xl shadow-green-900/30'>
-              <div className='rounded-2xl overflow-hidden bg-slate-900'>
-                <img
-                  src='/img/dash.webp'
-                  alt='Dashboard balance - vista previa de ingresos y egresos'
-                  className='w-full h-full object-cover block'
-                  fetchpriority='high'
-                  width='800'
-                  height='500'
-                />
+            <div className='relative w-full rounded-2xl p-px bg-gradient-to-br from-green-500/40 via-emerald-500/20 to-transparent shadow-2xl shadow-green-900/30'>
+              <div className='rounded-2xl overflow-hidden bg-[var(--paper)]'>
+                <DashboardPreview />
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className='absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-slate-950 to-transparent pointer-events-none' />
+      <div className='absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-[var(--canvas)] to-transparent pointer-events-none' />
     </section>
   )
 }
@@ -236,19 +224,19 @@ const HeroSection = () => {
 // ─── Features ─────────────────────────────────────────────────────────────────
 
 const FeaturesSection = () => (
-  <section id='features' className='relative bg-slate-950 pt-10 pb-24'>
+  <section id='features' className='relative bg-[var(--canvas)] pt-10 pb-24'>
     <div className='mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8'>
       <div className='text-center mb-16'>
-        <p className='text-xs font-semibold uppercase tracking-widest text-green-500 mb-3'>
+        <p className='text-xs font-semibold uppercase tracking-widest text-[var(--credit)] mb-3'>
           Características
         </p>
-        <h2 className='text-3xl sm:text-4xl font-extrabold text-slate-50 tracking-tight'>
+        <h2 className='text-3xl sm:text-4xl font-bold text-[var(--ink)] tracking-tight'>
           Todo lo que necesitas para{' '}
-          <span className='bg-gradient-to-r from-green-400 to-emerald-300 bg-clip-text text-transparent'>
+          <span className='text-[var(--credit)]'>
             ordenar tus finanzas
           </span>
         </h2>
-        <p className='m-0 mt-4 text-slate-400 max-w-xl mx-auto'>
+        <p className='m-0 mt-4 text-[var(--ft-secondary)] max-w-xl mx-auto'>
           Cada una está en su propia pantalla.
         </p>
       </div>
@@ -257,17 +245,17 @@ const FeaturesSection = () => (
         {FEATURES.map(({ icon: Icon, title, description, gradient }) => (
           <div
             key={title}
-            className='ft-reveal group relative rounded-2xl border border-white/10 bg-slate-900/60 backdrop-blur-sm p-6 hover:border-green-500/30 hover:-translate-y-1 transition-all duration-300 overflow-hidden'
+            className='ft-reveal group relative rounded-2xl border border-[var(--rule)] bg-[var(--paper)] backdrop-blur-sm p-6 hover:border-green-500/30 hover:-translate-y-1 transition-all duration-300 overflow-hidden'
           >
             <div
               className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
             />
             <div className='relative'>
               <div className='mb-4 inline-flex rounded-xl border border-green-500/20 bg-green-500/10 p-2.5'>
-                <Icon className='w-5 h-5 text-green-400' />
+                <Icon className='w-5 h-5 text-[var(--credit)]' />
               </div>
-              <h3 className='m-0 mb-2 font-semibold text-slate-50'>{title}</h3>
-              <p className='m-0 text-sm text-slate-400 leading-relaxed'>{description}</p>
+              <h3 className='m-0 mb-2 font-semibold text-[var(--ink)]'>{title}</h3>
+              <p className='m-0 text-sm text-[var(--ft-secondary)] leading-relaxed'>{description}</p>
             </div>
           </div>
         ))}
@@ -280,7 +268,7 @@ const FeaturesSection = () => (
 
 const HowItWorksSection = () => (
   <section id='how-it-works' className='relative py-24'>
-    <div className='absolute inset-0 bg-slate-900/40'>
+    <div className='absolute inset-0 bg-[var(--paper)]'>
       <div
         className='absolute inset-0 opacity-20'
         style={{
@@ -293,12 +281,12 @@ const HowItWorksSection = () => (
 
     <div className='relative mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8'>
       <div className='ft-reveal-block text-center mb-16'>
-        <p className='text-xs font-semibold uppercase tracking-widest text-green-500 mb-3'>
+        <p className='text-xs font-semibold uppercase tracking-widest text-[var(--credit)] mb-3'>
           Proceso
         </p>
-        <h2 className='text-3xl sm:text-4xl font-extrabold text-slate-50 tracking-tight'>
+        <h2 className='text-3xl sm:text-4xl font-bold text-[var(--ink)] tracking-tight'>
           Empieza en{' '}
-          <span className='bg-gradient-to-r from-green-400 to-emerald-300 bg-clip-text text-transparent'>
+          <span className='text-[var(--credit)]'>
             3 simples pasos
           </span>
         </h2>
@@ -312,16 +300,16 @@ const HowItWorksSection = () => (
           <div key={number} className='ft-reveal-block relative flex flex-col items-center text-center'>
             <div className='relative mb-6 z-10'>
               <div className='absolute inset-0 rounded-full bg-green-500/20 blur-lg' />
-              <div className='relative w-20 h-20 rounded-full border border-green-500/30 bg-slate-950 flex items-center justify-center'>
-                <span className='text-2xl font-black text-green-400'>{number}</span>
+              <div className='relative w-20 h-20 rounded-full border border-green-500/30 bg-[var(--canvas)] flex items-center justify-center'>
+                <span className='text-2xl font-black text-[var(--credit)]'>{number}</span>
               </div>
             </div>
-            <div className='rounded-2xl border border-white/10 bg-slate-900/80 backdrop-blur-sm p-6 w-full hover:border-green-500/20 transition-all duration-300'>
+            <div className='rounded-2xl border border-[var(--rule)] bg-[var(--paper)] backdrop-blur-sm p-6 w-full hover:border-green-500/20 transition-all duration-300'>
               <div className='flex items-center gap-2 justify-center mb-3'>
-                <CheckCircleIcon className='w-4 h-4 text-green-500 shrink-0' />
-                <h3 className='font-semibold text-slate-50 mb-0'>{title}</h3>
+                <CheckCircleIcon className='w-4 h-4 text-[var(--credit)] shrink-0' />
+                <h3 className='font-semibold text-[var(--ink)] mb-0'>{title}</h3>
               </div>
-              <p className='text-sm text-slate-400 leading-relaxed'>{description}</p>
+              <p className='text-sm text-[var(--ft-secondary)] leading-relaxed'>{description}</p>
             </div>
           </div>
         ))}
@@ -333,40 +321,40 @@ const HowItWorksSection = () => (
 // ─── Preview ──────────────────────────────────────────────────────────────────
 
 const PreviewSection = () => (
-  <section className='bg-slate-950 py-24'>
+  <section className='bg-[var(--canvas)] py-24'>
     <div className='mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8'>
       <div className='ft-reveal-block text-center mb-16'>
-        <p className='text-xs font-semibold uppercase tracking-widest text-green-500 mb-3'>
+        <p className='text-xs font-semibold uppercase tracking-widest text-[var(--credit)] mb-3'>
           Vista previa
         </p>
-        <h2 className='text-3xl sm:text-4xl font-extrabold text-slate-50 tracking-tight'>
+        <h2 className='text-3xl sm:text-4xl font-bold text-[var(--ink)] tracking-tight'>
           Una interfaz pensada para{' '}
-          <span className='bg-gradient-to-r from-green-400 to-emerald-300 bg-clip-text text-transparent'>
+          <span className='text-[var(--credit)]'>
             la claridad
           </span>
         </h2>
-        <p className='mt-4 text-slate-400 max-w-lg mx-auto'>
+        <p className='mt-4 text-[var(--ft-secondary)] max-w-lg mx-auto'>
           Diseño limpio que prioriza la información que importa. Disponible en escritorio y móvil.
         </p>
       </div>
 
       <div className='flex flex-col lg:grid lg:grid-cols-5 gap-8 items-center'>
         {/* Desktop preview */}
-        <div className='ft-reveal-block lg:col-span-3 relative'>
+        <div className='ft-reveal-block w-full lg:col-span-3 relative'>
           <div className='absolute -inset-4 rounded-3xl bg-green-500/5 blur-2xl pointer-events-none' />
-          <div className='relative rounded-2xl p-px bg-gradient-to-br from-green-500/30 via-emerald-500/10 to-transparent'>
-            <div className='rounded-2xl overflow-hidden bg-slate-900 shadow-2xl'>
-              <div className='flex items-center gap-1.5 px-4 py-3 border-b border-white/5 bg-slate-800/50'>
+          <div className='relative w-full rounded-2xl p-px bg-gradient-to-br from-green-500/30 via-emerald-500/10 to-transparent'>
+            <div className='rounded-2xl overflow-hidden bg-[var(--paper)] shadow-2xl'>
+              <div className='flex items-center gap-1.5 px-4 py-3 border-b border-[var(--rule)] bg-[var(--rule)]'>
                 <div className='w-3 h-3 rounded-full bg-red-500/60' />
                 <div className='w-3 h-3 rounded-full bg-yellow-500/60' />
                 <div className='w-3 h-3 rounded-full bg-green-500/60' />
-                <div className='ml-4 h-4 rounded bg-slate-700/50 w-32' />
+                <div className='ml-4 h-4 rounded bg-[var(--rule)] w-32' />
               </div>
-              <img src='/img/dash.webp' alt='Dashboard de control de finanzas - versión escritorio' className='w-full object-cover' loading='lazy' width='800' height='500' />
+              <DashboardPreview label='Dashboard, versión escritorio' />
             </div>
           </div>
-          <div className='absolute -bottom-3 -right-3 rounded-xl border border-green-500/20 bg-slate-900/80 backdrop-blur-sm px-3 py-2'>
-            <p className='text-xs font-medium text-green-400 mb-0'>Versión Escritorio</p>
+          <div className='absolute -bottom-3 -right-3 rounded-xl border border-green-500/20 bg-[var(--paper)] backdrop-blur-sm px-3 py-2'>
+            <p className='text-xs font-medium text-[var(--credit)] mb-0'>Versión Escritorio</p>
           </div>
         </div>
 
@@ -375,15 +363,15 @@ const PreviewSection = () => (
           <div className='relative w-60'>
             <div className='absolute -inset-4 rounded-3xl bg-emerald-500/5 blur-2xl pointer-events-none' />
             <div className='relative rounded-[2rem] p-px bg-gradient-to-b from-green-400/30 to-emerald-600/10 shadow-2xl shadow-green-900/20'>
-              <div className='rounded-[2rem] overflow-hidden bg-slate-900'>
-                <div className='h-6 bg-slate-800/80 flex items-center justify-center'>
-                  <div className='w-16 h-3 rounded-full bg-slate-700' />
+              <div className='rounded-[2rem] overflow-hidden bg-[var(--paper)]'>
+                <div className='h-6 bg-[var(--rule)] flex items-center justify-center'>
+                  <div className='w-16 h-3 rounded-full bg-[var(--rule)]' />
                 </div>
-                <img src='/img/mobile.webp' alt='Dashboard de finanzas - versión móvil' className='w-full object-cover' loading='lazy' width='390' height='700' />
+                <DashboardPreview compact label='Dashboard, versión móvil' />
               </div>
             </div>
-            <div className='absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-green-500/20 bg-slate-900/80 backdrop-blur-sm px-3 py-2'>
-              <p className='text-xs font-medium text-green-400 mb-0'>Versión Móvil</p>
+            <div className='absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-green-500/20 bg-[var(--paper)] backdrop-blur-sm px-3 py-2'>
+              <p className='text-xs font-medium text-[var(--credit)] mb-0'>Versión Móvil</p>
             </div>
           </div>
         </div>
@@ -396,27 +384,27 @@ const PreviewSection = () => (
 
 const CtaSection = () => (
   <section className='relative py-24'>
-    <div className='absolute inset-0 bg-gradient-to-br from-green-900/40 via-slate-900 to-emerald-900/30' />
+    <div className='absolute inset-0 bg-[var(--mint)]' />
     <div className='absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-2xl h-px bg-gradient-to-r from-transparent via-green-500/50 to-transparent' />
     <div className='absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-2xl h-px bg-gradient-to-r from-transparent via-green-500/30 to-transparent' />
 
     <div className='relative mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center'>
       <div className='ft-reveal-block mx-auto max-w-2xl'>
         <div className='inline-flex items-center gap-2 rounded-full border border-green-500/30 bg-green-500/10 px-3 py-1.5 mb-6'>
-          <SparklesIcon className='w-3.5 h-3.5 text-green-400' />
-          <span className='text-xs font-semibold text-green-400 tracking-widest uppercase'>
+          <SparklesIcon className='w-3.5 h-3.5 text-[var(--credit)]' />
+          <span className='text-xs font-semibold text-[var(--credit)] tracking-widest uppercase'>
             Completamente gratuito
           </span>
         </div>
 
-        <h2 className='text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-50 tracking-tight mb-6 leading-[1.1]'>
+        <h2 className='text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--ink)] tracking-tight mb-6 leading-[1.1]'>
           ¿Listo para ordenar{' '}
-          <span className='bg-gradient-to-r from-green-400 to-emerald-300 bg-clip-text text-transparent'>
+          <span className='text-[var(--credit)]'>
             tus finanzas?
           </span>
         </h2>
 
-        <p className='text-lg text-slate-400 mb-10 max-w-lg mx-auto'>
+        <p className='text-lg text-[var(--ft-secondary)] mb-10 max-w-lg mx-auto'>
           Únete y empieza a llevar el control de tus ingresos y gastos hoy mismo.
           Sin costo, sin complicaciones.
         </p>
@@ -424,14 +412,14 @@ const CtaSection = () => (
         <div className='flex flex-col sm:flex-row gap-3 justify-center'>
           <Link
             to='/sign-up'
-            className='flex items-center justify-center gap-2 rounded-xl bg-green-600 px-8 py-4 text-base font-semibold text-white shadow-2xl shadow-green-900/50 hover:bg-green-500 hover:-translate-y-0.5 transition-all duration-200'
+            className='flex items-center justify-center gap-2 rounded-xl ft-primary bg-ft-primary px-8 py-4 text-base font-semibold text-white shadow-sm hover:bg-green-500 hover:-translate-y-0.5 transition-all duration-200'
           >
             Crear cuenta gratuita
             <ArrowRightIcon className='w-4 h-4' />
           </Link>
           <Link
             to='/sign-in'
-            className='flex items-center justify-center rounded-xl border border-slate-600 bg-slate-800/50 px-8 py-4 text-base font-semibold text-slate-300 hover:border-slate-500 hover:text-slate-50 transition-all duration-200'
+            className='flex items-center justify-center rounded-xl border border-[var(--rule)] bg-[var(--rule)] px-8 py-4 text-base font-semibold text-[var(--ink)] hover:border-[var(--rule)] hover:text-[var(--ink)] transition-all duration-200'
           >
             Ya tengo cuenta
           </Link>
@@ -447,36 +435,33 @@ const Footer = () => {
   const signedIn = useSignedIn()
 
   return (
-    <footer className='border-t border-white/5 bg-slate-950 py-10'>
+    <footer className='border-t border-[var(--rule)] bg-[var(--canvas)] py-10'>
       <div className='mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8'>
         <div className='flex flex-col sm:flex-row items-center justify-between gap-6'>
           <Link to='/' className='flex items-center gap-2'>
-            <img src='/wallet.svg' alt='FinanceTracking logo' className='w-7 h-7' />
-            <span className='font-bold text-slate-300 tracking-tight'>
-              Finance<span className='text-green-400'>Tracking</span>
-            </span>
+            <FinanceBrand />
           </Link>
 
           <nav className='flex items-center gap-6'>
             {signedIn
               ? (
-                <Link to={PANEL_PATH} className='text-sm text-slate-500 hover:text-slate-300 transition-colors'>
+                <Link to={PANEL_PATH} className='text-sm text-[var(--ft-secondary)] hover:text-[var(--ink)] transition-colors'>
                   Ir al panel
                 </Link>
                 )
               : (
                 <>
-                  <Link to='/sign-in' className='text-sm text-slate-500 hover:text-slate-300 transition-colors'>
+                  <Link to='/sign-in' className='text-sm text-[var(--ft-secondary)] hover:text-[var(--ink)] transition-colors'>
                     Iniciar sesión
                   </Link>
-                  <Link to='/sign-up' className='text-sm text-slate-500 hover:text-slate-300 transition-colors'>
+                  <Link to='/sign-up' className='text-sm text-[var(--ft-secondary)] hover:text-[var(--ink)] transition-colors'>
                     Crear cuenta
                   </Link>
                 </>
                 )}
           </nav>
 
-          <p className='text-sm text-slate-600'>
+          <p className='text-sm text-[var(--ft-secondary)]'>
             &copy; {new Date().getFullYear()} FinanceTracking. Todos los derechos reservados.
           </p>
         </div>
@@ -496,7 +481,7 @@ export function Home() {
   }, [token, verifyExpirationToken])
 
   return (
-    <div className='min-h-screen bg-slate-950 text-slate-50'>
+    <div className='public-home min-h-screen bg-[var(--canvas)] font-ft text-[var(--ink)]'>
       <Navbar />
       <HeroSection />
       <FeaturesSection />

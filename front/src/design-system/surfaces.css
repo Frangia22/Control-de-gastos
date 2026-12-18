@@ -53,3 +53,20 @@
 .ft-app .ft-primary { background-color: var(--credit); color: var(--paper); }
 .ft-app .ft-primary:enabled:hover, .ft-app a.ft-primary:hover { filter: brightness(.92); }
 .ft-app .ft-dialog :is(a,button):focus-visible { outline: 2px solid var(--credit); outline-offset: 2px; }
+
+.public-home .ft-primary { background: var(--credit); color: var(--paper); }
+.public-home :is(a,button):focus-visible { outline: 2px solid var(--credit); outline-offset: 3px; }
+.public-home nav :is(a,button) { margin: 0; text-decoration: none; }
+.public-home :is(h1,h2) { text-wrap: balance; }
+@media (max-width: 479px) {
+  .public-home header .finance-brand { font-size: 0; }
+  .public-home header .finance-brand svg { margin: 0; }
+}
+.finance-brand { color: var(--ink); }
+.public-home header a { min-height: 44px; display: inline-flex; align-items: center; }
+.ft-app button.ft-primary:disabled {
+  background: var(--canvas);
+  color: var(--ft-secondary);
+  border-color: var(--rule);
+  opacity: 1;
+}

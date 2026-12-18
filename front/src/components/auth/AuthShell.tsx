@@ -1,3 +1,5 @@
+import { DashboardPreview } from '../DashboardPreview'
+import { FinanceBrand } from '../shell/FinanceBrand'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -13,8 +15,7 @@ function Wordmark ({ className = '' }: { className?: string }) {
       to='/'
       className={`inline-flex min-h-touch w-fit items-center gap-2.5 rounded-ft-lg text-lg font-bold tracking-tight text-ft-text no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-primary dark:text-ft-text-dark ${className}`}
     >
-      <img src='/wallet.svg' alt='' className='h-8 w-8' />
-      FinanceTracking
+      <FinanceBrand />
     </Link>
   )
 }
@@ -31,17 +32,13 @@ export function AuthShell ({ children }: { children: ReactNode }) {
             {HIGHLIGHTS.map((item) => <li key={item}>{item}</li>)}
           </ul>
         </div>
-        <img
-          src='/img/dash.webp'
-          alt='Vista previa del dashboard'
-          className='w-full rounded-ft-xl border border-ft-border object-cover dark:border-ft-border-dark'
-        />
+        <DashboardPreview />
       </aside>
 
       <main className='flex min-h-screen items-center justify-center px-4 py-8 sm:px-8'>
         <div className='w-full max-w-sm'>
           <Wordmark className='mb-6 lg:hidden' />
-          <div className='rounded-ft-xl border border-ft-border bg-ft-surface p-6 dark:border-ft-border-dark dark:bg-ft-surface-dark sm:p-8'>
+          <div className='ft-panel rounded-ft-2xl border border-ft-border bg-ft-surface p-6 dark:border-ft-border-dark dark:bg-ft-surface-dark sm:p-8'>
             {children}
           </div>
         </div>
