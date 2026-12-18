@@ -1,0 +1,55 @@
+/* Keep the native dialog transparent; the inner sheet owns the surface. */
+.ft-app .ft-dialog > div {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--rule);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 32px rgb(15 30 24 / 12%);
+}
+@media (min-width: 768px) {
+  .ft-app .ft-dialog > div { border-radius: 20px; }
+}
+.ft-app .ft-dialog > div > div:first-child > span {
+  background: var(--ft-secondary);
+  opacity: .5;
+}
+.ft-app .ft-dialog header {
+  padding: 8px 16px 12px 20px;
+  background: transparent;
+  border-color: var(--rule);
+}
+.ft-app .ft-dialog h1 {
+  color: var(--ink);
+  font-size: 1.125rem;
+  letter-spacing: -.02em;
+}
+.ft-app .ft-dialog header button {
+  background: var(--canvas);
+  color: var(--ft-secondary);
+  border-radius: 50%;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.ft-app .ft-dialog [data-modal-footer] { background: var(--paper); border-color: var(--rule); }
+.ft-app .ft-dialog::backdrop { background: rgb(6 22 17 / 58%); }
+.ft-app :is(input:not([type]), input:is([type=text],[type=email],[type=number],[type=date],[type=password],[type=search]),select,textarea) {
+  color: var(--ink);
+  background-color: var(--paper);
+  min-height: 44px;
+  border-radius: 10px;
+  accent-color: var(--credit);
+}
+.ft-app :is(input,select,textarea):not([aria-invalid=true]):focus-visible {
+  outline: 2px solid var(--credit);
+  outline-offset: -2px;
+}
+.ft-app :is(input,textarea)::placeholder { color: var(--ft-secondary); opacity: 1; }
+.ft-app .ft-panel { box-shadow: 0 2px 8px rgb(15 30 24 / 5%); }
+.ft-app .ft-page-heading h1 { font-size: clamp(1.5rem, 4vw, 1.75rem); line-height: 1.25; }
+.ft-app .ft-page-heading { padding-top: 1rem; }
+.ft-app .ft-page-heading p { max-width: 65ch; }
+.ft-app .ft-primary { background-color: var(--credit); color: var(--paper); }
+.ft-app .ft-primary:enabled:hover, .ft-app a.ft-primary:hover { filter: brightness(.92); }
+.ft-app .ft-dialog :is(a,button):focus-visible { outline: 2px solid var(--credit); outline-offset: 2px; }

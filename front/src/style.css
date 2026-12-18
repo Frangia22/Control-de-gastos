@@ -4,6 +4,7 @@
 @import "./design-system/pico-button-reset.css";
 @import "./design-system/pico-dialog-reset.css";
 @import "tailwindcss/utilities";
+@import "./design-system/surfaces.css";
 :root{
     --font-family: ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     --line-height:1.5;

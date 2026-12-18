@@ -1,21 +1,6 @@
 .movement-page {
   --direction: var(--credit);
   font-variant-numeric: tabular-nums;
-  padding-top: var(--gap);
-}
-.movement-page.movement-expense { --direction: var(--debit); }
-.movement-page header h1 {
-  font-size: 1.75rem;
-  line-height: 1.25;
-  letter-spacing: -.03em;
-  color: var(--ink);
-}
-.movement-page header p { color: var(--ft-secondary); }
-.movement-page header button {
-  background: var(--credit);
-  color: var(--paper);
-  border-radius: 10px;
-  min-height: 44px;
 }
 .movement-page .movement-summary {
   background: var(--balance-surface);
@@ -71,12 +56,6 @@
   max-width: 100%;
   overflow-wrap: anywhere;
   color: var(--direction);
-}
-.movement-page :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {
-  background-color: var(--paper);
-  color: var(--ink);
-  border-radius: 10px;
-  min-height: 44px;
 }
 .movement-page :focus-visible { outline: 2px solid var(--credit); outline-offset: -2px; }
 .movement-page .movement-summary button:focus-visible { outline-color: white; }

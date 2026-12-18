@@ -37,39 +37,6 @@
   .ft-app main { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 }
 
-/* Keep the native dialog transparent; the inner sheet owns the surface. */
-.ft-app .ft-dialog:has(.mobile-destinations) > div {
-  background: var(--paper);
-  color: var(--ink);
-  border-color: var(--rule);
-  border-radius: 20px 20px 0 0;
-  box-shadow: 0 -8px 32px rgb(15 30 24 / 12%);
-}
-@media (min-width: 768px) {
-  .ft-app .ft-dialog:has(.mobile-destinations) > div { border-radius: 20px; }
-}
-.ft-app .ft-dialog:has(.mobile-destinations) > div > div:first-child > span {
-  background: var(--ft-secondary);
-  opacity: .5;
-}
-.ft-app .ft-dialog:has(.mobile-destinations) header {
-  padding: 8px 16px 12px 20px;
-  background: transparent;
-  border-color: var(--rule);
-}
-.ft-app .ft-dialog:has(.mobile-destinations) h1 {
-  color: var(--ink);
-  font-size: 1.125rem;
-  letter-spacing: -.02em;
-}
-.ft-app .ft-dialog:has(.mobile-destinations) header button {
-  background: var(--canvas);
-  color: var(--ft-secondary);
-  border-radius: 50%;
-  padding: 0;
-  width: 44px;
-  height: 44px;
-}
 .ft-app [data-modal-body]:has(.mobile-destinations) { padding: 12px; }
 .ft-app .mobile-destinations {
   display: grid;

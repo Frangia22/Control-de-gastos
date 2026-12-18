@@ -7,8 +7,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses = {
-  primary: 'border border-transparent bg-ft-primary text-white shadow-sm hover:bg-teal-800 dark:bg-teal-700 dark:text-white dark:hover:bg-teal-600',
-  secondary: 'border border-ft-border bg-ft-surface text-ft-text shadow-sm hover:border-slate-300 hover:bg-ft-surface-muted dark:border-ft-border-dark dark:bg-ft-surface-dark dark:text-ft-text-dark dark:hover:border-slate-500 dark:hover:bg-ft-surface-muted-dark',
+  primary: 'border border-transparent ft-primary bg-ft-primary text-white shadow-sm',
+  secondary: 'border border-ft-border bg-ft-surface text-ft-text shadow-sm hover:border-ft-primary hover:bg-ft-surface-muted dark:border-ft-border-dark dark:bg-ft-surface-dark dark:text-ft-text-dark dark:hover:border-ft-primary-dark dark:hover:bg-ft-surface-muted-dark',
   ghost: 'border border-transparent text-ft-text hover:bg-ft-surface-muted dark:text-ft-text-dark dark:hover:bg-ft-surface-muted-dark',
   destructive: 'border border-transparent bg-ft-danger text-white shadow-sm hover:bg-red-700 dark:bg-red-700 dark:text-white dark:hover:bg-red-600'
 }

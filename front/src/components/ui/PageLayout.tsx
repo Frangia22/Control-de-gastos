@@ -35,7 +35,7 @@ interface PageHeaderProps {
 /** Page title (the only h1), a short description and an optional inline action. */
 export function PageHeader ({ title, description, action }: PageHeaderProps) {
   return (
-    <header className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
+    <header className='ft-page-heading flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
       <div>
         <h1 className='m-0 text-2xl font-bold tracking-tight text-ft-text dark:text-ft-text-dark sm:text-3xl'>{title}</h1>
         {description && (
