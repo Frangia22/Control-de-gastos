@@ -3,6 +3,7 @@ import { getAllCategories } from '../services/categories'
 import { getBudgetsStatus, createBudget, updateBudget } from '../services/budgets'
 import { BudgetProgressBar } from '../components/budgets/BudgetProgressBar'
 import { InputText } from '../components/Input'
+import { ModalView } from '../components/Modal'
 import { Button } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorState } from '../components/ui/ErrorState'
@@ -23,6 +24,8 @@ interface CategoryWithBudget {
 }
 
 export default function Budgets () {
+  const [choosing, setChoosing] = useState(false)
+  const [query, setQuery] = useState('')
   const [categories, setCategories] = useState<CategoryWithBudget[]>([])
   const [budgetsStatus, setBudgetsStatus] = useState<Array<Record<string, unknown>>>([])
   const [conversionWarning, setConversionWarning] = useState('')
@@ -70,6 +73,7 @@ export default function Budgets () {
       } else {
         await createBudget({ idCategory: categoryId, amount: parsedAmount })
       }
+      setChoosing(false)
       setEditingId(null)
       await fetchData()
     } catch (err) {
@@ -91,21 +95,41 @@ export default function Budgets () {
 
   const withLimit = expenseCategories.filter((item) => item.budget)
   const withoutLimit = expenseCategories.filter((item) => !item.budget)
-  const ordered = [...withLimit, ...withoutLimit]
+  const matches = withoutLimit.filter(item => item.name.toLocaleLowerCase('es').includes(query.trim().toLocaleLowerCase('es')))
+  const openPicker = () => {
+    setQuery('')
+    setEditingId(null)
+    setChoosing(true)
+  }
   const hasAnyBudget = withLimit.length > 0
+
+  function renderRow (item: CategoryWithBudget) {
+    return (
+      <BudgetRow
+        key={item.id}
+        category={item}
+        editing={editingId === item.id}
+        formError={editingId === item.id ? formError : ''}
+        onEdit={() => openEditor(item.id)}
+        onCancel={() => { setEditingId(null); setFormError('') }}
+        onSave={handleSaveBudget}
+      />
+    )
+  }
 
   if (loading) {
     return (
-      <PageContainer width='3xl'>
+      <PageContainer width='6xl'>
         <LoadingSkeleton lines={8} />
       </PageContainer>
     )
   }
 
   return (
-    <PageContainer width='3xl'>
+    <PageContainer width='6xl'>
       <PageHeader
         title='Presupuestos mensuales'
+        action={hasAnyBudget && withoutLimit.length > 0 && <Button onClick={openPicker}>Agregar presupuesto</Button>}
         description={hasAnyBudget
           ? `Límites del mes, en pesos. ${withLimit.length} con límite · ${withoutLimit.length} sin definir`
           : 'Límites del mes, en pesos.'}
@@ -119,41 +143,37 @@ export default function Budgets () {
 
       {error && <ErrorState message={error} onRetry={fetchData} />}
 
-      {!error && !hasAnyBudget && ordered.length > 0 && (
+      {!error && !hasAnyBudget && expenseCategories.length > 0 && (
         <EmptyState
           title='Definí tu primer presupuesto'
           description='Elegí una categoría y establecé un límite mensual.'
           action={{
             label: 'Definir el primero',
-            onClick: () => openEditor(ordered[0].id)
+            onClick: openPicker
           }}
         />
       )}
 
-      {!error && ordered.length === 0 && (
+      {!error && expenseCategories.length === 0 && (
         <EmptyState
           title='No hay categorías de gasto'
           description='Creá categorías de tipo egreso para poder definir presupuestos.'
         />
       )}
 
-      {ordered.length > 0 && (
-        <section className='divide-y divide-ft-border overflow-hidden rounded-ft-xl border border-ft-border bg-ft-surface dark:divide-ft-border-dark dark:border-ft-border-dark dark:bg-ft-surface-dark'>
-          {ordered.map((item) => (
-            <BudgetRow
-              key={item.id}
-              category={item}
-              editing={editingId === item.id}
-              formError={editingId === item.id ? formError : ''}
-              onEdit={() => openEditor(item.id)}
-              onCancel={() => {
-                setEditingId(null)
-                setFormError('')
-              }}
-              onSave={handleSaveBudget}
-            />
-          ))}
+      {hasAnyBudget && (
+        <section className='grid gap-4 md:grid-cols-2' aria-label='Presupuestos activos'>
+          {withLimit.map(renderRow)}
         </section>
+      )}
+      {choosing && (
+        <ModalView header='Agregar presupuesto' onClose={() => { setChoosing(false); setEditingId(null) }}>
+          {editingId === null && (
+            <input type='search' aria-label='Buscar categoría' placeholder='Buscar categoría' className='mb-3 w-full' value={query} onChange={event => setQuery(event.target.value)} />
+          )}
+          {matches.length === 0 && <p role='status'>No hay categorías que coincidan.</p>}
+          {matches.filter(item => editingId === null || item.id === editingId).map(renderRow)}
+        </ModalView>
       )}
     </PageContainer>
   )
@@ -192,7 +212,9 @@ function BudgetRow ({
   }
 
   return (
-    <div className='p-5 sm:p-6'>
+    <div className={category.budget
+      ? 'ft-panel rounded-ft-xl border border-[var(--rule)] bg-[var(--paper)] p-5'
+      : 'flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rule)] py-2'}>
       <div className='flex items-start justify-between gap-3'>
         <h2 id={headingId} className='m-0 min-w-0 break-words text-lg font-semibold text-ft-text dark:text-ft-text-dark'>
           {category.name}
@@ -210,13 +232,9 @@ function BudgetRow ({
         </div>
       )}
 
-      {!category.budget && !editing && (
-        <p className='m-0 mt-1 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>Sin límite</p>
-      )}
-
       {editing
         ? (
-          <form aria-labelledby={headingId} onSubmit={handleSubmit} className='mt-3 max-w-sm space-y-3'>
+          <form aria-labelledby={headingId} onSubmit={handleSubmit} className='mt-3 w-full space-y-3'>
             <InputText
               type='number'
               label='Límite mensual'
@@ -234,7 +252,7 @@ function BudgetRow ({
           </form>
           )
         : (
-          <Button variant='secondary' className='mt-3' onClick={onEdit}>
+          <Button variant='secondary' className={category.budget ? 'mt-3' : ''} onClick={onEdit}>
             {category.budget ? 'Editar límite' : 'Definir límite'}
           </Button>
           )}

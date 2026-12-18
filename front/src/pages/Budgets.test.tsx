@@ -65,6 +65,7 @@ describe('Budgets page', () => {
     )
     expect(await screen.findByRole('heading', { name: 'Definí tu primer presupuesto' })).toBeInTheDocument()
     expect(screen.queryByLabelText('Límite mensual')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Definir el primero' }))
     expect(screen.getAllByRole('button', { name: 'Definir límite' })).toHaveLength(2)
   })
 
@@ -79,6 +80,7 @@ describe('Budgets page', () => {
         <Budgets />
       </MemoryRouter>
     )
+    fireEvent.click(await screen.findByRole('button', { name: 'Definir el primero' }))
     const buttons = await screen.findAllByRole('button', { name: 'Definir límite' })
     fireEvent.click(buttons[1])
     expect(screen.getAllByLabelText('Límite mensual')).toHaveLength(1)
@@ -101,6 +103,12 @@ describe('Budgets page', () => {
     expect(screen.queryByRole('heading', { name: 'Definí tu primer presupuesto' })).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Límite mensual')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Editar límite' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Definir límite' })).toBeInTheDocument()
+    expect(screen.queryByText('Transporte')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar presupuesto' }))
+    const search = screen.getByRole('searchbox')
+    fireEvent.change(search, { target: { value: 'zzz' } })
+    expect(screen.queryByText('Transporte')).toBeNull()
+    fireEvent.change(search, { target: { value: 'trans' } })
+    expect(screen.getByText('Transporte')).toBeInTheDocument()
   })
 })
