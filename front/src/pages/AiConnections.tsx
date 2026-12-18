@@ -95,14 +95,14 @@ export default function AiConnections () {
           <p className='m-0 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
             El asistente abre el navegador y pide autorización. Grok y Cursor se conectan con el token personal: esta pantalla no puede entregarles un token.
           </p>
-          <p className='m-0 overflow-x-auto font-mono text-xs text-ft-text dark:text-ft-text-dark'>{setup?.mcpUrl}</p>
+          <p className='m-0 break-all rounded-ft-lg bg-ft-surface-muted p-3 font-mono text-xs dark:bg-ft-surface-muted-dark text-ft-text dark:text-ft-text-dark'>{setup?.mcpUrl}</p>
           {setup?.clients?.length ? (
             <fieldset className='m-0 space-y-2 border-0 p-0'>
               <legend className='text-sm font-semibold text-ft-text dark:text-ft-text-dark'>Cliente</legend>
               {setup.clients.map((client) => (
                 <label
                   key={client.clientId}
-                  className='flex min-h-touch items-center gap-3 rounded-ft-lg border border-ft-border bg-ft-surface px-3 py-2 text-sm text-ft-text dark:border-ft-border-dark dark:bg-ft-surface-dark dark:text-ft-text-dark'
+                  className='flex min-h-touch items-center gap-3 rounded-ft-lg border has-[:checked]:border-ft-primary dark:has-[:checked]:border-ft-primary-dark border-ft-border bg-ft-surface px-3 py-2 text-sm text-ft-text dark:border-ft-border-dark dark:bg-ft-surface-dark dark:text-ft-text-dark'
                 >
                   <input
                     type='radio'
@@ -204,7 +204,7 @@ export default function AiConnections () {
 
       <Card className='p-5 md:p-6'>
         <div className='mb-5'>
-          <h2 className='text-lg font-semibold text-ft-text dark:text-ft-text-dark'>Elegí cómo conectar tu asistente</h2>
+          <h2 className='m-0 text-lg font-semibold tracking-tight text-ft-text dark:text-ft-text-dark'>Elegí cómo conectar tu asistente</h2>
           <p className='mt-1 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>Podés autorizar desde el navegador o generar un token para un cliente local.</p>
         </div>
         <Tabs items={tabItems} defaultTabId='pat' ariaLabel='Método de conexión' />
@@ -212,7 +212,7 @@ export default function AiConnections () {
       </Card>
 
       <Card className='p-5 md:p-6' aria-labelledby='test-connection-heading'>
-        <h2 id='test-connection-heading' className='text-lg font-semibold text-ft-text dark:text-ft-text-dark'>
+        <h2 id='test-connection-heading' className='m-0 text-lg font-semibold tracking-tight text-ft-text dark:text-ft-text-dark'>
           Probar conexión
         </h2>
         <p className='mt-2 text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>

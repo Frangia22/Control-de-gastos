@@ -38,7 +38,7 @@ export function Tabs ({ items, defaultTabId, ariaLabel }: TabsProps) {
               tabIndex={selected ? 0 : -1}
               className={`min-h-touch flex-1 rounded-ft-md px-4 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-primary sm:flex-none ${
                 selected
-                  ? 'bg-ft-primary text-white shadow-sm dark:bg-teal-700 dark:text-white'
+                  ? 'bg-ft-surface text-ft-primary shadow-sm dark:bg-ft-surface-dark dark:text-ft-primary-dark'
                   : 'text-ft-text-muted hover:text-ft-text dark:text-ft-text-muted-dark dark:hover:text-ft-text-dark'
               }`}
               onClick={() => setActiveId(item.id)}

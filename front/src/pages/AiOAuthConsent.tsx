@@ -56,7 +56,7 @@ export default function AiOAuthConsent () {
         description={`${clientId ? `«${clientId}»` : 'Este cliente'} va a poder consultar y registrar operaciones en tu cuenta.`}
       />
       {error && <ErrorState title='No se pudo autorizar' message={error} />}
-      <div className='flex flex-col-reverse gap-3 sm:flex-row sm:justify-end'>
+      <div className='flex flex-col-reverse gap-3 rounded-ft-xl border border-ft-border bg-ft-surface p-4 dark:border-ft-border-dark dark:bg-ft-surface-dark sm:flex-row sm:justify-end'>
         <Button type='button' variant='secondary' className='w-full sm:w-auto' disabled={pending !== null} onClick={() => decide(false)}>
           {pending === 'deny' ? 'Denegando…' : 'Denegar'}
         </Button>

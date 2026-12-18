@@ -1,3 +1,4 @@
+import { CheckCircleIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
@@ -19,7 +20,10 @@ export default function AiConnectionSuccess () {
 
   return (
     <section className='mx-auto max-w-2xl px-4 py-10'>
-      <Card className='p-8 text-center'>
+      <Card className='p-6 text-center sm:p-8'>
+        {isConnected
+          ? <CheckCircleIcon aria-hidden='true' className='mx-auto mb-4 size-12 text-ft-primary dark:text-ft-primary-dark' />
+          : <ExclamationCircleIcon aria-hidden='true' className='mx-auto mb-4 size-12 text-ft-danger dark:text-ft-danger-dark' />}
         <h1 className='text-2xl font-semibold text-ft-text dark:text-ft-text-dark'>
           {isConnected ? '¡Conexión autorizada!' : 'Conexión no autorizada'}
         </h1>
