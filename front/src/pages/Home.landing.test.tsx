@@ -28,12 +28,13 @@ function renderHome () {
 }
 
 describe('Home landing', () => {
-  it('muestra las funciones vigentes en la primera pantalla', () => {
+  it('presenta una pregunta concreta y separa las funciones del encabezado', () => {
     renderHome()
     const hero = screen.getByRole('heading', { level: 1 }).closest('section')
 
+    expect(hero).toHaveTextContent('¿Cuánto te queda este mes?')
     for (const name of CURRENT_FEATURES) {
-      expect(hero).toHaveTextContent(name)
+      expect(hero?.contains(screen.getByRole('heading', { name }))).toBe(false)
       expect(screen.getByRole('heading', { name })).toBeTruthy()
     }
   })
@@ -53,11 +54,11 @@ describe('Home landing', () => {
   it('revela también los pasos, la vista previa y el cierre', () => {
     renderHome()
 
-    for (const name of ['Empieza en 3 simples pasos', 'Una interfaz pensada para la claridad', '¿Listo para ordenar tus finanzas?']) {
+    for (const name of ['Empieza en 3 simples pasos', '¿Listo para ordenar tus finanzas?']) {
       expect(screen.getByRole('heading', { name }).closest('.ft-reveal-block')).not.toBeNull()
     }
     expect(screen.getByRole('heading', { name: 'Crea tu cuenta' }).closest('.ft-reveal-block')).not.toBeNull()
-    expect(screen.getByRole('img', { name: /versión escritorio/i }).closest('.ft-reveal-block')).not.toBeNull()
+    expect(screen.getByRole('img', { name: /versión escritorio/i }).closest('section')).not.toBeNull()
     expect(screen.getByRole('img', { name: /versión móvil/i }).closest('.ft-reveal-block')).not.toBeNull()
   })
 
@@ -74,6 +75,6 @@ describe('Home landing', () => {
     expect(rule).toMatch(/animation-range:\s*entry 0% cover /)
     const block = css.slice(css.indexOf('.ft-reveal-block'))
     expect(block).toMatch(/animation-range:\s*entry 0% cover 70%/)
-    expect(css).not.toMatch(/scroll-timeline-polyfill/)
+    expect(css).not.toMatch(/opacity:\s*0;|scroll-timeline-polyfill/)
   })
 })
