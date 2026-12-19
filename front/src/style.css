@@ -2257,3 +2257,8 @@ a[aria-busy=true],button[aria-busy=true],input[type=button][aria-busy=true],inpu
   --primary: var(--credit);
 }
 :where(.ft-app) :is(h1,h2,h3,p,li,small,label) { color: inherit; }
+
+/* Skeletons already provide a loading indicator; suppress Pico's extra spinner. */
+.ft-app [role="status"][aria-busy="true"].motion-safe\:animate-pulse::before {
+  display: none;
+}

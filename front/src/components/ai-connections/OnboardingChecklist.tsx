@@ -30,7 +30,7 @@ export function OnboardingChecklist ({
   }
 
   return (
-    <Card className='border-ft-primary/20 bg-gradient-to-br from-ft-surface to-teal-50/50 p-5 dark:border-teal-800/50 dark:from-ft-surface-dark dark:to-teal-950/20 md:p-6' aria-labelledby='ai-onboarding-heading'>
+    <Card className='p-5 md:p-6' aria-labelledby='ai-onboarding-heading'>
       <div className='flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between'>
         <div className='min-w-0 flex-1'>
           <h2 id='ai-onboarding-heading' className='text-lg font-semibold text-ft-text dark:text-ft-text-dark'>
@@ -44,18 +44,18 @@ export function OnboardingChecklist ({
           Descartar
         </Button>
       </div>
-      <ol className='mt-5 grid gap-3 md:grid-cols-3' aria-label='Pasos de conexión'>
+      <ol className='m-0 mt-5 grid list-none gap-3 p-0 md:grid-cols-3' aria-label='Pasos de conexión'>
         {steps.map((step, index) => (
           <li
             key={step.id}
-            className='flex items-start gap-3 rounded-ft-lg border border-ft-border bg-ft-surface/80 p-3 dark:border-ft-border-dark dark:bg-ft-surface-dark/70'
+            className='flex items-start gap-3 rounded-ft-lg border border-ft-border bg-ft-surface/80 p-3 aria-[current=step]:border-[var(--credit)] dark:border-ft-border-dark dark:bg-ft-surface-dark/70'
             aria-current={index === steps.findIndex((item) => !item.completed) ? 'step' : undefined}
           >
             <span
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${step.completed ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100' : 'bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-100'}`}
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${step.completed ? 'bg-[var(--mint)] text-[var(--credit)]' : 'bg-[var(--canvas)] text-[var(--ink)]'}`}
               aria-hidden='true'
             >
-              {index + 1}
+              {step.completed ? '✓' : index + 1}
             </span>
             <span className='pt-1 text-sm text-ft-text dark:text-ft-text-dark'>
               {step.label}

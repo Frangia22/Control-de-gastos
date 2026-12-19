@@ -1,13 +1,9 @@
+import { useTheme } from '../theme/useTheme'
 import { useTotalsHidden } from './ui/TotalVisibility'
 import ReactApexChart from 'react-apexcharts'
 import { formatMoney } from '../helpers/movementFormat'
 import tokens from '../design-system/tokens.json'
 import { Card } from './ui/Card'
-
-function resolveChartMode () {
-  if (typeof document === 'undefined') return 'light'
-  return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
-}
 
 type Category = { category?: string; amount?: number }
 
@@ -16,7 +12,7 @@ export function ExpenseCategoryChart ({ data }: { data: Category[] | { data?: Ca
   const chartData = Array.isArray(data) ? data : (data?.data || [])
   const series = chartData.map(item => Number(item.amount))
   const labels = chartData.map(item => item.category ?? '')
-  const mode = resolveChartMode()
+  const { resolvedTheme: mode } = useTheme()
   const palette = mode === 'dark' ? tokens.chart.paletteDark : tokens.chart.palette
   const textColor = mode === 'dark' ? tokens.color.text.dark : tokens.color.text.light
 
@@ -54,7 +50,7 @@ export function ExpenseCategoryChart ({ data }: { data: Category[] | { data?: Ca
       }
     },
     theme: {
-      mode: mode as 'light' | 'dark'
+      mode
     },
     dataLabels: {
       enabled: false
@@ -80,7 +76,7 @@ export function ExpenseCategoryChart ({ data }: { data: Category[] | { data?: Ca
         ? (
           <>
             <ReactApexChart
-              key={hidden ? 'masked' : 'visible'}
+              key={mode + String(hidden)}
               options={options}
               series={series}
               type='donut'

@@ -1,3 +1,4 @@
+import { TotalVisibility } from '../components/ui/TotalVisibility'
 import { useEffect, useState, type FormEvent } from 'react'
 import { getAllCategories } from '../services/categories'
 import { getBudgetsStatus, createBudget, updateBudget } from '../services/budgets'
@@ -129,7 +130,12 @@ export default function Budgets () {
     <PageContainer width='6xl'>
       <PageHeader
         title='Presupuestos mensuales'
-        action={hasAnyBudget && withoutLimit.length > 0 && <Button onClick={openPicker}>Agregar presupuesto</Button>}
+        action={hasAnyBudget && (
+          <div className='flex items-center gap-2'>
+            <TotalVisibility />
+            {withoutLimit.length > 0 && <Button onClick={openPicker}>Agregar presupuesto</Button>}
+          </div>
+        )}
         description={hasAnyBudget
           ? `Límites del mes, en pesos. ${withLimit.length} con límite · ${withoutLimit.length} sin definir`
           : 'Límites del mes, en pesos.'}
