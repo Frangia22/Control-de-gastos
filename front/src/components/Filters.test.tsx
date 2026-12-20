@@ -6,7 +6,7 @@ afterEach(cleanup)
 
 describe('Filters (tabla de desktop)', () => {
   it('habla en español y no usa una fecha de ejemplo como placeholder de búsqueda', () => {
-    render(<Filters onChange={vi.fn()} value={5} onSearchChange={vi.fn()} searchValue='' />)
+    render(<Filters actions={false} onChange={vi.fn()} value={5} onSearchChange={vi.fn()} searchValue='' />)
     const search = screen.getByLabelText('Buscar')
     expect(search).toHaveAttribute('placeholder', 'Detalle, referencia…')
     expect(screen.queryByLabelText('Search')).not.toBeInTheDocument()

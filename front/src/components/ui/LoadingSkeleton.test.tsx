@@ -1,3 +1,4 @@
+import { SkeletonAccount } from '../skeletons/SkeletonAccount'
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { axe } from 'vitest-axe'
@@ -25,4 +26,10 @@ describe('RowsSkeleton', () => {
     expect(container.innerHTML).toMatch(/motion-safe:animate-pulse/)
     expect(await axe(container)).toHaveNoViolations()
   })
+})
+
+it('announces the account loading state without fixed slate colors', () => {
+  const { container } = render(<SkeletonAccount />)
+  expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true')
+  expect(container.innerHTML).not.toMatch(/slate-/)
 })

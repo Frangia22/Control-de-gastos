@@ -43,7 +43,7 @@ function UserRow ({ user, onToggleStatus }: { user: AdminUserRow; onToggleStatus
 export function Users () {
   const { search, setSearch } = useSearch()
   const [notice, setNotice] = useState<AdminNotice | null>(null)
-  const { dataRow, getUsers, updateUserStatus, currentPage, totalPages, loading, error } = useUser({ rows: ROWS, search })
+  const { dataRow, getUsers, updateUserStatus, currentPage, totalPages, loading, error } = useUser()
 
   const debounceSearchData = useCallback(
     debounce((term: string) => {
@@ -71,7 +71,7 @@ export function Users () {
       })
   }
 
-  const users = Array.isArray(dataRow) ? dataRow : []
+  const users: AdminUserRow[] = Array.isArray(dataRow) ? dataRow : []
 
   return (
     <PageContainer width='3xl'>

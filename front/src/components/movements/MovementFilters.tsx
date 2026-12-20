@@ -27,7 +27,7 @@ export function MovementFilters ({
         <span className='text-sm font-medium text-ft-text dark:text-ft-text-dark'>Buscar</span>
         <span className='relative block'>
           <span className='pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ft-text-muted dark:text-ft-text-muted-dark'>
-            <SearchIcon />
+            <SearchIcon classIcon='' />
           </span>
           <input
             id='movement-search'

@@ -15,7 +15,7 @@ export default function Pagination ({ totalPages, currentPage, onPageChange }: P
   if (totalPages <= 1) return null
 
   const visiblePages = getVisiblePages(currentPage, totalPages)
-  const buttonClass = 'inline-flex min-h-touch min-w-touch items-center justify-center rounded-ft-lg border text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-primary'
+  const buttonClass = 'inline-flex p-0 min-h-touch min-w-touch items-center justify-center rounded-ft-lg border text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-primary'
 
   return (
     <nav className='mt-4 border-t border-ft-border pt-4 [--nav-element-spacing-horizontal:0px] [--nav-element-spacing-vertical:0px] dark:border-ft-border-dark' aria-label='Paginación'>
@@ -40,7 +40,7 @@ export default function Pagination ({ totalPages, currentPage, onPageChange }: P
               aria-current={currentPage === page ? 'page' : undefined}
               aria-label={`Página ${page + 1}`}
               className={`${buttonClass} ${currentPage === page
-                ? 'border-ft-primary bg-ft-primary text-white dark:border-teal-700 dark:bg-teal-700'
+                ? 'border-transparent bg-[var(--mint)] text-ft-primary dark:text-ft-primary-dark'
                 : 'border-ft-border bg-ft-surface text-ft-text hover:bg-ft-surface-muted dark:border-ft-border-dark dark:bg-ft-surface-dark dark:text-ft-text-dark dark:hover:bg-ft-surface-muted-dark'}`}
             >
               {page + 1}

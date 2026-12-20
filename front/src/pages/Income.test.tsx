@@ -20,7 +20,7 @@ const authValue = {
   verifyExpirationToken: async () => {}
 }
 
-const basePage = {
+const basePage: ReturnType<typeof useMovementPage> = {
   config: {
     movementTypeId: 1,
     title: 'Ingresos',
@@ -90,8 +90,10 @@ const basePage = {
   handleRetryTotals: vi.fn(),
   totalsError: false,
   handleClearSearch: vi.fn(),
-  dialogError: "",
+  dialogError: '',
   highlightedIds: [],
+  setDialogError: vi.fn(),
+  detailCurrency: 'ARS',
   isFormValid: () => false
 }
 

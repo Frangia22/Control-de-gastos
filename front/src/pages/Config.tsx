@@ -43,15 +43,15 @@ export function Config () {
     failure: 'El permiso ya fue quitado.'
   })
 
-  const roles = Array.isArray(dataRols) ? dataRols : []
+  const roles: AdminRoleRow[] = Array.isArray(dataRols) ? dataRols : []
 
   return (
     <PageContainer width='4xl'>
       <PageHeader title='Roles y permisos' description='Asigná o quitá permisos de cada rol.' />
 
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-        <PermissForm onSubmit={handlePermissionSubmit} rols={rols} permissions={permissions} title='Asignar permiso a un rol' action='Asignar' />
-        <PermissForm onDelete={handlePermissionDelete} rols={rols} permissions={permissions} title='Quitar permiso a un rol' action='Quitar' />
+        <PermissForm onDelete={undefined} onSubmit={handlePermissionSubmit} rols={rols} permissions={permissions} title='Asignar permiso a un rol' action='Asignar' />
+        <PermissForm onSubmit={undefined} onDelete={handlePermissionDelete} rols={rols} permissions={permissions} title='Quitar permiso a un rol' action='Quitar' />
       </div>
 
       {error && <ErrorState message={String(error)} onRetry={getDataRolsAndPermissions} />}

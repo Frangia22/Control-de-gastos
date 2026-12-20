@@ -1,3 +1,4 @@
+import { useTheme } from '../../theme/useTheme'
 import { lazy, Suspense } from 'react'
 import ReactApexChart from 'react-apexcharts'
 import tokens from '../../design-system/tokens.json'
@@ -15,7 +16,8 @@ interface DashboardChartsProps {
 }
 
 export function DashboardCharts ({ expensesByCategory, historySeries }: DashboardChartsProps) {
-  const isDark = document.documentElement.classList.contains('dark')
+  const { resolvedTheme } = useTheme()
+  const isDark = resolvedTheme === 'dark'
   const colors = isDark ? tokens.chart.paletteDark : tokens.chart.palette
 
   return (
@@ -28,6 +30,7 @@ export function DashboardCharts ({ expensesByCategory, historySeries }: Dashboar
           series={historySeries}
           options={{
             chart: { toolbar: { show: false } },
+            theme: { mode: resolvedTheme },
             colors,
             dataLabels: { enabled: false },
             legend: { position: 'bottom' },

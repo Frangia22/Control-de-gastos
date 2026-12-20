@@ -1,3 +1,4 @@
+import { useTotalsHidden } from '../ui/TotalVisibility'
 import { formatMoney } from '../../helpers/movementFormat'
 
 interface BudgetProgressBarProps {
@@ -9,6 +10,8 @@ interface BudgetProgressBarProps {
 const formatWholeArs = (value: number) => formatMoney(value, 'ARS', undefined, { whole: true })
 
 export function BudgetProgressBar ({ spent, limit, label }: BudgetProgressBarProps) {
+  const hidden = useTotalsHidden()
+  const displayTotal = (amount: number) => hidden ? '••••••' : formatWholeArs(amount)
   const safeLimit = limit > 0 ? limit : 1
   const percentage = Math.min((spent / safeLimit) * 100, 100)
   const remaining = limit - spent
@@ -17,15 +20,15 @@ export function BudgetProgressBar ({ spent, limit, label }: BudgetProgressBarPro
   return (
     <div className='space-y-2'>
       <div className='flex flex-wrap justify-between gap-2 tabular-nums text-sm text-ft-text-muted dark:text-ft-text-muted-dark'>
-        <span>Gastado: {formatWholeArs(spent)}</span>
+        <span>Gastado: {displayTotal(spent)}</span>
         <span>Límite: {formatWholeArs(limit)}</span>
       </div>
       <div
         role='progressbar'
         aria-label={`Progreso de presupuesto ${label}`}
         aria-valuemin={0}
-        aria-valuemax={limit}
-        aria-valuenow={spent}
+        aria-valuemax={hidden ? 100 : limit}
+        aria-valuenow={hidden ? percentage : spent}
         className='h-2 w-full overflow-hidden rounded-full bg-ft-surface-muted dark:bg-ft-surface-muted-dark'
       >
         <div
@@ -35,8 +38,8 @@ export function BudgetProgressBar ({ spent, limit, label }: BudgetProgressBarPro
       </div>
       <p className={`m-0 text-sm font-semibold tabular-nums ${isOverBudget ? 'text-ft-danger dark:text-ft-danger-dark' : 'text-ft-text dark:text-ft-text-dark'}`}>
         {isOverBudget
-          ? `Te pasaste por ${formatWholeArs(Math.abs(remaining))}`
-          : `Te quedan ${formatWholeArs(remaining)} disponibles`}
+          ? `Te pasaste por ${displayTotal(Math.abs(remaining))}`
+          : `Te quedan ${displayTotal(remaining)} disponibles`}
       </p>
     </div>
   )

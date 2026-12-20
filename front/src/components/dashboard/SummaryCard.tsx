@@ -11,9 +11,9 @@ interface SummaryCardProps {
 }
 
 const toneClasses = {
-  success: 'bg-green-50 text-green-700 dark:bg-green-950/60 dark:text-green-300',
-  danger: 'bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300',
-  primary: 'bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300',
+  success: 'bg-[var(--mint)] text-[var(--credit)]',
+  danger: 'bg-ft-danger/10 text-[var(--debit)]',
+  primary: 'bg-[var(--mint)] text-[var(--credit)]',
   violet: 'bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300'
 }
 

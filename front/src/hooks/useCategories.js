@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getAllCategories } from '../services/categories'
 
 export function useCategories () {
-  const [categories, setCategories] = useState([])
+  const [categories, setCategories] = useState(/** @type {import('../types/category').Category[]} */ ([]))
   const [loading, setLoading] = useState(false)
 
   const refreshCategories = () => {
