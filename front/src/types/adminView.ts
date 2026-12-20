@@ -13,6 +13,7 @@ export interface AdminUserRow {
 }
 
 export interface AdminRoleRow {
+  id?: number
   rolName: string
   Permissions?: { name: string }[]
 }

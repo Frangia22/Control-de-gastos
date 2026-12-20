@@ -115,7 +115,8 @@ describe('AiConnections wizard', () => {
     expect(revoke).not.toHaveBeenCalled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Revocar' }))
-    fireEvent.click(screen.getAllByRole('button', { name: 'Revocar' }).at(-1) as HTMLElement)
+    const revokeButtons = screen.getAllByRole('button', { name: 'Revocar' })
+    fireEvent.click(revokeButtons[revokeButtons.length - 1])
     expect(revoke).toHaveBeenCalledTimes(1)
   })
 

@@ -44,8 +44,8 @@ export function useMovements () {
 }
 export function useMovementsTotalAndQuantity (type) {
   const [quantityTotal, setQuantityTotal] = useState(0)
-  const [amountTotal, setAmountTotal] = useState(0)
-  const [payments, setPayments] = useState([])
+  const [amountTotal, setAmountTotal] = useState(/** @type {number | null} */ (0))
+  const [payments, setPayments] = useState(/** @type {{ id: number, name: string }[]} */ ([]))
   const [loadingCard, setLoading] = useState(false)
   const [totalsError, setTotalsError] = useState(false)
   const refreshQuantityAndAmountTotal = (newType = type) => {

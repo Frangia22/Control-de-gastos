@@ -2,6 +2,10 @@ import '@testing-library/jest-dom/vitest'
 import * as matchers from 'vitest-axe/matchers'
 import { expect } from 'vitest'
 
+declare module 'vitest' {
+  interface Assertion<T> extends matchers.AxeMatchers {}
+}
+
 expect.extend(matchers)
 
 // jsdom does not implement the modal methods of <dialog>; mirror the native open state.

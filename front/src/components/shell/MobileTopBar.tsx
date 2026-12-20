@@ -37,15 +37,15 @@ export function MobileTopBar () {
           <div className='absolute right-0 top-12 w-48 rounded-ft-xl border border-ft-border bg-ft-surface p-2 shadow-lg dark:border-ft-border-dark dark:bg-ft-surface-dark'>
             <p className='px-3 py-2 text-sm font-semibold capitalize text-ft-text dark:text-ft-text-dark'>{user?.username}</p>
             <Link to='/account' className='flex min-h-touch items-center gap-2 rounded-ft-lg px-3 text-sm' onClick={() => setIsMenuOpen(false)}>
-              <UserIcon classIcon='w-4 h-4' /> Cuenta
+              <UserIcon fill={undefined} classIcon='w-4 h-4' /> Cuenta
             </Link>
             {user?.rol === 'Admin' && (
               <>
                 <Link to='/users' className='flex min-h-touch items-center gap-2 rounded-ft-lg px-3 text-sm' onClick={() => setIsMenuOpen(false)}>
-                  <UsersIcon classIcon='w-4 h-4' /> Usuarios
+                  <UsersIcon fill={undefined} classIcon='w-4 h-4' /> Usuarios
                 </Link>
                 <Link to='/config' className='flex min-h-touch items-center gap-2 rounded-ft-lg px-3 text-sm' onClick={() => setIsMenuOpen(false)}>
-                  <ConfigAccountIcon classIcon='w-4 h-4' /> Config
+                  <ConfigAccountIcon fill={undefined} classIcon='w-4 h-4' /> Config
                 </Link>
               </>
             )}

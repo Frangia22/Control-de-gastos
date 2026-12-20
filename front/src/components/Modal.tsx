@@ -27,7 +27,7 @@ interface ModalViewProps {
   children: ReactNode
 }
 
-function ModalHeader ({ title, titleId, titleRef, onClose }: { title: string; titleId: string; titleRef: RefObject<HTMLHeadingElement>; onClose: () => void }) {
+function ModalHeader ({ title, titleId, titleRef, onClose }: { title: string; titleId: string; titleRef: RefObject<HTMLHeadingElement | null>; onClose: () => void }) {
   return (
     <header className='flex shrink-0 items-center justify-between border-b border-ft-border px-5 py-4 dark:border-ft-border-dark'>
       <h1 id={titleId} ref={titleRef} tabIndex={-1} className='m-0 text-lg outline-none font-semibold text-ft-text dark:text-ft-text-dark'>{title}</h1>

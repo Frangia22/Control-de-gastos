@@ -5,8 +5,22 @@
 @import "./design-system/pico-dialog-reset.css";
 @import "tailwindcss/utilities";
 @import "./design-system/surfaces.css";
+@font-face {
+    font-family: "Geist Sans";
+    src: url("/fonts/Geist/Geist-VariableFont_wght.ttf") format("truetype");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Geist Sans";
+    src: url("/fonts/Geist/Geist-Italic-VariableFont_wght.ttf") format("truetype");
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
 :root{
-    --font-family: ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --font-family: "Geist Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     --line-height:1.5;
     --font-weight:400;
     --font-size:16px;
